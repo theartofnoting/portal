@@ -1,26 +1,20 @@
-# The Vista An Phú — Cổng Thông tin Giám sát Cư dân (`portal`)
+# The Vista An Phú — Cổng Giám Sát Cư Dân (`theartofnoting/portal`)
 
-Cổng thông tin tĩnh (Static SPA) minh bạch hóa dữ liệu đối chiếu giai đoạn `2023–2026` cho **750 hộ cư dân The Vista An Phú**, Kiểm toán viên, Luật sư và Cơ quan chức năng.
+Cổng thông tin tĩnh minh bạch cho **750 hộ cư dân The Vista An Phú (2023–2026)** — tách bạch dữ kiện chứng từ, không lưu PII, phục vụ đọc nhanh theo 04 phân khu:
 
-- **Thiết kế & Bảo mật:** Xem chi tiết tại [ARCHITECTURE.md](./ARCHITECTURE.md).
-- **Nguồn chuẩn (SSOT):** Toàn bộ `130 mã gốc + 3 mã con (NH04A–C)` và số liệu phân tuyến `06` đơn được nạp động từ `public/data/*.json` (xuất một chiều từ `audit_issues_master.csv` & `File 1`).
+- `#/tong-quan` — Tổng quan 04 tầng số liệu, góc nhìn 3 đối tượng, máy tính quy đổi theo diện tích căn hộ (m²) & 05 nhóm quyền lợi (`R1..R5`).
+- `#/lo-trinh` — Sơ đồ **Lộ trình kiến nghị 8 bước (S-curve)**, ghim *"Chúng ta đang ở đây"* và bộ theo dõi 06 kênh cơ quan chức năng liên kết thẳng tới bảng kiểm chứng.
+- `#/hanh-dong` — **05 việc cư dân làm ngay** (Zalo 4:5 mẫu trung tính, Phiếu đồng thuận A4, biểu quyết HNNCC, gửi biên nhận đã che PII, và công cụ Ủy quyền Zero-PII / kiểm đếm song song 2 mẫu số) + 08 FAQ.
+- `#/kiem-chung` — Bảng tra cứu **130 mã gốc + 3 mã con (`NH04A–C`)** và kiểm tra **SHA-256 cục bộ** trên trình duyệt.
 
-## Tính năng chính
-- **60 giây đầu:** 04 lớp tiền phơi nhiễm độc lập (không cộng thành thiệt hại) + quy đổi bình quân cho 1 căn hộ (`~76,8 tr` quỹ chung · `~33,1 tr/năm` phí quản lý) + Timeline `06` mốc (`11/2023 → 12/2026`).
-- **05 Nhóm quyền lợi cốt lõi của `750` hộ:** Tách bạch 02 nhãn trung tính (*Đã ghi nhận trên chứng từ* · *Đang đề nghị làm rõ*), so sánh 2 cột đặt cạnh nhau, tải thẻ ảnh **Zalo PNG 4:5** trực tiếp trên trình duyệt.
-- **05 Việc cụ thể làm được ngay (`localStorage`):** Tin nhắn mẫu Zalo, Phiếu đồng thuận in A4 (tách riêng Giấy ủy quyền), 03 nội dung biểu quyết HNNCC, hướng dẫn che PII gửi biên nhận, và mô phỏng **Việc 5** (4 trạng thái dự họp/ủy quyền + trần `≤ 03` chủ sở hữu + kiểm đếm song song 2 mẫu số Căn & `m²`).
-- **08 Câu hỏi thường gặp (FAQ)** & **Lớp Kiểm chứng gấp gọn:** Số liệu động `06` kênh đơn, tra cứu + lọc + xuất CSV đủ `133` dòng, và kiểm chứng toàn vẹn tệp PDF bằng **Web Crypto `SHA-256`** ngay trên trình duyệt.
-- **Song ngữ `VI / EN`**, **Sáng / Tối** và **chế độ in A4 (`@media print`)**.
+## Kiểm thử & Build cục bộ
 
-## Chạy cục bộ & Kiểm thử
 ```bash
-npm install
-npm run validate   # Chạy đủ cổng kiểm thử Security/CSP, 130/130 mã, 0 từ cấm, 0 PII
-npm run build      # Xuất bản tĩnh vào ./dist
-npm run dev        # Xem trực tiếp khi phát triển
+npm ci
+npm run validate    # Kiểm tra CSP, hợp đồng 6 JSON, 130+3 mã, 0 từ cấm & 0 PII
+npm run build       # Build Vite tĩnh với đường dẫn tương đối ./
+npm run test:e2e    # Kiểm thử Chrome Playwright E2E (Desktop 1440x900 & Mobile 390x844)
+npm run test:all    # Chạy toàn bộ: validate + build + E2E
 ```
 
-## Chuyển quyền sở hữu sang `thevistaanphu/portal` (khi đăng nhập lại tài khoản chính)
-1. Vào **Settings → General → Danger Zone → Transfer ownership** trên GitHub.
-2. Chọn tài khoản đích `thevistaanphu` (giữ tên repo `portal`).
-3. Bật **Settings → Pages → Build and deployment → Source: GitHub Actions** khi sẵn sàng công khai.
+Xem chi tiết kiến trúc và hợp đồng dữ liệu tại [ARCHITECTURE.md](./ARCHITECTURE.md).

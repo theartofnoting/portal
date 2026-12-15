@@ -1,5 +1,291 @@
 {
   "asOf": "15/12/2026",
+  "legend": [
+    {
+      "key": "done",
+      "labelVi": "Đã xảy ra / Ghi nhận",
+      "labelEn": "Occurred / Recorded"
+    },
+    {
+      "key": "active",
+      "labelVi": "Chúng ta đang ở đây",
+      "labelEn": "We Are Here"
+    },
+    {
+      "key": "planned",
+      "labelVi": "Kiến nghị / Dự kiến",
+      "labelEn": "Planned / Next Step"
+    }
+  ],
+  "goal": {
+    "labelVi": "Mục tiêu cuối cùng",
+    "labelEn": "End Goal",
+    "titleVi": "Bầu BQT hợp pháp đủ 5 tháp & minh bạch 100% quỹ 57,58 tỷ đồng",
+    "titleEn": "Elect a Lawful 5-Tower Board & Audit 100% of 57.58B VND Funds",
+    "descVi": "Tổ chức HNNCC bất thường hợp lệ trong 30 ngày, thực hiện kiểm toán độc lập do cư dân lựa chọn, xác lập rõ ranh giới nghĩa vụ 5 khối và công khai định kỳ sao kê – bảo hiểm – PCCC cho mọi chủ sở hữu.",
+    "descEn": "Convene a lawful extraordinary AGM within 30 days, commission a resident-selected independent audit, clarify 5-block cost boundaries, and publish recurring bank/insurance/fire-safety disclosures."
+  },
+  "stages": [
+    {
+      "id": "S1",
+      "step": 1,
+      "row": 1,
+      "col": 1,
+      "status": "done",
+      "dateVi": "11/2023",
+      "dateEn": "Nov 2023",
+      "titleVi": "Bầu BQT nhiệm kỳ 2023–2026",
+      "titleEn": "Board Term 2023–2026 Recognized",
+      "summaryVi": "QĐ 369 công nhận Ban Quản trị nhiệm kỳ 03 năm đến 22/11/2026.",
+      "summaryEn": "Decision 369 recognized the 3-year Board term ending 22 Nov 2026.",
+      "bulletsVi": [
+        "Khởi đầu nhiệm kỳ quản trị 03 năm",
+        "Làm rõ đại diện các khối & tháp dân cư"
+      ],
+      "bulletsEn": [
+        "Start of 3-year governance mandate",
+        "Set baseline for tower & commercial seats"
+      ],
+      "pills": [
+        {
+          "labelVi": "Xem mã HN08",
+          "labelEn": "Inspect HN08",
+          "targetTab": "verify",
+          "issueId": "HN08"
+        }
+      ],
+      "issueId": "HN08"
+    },
+    {
+      "id": "S2",
+      "step": 2,
+      "row": 1,
+      "col": 2,
+      "status": "done",
+      "dateVi": "04/2024",
+      "dateEn": "Apr 2024",
+      "titleVi": "Chuyển vốn TM/CHDV & ranh giới quỹ",
+      "titleEn": "Commercial Transfer & Fund Boundary",
+      "summaryVi": "Khối TM/CHDV đổi chủ sở hữu vốn; thư 26/11/2026 mới nêu phí chia sẻ, chưa nộp chứng từ 2% QBT ban đầu.",
+      "summaryEn": "Commercial equity transferred; 26/11/2026 letter explains shared OPEX only, omitting 2% initial fund proof.",
+      "bulletsVi": [
+        "Thay đổi pháp nhân khối thương mại / CHDV",
+        "Cần đối chiếu quyết toán 2% ban đầu & phân bổ BT04"
+      ],
+      "bulletsEn": [
+        "Entity transition on commercial/serviced blocks",
+        "Needs initial 2% & BT04 cost-split settlement"
+      ],
+      "pills": [
+        {
+          "labelVi": "Quyền lợi R2",
+          "labelEn": "Right R2",
+          "targetTab": "overview",
+          "rightId": "R2",
+          "issueId": "PB02"
+        }
+      ],
+      "issueId": "QT01"
+    },
+    {
+      "id": "S3",
+      "step": 3,
+      "row": 1,
+      "col": 3,
+      "status": "done",
+      "dateVi": "03/2025",
+      "dateEn": "Mar 2025",
+      "titleVi": "QĐ 210 kiện toàn nhưng khuyết Tháp 4",
+      "titleEn": "Dec. 210 Leaves Tower 4 Unrepresented",
+      "summaryVi": "Kiện toàn nhân sự nhưng Tháp 4 bị khuyết đại diện và Điều 2 ghi nhận chưa khớp pháp nhân chủ sở hữu mới.",
+      "summaryEn": "Reconstituted Board left Tower 4 seat vacant and Article 2 misaligned with the updated entity.",
+      "bulletsVi": [
+        "Cư dân Tháp 4 thiếu tiếng nói trực tiếp",
+        "Là cơ sở đề nghị đính chính Điều 2 QĐ 210"
+      ],
+      "bulletsEn": [
+        "Tower 4 owners lack direct Board seat",
+        "Basis to petition Art. 2 Dec. 210 rectification"
+      ],
+      "pills": [
+        {
+          "labelVi": "Xem mã CQ02",
+          "labelEn": "Inspect CQ02",
+          "targetTab": "verify",
+          "issueId": "CQ02"
+        }
+      ],
+      "issueId": "CQ02"
+    },
+    {
+      "id": "S4",
+      "step": 4,
+      "row": 2,
+      "col": 3,
+      "status": "done",
+      "dateVi": "05/2025",
+      "dateEn": "May 2025",
+      "titleVi": "08 vận đơn ngày 15/05 & CV 474",
+      "titleEn": "08 Slips (15 May) & Dispatch 474",
+      "summaryVi": "Gửi 08 vận đơn Viettel Post tới 07 cơ quan; hồ sơ hiện chỉ ghi nhận 02 SMS phát thành công.",
+      "summaryEn": "08 Viettel Post filings dispatched to 07 agencies; records only reflect 02 delivery SMS.",
+      "bulletsVi": [
+        "Hồ sơ phản ánh từ 2025 cần sổ tiếp nhận rõ ràng",
+        "Tạo nhánh giám sát hành chính ở Đơn 06"
+      ],
+      "bulletsEn": [
+        "2025 filings still await intake log verification",
+        "Anchor of Petition 06 supervisory track"
+      ],
+      "pills": [
+        {
+          "labelVi": "Đơn 06 (9 mã)",
+          "labelEn": "Pet. 06 (9 codes)",
+          "targetTab": "verify",
+          "petId": "Don_06_UBNDTP"
+        }
+      ],
+      "issueId": "CQ02"
+    },
+    {
+      "id": "S5",
+      "step": 5,
+      "row": 2,
+      "col": 2,
+      "status": "done",
+      "dateVi": "06–11/2026",
+      "dateEn": "Jun–Nov 2026",
+      "titleVi": "HNNCC 2026 & hết nhiệm kỳ 22/11/2026",
+      "titleEn": "2026 AGM Gaps & Term End (22 Nov)",
+      "summaryVi": "Biên bản lệch tỷ lệ (32,80% vs 34,02%), 09 mục trùng 2 dự toán; nhiệm kỳ chấm dứt 22/11/2026.",
+      "summaryEn": "Minutes vote ratio discrepancy (32.80% vs 34.02%), 9 dual-budget items; term ended 22 Nov 2026.",
+      "bulletsVi": [
+        "Chính Thông báo 18/11/2026 xác nhận hết nhiệm kỳ",
+        "20 mã Nội bộ HNNCC tách bạch để xử lý tại họp"
+      ],
+      "bulletsEn": [
+        "18 Nov Notice itself confirms term expiry",
+        "20 Internal AGM items separated for voting"
+      ],
+      "pills": [
+        {
+          "labelVi": "Quyền lợi R3",
+          "labelEn": "Right R3",
+          "targetTab": "overview",
+          "rightId": "R3",
+          "issueId": "QT04"
+        }
+      ],
+      "issueId": "QT04"
+    },
+    {
+      "id": "S6",
+      "step": 6,
+      "row": 2,
+      "col": 1,
+      "status": "active",
+      "isHere": true,
+      "pinVi": "Chúng ta đang ở đây",
+      "pinEn": "We are here",
+      "dateVi": "12/2026 (Hiện tại)",
+      "dateEn": "Dec 2026 (Now)",
+      "titleVi": "Khóa 130 mã hồ sơ & Ký đồng thuận",
+      "titleEn": "Lock 130 Codes & Gather Consensus",
+      "summaryVi": "Chuẩn hóa 130 mã gốc + 3 mã con, hoàn tất 06 bộ đơn dự thảo & thu thập Phiếu đồng thuận + Ủy quyền Zero-PII.",
+      "summaryEn": "Verified 130 root + 3 child codes, finalized 06 draft petitions & launched Consensus + Zero-PII Proxy registry.",
+      "bulletsVi": [
+        "Mỗi chủ hộ ký Phiếu đồng thuận tách riêng Ủy quyền",
+        "Gửi bản chụp biên nhận tiền mặt đã che thông tin cá nhân",
+        "Đăng ký trạng thái tham dự / ủy quyền (trần ≤ 3 chủ hộ)"
+      ],
+      "bulletsEn": [
+        "Sign Consensus Sheet separately from any POA form",
+        "Share redacted cash receipts matching 98 HSBC entries",
+        "Log attendance / proxy status (cap ≤ 3 owners/proxy)"
+      ],
+      "pills": [
+        {
+          "labelVi": "Làm ngay A2 (Đồng thuận)",
+          "labelEn": "Do A2 (Consensus)",
+          "targetTab": "actions",
+          "actionId": "A2"
+        },
+        {
+          "labelVi": "Công cụ HNNCC (A5)",
+          "labelEn": "AGM Tool (A5)",
+          "targetTab": "actions",
+          "actionId": "A5"
+        }
+      ],
+      "issueId": "CQ01",
+      "current": true
+    },
+    {
+      "id": "S7",
+      "step": 7,
+      "row": 3,
+      "col": 1,
+      "status": "planned",
+      "dateVi": "Quý I/2027",
+      "dateEn": "Q1 2027",
+      "titleVi": "Nộp 06 bộ đơn theo phân tuyến độc lập",
+      "titleEn": "File 06 Agency-Specific Petitions",
+      "summaryVi": "Nộp Đơn 01 (UBND Phường khóa 2 lớp) & song song 05 kênh SXD, Thuế, PC07, UBND TP, PC03 (chờ duyệt).",
+      "summaryEn": "Submit Pet. 01 (Ward dual lock) plus Dept. of Construction, Tax, PC07, City PC & PC03 (pending approval).",
+      "bulletsVi": [
+        "Mỗi cơ quan nhận đúng phần thẩm quyền — không chồng chéo",
+        "Yêu cầu cung cấp sao kê gốc & hợp đồng tiền gửi trong 15 ngày"
+      ],
+      "bulletsEn": [
+        "Strict single-remit routing across all 6 channels",
+        "15-day priority disclosure request on bank & contract records"
+      ],
+      "pills": [
+        {
+          "labelVi": "Đơn 01 (44 dòng)",
+          "labelEn": "Pet. 01 (44)",
+          "targetTab": "verify",
+          "petId": "Don_01_Phuong"
+        },
+        {
+          "labelVi": "Đơn 02 SXD (93)",
+          "labelEn": "Pet. 02 (93)",
+          "targetTab": "verify",
+          "petId": "Don_02_SXD"
+        }
+      ],
+      "issueId": "CQ06"
+    },
+    {
+      "id": "S8",
+      "step": 8,
+      "row": 3,
+      "col": 2,
+      "status": "planned",
+      "dateVi": "Trong 30 ngày",
+      "dateEn": "Within 30 Days",
+      "titleVi": "HNNCC bất thường & Kiểm toán từ cư dân",
+      "titleEn": "Extraordinary AGM & Resident Audit",
+      "summaryVi": "Bầu BQT mới đủ đại diện 5 tháp, biểu quyết kiểm toán độc lập do HNNCC chọn & đối chiếu song song theo Số căn + m².",
+      "summaryEn": "Elect a 5-tower Board, pass resident-selected independent audit & verify tallies by both Units + m².",
+      "bulletsVi": [
+        "Tối thiểu 30% chủ sở hữu tham dự / ủy quyền hợp lệ",
+        "Chọn đơn vị kiểm toán độc lập mới, không xung đột lợi ích"
+      ],
+      "bulletsEn": [
+        "Ensure ≥ 30% quorum via verified owners & valid proxies",
+        "Appoint conflict-free independent auditor voted by owners"
+      ],
+      "pills": [
+        {
+          "labelVi": "Kiểm chứng 133 dòng",
+          "labelEn": "Audit 133 Rows",
+          "targetTab": "verify"
+        }
+      ],
+      "issueId": "HN02"
+    }
+  ],
   "milestones": [
     {
       "date": "11/2023",

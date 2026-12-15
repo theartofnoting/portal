@@ -1,13 +1,36 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { computeFileSha256 } from '../utils/sha256.js';
 
-export default function VerificationHub({ lang, accountability, issueData, documentsData }) {
+export default function VerificationHub({
+  lang,
+  accountability,
+  issueData,
+  documentsData,
+  initialPetFilter = 'ALL',
+  initialQuery = '',
+  standalone = false
+}) {
   const isVi = lang === 'vi';
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery || '');
   const [rightFilter, setRightFilter] = useState('ALL');
-  const [petFilter, setPetFilter] = useState('ALL');
+  const [petFilter, setPetFilter] = useState(initialPetFilter || 'ALL');
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [hashResult, setHashResult] = useState(null);
+  const [expanded, setExpanded] = useState(Boolean(standalone || (initialPetFilter && initialPetFilter !== 'ALL') || initialQuery));
+
+  useEffect(() => {
+    if (initialPetFilter) setPetFilter(initialPetFilter);
+  }, [initialPetFilter]);
+
+  useEffect(() => {
+    if (initialQuery !== undefined) setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (standalone || (initialPetFilter && initialPetFilter !== 'ALL') || initialQuery) {
+      setExpanded(true);
+    }
+  }, [standalone, initialPetFilter, initialQuery]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,8 +76,12 @@ export default function VerificationHub({ lang, accountability, issueData, docum
   }
 
   return (
-    <section id="sec-verify" className="section-block section-divider">
-      <details className="details-card">
+    <section id="sec-verify" className={standalone ? 'section-block' : 'section-block section-divider'}>
+      <details
+        className="details-card"
+        open={expanded}
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
         <summary>
           <div>
             <div className="kicker">

@@ -8,7 +8,9 @@
     "validate": "node scripts/validate-data.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run validate && npm run build"
+    "check": "npm run validate && npm run build",
+    "test:e2e": "python3 scripts/test-e2e-effectiveness.py",
+    "test:all": "npm run check && npm run test:e2e"
   },
   "dependencies": {
     "react": "^18.3.1",

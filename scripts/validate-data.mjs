@@ -66,6 +66,24 @@ for (const fn of requiredFiles) {
 const issuesJson = parsed['issue-groups.json'];
 const accJson = parsed['accountability.json'];
 const docsJson = parsed['documents.json'];
+const timelineJson = parsed['timeline.json'];
+
+if (timelineJson) {
+  const legendKeys = (timelineJson.legend || []).map((x) => x.key);
+  check(
+    legendKeys.includes('done') && legendKeys.includes('active') && legendKeys.includes('planned'),
+    'Gate 2 FAIL: timeline.json legend must include done, active, and planned keys'
+  );
+  const stages = timelineJson.stages || [];
+  check(stages.length === 8, `Gate 2 FAIL: timeline.json expected 8 stages, got ${stages.length}`);
+  const herePins = stages.filter((s) => s.isHere === true);
+  check(herePins.length === 1, `Gate 2 FAIL: timeline.json expected exactly 1 isHere pin, got ${herePins.length}`);
+  check(
+    Boolean(timelineJson.goal?.titleVi && timelineJson.goal?.descVi),
+    'Gate 2 FAIL: timeline.json missing goal object'
+  );
+  check((timelineJson.milestones || []).length === 6, 'Gate 2 FAIL: timeline.json expected 6 milestones');
+}
 
 if (issuesJson && accJson) {
   const items = issuesJson.items || [];
@@ -84,7 +102,8 @@ if (issuesJson && accJson) {
   const sumGroupRoots = (issuesJson.groups || []).reduce((acc, g) => acc + g.rootCount, 0);
   check(sumGroupRoots === 130, `Gate 3 FAIL: 5-Rights root sum = ${sumGroupRoots} (expected 130)`);
 
-  // Cross-verify dynamic petition role counts against issue-groups items
+  // Cross-verify dynamic petition role counts and tracker fields against issue-groups items
+  check((accJson.petitions || []).length === 6, `Gate 3 FAIL: Expected 6 petitions, got ${(accJson.petitions || []).length}`);
   for (const pet of accJson.petitions || []) {
     const r1 = items.filter((x) => x.roles?.[pet.id] === 1).length;
     const r2 = items.filter((x) => x.roles?.[pet.id] === 2).length;
@@ -93,6 +112,12 @@ if (issuesJson && accJson) {
       r1 === pet.role1 && r2 === pet.role2 && r3 === pet.role3,
       `Gate 3 FAIL: Petition ${pet.id} count mismatch (accountability=${pet.role1}/${pet.role2}/${pet.role3} vs items=${r1}/${r2}/${r3})`
     );
+    for (const reqField of ['problemVi', 'problemEn', 'askVi', 'askEn', 'deadlineVi', 'deadlineEn', 'statusVi', 'statusEn']) {
+      check(
+        Boolean(pet[reqField] && String(pet[reqField]).trim()),
+        `Gate 2 FAIL: Petition ${pet.id} missing non-empty tracker field ${reqField}`
+      );
+    }
   }
   const internalRoots = roots.filter((x) => x.level === 3).length;
   check(internalRoots === accJson.internalOnlyCodes, `Gate 3 FAIL: Internal code mismatch (${internalRoots} vs ${accJson.internalOnlyCodes})`);
@@ -104,7 +129,7 @@ if (docsJson) {
   }
 }
 
-// Banned terms, anti-spin & PII scan across public/data and src
+// Banned terms, anti-spin, SSR contamination & PII scan across public/data and src
 const forbiddenPhrases = [
   'chưa có xác nhận của ngân hàng',
   'chưa có xác nhận độc lập từ ngân hàng',
@@ -119,6 +144,11 @@ const forbiddenPhrases = [
   'khuất tất',
   'lạm quyền',
   'giả mạo',
+  'saigon south',
+  'phú mỹ hưng',
+  '480 tỷ',
+  '342 tỷ',
+  '148 tỷ',
   'trần xuân phương',
   'nguyễn hoàng minh triết',
   'nguyễn văn triển',

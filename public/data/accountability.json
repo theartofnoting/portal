@@ -13,7 +13,15 @@
       "role2": 17,
       "role3": 16,
       "viDesc": "Khóa 2 lớp tổ chức HNNCC bất thường trong 30 ngày (CQ01 hết nhiệm kỳ 22/11/2026 + CQ06 miễn nhiệm/bãi nhiệm toàn ban), đính chính Đ2 QĐ 210, kiểm tra khai thác tài sản chung (NH05, PB01, TH03), yêu cầu BQT cũ tuân thủ Quy chế D136 trong thời gian chờ họp (không dùng từ phong tỏa) & công khai hồ sơ ưu tiên trong 15 ngày.",
-      "enDesc": "Dual-layer lock to convene an extraordinary AGM within 30 days (CQ01 term expiry + CQ06 parallel removal), rectify Art. 2 Decision 210, review common-area exploitation (NH05, PB01, TH03), enforce Financial Charter D136 during transition & publish priority records within 15 days."
+      "enDesc": "Dual-layer lock to convene an extraordinary AGM within 30 days (CQ01 term expiry + CQ06 parallel removal), rectify Art. 2 Decision 210, review common-area exploitation (NH05, PB01, TH03), enforce Financial Charter D136 during transition & publish priority records within 15 days.",
+      "problemVi": "Hết nhiệm kỳ 22/11/2026, khuyết đại diện Tháp 4 & chưa công khai sao kê tài khoản/hợp đồng khai thác.",
+      "problemEn": "Board term expired 22 Nov 2026; Tower 4 unrepresented; account statements & exploitation contracts unpublished.",
+      "askVi": "Tổ chức HNNCC bất thường trong 30 ngày (khóa 2 lớp CQ01 + CQ06), đính chính Đ2 QĐ 210 & công khai hồ sơ trong 15 ngày.",
+      "askEn": "Convene extraordinary AGM within 30 days (dual lock), rectify Art. 2 Dec. 210 & disclose core records in 15 days.",
+      "deadlineVi": "15 ngày công khai · 30 ngày HNNCC",
+      "deadlineEn": "15d disclosure · 30d AGM",
+      "statusVi": "Dự thảo khóa dữ liệu — Đang gom Phiếu đồng thuận",
+      "statusEn": "Locked draft — Collecting consensus"
     },
     {
       "id": "Don_02_SXD",
@@ -22,8 +30,16 @@
       "role1": 38,
       "role2": 39,
       "role3": 16,
-      "viDesc": "Kiểm tra chuyên ngành đột xuất (Đ61 Luật 84/2025, NĐ 217/2025, QĐ 19/2026): chi QBT, ranh giới 5 khối (BT04 Hướng B D142 tr.9), 09 mục trùng hai dự toán (PL06.4), giá QLVH, chọn thầu & công khai.",
-      "enDesc": "Unscheduled specialized inspection (Law 84/2025, Decree 217/2025, Decision 19/2026): maintenance fund usage, 5-block cost allocation (BT04 Option B D142 p.9), 9 dual-budget items, service fee structure, procurement & disclosure."
+      "viDesc": "Kiểm tra chuyên ngành đột xuất (Đ61 Luật 84/2025, NĐ 217/2025, QĐ 19/2026): chi QBT, ranh giới 5 khối (BT04 Hướng B), 09 mục trùng hai dự toán, giá QLVH, chọn thầu & công khai.",
+      "enDesc": "Unscheduled specialized inspection (Law 84/2025, Decree 217/2025, Decision 19/2026): maintenance fund usage, 5-block cost allocation (BT04 Option B), 9 dual-budget items, service fee structure, procurement & disclosure.",
+      "problemVi": "09 mục nằm trùng hai dự toán, ranh giới 5 khối chưa quyết toán 2% QBT & nhiều gói chi lớn cần đối chiếu.",
+      "problemEn": "9 items appear in both budgets, 5-block 2% fund settlement lacks primary records & major spending needs audit.",
+      "askVi": "Kiểm tra chuyên ngành đột xuất quỹ 57,58 tỷ, phân bổ 5 khối theo Quyết định đầu tư & quy trình chọn thầu.",
+      "askEn": "Unscheduled inspection of 57.58B deposits, 5-block allocation & procurement compliance.",
+      "deadlineVi": "Ưu tiên kiểm tra đột xuất",
+      "deadlineEn": "Priority unscheduled audit",
+      "statusVi": "Dự thảo hoàn chỉnh (38 chính · 39 phụ)",
+      "statusEn": "Locked draft (38 core · 39 annex)"
     },
     {
       "id": "Don_03_Thue",
@@ -35,7 +51,15 @@
       "role1NoteVi": "7 mã gốc + 3 mã con NH04A–C",
       "role1NoteEn": "7 root + 3 child NH04A–C",
       "viDesc": "Kiểm tra thuế đối với 04 quý thuế TNCN (16 tr), MST 0317439163, hóa đơn VAT, 98 GD HSBC (3,49 tỷ) và 23 khoản tham chiếu hóa đơn qua MB Bank (575 tr).",
-      "enDesc": "Tax audit covering 4 quarters of PIT transfers (16M), Tax ID 0317439163, VAT invoicing, 98 HSBC entries (3.49B) and 23 invoice-referenced credits via MB Bank (575M)."
+      "enDesc": "Tax audit covering 4 quarters of PIT transfers (16M), Tax ID 0317439163, VAT invoicing, 98 HSBC entries (3.49B) and 23 invoice-referenced credits via MB Bank (575M).",
+      "problemVi": "04 quý chuyển TNCN (16 tr) chưa thấy chứng từ nộp NSNN; 98 dòng HSBC (3,49 tỷ) & 23 khoản VAT qua MB cần đối ứng.",
+      "problemEn": "4 PIT quarters (16M) lack Treasury slips in resident records; 98 HSBC entries (3.49B) & 23 MB credits need invoice match.",
+      "askVi": "Đối chiếu nghĩa vụ kê khai, nộp thuế NSNN của MST 0317439163 và hóa đơn GTGT tương ứng.",
+      "askEn": "Audit Tax ID 0317439163 filings, Treasury tax remittances & corresponding VAT invoices.",
+      "deadlineVi": "Kiểm tra chuyên đề thuế",
+      "deadlineEn": "Tax compliance audit",
+      "statusVi": "Dự thảo hoàn chỉnh (10 chính · 9 phụ)",
+      "statusEn": "Locked draft (10 core · 9 annex)"
     },
     {
       "id": "Don_04_PC03",
@@ -47,7 +71,15 @@
       "role1NoteVi": "3 gốc (NH01, NH02, NH04) + 1 con (NH04A); NH04B–C là phụ lục bắt buộc Mức 2 của NH04",
       "role1NoteEn": "3 root (NH01, NH02, NH04) + 1 child (NH04A); NH04B–C are mandatory Role-2 annexes to NH04",
       "viDesc": "Chỉ đề nghị xác minh nguồn tin (Đ143–147 BLTTHS) đối với 57,58 tỷ sổ tiết kiệm, chênh 1,1 tr & trọn bộ 98 GD HSBC; tuyệt đối không tự gán tội danh BLHS.",
-      "enDesc": "Fact-finding verification request only (Criminal Procedure Code Arts. 143–147) for 57.58B deposit schedule, 1.1M discrepancy & 98 HSBC entries; strictly no criminal accusations."
+      "enDesc": "Fact-finding verification request only (Criminal Procedure Code Arts. 143–147) for 57.58B deposit schedule, 1.1M discrepancy & 98 HSBC entries; strictly no criminal accusations.",
+      "problemVi": "Danh mục 57,58 tỷ, khoản chênh 1,1 tr & 98 GD HSBC (3,49 tỷ) cần xác minh sao kê gốc trực tiếp.",
+      "problemEn": "57.58B deposit list, 1.1M gap & 98 HSBC entries (3.49B) require primary bank-statement verification.",
+      "askVi": "Xác minh nguồn tin theo Đ143–147 BLTTHS & thu thập chứng từ ngân hàng gốc theo thẩm quyền.",
+      "askEn": "Verify factual leads (Arts. 143–147 CPC) and obtain primary bank records within statutory remit.",
+      "deadlineVi": "Kênh chờ duyệt riêng trước khi nộp",
+      "deadlineEn": "Separate sign-off before filing",
+      "statusVi": "Dự thảo chờ cư dân họp thông qua",
+      "statusEn": "Draft pending resident approval"
     },
     {
       "id": "Don_05_PC07",
@@ -57,7 +89,15 @@
       "role2": 1,
       "role3": 1,
       "viDesc": "Kiểm tra đột xuất an toàn PCCC: diễn tập PCCC, hiện trạng 871 bình chữa cháy vs chào giá 702 tr, danh mục tài sản bảo hiểm cháy nổ bắt buộc 756 tr.",
-      "enDesc": "Unscheduled fire-safety inspection: fire drills, physical condition of 871 extinguishers vs 702M quote, and mandatory fire insurance asset schedule (756M)."
+      "enDesc": "Unscheduled fire-safety inspection: fire drills, physical condition of 871 extinguishers vs 702M quote, and mandatory fire insurance asset schedule (756M).",
+      "problemVi": "Hồ sơ diễn tập PCCC & danh mục tài sản bảo hiểm cháy nổ bắt buộc 756 tr chưa đầy đủ; báo giá bình 702 tr cần đối chiếu.",
+      "problemEn": "Fire-drill records & 756M mandatory fire-insurance schedule incomplete; 702M extinguisher quote needs physical check.",
+      "askVi": "Kiểm tra thực tế PCCC, kiểm định hiện trạng bình & xác minh hiệu lực bảo hiểm cháy nổ bắt buộc.",
+      "askEn": "Conduct unscheduled PCCC audit, check physical extinguishers & verify mandatory fire insurance policy.",
+      "deadlineVi": "Kiểm tra an toàn khẩn",
+      "deadlineEn": "Urgent safety inspection",
+      "statusVi": "Dự thảo hoàn chỉnh (3 chính · 1 phụ)",
+      "statusEn": "Locked draft (3 core · 1 annex)"
     },
     {
       "id": "Don_06_UBNDTP",
@@ -67,7 +107,15 @@
       "role2": 1,
       "role3": 6,
       "viDesc": "Trọng tâm giám sát trách nhiệm quản lý nhà nước cấp dưới & sổ tiếp nhận/bàn giao hồ sơ tồn năm 2025 theo 08 vận đơn Viettel Post (15/05/2025) và CV 474 (tách bạch 20 mã Nội bộ HNNCC; chi tiết sự kiện hội nghị chỉ là bối cảnh bổ trợ).",
-      "enDesc": "Supervisory review of lower-level administrative handling & intake logs for 2025 pending filings (08 Viettel Post slips dated 15/05/2025 & Dispatch 474; strictly separated from 20 internal AGM items)."
+      "enDesc": "Supervisory review of lower-level administrative handling & intake logs for 2025 pending filings (08 Viettel Post slips dated 15/05/2025 & Dispatch 474; strictly separated from 20 internal AGM items).",
+      "problemVi": "08 vận đơn ngày 15/05/2025 gửi 07 cơ quan & CV 474 thiếu phản hồi bằng văn bản đầy đủ.",
+      "problemEn": "08 Viettel Post slips (15 May 2025) to 7 agencies & Dispatch 474 lack complete written follow-up logs.",
+      "askVi": "Rà soát sổ tiếp nhận/bàn giao hồ sơ từ 2025 & chỉ đạo cơ quan chuyên môn xử lý dứt điểm.",
+      "askEn": "Audit 2025 intake/handover logs across subordinate bodies & direct decisive agency follow-up.",
+      "deadlineVi": "Giám sát cấp thành phố",
+      "deadlineEn": "City-level supervisory review",
+      "statusVi": "Dự thảo hoàn chỉnh (2 chính · 1 phụ)",
+      "statusEn": "Locked draft (2 core · 1 annex)"
     }
   ]
 }

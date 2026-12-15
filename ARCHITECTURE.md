@@ -1,115 +1,39 @@
-# ARCHITECTURE.md — Cổng Thông tin Giám sát Cư dân The Vista An Phú
+# Kiến trúc The Vista An Phú Resident Portal (`theartofnoting/portal`)
 
-> **Nguyên tắc cốt lõi:** Tối giản đủ dùng (Anti-Over-Engineering · Nguyên tắc 17 `GEMINI.md`), một nguồn sự thật duy nhất (SSOT), an toàn bảo mật ngay từ thiết kế (**Zero-Backend / Zero-PII** ở Giai đoạn 1) và kiểm thử tự động trước khi xuất bản.
+Cổng thông tin tĩnh **100% client-side, Zero-PII, Zero-Backend**, phục vụ đồng thời **03 tầng đối tượng** (Cư dân / Chủ hộ 750 căn, Nhóm Phản biện / Ban đại diện 5 Tháp, và 06 Cơ quan Nhà nước) trên nền React 19 + Vite với 04 phân khu hash-routing.
 
----
+## 1. Cấu trúc phân tuyến (4 Hash Routes)
+- **`#/tong-quan` (Tổng quan):**
+  - Hero summary & Nguyên tắc trung lập (không thay thế kết luận cơ quan nhà nước).
+  - Bộ chuyển góc nhìn **3 tầng đối tượng** (Cư dân · Nhóm Phản biện · Cơ quan Nhà nước).
+  - Băng mốc tóm tắt 2023–2026 liên kết sang Lộ trình đầy đủ (`#/lo-trinh`).
+  - **04 tầng số liệu tách bạch** (`57,58 tỷ` quỹ · `3,49 tỷ+` dòng tiền · `09 mục` trùng · `493,2 tr` công nợ — tuyệt đối không cộng gộp) kèm **máy tính quy đổi theo m² & đơn giá** (`21.500` / `22.000 đ/m²`) cho từng hộ.
+  - **05 Quyền lợi Hộ gia đình (`R1..R5`)** hiển thị chứng từ 2 cột, nút tải ảnh **Zalo 4:5 PNG** vẽ bằng Canvas nội bộ (`src/utils/zaloCardCanvas.js`).
+- **`#/lo-trinh` (Lộ trình & 06 Đơn — `src/components/RoadmapTab.jsx`):**
+  - Lấy cảm hứng từ giao diện diễn biến trực quan: dải chú giải **3 trạng thái** (`done` / `active` / `planned`), sơ đồ **Serpentine S-Curve CSS Grid 3×3** nối mạch SVG (`solid` đã qua → `dashed` kế tiếp) trên Desktop (`>= 960px`) và luồng dọc 1 cột trên Mobile.
+  - Ghim `"Chúng ta đang ở đây"` nổi bật tại **Mốc 06 (12/2026)**, danh sách việc cần làm và nút pill nhảy trực tiếp tới thẻ hành động hoặc bộ lọc hồ sơ.
+  - Khối **Theo dõi 06 kênh kiến nghị** hiển thị vấn đề trọng tâm, kiến nghị, thời hạn, số mã chính/phụ/phối hợp và nút mở thẳng `#/kiem-chung` đã lọc sẵn.
+- **`#/hanh-dong` (Hành động & Bảo vệ HNNCC):**
+  - **05 Hành động (`A1..A5`)** lưu tiến độ vào `localStorage` (`vista_done_actions_v1`).
+  - `ActionModal` (`src/components/ActionModal.jsx`): tin nhắn mẫu Zalo trung tính (`A1`), Phiếu đồng thuận tách riêng Ủy quyền + in A4 (`A2`), checklist 03 nội dung biểu quyết (`A3`), hướng dẫn che thông tin cá nhân (`A4`), và mô phỏng **Ủy quyền Zero-PII · Trần ≤ 3 chủ hộ · Kiểm đếm song song 02 mẫu số** (`A5`).
+  - 08 câu hỏi FAQ nhanh và khung Guardrails pháp lý/bảo mật.
+- **`#/kiem-chung` (Kiểm chứng 130 mã & SHA-256 — `src/components/VerificationHub.jsx`):**
+  - Tự động mở rộng khi vào trực tiếp hoặc lọc từ Lộ trình 06 Đơn.
+  - Tra cứu và lọc động toàn bộ **133 dòng** (`130` mã gốc + `3` mã con `NH04A–C`, `0` mã lịch sử `PB07–PB08`).
+  - Công cụ kiểm chứng hàm băm **SHA-256 cục bộ trên trình duyệt** (`src/utils/sha256.js` dùng `crypto.subtle.digest`) — không tải tệp lên máy chủ.
 
-## 1. Kiến trúc Luồng Dữ liệu Một chiều (Single Source of Truth)
+## 2. Hợp đồng dữ liệu JSON (`public/data/*.json`)
+Mọi tệp JSON được sinh một chiều từ `audit_issues_master.csv` thông qua script `build_portal_and_file1.py`:
+- `overview-metrics.json`: 4 tầng số liệu, bình quân 750 căn, 8 câu hỏi FAQ.
+- `timeline.json`: `legend` (3 trạng thái), `stages` (8 mốc có tọa độ lưới, danh sách ý và pills điều hướng), `goal` (mục tiêu cuối cùng) và `milestones` (6 mốc gọn).
+- `issue-groups.json`: 5 nhóm quyền (`R1..R5`) + mảng 133 bản ghi đã ẩn danh PII và kiểm đếm khớp 100%.
+- `accountability.json`: thống kê và thẻ theo dõi 6 bộ đơn (`problemVi/En`, `askVi/En`, `deadlineVi/En`, `statusVi/En`).
+- `resident-actions.json`: danh mục 05 hành động.
+- `documents.json`: danh mục PDF tóm tắt ẩn danh (`./docs/*.pdf`, đường dẫn tương đối).
 
-```text
-[Google Sheet audit_issues_master (133 dòng × 48 cột)]
-            │
-            ▼
-[audit_issues_master.csv] ──► [File 2 · Hồ sơ chi tiết] ──► [File 1 · Báo cáo Giám sát của Cư dân]
-                                                                       │
-                                              (Kiểm duyệt Zero-PII & 0 từ cấm)
-                                                                       ▼
-                                                        [public/data/*.json (06 tệp)]
-                                                                       │
-                                                                       ▼
-                                              [Static SPA (Vite + React + Pure CSS)]
-                                                  ├─ Lớp trên: Cư dân phổ thông (VI / EN)
-                                                  └─ Lớp gấp gọn: Kiểm toán / Luật sư / CQNN
-```
-
-- **Vì sao KHÔNG dựng Backend / Cơ sở dữ liệu ở Giai đoạn 1?**
-  - Toàn bộ báo cáo giám sát là dữ liệu **chỉ đọc (read-only)** phục vụ 750 hộ cư dân, kiểm toán viên, luật sư và cơ quan chức năng.
-  - Kiến trúc **100% Static SPA + JSON** loại bỏ gần như toàn bộ bề mặt tấn công máy chủ (SQLi, SSRF, chiếm quyền quản trị, lộ khóa API), chịu tải hàng chục nghìn lượt truy cập đồng thời với chi phí **`0 đ`** trên GitHub Pages / Cloudflare Pages.
-  - Không thêm bảng DB trung gian, không thêm cột Sheet mới, không tạo hệ quy tắc song song.
-
----
-
-## 2. Cấu trúc Thư mục Tối giản
-
-```text
-portal/
-├── ARCHITECTURE.md                 # Tài liệu kiến trúc & bảo mật (tệp này)
-├── README.md                       # Hướng dẫn chạy cục bộ, cập nhật JSON & chuyển quyền repo
-├── index.html                      # Khai báo CSP nghiêm ngặt, no-referrer, SEO meta
-├── vite.config.js                  # base: './' (tương thích subpath GitHub Pages), sourcemap: false
-├── scripts/
-│   └── validate-data.mjs           # Bộ 04 cổng kiểm thử tự động (Security, ./, 130/130, Anti-Spin, Zero-PII)
-├── .github/workflows/
-│   └── deploy.yml                  # CI/CD: npm ci → npm run validate → npm run build → GitHub Pages
-├── public/
-│   ├── config/
-│   │   ├── site-config.json        # Cấu hình chung (VI/EN, 750 căn, trần 03 ủy quyền)
-│   │   └── community-fund.json     # Cờ bật/tắt quỹ cộng đồng (mặc định enabled: false)
-│   └── data/
-│       ├── overview-metrics.json   # 04 lớp tiền phơi nhiễm, quy đổi bình quân 1/750, 08 FAQ
-│       ├── timeline.json           # 06 mốc thời gian 11/2023 → 12/2026
-│       ├── issue-groups.json       # 05 Nhóm quyền lợi + đủ 130 mã gốc + 3 mã con (ẩn danh)
-│       ├── accountability.json     # Số liệu động Don_01..Don_06 (Vai trò 1/2/3) + 20 mã Nội bộ
-│       ├── resident-actions.json   # 05 Actionable Items + cấu hình công cụ Việc 5
-│       └── documents.json          # Danh mục PDF tóm tắt kèm mã SHA-256 kiểm chứng phía trình duyệt
-└── src/
-    ├── main.jsx                    # Điểm vào React 18
-    ├── index.css                   # Bảng màu trang nhã (Ivory/Navy/Teal/Bronze), Dark Mode & Print A4
-    ├── App.jsx                     # Luồng 05 khối tự nhiên (60s Brief → 05 Quyền lợi → 05 Việc → FAQ → Hub)
-    ├── components/
-    │   ├── ActionModal.jsx         # 05 công cụ tương tác (Zalo, In A4, Biểu quyết, Che PII, Mô phỏng Việc 5)
-    │   └── VerificationHub.jsx     # Lớp gấp gọn: 06 kênh đơn, tra cứu 133 dòng, xuất CSV, kiểm chứng SHA-256
-    └── utils/
-        ├── sha256.js               # Tính SHA-256 hoàn toàn trên trình duyệt (Web Crypto API)
-        └── zaloCardCanvas.js       # Xuất ảnh thẻ tóm tắt 4:5 (1080×1350 PNG) trên trình duyệt
-```
-
----
-
-## 3. Bảo mật Frontend (Đang thực thi bằng mã & CI Gate)
-
-1. **Content Security Policy (CSP) khép kín (`index.html`):**
-   - `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';`
-   - **0 CDN bên thứ ba** (không gọi Google Fonts, không gắn Google Analytics / tracker), bảo vệ quyền riêng tư tuyệt đối cho cư dân truy cập.
-   - Gắn `referrer-policy: no-referrer` và `X-Content-Type-Options: nosniff`.
-2. **Chống XSS tuyệt đối:**
-   - **Cấm `dangerouslySetInnerHTML`**, cấm `eval()`, cấm `innerHTML` trong toàn bộ `src/`. React tự động escape toàn bộ chuỗi hiển thị từ JSON.
-   - `scripts/validate-data.mjs` tự động chặn build nếu phát hiện bất kỳ dòng nào gọi `dangerouslySetInnerHTML` hoặc `innerHTML`.
-3. **Zero-PII & Chống bắt bẻ (Anti-Spin):**
-   - Không lưu hay công khai tên cá nhân, số CCCD, số điện thoại, số căn hộ cụ thể, số tài khoản ngân hàng cá nhân, hình con dấu hay chữ ký tay.
-   - `scripts/validate-data.mjs` tự động quét 100% `public/data/*.json` và `src/` theo danh mục từ cấm & cụm dễ bị bắt bẻ (`docs/banned_terms.md`), đồng thời kiểm tra khớp đủ **`130` mã gốc + `3` mã con (`NH04A–C`)** và `0` mã lịch sử `PB07–PB08`.
-4. **Xử lý hoàn toàn phía trình duyệt (Local-First Privacy):**
-   - Tiến độ tích chọn `05` việc làm ngay lưu trong `localStorage` máy cư dân (không gửi về máy chủ).
-   - Công cụ kiểm chứng `SHA-256` (`Web Crypto API`) và xuất thẻ ảnh Zalo PNG (`Canvas`) chạy 100% cục bộ trên trình duyệt — không có tệp nào của cư dân bị đẩy lên mạng.
-
----
-
-## 4. Bản thiết kế Bảo mật Backend (Chỉ kích hoạt ở Giai đoạn 2 khi bật thật Việc 5 — Kiểm đếm HNNCC)
-
-Hiện tại **Việc 5** trên cổng tĩnh là **mô phỏng trải nghiệm Zero-PII** để cư dân và Tổ 5 Tháp thống nhất quy trình trước ngày HNNCC. Khi triển khai thật cho kỳ họp bầu BQT mới, áp dụng kiến trúc tối giản & bảo mật sau (tuân thủ pháp luật bảo vệ dữ liệu cá nhân):
-
-1. **Nguyên tắc Zero-ID-Storage (Không lưu kho CCCD / Sổ hồng):**
-   - Chủ hộ đối chiếu `01` lần với **Tổ xác thực 5 Tháp** (bằng thông báo phí đã che số tiền/TK hoặc bảo lãnh 2 hàng xóm cùng tầng).
-   - Sau khi xác thực, hệ thống **xóa ngay ảnh đối chiếu** và chỉ lưu bản ghi tối thiểu: `{ unit_hash, tower_id, area_sqm, role_type, attendance_status, proxy_rep_hash, updated_at }`.
-2. **Khóa toàn vẹn `01 Căn hộ = 01 Bản ghi duy nhất`:**
-   - Ràng buộc `UNIQUE(unit_hash)` tại tầng CSDL (PostgreSQL / Supabase với **Row-Level Security — RLS** bật mặc định).
-   - Nếu có yêu cầu đăng ký trùng `unit_hash`, hệ thống khóa ở trạng thái `CONFLICT_PENDING` để Tổ xác thực gọi xác minh trực tiếp với chính chủ — chặn tài khoản ảo phá rối.
-3. **Kiểm soát trần ủy quyền phía máy chủ (Server-Side Enforcement):**
-   - Không tin kiểm tra phía trình duyệt; hàm RPC/transaction phía máy chủ khóa cứng điều kiện `COUNT(proxy_rep_hash) < 3` (khớp `D013 Điều 6.4(c)` hoặc ngưỡng thể lệ kỳ họp đã công bố) trong cùng transaction để chống race condition.
-4. **Ẩn danh bảng Kiểm đếm Song song (Parallel Vote Audit):**
-   - Mỗi căn hộ đã xác thực nhận một mã ngẫu nhiên bí mật `receipt_code` (`VD: T4-8F2A`) sinh từ `HMAC-SHA256(unit_id, server_secret)`.
-   - API công khai chỉ trả về `{ receipt_code, area_sqm, ballot_choice, recorded_at }` kèm tổng cộng theo **02 mẫu số** (`/750 căn` và `/95.422 m²`) — bảo đảm bỏ phiếu kín tuyệt đối, đồng thời cho phép từng chủ hộ tự kiểm tra dòng của mình.
-5. **Phòng vệ hạ tầng Backend:**
-   - HTTPS bắt buộc, CORS chỉ mở đúng origin tên miền chính thức của cổng cư dân.
-   - Rate limiting theo IP + mã xác thực dùng 1 lần (chống spam/brute-force).
-   - Nhật ký kiểm toán chỉ ghi nối (append-only audit log) cho mọi thao tác duyệt của Tổ xác thực 5 Tháp; tự động hủy toàn bộ dữ liệu tạm sau khi HNNCC kết thúc và chốt biên bản (data retention minimization).
-
----
-
-## 5. Bốn Cổng Kiểm thử Tự động (`npm run check`)
-
-Mọi thay đổi trước khi xuất bản lên GitHub Pages đều đi qua `.github/workflows/deploy.yml`:
-1. **Gate 1 (Security & Build):** 0 `dangerouslySetInnerHTML`, có thẻ `Content-Security-Policy`, `base: './'`, `vite build` không lỗi.
-2. **Gate 2 (Relative Paths & Schema):** Toàn bộ tài sản/JSON dùng đường dẫn tương đối `./`.
-3. **Gate 3 (130/130 SSOT Coverage, Anti-Spin & Zero-PII):** Khớp `130` mã gốc + `3` mã con, `0` `PB07–PB08`, khớp chính xác số liệu vai trò `Don_01..Don_06` giữa `issue-groups.json` và `accountability.json`, `0` từ cấm / cụm chống bắt bẻ, `0` số tài khoản dài hay tên cá nhân.
-4. **Gate 4 (Production Bundle):** Kiểm tra sản phẩm trong `dist/` sạch đường dẫn gốc tuyệt đối `/` cho tài sản cục bộ.
+## 3. Bảo mật & Kiểm thử tự động
+- **Bảo mật tĩnh:** CSP chặt trong `index.html` (`default-src 'self'`, `form-action 'none'`), `base: './'` tương thích GitHub Pages/Cloudflare Pages, 0 `dangerouslySetInnerHTML`, 0 `innerHTML`, 0 `eval()`, 0 CDN ngoài.
+- **`npm run validate` (`scripts/validate-data.mjs`):** kiểm tra CSP, hợp đồng 6 tệp JSON (đủ 8 bước lộ trình, 1 ghim `isHere`, 130+3 mã, 0 `PB07/08`), quét 0 từ cấm/PII/số tài khoản ngân hàng/dữ liệu dự án khác.
+- **`npm run check`:** chạy `validate` + `vite build`.
+- **`npm run test:e2e` (`scripts/test-e2e-effectiveness.py`):** chạy Google Chrome thật qua Playwright đối với bản build `vite preview --strictPort` (`TC-W01..TC-W10`), kiểm tra cả Desktop (`1440×900`) và Mobile (`390×844`), 0 lỗi console/network, 0 tràn ngang, và quét DOM đã render.
+- **`npm run test:all`:** chạy tuần tự `validate` → `build` → `test:e2e`.
