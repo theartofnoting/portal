@@ -9,11 +9,11 @@
       "id": "Don_01_Phuong",
       "viName": "Đơn 01 · UBND Phường An Khánh",
       "enName": "Petition 01 · An Khanh Ward",
-      "role1": 10,
-      "role2": 15,
+      "role1": 11,
+      "role2": 17,
       "role3": 16,
-      "viDesc": "Tổ chức HNNCC bất thường trong 30 ngày (căn cứ hết nhiệm kỳ 22/11/2026, không vướng thủ tục bãi nhiệm), đính chính Đ2 QĐ 210, văn bản yêu cầu bảo toàn hồ sơ & dừng giải ngân gói ≥ 300 tr (không đề nghị phường phong tỏa ngân hàng).",
-      "enDesc": "Convene extraordinary AGM within 30 days (term-expiry ground 22/11/2026), rectify Art. 2 of Decision 210, and issue administrative notice to preserve records & pause ≥ 300M VND disbursements."
+      "viDesc": "Khóa 2 lớp tổ chức HNNCC bất thường trong 30 ngày (CQ01 hết nhiệm kỳ 22/11/2026 + CQ06 miễn nhiệm/bãi nhiệm toàn ban), đính chính Đ2 QĐ 210, kiểm tra khai thác tài sản chung (NH05, PB01, TH03), yêu cầu BQT cũ tuân thủ Quy chế D136 trong thời gian chờ họp (không dùng từ phong tỏa) & công khai hồ sơ ưu tiên trong 15 ngày.",
+      "enDesc": "Dual-layer lock to convene an extraordinary AGM within 30 days (CQ01 term expiry + CQ06 parallel removal), rectify Art. 2 Decision 210, review common-area exploitation (NH05, PB01, TH03), enforce Financial Charter D136 during transition & publish priority records within 15 days."
     },
     {
       "id": "Don_02_SXD",
@@ -22,8 +22,8 @@
       "role1": 38,
       "role2": 39,
       "role3": 16,
-      "viDesc": "Kiểm tra chuyên ngành đột xuất (Đ61 Luật 84/2025, NĐ 217/2025, QĐ 19/2026): chi QBT, ranh giới 5 khối, 09 mục trùng hai dự toán (PL06.4), giá QLVH, chọn thầu & công khai.",
-      "enDesc": "Unscheduled specialized inspection (Law 84/2025, Decree 217/2025, Decision 19/2026): maintenance fund usage, 5-block cost allocation, 9 dual-budget items, service fee structure, procurement & disclosure."
+      "viDesc": "Kiểm tra chuyên ngành đột xuất (Đ61 Luật 84/2025, NĐ 217/2025, QĐ 19/2026): chi QBT, ranh giới 5 khối (BT04 Hướng B D142 tr.9), 09 mục trùng hai dự toán (PL06.4), giá QLVH, chọn thầu & công khai.",
+      "enDesc": "Unscheduled specialized inspection (Law 84/2025, Decree 217/2025, Decision 19/2026): maintenance fund usage, 5-block cost allocation (BT04 Option B D142 p.9), 9 dual-budget items, service fee structure, procurement & disclosure."
     },
     {
       "id": "Don_03_Thue",
@@ -41,11 +41,11 @@
       "id": "Don_04_PC03",
       "viName": "Đơn 04 · PC03 Công an TP.HCM (chờ duyệt riêng)",
       "enName": "Petition 04 · PC03 Economic Police HCMC (pending)",
-      "role1": 6,
-      "role2": 3,
+      "role1": 4,
+      "role2": 5,
       "role3": 2,
-      "role1NoteVi": "3 gốc + 3 con trên CSV; chốt 15/12 dự kiến chuyển NH04B–C sang phụ lục bắt buộc của NH04",
-      "role1NoteEn": "3 root + 3 child in CSV; 15/12 plan places NH04B–C as mandatory annex to NH04",
+      "role1NoteVi": "3 gốc (NH01, NH02, NH04) + 1 con (NH04A); NH04B–C là phụ lục bắt buộc Mức 2 của NH04",
+      "role1NoteEn": "3 root (NH01, NH02, NH04) + 1 child (NH04A); NH04B–C are mandatory Role-2 annexes to NH04",
       "viDesc": "Chỉ đề nghị xác minh nguồn tin (Đ143–147 BLTTHS) đối với 57,58 tỷ sổ tiết kiệm, chênh 1,1 tr & trọn bộ 98 GD HSBC; tuyệt đối không tự gán tội danh BLHS.",
       "enDesc": "Fact-finding verification request only (Criminal Procedure Code Arts. 143–147) for 57.58B deposit schedule, 1.1M discrepancy & 98 HSBC entries; strictly no criminal accusations."
     },
@@ -66,8 +66,8 @@
       "role1": 2,
       "role2": 1,
       "role3": 6,
-      "viDesc": "Kiến nghị kiểm tra, giám sát trách nhiệm quản lý nhà nước cấp dưới đối với các phản ánh công vụ (tách bạch hoàn toàn với 20 mã Nội bộ HNNCC).",
-      "enDesc": "Supervisory review of lower-level administrative handling (strictly separated from the 20 internal Condominium Meeting items)."
+      "viDesc": "Trọng tâm giám sát trách nhiệm quản lý nhà nước cấp dưới & sổ tiếp nhận/bàn giao hồ sơ tồn năm 2025 theo 08 vận đơn Viettel Post (15/05/2025) và CV 474 (tách bạch 20 mã Nội bộ HNNCC; chi tiết sự kiện hội nghị chỉ là bối cảnh bổ trợ).",
+      "enDesc": "Supervisory review of lower-level administrative handling & intake logs for 2025 pending filings (08 Viettel Post slips dated 15/05/2025 & Dispatch 474; strictly separated from 20 internal AGM items)."
     }
   ]
 }

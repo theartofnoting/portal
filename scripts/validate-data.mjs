@@ -118,12 +118,15 @@ const forbiddenPhrases = [
   'thanh tra thuế',
   'khuất tất',
   'lạm quyền',
+  'giả mạo',
   'trần xuân phương',
   'nguyễn hoàng minh triết',
   'nguyễn văn triển',
   'võ thái thanh linh',
   'phạm ngọc trâm',
   'nguyễn vũ hiền',
+  'nguyễn thị thịnh',
+  'nguyễn đức bon',
   'lawrence',
   'llyod'
 ];
