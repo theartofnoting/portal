@@ -1,0 +1,39 @@
+{
+  "asOf": "15/12/2026",
+  "noteVi": "Bộ PDF tóm tắt đã ẩn danh 100% thông tin cá nhân sẽ được gắn mã SHA-256 chuẩn tại đây khi chốt phát hành công khai. Cư dân có thể kéo-thả tệp PDF bất kỳ vào công cụ bên dưới để kiểm tra tính toàn vẹn trực tiếp trên trình duyệt (không tải tệp lên máy chủ).",
+  "noteEn": "Anonymized summary PDFs will publish verified SHA-256 hashes here upon public release. Drop any PDF into the browser verifier below to verify byte-level integrity locally (zero server upload).",
+  "documents": [
+    {
+      "id": "DOC-01",
+      "titleVi": "Tóm tắt 05 Quyền lợi & 05 Việc làm ngay (Bản in A4)",
+      "titleEn": "5 Rights & 5 Actions Summary (Printable A4)",
+      "path": "./docs/01_tom_tat_cu_dan.pdf",
+      "status": "pending_release",
+      "sha256": ""
+    },
+    {
+      "id": "DOC-02",
+      "titleVi": "Phiếu Đồng thuận Tập thể (Tách riêng Giấy ủy quyền)",
+      "titleEn": "Collective Consensus Sheet (Separate from POA)",
+      "path": "./docs/02_phieu_dong_thuan.pdf",
+      "status": "pending_release",
+      "sha256": ""
+    },
+    {
+      "id": "DOC-03",
+      "titleVi": "Bảng đối chiếu 09 hạng mục hai dự toán (NS01–NS09)",
+      "titleEn": "9 Dual-Budget Items Comparison (NS01–NS09)",
+      "path": "./docs/03_doi_chieu_hai_du_toan.pdf",
+      "status": "pending_release",
+      "sha256": ""
+    },
+    {
+      "id": "DOC-04",
+      "titleVi": "Tóm tắt ẩn danh 98 giao dịch HSBC & 04 quý thuế TNCN",
+      "titleEn": "Anonymized Summary: 98 HSBC Entries & 4 PIT Quarters",
+      "path": "./docs/04_tom_tat_dong_tien_thue.pdf",
+      "status": "pending_release",
+      "sha256": ""
+    }
+  ]
+}

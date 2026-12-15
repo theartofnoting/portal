@@ -1,0 +1,4476 @@
+{
+  "asOf": "15/12/2026",
+  "rootTotal": 130,
+  "childTotal": 3,
+  "rowTotal": 133,
+  "groups": [
+    {
+      "id": "R1",
+      "rootCount": 56,
+      "childCount": 3,
+      "shortVi": "1. An toàn Tiền Quỹ",
+      "shortEn": "1. Fund Safety",
+      "metricVi": "57,58 tỷ & 3,49 tỷ",
+      "metricEn": "57.58B & 3.49B",
+      "titleVi": "Cụm 1 · Quyền An toàn Tiền Quỹ (57,58 tỷ quỹ chung & 24,84 tỷ/năm phí quản lý)",
+      "titleEn": "1. Fund Safety",
+      "whyCareVi": "Quỹ bảo trì (50,80 tỷ) và tiền phí quản lý cư dân đóng hằng tháng (24,84 tỷ/năm) đối mặt rủi ro giải ngân khi BQT đã hết nhiệm kỳ 22/11/2026, nguy cơ thanh toán trùng ở 09 hạng mục xuất hiện trên cả hai bảng dự toán, thiếu đối chiếu 98 giao dịch (3,49 tỷ) thu qua tài khoản HSBC, 04 quý thuế TNCN chuyển qua tài khoản CBRE và 23 khoản ghi Có (575 tr) chưa đủ hóa đơn đối chiếu.",
+      "whyCareEn": "The 50.80B Maintenance Fund and 24.84B/yr fees face post-expiry governance risks, 9 dual-budget items, 98 unreconciled HSBC entries (3.49B), 4 quarters of PIT transferred to CBRE's account, and 23 MB Bank credits (575M).",
+      "leftLabelVi": "Hồ sơ / Giải trình đã nêu",
+      "leftLabelEn": "Schedules & Budgets",
+      "leftTextVi": "Danh sách ngày 03/12/2026 liệt kê 57.584.179.064 đ tiền gửi (50.797.821.918 đ QBT + 6.786.357.146 đ QVH); dự toán 2026 liệt kê 09 hạng mục (vệ sinh kính, bể nước, diễn tập PCCC...) ở cả hai quỹ; đang có các gói chào giá QBT lớn (Intercom ~4,6 tỷ, 903 bình PCCC 702,12 tr).",
+      "leftTextEn": "03/12/2026 list records 57.58B deposits; 2026 pack places 9 items in both budgets; large quotes (Intercom ~4.6B, 903 fire extinguishers 702M) are pending.",
+      "rightLabelVi": "Sao kê & Chứng từ đối chiếu cho thấy",
+      "rightLabelEn": "Statements & Cross-Checks",
+      "rightTextVi": "Toàn bộ danh sách 57,58 tỷ tiền gửi cần được kiểm toán độc lập từ cư dân đối chiếu toàn diện số dư và hợp đồng tiền gửi gốc; 98 giao dịch (3,488 tỷ đ) trên 28 kỳ sao kê HSBC chưa có bảng đối ứng từng liên phiếu thu cư dân; 04 quý thuế TNCN (15.999.984 đ) chuyển sang TK đứng tên CBRE tính đến 15/12/2026 chưa có Giấy nộp tiền NSNN trong bộ hồ sơ cư dân nhận được; 23 khoản (575 tr đ) trên sao kê Vietcombank chưa đủ hóa đơn & hợp đồng đối ứng.",
+      "rightTextEn": "All 57.58B listed deposits require a resident-selected independent audit against original deposit contracts; 98 HSBC entries lack receipt matching; 4 PIT quarters lack Treasury slips in resident-received files; 23 MB Bank credits lack matching invoices.",
+      "actionNowVi": "Ký đề nghị UBND Phường ra văn bản yêu cầu bảo toàn nguyên trạng tài khoản, dừng giải ngân gói ≥ 300 triệu đ chưa qua HNNCC; kiến nghị Sở Xây dựng + Cơ quan Thuế kiểm tra đột xuất kết hợp kiểm toán độc lập do cư dân trực tiếp lựa chọn.",
+      "actionNowEn": "Sign the consensus requesting An Khanh Ward to preserve accounts and pause ≥ 300M disbursements, while requesting Dept. of Construction & Tax inspections alongside a resident-selected independent audit.",
+      "channelsVi": "Sở Xây dựng TP.HCM (Đơn 02) · Thuế TP.HCM & Thuế cơ sở 2 (Đơn 03) · PC03 xác minh nguồn tin (Đơn 04, chờ duyệt riêng)",
+      "channelsEn": "HCMC Dept. of Construction (Pet. 02) · Tax Authority (Pet. 03) · PC03 verification (Pet. 04, pending)",
+      "zaloCard": {
+        "kickerVi": "QUYỀN 01 · AN TOÀN TIỀN QUỸ",
+        "kickerEn": "RIGHT 01 · FUND SAFETY",
+        "bigVi": "57,58 tỷ đ",
+        "bigEn": "57.58B VND",
+        "headlineVi": "Cần kiểm toán độc lập từ cư dân & đối ứng 98 giao dịch (3,49 tỷ)",
+        "headlineEn": "Independent resident audit needed + 98 HSBC entries (3.49B) reconciliation",
+        "footVi": "Số dư & giao dịch cần đối chiếu — không phải tổng thiệt hại.",
+        "footEn": "Listed balances & flows requiring audit — not proven losses."
+      }
+    },
+    {
+      "id": "R2",
+      "rootCount": 16,
+      "childCount": 0,
+      "shortVi": "2. Công bằng 5 Khối",
+      "shortEn": "2. Cross-Block Fairness",
+      "metricVi": "1,36 tỷ · 493 tr nợ",
+      "metricEn": "1.36B · 493M Arrears",
+      "titleVi": "Cụm 2 · Quyền Công bằng giữa Các Khối (Căn hộ vs Thương mại, CHDV & Bãi xe P1)",
+      "titleEn": "2. Cross-Block Fairness",
+      "whyCareVi": "Theo Luật Nhà ở 2023, nếu Quỹ bảo trì 2% của 750 hộ căn hộ bị hao hụt do chi trả thay cho phần sở hữu riêng hoặc phần dùng chung của khối Thương mại (Oxygen), CHDV (Somerset T6) và Bãi xe (P1), chính các chủ sở hữu căn hộ sẽ phải đóng góp thêm tiền theo m² trong tương lai.",
+      "whyCareEn": "Under the 2023 Housing Law, if the 2% Maintenance Fund is depleted by costs belonging to Commercial (Oxygen), Serviced Apartments (T6), or Parking (P1), residential owners must pay additional assessments per m².",
+      "leftLabelVi": "Hồ sơ / Giải trình đã nêu",
+      "leftLabelEn": "Records & Explanations",
+      "leftTextVi": "Thư ngày 26/11/2026 chỉ giải thích khối TM/CHDV đóng phí chia sẻ vận hành, chưa cung cấp quyết toán và chứng từ đóng/bàn giao 2% kinh phí bảo trì ban đầu (PB02); BQL viện dẫn bản vẽ hồ cảnh quan cho khoản sửa Tượng Gấu (BT02); kế hoạch 2024 dự kiến lắp thêm 30 camera tại sảnh khối đế (BT04).",
+      "leftTextEn": "The 26/11/2026 letter only explained that Commercial/SA blocks pay shared operating fees—it did not provide final settlement or proof of initial 2% maintenance fund payment/handover. Management cited landscape drawings for Bear Statue repairs.",
+      "rightLabelVi": "Sao kê & Chứng từ đối chiếu cho thấy",
+      "rightLabelEn": "Statements & Cross-Checks",
+      "rightTextVi": "Quỹ bảo trì đã thanh toán 1.358.402.656 đ cho HĐ 9554 camera năm 2025 (chưa tách phần thay mới vs lắp thêm khối đế và tỷ lệ phân bổ giữa các khối), 50.544.000 đ sửa Tượng Gấu (trong bộ hồ sơ cư dân nhận được chưa có giấy tờ xác lập quyền sở hữu chung), 1,97 tỷ đ hồ bơi & sauna (BT11), 205 tr đ sân tennis (BT12); đồng thời còn 493.238.675 đ nợ khai thác diện tích chung quá hạn tại 30/06/2026 (SVH, Oxygen Retail).",
+      "rightTextEn": "Maintenance Fund paid 1.358B for CCTV Contract 9554 (no podium/block split), 50.54M for Bear Statue (no common-ownership proof in received files), 1.97B for pool/sauna, 205M for tennis; 493.2M in overdue receivables remains unreconciled.",
+      "actionNowVi": "Kiến nghị Sở Xây dựng kiểm tra ranh giới sở hữu chung–riêng theo hồ sơ dự án/hoàn công gốc, đối chiếu quyết toán đóng/bàn giao 2% QBT và tỷ lệ phân bổ chi phí giữa 05 khối chức năng, đồng thời đôn đốc thu hồi công nợ khai thác quá hạn về đúng quỹ.",
+      "actionNowEn": "Request Dept. of Construction to verify common-vs-private ownership boundaries from approved as-built dossiers, audit initial 2% obligations & 5-block cost sharing, and recover overdue arrears.",
+      "channelsVi": "Sở Xây dựng TP.HCM (Đơn 02) · UBND Phường An Khánh (Đơn 01 — hồ sơ bàn giao dự án)",
+      "channelsEn": "HCMC Dept. of Construction (Pet. 02) · An Khanh Ward (Pet. 01)",
+      "zaloCard": {
+        "kickerVi": "QUYỀN 02 · CÔNG BẰNG 5 KHỐI",
+        "kickerEn": "RIGHT 02 · CROSS-BLOCK FAIRNESS",
+        "bigVi": "1,36 tỷ & 493 tr",
+        "bigEn": "1.36B & 493M",
+        "headlineVi": "Camera 1,36 tỷ, Tượng Gấu 50,5 tr & 493 tr nợ khai thác cần phân định rõ 5 khối",
+        "headlineEn": "1.36B CCTV, 50.5M Bear Statue & 493M arrears need 5-block allocation clarity",
+        "footVi": "Thư 26/11/2026 chưa cung cấp chứng từ đóng/bàn giao 2% QBT ban đầu.",
+        "footEn": "26/11/2026 letter did not provide initial 2% maintenance fund proof."
+      }
+    },
+    {
+      "id": "R3",
+      "rootCount": 28,
+      "childCount": 0,
+      "shortVi": "3. Dân chủ & Bầu BQT",
+      "shortEn": "3. Election & Governance",
+      "metricVi": "Hết nhiệm kỳ 22/11",
+      "metricEn": "Term Ended 22/11",
+      "titleVi": "Cụm 3 · Quyền Dân chủ, Biểu quyết & Bầu Ban quản trị nhiệm kỳ mới",
+      "titleEn": "3. Election & Governance",
+      "whyCareVi": "Ban quản trị nhiệm kỳ 2023–2026 đã kết thúc ngày 22/11/2026 và Tháp 4 hiện khuyết đại diện — nhưng bộ máy hết nhiệm kỳ vẫn đang điều hành tài sản 57,58 tỷ đ. Gia đình bạn cần một BQT mới hợp pháp, đủ đại diện cả 05 tháp và quy trình kiểm phiếu/ủy quyền minh bạch.",
+      "whyCareEn": "The 2023–2026 Board term expired on 22/11/2026 and Tower 4 has no representative—yet the outgoing board still controls 57.58B VND. Owners need a lawful new 5-tower Board.",
+      "leftLabelVi": "Hồ sơ / Giải trình đã nêu",
+      "leftLabelEn": "Rules & Board Notice",
+      "leftTextVi": "Quyết định 210 và chính Thông báo ngày 18/11/2026 của BQT xác nhận nhiệm kỳ kết thúc ngày 22/11/2026; Quy chế hoạt động 2024 ghi ngưỡng biểu quyết chi 50% trong khi Quy chế tài chính 2024 ghi 75%; Nội quy D013 Điều 6.4(c) giới hạn một người đại diện thay mặt tối đa 03 chủ sở hữu.",
+      "leftTextEn": "Decision 210 and the Board's own Notice (18/11/2026) confirm term expiry on 22/11/2026. Operating Charter states 50% spending vote while Financial Charter states 75%; Bylaw Art. 6.4(c) caps proxies at 3 owners per rep.",
+      "rightLabelVi": "Sao kê & Chứng từ đối chiếu cho thấy",
+      "rightLabelEn": "Meeting Minutes Findings",
+      "rightTextVi": "Biên bản HNNCC 2026 ghi tỷ lệ 32,80% cho 32.467/95.422 phiếu (tính lại là 34,02%, chênh 1,22 điểm %); biên bản HNNCC 2025 để trống nhiều ô xác nhận điều kiện họp và ghi 225–247 lượt ký dự trong khi chỉ hơn chục người giơ tay tại hội trường; Tháp 4 khuyết đại diện từ QĐ 210 đến nay.",
+      "rightTextEn": "2026 AGM minutes printed 32.80% for 32,467/95,422 votes (actually 34.02%, 1.22pp gap); 2025 minutes left tally fields blank with 225–247 signatures vs ~12 people raising hands; Tower 4 has remained vacant since Decision 210.",
+      "actionNowVi": "Ký Đơn đề nghị UBND Phường An Khánh thực hiện nghĩa vụ pháp định tổ chức HNNCC bất thường bầu BQT mới trong 30 ngày (căn cứ hết nhiệm kỳ CQ01 theo điểm d khoản 5 Điều 16 Quy chế — không vướng thủ tục bãi nhiệm); tham gia đăng ký trạng thái dự họp/ủy quyền & kiểm đếm song song (Việc 5).",
+      "actionNowEn": "Sign the petition requesting An Khanh Ward to convene an extraordinary meeting within 30 days on the term-expiry ground (CQ01) and lock your unit's Attendance/Proxy status (Action 5).",
+      "channelsVi": "UBND Phường An Khánh (Đơn 01) · Chủ tịch UBND TP.HCM (Đơn 06 — giám sát trách nhiệm công vụ)",
+      "channelsEn": "An Khanh Ward (Pet. 01) · HCMC Chairman (Pet. 06)",
+      "zaloCard": {
+        "kickerVi": "QUYỀN 03 · DÂN CHỦ & BẦU BQT",
+        "kickerEn": "RIGHT 03 · ELECTION & GOVERNANCE",
+        "bigVi": "22/11/2026",
+        "bigEn": "22/11/2026",
+        "headlineVi": "BQT đã hết nhiệm kỳ & khuyết Tháp 4 — cần UBND Phường tổ chức bầu mới trong 30 ngày",
+        "headlineEn": "Board term ended & Tower 4 vacant — 30-day statutory election required",
+        "footVi": "Căn cứ hết nhiệm kỳ (Đ16.5.d), không vướng thủ tục bãi nhiệm 50%.",
+        "footEn": "Based on term expiry (Art. 16.5.d), no 50% recall hurdle."
+      }
+    },
+    {
+      "id": "R4",
+      "rootCount": 20,
+      "childCount": 0,
+      "shortVi": "4. Kiểm toán Độc lập",
+      "shortEn": "4. Audit & Transparency",
+      "metricVi": "Thiếu BCKT QVH 2025",
+      "metricEn": "Missing 2025 Audit",
+      "titleVi": "Cụm 4 · Quyền Minh bạch Hồ sơ, Chọn thầu & Kiểm toán Độc lập từ Cư dân",
+      "titleEn": "4. Audit & Transparency",
+      "whyCareVi": "Tập thể 750 hộ đóng góp 24,84 tỷ đ/năm, nhưng tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận được vẫn thiếu nhiều tài liệu gốc trọng yếu năm 2025–2026 và cư dân chưa được trực tiếp lựa chọn đơn vị kiểm toán độc lập cho cả nhiệm kỳ.",
+      "whyCareEn": "Residents pay 24.84B/yr, yet as of 15/12/2026 received files still miss the original 2025 Operating Fund Audit Report, key contract pages, and pre-spending vendor quotes.",
+      "leftLabelVi": "Hồ sơ / Giải trình đã nêu",
+      "leftLabelEn": "Disclosure Duties",
+      "leftTextVi": "Ban quản trị có nghĩa vụ công khai định kỳ 06 tháng (và Ban quản lý — Công ty TNHH CBRE phối hợp lưu trữ, cung cấp theo hợp đồng) đối với báo cáo thu chi, hồ sơ chào giá/chọn thầu gói ≥ 300 triệu đ theo Quy chế tài chính và báo cáo kiểm toán.",
+      "leftTextEn": "The Board must publish semi-annual financial reports, tender dossiers for ≥ 300M VND packages under the Financial Charter, and audit reports (with CBRE maintaining/supplying records per contract).",
+      "rightLabelVi": "Sao kê & Chứng từ đối chiếu cho thấy",
+      "rightLabelEn": "Files Received (as of 15/12/2026)",
+      "rightTextVi": "Tính đến 15/12/2026, trong bộ hồ sơ cư dân nhận được vẫn thiếu bản gốc Báo cáo kiểm toán Quỹ vận hành năm 2025 (dù báo cáo 6T/2026 nhắc AASCS đã kiểm toán), thiếu trang IMG_4307 HĐ CBRE, thiếu sao kê HSBC 01–06/2024, chưa đủ bộ chứng từ 21 hạng mục và chưa có hồ sơ chọn thầu công khai cho nhiều gói lớn/thay nhà thầu (Care VN → Life Balance).",
+      "rightTextEn": "Still missing original 2025 Operating Fund Audit Report, CBRE contract page IMG_4307, Jan–Jun 2024 HSBC statements, full files for 21 requested items, and open tender dossiers for major contractor switches.",
+      "actionNowVi": "Biểu quyết 02 nghị quyết bắt buộc tại HNNCC sắp tới: *(1)* Cư dân trực tiếp chọn đơn vị kiểm toán độc lập mới kiểm tra 100% giao dịch rủi ro cả nhiệm kỳ 2023–2026; *(2)* Sửa quy chế bắt buộc công khai sao kê và báo giá trước khi chi.",
+      "actionNowEn": "Vote at the next AGM for: (1) Direct resident selection of a new independent auditor for 2023–2026; (2) Mandatory disclosure of statements and quotes prior to payment.",
+      "channelsVi": "Hội nghị nhà chung cư (biểu quyết trực tiếp) · Sở Xây dựng TP.HCM (Đơn 02 — nghĩa vụ công khai & chọn thầu)",
+      "channelsEn": "Condominium Meeting (direct vote) · HCMC Dept. of Construction (Pet. 02)",
+      "zaloCard": {
+        "kickerVi": "QUYỀN 04 · KIỂM TOÁN ĐỘC LẬP",
+        "kickerEn": "RIGHT 04 · INDEPENDENT AUDIT",
+        "bigVi": "24,84 tỷ/năm",
+        "bigEn": "24.84B/yr",
+        "headlineVi": "Cư dân cần trực tiếp chọn kiểm toán độc lập mới & công khai bản gốc BCKT QVH 2025",
+        "headlineEn": "Owners must directly pick a new auditor & receive original 2025 Audit",
+        "footVi": "Kiểm toán BCTC định kỳ không thay thế kiểm toán tuân thủ từ cư dân.",
+        "footEn": "Routine financial audits do not replace compliance audits chosen by owners."
+      }
+    },
+    {
+      "id": "R5",
+      "rootCount": 10,
+      "childCount": 0,
+      "shortVi": "5. PCCC & Thang máy",
+      "shortEn": "5. Fire & Elevator Safety",
+      "metricVi": "871 bình · 756 tr BH",
+      "metricEn": "871 Units · 756M Ins.",
+      "titleVi": "Cụm 5 · Quyền An toàn PCCC, Thang máy & Hạ tầng Thiết yếu",
+      "titleEn": "5. Fire & Elevator Safety",
+      "whyCareVi": "Liên quan trực tiếp đến an toàn tính mạng và sinh hoạt hằng ngày của mỗi gia đình tại 05 tháp cao tầng: thực trạng 871 bình chữa cháy, phạm vi bảo hiểm cháy nổ bắt buộc, chất lượng bảo trì thang máy và vệ sinh bể nước sạch.",
+      "whyCareEn": "Directly affects daily life safety across all 5 towers: physical condition of 871 fire extinguishers vs 702M quote, mandatory fire insurance asset list, elevator contract integrity, and clean water tanks.",
+      "leftLabelVi": "Hồ sơ / Giải trình đã nêu",
+      "leftLabelEn": "Contracts & Budgets",
+      "leftTextVi": "Dự toán bảo hiểm tài sản & cháy nổ 756,13 triệu đ (AT03); phương án thay 903 bình chữa cháy trị giá 702,12 triệu đ (AT02); hợp đồng bảo trì thang máy Schindler 36 tháng trị giá 8,79 tỷ đ (tăng 5%/năm, DT04); diễn tập PCCC dự toán ở cả hai quỹ (AT01/NS05).",
+      "leftTextEn": "756.13M fire/property insurance budget; 702.12M quote for 903 extinguishers; 36-month Schindler elevator contract worth 8.79B (+5%/yr); fire drills budgeted in both funds.",
+      "rightLabelVi": "Sao kê & Chứng từ đối chiếu cho thấy",
+      "rightLabelEn": "Verification Points",
+      "rightTextVi": "Cần kiểm định độc lập thực trạng 871 bình chữa cháy hiện hữu trước khi giải ngân 702,12 triệu đ; cần đối chiếu danh mục tài sản được bảo hiểm cháy nổ bắt buộc; bản lưu Hợp đồng thang máy Schindler hiện thiếu trang cuối (12/12), trang 1/12 điền tay ngày 01/04/2024, và cần hồ sơ nghiệm thu đầy đủ cho các đợt vệ sinh bể nước sạch (BT03).",
+      "rightTextEn": "Inspect actual condition of 871 existing extinguishers before spending 702M; verify insured asset list; obtain missing page 12/12 of Schindler contract and clean water tank sign-offs.",
+      "actionNowVi": "Kiến nghị PC07 kiểm tra đột xuất an toàn PCCC, thiết bị chữa cháy và bảo hiểm cháy nổ bắt buộc; đề nghị Sở Xây dựng đối chiếu thực hiện HĐ thang máy Schindler và nghiệm thu vệ sinh bể nước.",
+      "actionNowEn": "Request PC07 Fire Police unscheduled safety inspection and Dept. of Construction verification of Schindler contract execution & water tank maintenance.",
+      "channelsVi": "PC07 – Công an TP.HCM (Đơn 05) · Sở Xây dựng TP.HCM (Đơn 02 — bảo trì kỹ thuật & bể nước)",
+      "channelsEn": "PC07 Fire Police HCMC (Pet. 05) · HCMC Dept. of Construction (Pet. 02)",
+      "zaloCard": {
+        "kickerVi": "QUYỀN 05 · AN TOÀN PCCC & THANG MÁY",
+        "kickerEn": "RIGHT 05 · FIRE & ELEVATOR SAFETY",
+        "bigVi": "871 bình · 8,79 tỷ",
+        "bigEn": "871 units · 8.79B",
+        "headlineVi": "Kiểm định thực trạng PCCC trước khi chi 702 tr & bổ sung trang cuối HĐ thang máy",
+        "headlineEn": "Verify fire gear before 702M spend & obtain missing elevator contract page",
+        "footVi": "Bảo vệ an toàn tính mạng 750 gia đình và tránh chi sai hiện trạng.",
+        "footEn": "Safeguarding 750 families while verifying actual physical needs."
+      }
+    }
+  ],
+  "items": [
+    {
+      "code": "QT01",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Tư cách chủ đầu tư và quyền cử Phó ban",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Ngày 22/04/2024, CapitaLand thông báo Công ty CP Thương mại Vista Sài Gòn (mã số doanh nghiệp [TK đã ẩn]) trở thành chủ sở hữu mới của SVH Investment và Oxygen Retail (D253, tr.1). Biên bản hội nghị 26/05/2024 ghi CapitaLand – Vista (D138, tr.1). Ngày…",
+      "verification": "D253 xác nhận chuyển nhượng vốn. Riêng văn bản này chưa chứng minh việc chuyển nhượng dự án hoặc việc kế thừa quyền cử Phó ban. Cũng chưa thể loại trừ hồ sơ pháp lý khác.",
+      "action": "01 · Đề nghị UBND phường đối chiếu hồ sơ chấp thuận chủ đầu tư, các thay đổi pháp nhân, phần diện tích còn sở hữu và văn bản cử người tại ngày kiện toàn. Nêu rõ căn cứ áp dụng cho Vista Sài Gòn. 02 · Phối hợp. Kiểm tra…",
+      "legalBasis": "Đối với việc cử người tháng 03/2025, đối chiếu khoản 14 Điều 2 Luật Nhà ở 2023, khoản 6 Điều 3 và khoản 2 Điều 21 Quy chế kèm TT 05/2024/TT-BXD. Xét giao dịch vốn ngày 22/04/2024 theo pháp luật tại…",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "QT02",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Đại diện xin miễn nhiệm và người thay thế",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Từ 22/04/2024, theo D253 tr.1, đại diện chủ đầu tư tiền nhiệm không còn đại diện SVH Investment và Oxygen Retail trong BQT. Ô ký tên đại diện tiền nhiệm trống trên cả D135 PDF tr.7 (trang in 8) và D136 PDF tr.10. Ngày 14/03/2025, Vista Sài Gòn cho biết đại…",
+      "verification": "Chấm dứt đại diện hai công ty, xin miễn nhiệm và quyết định miễn nhiệm là ba sự kiện khác nhau. Ô ký trống không xác định ngày thôi chức hay lá phiếu của đại diện tiền nhiệm. D250 dẫn cả Quyết định 977, Quyết định 369 và Công văn 24.03.2025/BQT. Nội dung…",
+      "action": "01 · Đề nghị phường cung cấp hồ sơ kèm Công văn 24.03.2025/BQT, văn bản miễn nhiệm, văn bản cử Phó ban hoặc biên bản bầu và căn cứ công nhận. BQT đối chiếu danh sách, ngày hiệu lực và phiếu từng quyết định trong thời…",
+      "legalBasis": "D135 mục VIII.3. Tại ngày kiện toàn, đối chiếu khoản 2 Điều 21, Điều 22, khoản 6 Điều 23 và điểm a khoản 3 hoặc điểm a khoản 4 Điều 26 Quy chế kèm TT 05/2024/TT-BXD theo loại hình. Phân biệt thay…",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "QT03",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Đại diện từng tháp và cơ cấu cụm",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Sáu ứng viên thuộc bốn tháp. Hội nghị chọn số lượng bốn thành viên năm 2023. Quyết định kiện toàn ghi năm thành viên năm 2025. Không dùng số ứng viên làm số thành viên.",
+      "verified": "Theo Công văn 474/UBND ngày 09/06/2025 của UBND phường An Phú (D018, tr.1–2), hội nghị 11/11/2023 có sáu ứng viên từ tháp 1, 2, 3 và 5. Những người dự họp thống nhất số lượng bốn thành viên. Phường viện dẫn điểm a khoản 1 Điều 20 về tòa nhà nhiều khối. Quyết…",
+      "verification": "Theo mô hình phường viện dẫn, mỗi khối phải có ít nhất một thành viên. Nếu hồ sơ phê duyệt xác định là cụm, áp dụng mức tối thiểu sáu thành viên. Việc thiếu ứng viên và biểu quyết của người dự họp chưa giải thích được cách đáp ứng yêu cầu về cơ cấu.",
+      "action": "01 · Đề nghị phường công bố căn cứ phân loại từ hồ sơ dự án, bản vẽ khối đế và phương án đại diện tháp 4. BQT cung cấp kết quả vận động ứng viên sau buổi làm việc ngày 03/06/2025 và hồ sơ bầu bổ sung nếu có. 02 · Phối…",
+      "legalBasis": "Bầu ngày 11/11/2023 áp dụng điểm a, b khoản 1 Điều 20 Quy chế kèm TT 02/2016/TT-BXD đã sửa đổi (05/VBHN-BXD ngày 07/09/2021). Kiện toàn 28/03/2025 đối chiếu khoản 2–3 Điều 3, Điều 19 và khoản 1–2…",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "QT04",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Mốc nhiệm kỳ và phạm vi hoạt động chuyển tiếp",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Quyết định 210/QĐ-UBND ngày 28/03/2025 ghi kiện toàn nhiệm kỳ 2023–2026 tại tiêu đề và Điều 1. Điều 2 thay Quyết định 369 ngày 22/11/2023. Đoạn 2 Điều 2 ghi “Ban quản trị chung cư The Vista An Phú, phường An Phú có nhiệm kỳ 03 năm kể từ ngày ký Quyết định…",
+      "verification": "Thay quyết định công nhận khi kiện toàn nhân sự chưa đủ để tính lại nhiệm kỳ từ 28/03/2025. Cũng không mặc định mọi giao dịch sau 22/11/2026 mất hiệu lực.",
+      "action": "01 · Đề nghị phường xác nhận bằng văn bản mốc tính nhiệm kỳ, lịch bầu và phạm vi công việc chuyển tiếp. BQT lập danh sách khoản chi, hợp đồng, người phê duyệt sau 22/11/2026 và hồ sơ bàn giao. 02 · Phối hợp. Kiểm tra…",
+      "legalBasis": "Khoản 3 Điều 19, điểm d và e khoản 3, khoản 6 Điều 23, Điều 26 Quy chế kèm TT 05/2024/TT-BXD đối với lần kiện toàn năm 2025",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "QT05",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Tỷ lệ biểu quyết chi bảo trì",
+      "pl": "PL06.1",
+      "fund": "QBT",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chi cho tòa nhà hoặc phần chung cả cụm cần 75% thành viên BQT tương ứng. Với năm người cần bốn phiếu, với sáu người cần năm phiếu. Nếu chỉ bảo trì phần chung của một hay một số…",
+      "verified": "Quy chế hoạt động BQT năm 2024 (D135) nhảy từ trang in 2 sang 5 giữa PDF tr.3 và 4. Bản lưu thiếu trang in 3–4. Mục VII bắt đầu tại PDF tr.4 (in 5). Câu về quyết định bảo trì phần sở hữu chung của tòa nhà tại PDF tr.5 (in 6) ghi tối thiểu 50%. Quy chế tài…",
+      "verification": "50% theo D135 không đáp ứng ngưỡng luật định nếu dùng để duyệt chi thuộc khoản 3 Điều 25. Không suy từ sự khác biệt văn bản rằng BQT đã áp dụng 50%. Kiểm tra lý do vắng mặt, căn cứ xử lý, không tự trừ người vắng hoặc dùng số chữ ký hợp đồng thay số phiếu. Có…",
+      "action": "BQT cung cấp bản quy chế đủ trang, biên bản và phiếu phê duyệt từng lần. Đối chiếu khoản điều chuyển 27.224.000 đồng ở BT01 và gói camera ở BT04 theo ngày, tài sản, tư cách biểu quyết và số tiền thực chi.",
+      "legalBasis": "Trước 01/08/2024, khoản 3 Điều 25 Quy chế kèm TT 02/2016/TT-BXD, sửa bởi khoản 16 Điều 1 TT 06/2019/TT-BXD (05/VBHN-BXD). Từ 01/08/2024, điểm a, b khoản 3 Điều 25 Quy chế kèm TT 05/2024/TT-BXD theo…",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "QT06",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Tình trạng nợ tại ngày ứng cử",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D013 Điều 7.1.g(iv) PDF tr.13–14. Nội quy dùng từ ứng cử. Kiểm tra hiệu lực, tư cách người ứng cử, thời điểm, nghĩa vụ đã đến hạn và tranh chấp. Không tự áp cho người đương nhiệm hoặc được cử.",
+      "verification": "Cần chứng minh nghĩa vụ đến hạn và đối chiếu hiệu lực điều kiện nội bộ.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Khoản 2–3 Điều 3, Điều 19 và khoản 1–2 Điều 21 Quy chế kèm TT 05/2024/TT-BXD • D013 Điều 7.1.g(iv)",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "QT07",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Quản trị và nhiệm kỳ",
+      "title": "Giới hạn quyết định riêng của các cao ốc căn hộ",
+      "pl": "PL01",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D013 cuối Điều 7.6 PDF tr.16. Xác định tư cách đại diện bán lẻ hoặc thương mại và phạm vi từng quyết định. Không mở rộng sang mọi vấn đề toàn cụm hoặc mọi người đại diện chủ đầu tư.",
+      "verification": "Cần phân biệt vấn đề riêng của khối căn hộ với tài sản chung toàn dự án.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Khoản 2–3 Điều 3, Điều 19 và khoản 1–2 Điều 21 Quy chế kèm TT 05/2024/TT-BXD • Điểm b khoản 3 Điều 25 Quy chế kèm TT 05/2024/TT-BXD cho cụm, kiểm tra phần chung cả cụm hoặc từng tòa • D013 Điều 7.6",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN01",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Điểm danh và quyền biểu quyết hội nghị năm 2025",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "225/750 = 30%, 247/750 = 32,93%. Nếu áp dụng mức 30% và đúng 750 căn bàn giao, 224 đại diện hợp lệ chỉ đạt 29,87% tại mốc đầu. Đây là phép thử, chưa xác định có đại diện bị loại.…",
+      "verified": "Ngày 28/06/2025, biên bản hội nghị D143 ghi 225/750 đại diện ký lúc 09 giờ 42 (tr.2), sau đó 247/750 lúc 11 giờ 17 (tr.12). Tại tr.4, 11 người giơ tay chọn bầu bổ sung đại diện tháp 4 năm 2025, 12 chọn để sang năm 2026, những người còn lại không giơ tay.…",
+      "verification": "Không có cơ sở nói 12 người đại diện 225 hộ. Số ký dự, số người giơ tay, số chủ sở hữu ủy quyền và số phiếu quy đổi theo m² là bốn đại lượng khác nhau. Không suy ra cách biểu quyết của người không giơ tay. Không tự động loại phiếu hoặc phủ nhận cả hội nghị.",
+      "action": "Chỉ kèm yêu cầu xác minh quyền đại diện, thẻ xe và tác động tới kết quả. Đề nghị BQT và Ban kiểm phiếu bảo toàn danh sách theo giờ, mẫu và bản ủy quyền, sổ phát và thu phiếu, bảng m², nghị quyết và văn bản gửi phường…",
+      "legalBasis": "Khoản 5 Điều 145 Luật Nhà ở 2023, khoản 9 Điều 3, Điều 17, khoản 3–5 Điều 18 Quy chế kèm TT 05/2024/TT-BXD tại 28/06/2025. Đối chiếu Điều 7, 8, 9 trong tài liệu họp D145 với bản thông qua. Nội quy…",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "HN02",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Kiểm phiếu năm 2026 và gia hạn CBRE",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "32.467/95.422 = 34,02%, lệch 1,22 điểm phần trăm so với số công bố. Đối chiếu cả tổng diện tích năm 2024 tại [HN09](#hn09). 95.422 là tổng quyền quy đổi, không phải số căn đã bàn…",
+      "verified": "D272 tr.2,19 ngày 07/06/2026 ghi 32.467 trên 95.422, công bố 32,80% và đánh dấu thông qua gia hạn CBRE. D146 tr.42 đề xuất 01/07/2026–30/06/2027.",
+      "verification": "Với cụm, khoản 3 Điều 17 dẫn tới điểm a–d khoản 1 Điều 16. Ký tiếp 12 tháng cần phân biệt với thay đơn vị hoặc điều chỉnh giá. Không áp tự động điều kiện của một tòa. Không dùng phản ánh về bầu cử năm 2023 hoặc ủy quyền năm 2025 để chứng minh lỗi năm 2026.",
+      "action": "Chỉ đối chiếu điều kiện quyết định gia hạn. Không nêu sai số riêng thành cáo buộc. Đối chiếu danh sách đại diện căn đã bàn giao, văn bản ủy quyền năm 2026, bảng phiếu gia hạn, ngày hết hạn hợp đồng và điều khoản giá,…",
+      "legalBasis": "Điều 145 Luật Nhà ở 2023, Điều 17–18 Quy chế kèm TT 05/2024/TT-BXD • Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản lý vận hành",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "HN03",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Hội nghị bất thường ngày 25/05/2025",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D006. Kiểm tra giấy mời, việc hủy, chủ thể quyết định và thông báo sau đó.",
+      "verification": "D006 phản ánh việc hủy cuộc họp dự kiến ngày 25/05/2025.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Điều 16 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN04",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Tổng dự toán biểu quyết năm 2025",
+      "pl": "PL06.1",
+      "fund": "QBT",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chênh phép cộng 1.336.000.000 đ",
+      "verified": "D145 tr.29–30 mục II. Cộng lại 2.498.200.000 + 2.137.800.000 = 4.636.000.000. Vượt dòng tổng 3.300.000.000 là 1.336.000.000. Kiểm tra D144 tr.2, D143, nghị quyết và báo cáo D146. Chênh dự thảo chưa chứng minh thất thoát. Xem HN13, HN15.",
+      "verification": "Phép cộng lại lệch 1.336.000.000 đồng. Kiểm tra trùng nhóm và phiên bản trình họp.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 4–5 Điều 33 Quy chế kèm TT 05/2024/TT-BXD • Điều 145 Luật Nhà ở 2023, Điều 17–18 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN05",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Lấy ý kiến về các tờ trình 05–08",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D258 D259. So phiếu, nội dung, thẩm quyền và phụ lục hợp đồng.",
+      "verification": "Xác định phạm vi lấy ý kiến 05–08 và phân biệt đánh giá dịch vụ với chấp thuận giá.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 145 Luật Nhà ở 2023, Điều 17–18 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN06",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Mở thùng phiếu chọn đơn vị quản lý ngày 02/06/2023",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D264 tr.4–9, riêng tr.6. Năm dòng 75 + 84 + 100 + 83 + 82 = 424/750. Dòng tổng ghi 6 thùng. Không dùng 424 làm số phiếu chọn CBRE. Cần kết quả riêng CBRE/JLL và phiếu không hợp lệ.",
+      "verification": "424/750 phiếu cần tách phiếu CBRE, JLL và phiếu không hợp lệ.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN07",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Hội nghị bất thường 24/09/2023",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D263 công văn 25/09/2023 ghi tỷ lệ 24%. Kiểm tra mẫu số, nội dung họp và đề nghị phường tổ chức lần tiếp theo.",
+      "verification": "D263 ghi 24%. Cần danh sách và căn cứ áp dụng cho lần họp ngày 24/09/2023.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN08",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Bầu BQT ngày 11/11/2023 và công nhận nhiệm kỳ",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D140 tr.11, D250. Tách ngày bầu, ngày QĐ 369/QĐ-UBND 22/11/2023 và kiện toàn năm 2025. Đối chiếu danh sách bầu, phiếu và quyết định gốc.",
+      "verification": "Tách ngày bầu 11/11/2023 và công nhận 22/11/2023.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN09",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Kiểm tra điều kiện tham dự hội nghị ngày 26/05/2024",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "29.055/95.768 = 30,34%, khác mức công bố 30,93%. D139 ghi 29.055 phát, 21.460 thu, 21.113 hợp lệ và 347 không hợp lệ. IV-3 có 14.630 đồng ý, đạt 69,29% trên hợp lệ, 68,17% trên…",
+      "verified": "D138 PDF tr.9, trang in 8/13 công bố 30,93% lúc 11 giờ 45 ngày 26/05/2024. D139 tr.2 ghi số phiếu phát theo diện tích. D139 tr.2–4 ghi kết quả quy đổi, D141 tr.1–3 công bố lại. Riêng Intercom IV-1a, D139 tr.3 ghi 10.614, D141 tr.2 ghi 10.164, cùng tỷ lệ…",
+      "verification": "Điều 7–9 của tài liệu D140 quy định đa số, cách quy đổi và phiếu không hợp lệ. Chưa thấy tại các điều này công thức buộc lấy 21.113, 21.460 hay 29.055 cho từng dòng. Đối chiếu bản thông qua, quy tắc tính phiếu bỏ trống từng mục và bảng gốc. Không hồi tố quy…",
+      "action": "Nội bộ. Dùng để kiểm tra các kết quả có thể đổi khi thay mẫu số. Đối chiếu riêng điều kiện tham dự theo số đại diện căn hộ và tỷ lệ quyết định theo diện tích. Yêu cầu bảng kiểm phiếu và bản công bố, giải thích sai biệt…",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 15 và khoản 3–5 Điều 16 Quy chế kèm TT 02/2016/TT-BXD theo văn bản hợp nhất 05/VBHN-BXD năm 2021. Tài liệu hội nghị D140 Điều 7–10, đối chiếu bản được hội nghị thông…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "HN10",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Dấu trên phiếu biểu quyết năm 2024",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D006 tr.1 phản ánh thiếu dấu BQT. D138 PDF tr.9 nêu dấu BQLTN. Đối chiếu D140 tr.8 khoản 3 Điều 8 và bản được thông qua, mẫu, phiếu thực tế, điều kiện phiếu không hợp lệ. Chưa kết luận vô hiệu.",
+      "verification": "Kiểm tra đủ điều kiện kết hợp tại Điều 8, không suy diễn từ thiếu dấu.",
+      "action": "Nội bộ · Ban kiểm phiếu cung cấp mẫu, phiếu lưu, quy chế được duyệt và biên bản phát. Tính lại kết quả từng nội dung nếu phải loại phiếu.",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp • D140 quy chế họp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "HN11",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Thay đổi ngưỡng 100 triệu giữa hai quỹ",
+      "pl": "PL02",
+      "fund": "Cả hai",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D140 tr.35 đề xuất bỏ tiêu chí 5 năm và 100 triệu. D138 D139 D136. Kiểm tra kết quả, ngày áp dụng và nội dung thay thế. Không suy luận quỹ chi chỉ từ giá trị.",
+      "verification": "D140 đề xuất bỏ ngưỡng 100 triệu. Cần nghị quyết và ngày áp dụng.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp • Điều 108–109 Luật Nhà ở 2014 nếu thuộc phạm vi áp dụng, kiểm tra ngày hợp đồng và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN12",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Đề xuất bãi bỏ Ban kiểm soát năm 2025",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D145 tr.16,39 mục 6 đề xuất bỏ và điều chỉnh quy chế. D144 tr.3 ghi 81% đồng ý sửa quy chế chung. Kiểm tra D143, nghị quyết và bản ban hành trước khi khẳng định bãi bỏ. Tách khỏi tổ kiểm tra theo vụ việc.",
+      "verification": "Biểu quyết 6 và kết quả gộp cần đối chiếu bản quy chế cuối cùng.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương.",
+      "legalBasis": "Điều 145 Luật Nhà ở 2023, Điều 17–18 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HN13",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Tiến độ năm 2025 và dự kiến bảo trì 3–5 năm sau",
+      "pl": "PL06.1",
+      "fund": "QBT",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D145 tr.29–30 chỉ có hạng mục, đơn vị, số lượng và chi phí. D144 tr.2. Yêu cầu BQT chỉ rõ phụ lục tiến độ và dự kiến từng năm. Kiểm tra phạm vi khoản 1, điểm a,b khoản 4 Điều 33. Không loại trừ phụ lục khác.",
+      "verification": "Hai trang kế hoạch 2025 cần đối chiếu phụ lục tiến độ và dự kiến 3–5 năm.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Lập kế hoạch có thời gian, tiến độ và dự kiến các năm sau.",
+      "legalBasis": "Khoản 4–5 Điều 33 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "HN14",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Bảng kế hoạch bảo trì ngày 09/03/2023",
+      "pl": "PL06.1",
+      "fund": "QBT",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Lãi dự kiến 4.553.000.000 đ",
+      "verified": "D251 ghi 4.553.000.000 tại dòng doanh thu lãi suất, dự phòng 75 triệu. Mục 6–8 gồm gym 300 triệu, hệ thống khẩn cấp/bộ đàm 100 triệu, tiện ích chung 200 triệu. Đối chiếu nghị quyết và chi thật theo thời kỳ 2023.",
+      "verification": "Bảng 09/03/2023 cần nghị quyết và chứng từ cho từng khoản.",
+      "action": "Nội bộ · BQT xác nhận bản duyệt, năm thực hiện, hợp đồng và phần chuyển tiếp từng mục theo quy định năm 2023.",
+      "legalBasis": "Điều 108–109 Luật Nhà ở 2014 nếu thuộc phạm vi áp dụng, kiểm tra ngày hợp đồng và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "HN15",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Hội nghị và biểu quyết",
+      "title": "Đối chiếu danh mục dự thảo 2025 với báo cáo thực hiện",
+      "pl": "PL06.1",
+      "fund": "QBT",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D145 tr.29–30, D144 tr.2, D146 PDF tr.71–73. Lập bảng từng dòng, bổ sung, bỏ, đổi tên, chuyển nguồn và nghị quyết. Ví dụ D146 tr.71 mục 3,4 sơn khu chung và sân chơi. Không coi chênh hai bản là chi không phép.",
+      "verification": "D145 và D146 khác giai đoạn. Cần bảng nối các mục đổi tên và phân kỳ.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 4–5 Điều 33 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "CQ01",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Đề nghị hướng dẫn và đề nghị phường tổ chức bầu",
+      "pl": "PL13",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D265 tr.1–3 ngày 18/11/2026 liệt kê văn bản 16/12/2025, đề nghị hướng dẫn lần hai 28/06, mời ứng cử 30/06, hồ sơ 22/07, đề nghị phản hồi 09/10 và hỏi chuyển tiếp 06/11/2026.",
+      "verification": "Thư xin hướng dẫn trước khi hết nhiệm kỳ không đương nhiên là đề nghị tổ chức đúng trường hợp điểm d. Đề nghị phản hồi trong 7 ngày là kiến nghị về tiến độ.",
+      "action": "Giữ yêu cầu tổ chức bầu và chuyển tiếp. Không quy thiệt hại từ chậm phản hồi. Đề nghị phường xác nhận số đến và ngày nhận văn bản đề nghị tổ chức đủ điều kiện, lịch bầu và phương án chuyển tiếp. Tách yêu cầu bảo đảm…",
+      "legalBasis": "Điểm d khoản 5 và khoản 6 Điều 16, khoản 3 Điều 19 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "CQ02",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Đơn ngày 15/05/2025 và Công văn 474",
+      "pl": "PL13",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Chủ tịch UBND TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D006 D016 D017 D018. Xác định người gửi, nội dung đã trả lời, phần chuyển tiếp và thẩm quyền hiện tại.",
+      "verification": "Kiểm tra phiếu 13/TNHS, Công văn 474 và phần còn mở sau sắp xếp địa giới.",
+      "action": "06 · Kiểm tra việc tiếp nhận, chuyển giao và phần chưa xử lý của hồ sơ năm 2025. Đề nghị phường cung cấp hồ sơ gốc.",
+      "legalBasis": "Điều 49 Quy chế kèm TT 05/2024/TT-BXD theo từng thời điểm, khoản 8 bản sửa bởi TT09/2025/TT-BXD cho khâu phối hợp hiện tại",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 1
+      },
+      "activePetitions": [
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "CQ03",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Theo dõi yêu cầu kiểm tra và kiểm toán độc lập",
+      "pl": "PL13",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Phân biệt đề nghị của cư dân với quyết định mở kiểm tra. Đối chiếu hồi đáp từng cơ quan. Không tự coi kiến nghị là khiếu nại.",
+      "verification": "Cần xác định yêu cầu nào đã được tiếp nhận, chuyển hoặc giải quyết.",
+      "action": "01 · Phân biệt thẩm quyền kiểm tra quản lý với lựa chọn kiểm toán độc lập. 02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 06 · Phối hợp. Giám sát việc phường tiếp nhận và xử lý…",
+      "legalBasis": "Điều 49 Quy chế kèm TT 05/2024/TT-BXD theo từng thời điểm, khoản 8 bản sửa bởi TT09/2025/TT-BXD cho khâu phối hợp hiện tại • Khoản 7 Điều 17 Quy chế kèm TT 05/2024/TT-BXD về giám sát, đối chiếu nghị…",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "CQ04",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Phản ánh về đề nghị bầu 4/6 thành viên",
+      "pl": "PL02",
+      "fund": "Không áp dụng",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Chủ tịch UBND TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Riêng hồ sơ gửi Chủ tịch UBND TP.HCM. D143 tr.6 ngày 28/06/2025 ghi phần giải đáp thuật lại đại diện UBND phường từng đề nghị BQT 2023–2026 có năm thành viên, gồm bốn đại diện cư dân và một đại diện chủ đầu tư. D016 tr.2 và D006 ghi phản ánh về gợi ý chọn…",
+      "verification": "Phần giải đáp năm 2025 thuật lại sự kiện 2023. Chưa có cơ sở coi đó là phát ngôn trực tiếp của phường hoặc đồng nhất bốn ứng viên được bầu với toàn bộ BQT.",
+      "action": "Chỉ Đơn 06 gửi Chủ tịch UBND TP.HCM, phần phụ lục. Chỉ tại Đơn 06, đề nghị đối chiếu biên bản gốc, danh sách ứng viên, phiếu và cơ sở xác định số ghế ngày 11/11/2023. Không chuyển nhận định về đề nghị của phường sang…",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 14–16 Quy chế TT02/2016/TT-BXD theo bản sửa đổi tại ngày họp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 2
+      },
+      "activePetitions": [
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "CQ05",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Đại diện chính quyền địa phương vắng mặt ngày 28/06/2025",
+      "pl": "PL13",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Chủ tịch UBND TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D143 tr.1 ghi đại diện phường An Phú vắng mặt. Khi đó áp dụng khoản 5 Điều 49 bản gốc. Kiểm tra thư mời, tiếp nhận, cử người, lý do và xử lý sau họp. Đề nghị An Khánh rà soát hồ sơ bàn giao. Không tự kết luận hội nghị vô hiệu.",
+      "verification": "Đừng gán sự kiện năm 2025 cho phường An Khánh chỉ vì cơ quan này đang quản lý địa bàn.",
+      "action": "06 · Kiểm tra việc mời, phân công và tham dự theo quy định ngày 28/06/2025.",
+      "legalBasis": "Điểm b khoản 2 Điều 18 và khoản 5 Điều 49 Quy chế kèm TT 05/2024/TT-BXD bản ngày 28/06/2025",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 1
+      },
+      "activePetitions": [
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "CQ06",
+      "isChild": false,
+      "rightId": "R3",
+      "chapter": "Xử lý của chính quyền",
+      "title": "Họp bất thường về miễn nhiệm hoặc bãi nhiệm toàn bộ BQT",
+      "pl": "PL13",
+      "fund": "Không áp dụng",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Điểm a khoản 5 dẫn điểm b khoản 1 Điều 16. Phân biệt với CQ01. Đối chiếu khoản 7 Điều 17, điểm d khoản 2 Điều 26, căn cứ và tư cách người đề nghị. Không dùng thay trường hợp hết nhiệm kỳ. Kiểm tra quyết định đối với từng người riêng.",
+      "verification": "Chưa có hồ sơ riêng chứng minh đủ điều kiện. Tách với bầu do hết nhiệm kỳ.",
+      "action": "01 · Kiểm tra điều kiện đề nghị miễn nhiệm hoặc bãi nhiệm toàn ban. 06 · Phối hợp. Giám sát việc phường tiếp nhận và xử lý theo thẩm quyền.",
+      "legalBasis": "Điểm b khoản 1 và điểm a khoản 5 Điều 16, khoản 7 Điều 17, điểm d khoản 2 Điều 26 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 3
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_06_UBNDTP",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "HS01",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Báo giá trước khi thi công phần chung",
+      "pl": "PL06.2",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D013 PDF tr.11–12, mục 5.2(a) yêu cầu thông báo chi phí và cung cấp báo giá trước khi dùng quỹ nêu trong nội quy. Mục 5.2(f) đề cập tình huống khẩn cấp và sự đồng ý của BQT. D157 tr.25 có chỉ đạo viết tay “Tất cả các hạng mục phải trình mẫu trước khi thi…",
+      "verification": "Có báo giá trong hồ sơ nhà thầu khác với đã gửi cho chủ sở hữu. Phải kiểm tra nội quy có được thay thế và quỹ trong nội quy có trùng nguồn chi đang xét hay không. Ngoại lệ phê duyệt không tự miễn thông báo. Với phòng sinh hoạt, tượng, trụ bóng rổ, đèn, vật…",
+      "action": "BQL xuất trình hồ sơ trình mẫu, ngày duyệt, thông báo và báo giá đính kèm, kênh gửi, danh sách nhận và thời điểm so với thi công. BQT cung cấp kết quả giám sát thực hiện chỉ đạo.",
+      "legalBasis": "D013 Điều 5.2(a), (f) nếu áp dụng và khoản 2 Điều 155 Luật Nhà ở 2023 đối với QBT",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "HS02",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Báo cáo quỹ bảo trì qua email và việc niêm yết",
+      "pl": "PL11",
+      "fund": "QBT",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D260. Kiểm tra thời điểm, nơi, xác nhận niêm yết từng kỳ.",
+      "verification": "Cư dân cho biết chỉ nhận email và không có chứng cứ về ngày niêm yết tại bảng tin.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Đối chiếu kỳ, cách công khai và tài liệu đã niêm yết.",
+      "legalBasis": "Khoản 1 Điều 148, khoản 2 Điều 155 Luật Nhà ở 2023, Điều 37 Quy chế kèm TT 05/2024/TT-BXD cho QBT",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "HS03",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Sao kê hai quỹ và đối chiếu kiểm toán độc lập từ cư dân",
+      "pl": "PL11",
+      "fund": "Cả hai",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D255 tr.5–6 D257 D259 D262. Tách bản photo, file đã giao, bản có xác nhận, chứng cứ nhận.",
+      "verification": "Thư ngày 03/12/2026 ghi người gửi đã yêu cầu hơn ba lần và vẫn chưa nhận đủ sao kê hai quỹ có chữ ký số hoặc dấu ngân hàng.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Xác định bộ sao kê đã giao và mức xác nhận của ngân hàng. 04 · Phụ lục. Đối chiếu yêu cầu cung cấp sao kê và bản đã giao.",
+      "legalBasis": "Khoản 1 Điều 148, khoản 2 Điều 155 Luật Nhà ở 2023, Điều 37 Quy chế kèm TT 05/2024/TT-BXD cho QBT • Điều 36–37 Quy chế kèm TT 05/2024/TT-BXD cho QBT, D136 mục III.2 và hợp đồng cho QVH",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 2,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HS04",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Biên bản làm việc và việc giao hồ sơ",
+      "pl": "PL11",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D021 D022 D004 D005 D258 D259 D261 D262. Lập danh sách từng yêu cầu qua các buổi tháng 11–12/2026 và kết quả giao.",
+      "verification": "Cần ghép biên bản và phản hồi tháng 11–12/2026 theo từng đầu mục.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 1 Điều 148, khoản 2 Điều 155 Luật Nhà ở 2023, Điều 37 Quy chế kèm TT 05/2024/TT-BXD cho QBT",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "HS05",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Tiếp nhận đơn tại văn phòng ngày 05/12",
+      "pl": "PL11",
+      "fund": "Chờ xác minh",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Hai bản, một lần làm việc, 21 hạng mục được yêu cầu xem. Không coi 21 hạng mục là 21 hồ sơ đã bị từ chối.",
+      "verified": "D270 là ảnh hai bản “BIÊN BẢN SỰ VIỆC” trên mẫu Công ty Bảo vệ Hùng Long. Nhân viên bảo vệ Lê Phú Mỹ lập biên bản cùng cư dân Lloyd McDougall và [Nhân sự lễ tân/tiếp nhận]. Nội dung ghi nhận cư dân đến văn phòng BQL thông báo chứng từ còn thiếu, yêu cầu xem…",
+      "verification": "Hai bản cùng một sự việc. Ô ngày giờ để trống. Biên bản do bảo vệ lập không thay cho xác nhận của BQL. Chưa có căn cứ từ ảnh để kết luận BQT đã nhận đơn hoặc từ chối giải quyết.",
+      "action": "Đề nghị BQL đối chiếu sổ trực, sổ đến và bản lưu, lập bảng 21 hạng mục với ngày yêu cầu, chứng từ giao từng đợt, người nhận và phần còn thiếu. BQT xác nhận riêng ngày nhận yêu cầu từ BQL nếu có.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "HS06",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Cung cấp và công khai hồ sơ",
+      "title": "Lựa chọn kiểm toán và báo cáo vận hành 2025",
+      "pl": "PL11",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D259 D148–D157. Kiểm tra nghị quyết, hợp đồng, thư xác nhận và việc công khai từng báo cáo.",
+      "verification": "Hợp đồng kiểm toán và biên bản lựa chọn là hai hồ sơ riêng. Cần bản báo cáo QVH 2025.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Kiểm tra lựa chọn kiểm toán, phạm vi và công khai báo cáo.",
+      "legalBasis": "Khoản 7 Điều 17 Quy chế kèm TT 05/2024/TT-BXD về giám sát, đối chiếu nghị quyết và phạm vi hợp đồng kiểm toán • Khoản 1 Điều 148, khoản 2 Điều 155 Luật Nhà ở 2023, Điều 37 Quy chế kèm TT…",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT01",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Phòng sinh hoạt cộng đồng MPH",
+      "pl": "PL06.1",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "87.224.000 − 60.000.000 = 27.224.000 trước thuế, tương ứng 45,37%. Số trả 94.201.920 gồm 6.977.920 thuế. Tách 64.350.000 liên quan bàn ghế và xử lý đồ cũ, tránh cộng lại.",
+      "verified": "D157 tr.24 ghi sử dụng 60.000.000 đồng dự toán phòng sinh hoạt cộng đồng và 27.224.000 đồng từ mục xử lý thấm kính mặt ngoài 40 căn hộ, tổng 87.224.000 đồng trước VAT. Tr.25 có bốn chữ ký tại phần phê duyệt mang tên [Thành viên BQT #1], [Thành viên BQT #2],…",
+      "verification": "Có chữ ký, dấu và chỉ đạo trên tờ trình. Trên bản lưu chưa thấy đánh dấu các ô đồng ý hoặc không đồng ý và chưa thấy điền ngày ký. Cần đối chiếu biên bản, thời điểm, số phiếu và thẩm quyền điều chuyển. Không suy bốn chữ ký là bốn phiếu tán thành hợp lệ.",
+      "action": "Đề nghị BQT cung cấp biên bản phê duyệt và căn cứ điều chuyển, sổ dự toán trước và sau, tiến độ xử lý thấm của 40 căn. BQL cung cấp hồ sơ duyệt mẫu, thông báo, báo giá, nghiệm thu và xử lý đồ cũ. Đối chiếu QT05 và HS01.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Điểm b khoản 3 Điều 25 Quy chế kèm TT 05/2024/TT-BXD cho cụm, kiểm tra phần chung cả cụm hoặc từng tòa • D013 Điều…",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT02",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Sửa Tượng Gấu và căn cứ sở hữu",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Hai đợt 50.544.000 đ",
+      "verified": "D146 tr.83 D101 tr.12,14 D021 tr.1 D259. Dự toán tượng 51 triệu, hồ 92 triệu. Kiểm tra cả hai khoản thanh toán, tờ trình và hồ sơ bàn giao chính bức tượng.",
+      "verification": "Theo cư dân, BQT và BQL chưa cung cấp hồ sơ sở hữu tượng. Không gán đoạn trả lời cho D258. Xem HS01 về báo giá trước.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Xác nhận quyền sở hữu, việc bàn giao và cơ sở chi QBT.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT03",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Vệ sinh bể nước ngầm và bồn nước sạch năm tháp",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "22.000.000 đ trước VAT, trả 23.760.000 đ gồm VAT",
+      "verified": "D044 tr.50 ghi hoàn tất 12/2025, 22 triệu. D091 tr.14 D101 tr.8 dòng 125 ngày 14/05/2026 ghi 23.760.000. Đối chiếu kỳ, VAT, nghiệm thu, email tháng 3 và hai dự toán 25 triệu.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "01 · Phụ lục. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Tách vệ sinh định kỳ khỏi sửa chữa và phân bổ theo bể phục vụ từng khối.",
+      "legalBasis": "Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023 • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu…",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT04",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Camera thay thế và lắp thêm",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Lập ba cột số thay, số lắp thêm, số thực tế nghiệm thu theo vị trí. Tách đầu ghi, cáp, thiết bị mạng và nhân công khỏi đơn giá camera. Đối chiếu từng đợt trả trong năm 2025.…",
+      "verified": "D142 phần 2 năm 2024 nêu hệ thống 120 camera và kế hoạch bổ sung 30 tại sảnh thang máy khối đế. D089 tr.13 ghi 1.358.402.656 cho năm 2025. D100 tr.5,8,13 ghi thanh toán hợp đồng 9554. D145 tr.29–30 chưa cho thấy dòng mang số hợp đồng này. Tại hội nghị…",
+      "verification": "D143 là giải trình trực tiếp về phạm vi gói, D089 và D100 là căn cứ số tiền. Tách phần nâng cấp gắn với thay thế khỏi lắp mới độc lập. Không tự kết luận đã nghiệm thu đúng 150 chiếc hoặc quy toàn bộ giá gói là chi sai.",
+      "action": "Yêu cầu BQT, BQL cung cấp phụ lục hợp đồng 9554, bản vẽ trước và sau, bảng nghiệm thu theo vị trí, giá thiết bị và hạ tầng dùng chung. Nối từng khoản chi với nghị quyết, phạm vi bảo trì và nguồn kinh phí.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Điểm b khoản 3 Điều 25…",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 3,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "BT05",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Hút bể phốt, bùn và bảo trì hệ thống nước thải",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "D089 ghi xử lý nước thải 282.322.800 đ",
+      "verified": "D044 tr.48 D045 tr.25. Tách dịch vụ định kỳ, sửa chữa và xử lý nước thải khỏi BT03.",
+      "verification": "Cần phân loại hút bể phốt, bùn và vận hành hệ thống theo lần nghiệm thu.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 3 Điều 34 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT06",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Trụ bóng rổ",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Hóa đơn 14.364.000 đ",
+      "verified": "D252 hóa đơn 00002825 ngày 18/11/2025 ghi 14.364.000. Kiểm tra thiết kế ban đầu và nghiệm thu.",
+      "verification": "Kiểm tra phản hồi riêng cho trụ bóng rổ. Xem HS01 về báo giá trước.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT07",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Bảng biển inox",
+      "pl": "PL06.3",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D258 D259 D158. Đối chiếu thiết kế, báo giá inox 201/304 và vật liệu nghiệm thu.",
+      "verification": "Kiểm tra phản hồi riêng cho bảng biển. Xem HS01 về báo giá trước.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT08",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Sàn gỗ T17",
+      "pl": "PL06.1",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Thanh toán 12.735.900 đ",
+      "verified": "D256 tr.2 D258. Phân biệt sửa sự cố với phương án cải tạo đưa ra hội nghị.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Kiểm tra cơ sở xử lý sự cố và phạm vi phương án đã biểu quyết.",
+      "legalBasis": "Điểm b khoản 3 Điều 25 Quy chế kèm TT 05/2024/TT-BXD cho cụm, kiểm tra phần chung cả cụm hoặc từng tòa • Khoản 4–5 Điều 33 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT09",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Sàn gỗ hồ bơi",
+      "pl": "PL06.3",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D259 CHECKPOINT_01 D4. Kiểm tra thay đổi Chò Chỉ và composite cùng hồ sơ phê duyệt.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT10",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Hồ cảnh quan và chống thấm trần khu thương mại",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dự toán hồ 92.000.000 đ",
+      "verified": "D146 tr.83. So phạm vi chống thấm, trách nhiệm và nghiệm thu với BT02.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Phân định hồ chung, trần khu thương mại và trách nhiệm chống thấm.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu đủ điều kiện phân khu và thỏa thuận liên quan • Khoản 1–2 Điều…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT11",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Hồ bơi, sauna và thiết bị",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Sauna, lọc cát 2024 là 159.651.000 đ. Hồ bơi 2025 là 1.808.231.500 đ",
+      "verified": "D014 tr.7. Kiểm tra quyền sở hữu, sử dụng, sổ tài sản và nguồn bảo trì.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Đối chiếu quyền sở hữu, quyền dùng và hồ sơ thiết bị.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT12",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Sân tennis và chi phí chiếu sáng",
+      "pl": "PL04",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Gói sân và tường 205.043.270 đ. Dự kiến đèn 37.800.000 đ",
+      "verified": "D014 tr.7. Tách sử dụng và sở hữu, kiểm tra phân bổ.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Phân bổ theo hạng mục và phạm vi hưởng lợi.",
+      "legalBasis": "Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu đủ điều kiện phân khu và thỏa thuận liên quan • Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT13",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Gym và yoga",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Lệnh 11/08/2026 là 103.064.400 đ",
+      "verified": "D014 tr.7. Kiểm tra hồ sơ tài sản và tách riêng chi phí.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Xác định chủ sở hữu thiết bị gym, yoga và phạm vi sửa chữa.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "BT14",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Sân chơi trẻ em",
+      "pl": "PL03",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "D146 ghi 300.000.000 đ. Dòng gộp 367.200.000 đ",
+      "verified": "Đối chiếu vị trí và biên bản bàn giao với chi phí sửa chữa.",
+      "verification": "Xem HS01 về báo giá trước.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT15",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Hệ thống quản lý tòa nhà BMS và báo cháy",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dòng 2025 là 77.530.000 đ. Giá hợp đồng cần đối chiếu 296.493.480 đ",
+      "verified": "D158. Kiểm tra phần chênh BMS, kỳ thanh toán, không cộng lại dòng gộp.",
+      "verification": "Cần làm rõ phạm vi số liệu báo cáo và hợp đồng bảo trì trước khi tính chênh.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 05 · Phụ lục. Xác nhận hồ sơ kỹ thuật hệ thống báo cháy.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 2,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_05_PC07",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT16",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Máy phát điện, điều hòa và tuyến Busway",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "2025 máy phát 480.684.000 đ, điều hòa 61.200.900 đ",
+      "verified": "Tách từng hợp đồng kỹ thuật, phạm vi, kỳ thanh toán và phần dùng chung. Phần hai cửa trong dòng gộp 110 xem BT23.",
+      "verification": "Đối chiếu từng máy phát, điều hòa và Busway. Tách nhiên liệu NS04.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT17",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Bóng đèn ở khu chung, bãi xe, cầu thang và phòng rác",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Ngân sách 144.000.000 đ, báo cáo 122.526.000 đ",
+      "verified": "D145 tr.29 II.5c dự kiến 144.000.000. D146 PDF tr.72 dòng 6 ghi ngân sách 144.000.000 và thực tế sử dụng 122.526.000. Kiểm tra loại công việc, xuất kho, nguồn chi và phạm vi hợp đồng vận hành.",
+      "verification": "Đối chiếu phiếu xuất bóng theo vị trí và lệnh sửa chữa.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023 • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT18",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Đèn ngoại vi và nội khu tầng G",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "91.015.000 đ trước VAT, trả 98.296.200 đ",
+      "verified": "D101 tr.12 STT 187 ngày 11/08/2026 ghi 98.296.200. Nếu thuế suất 8% thì trước thuế 91.015.000. Kiểm tra hóa đơn và phạm vi riêng với BT17.",
+      "verification": "Đối chiếu đơn giá, VAT, nghiệm thu đèn tầng G.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT19",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Vật tư sửa chữa nhỏ",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dự toán 87.068.500 đ, sử dụng 12.895.000 đ",
+      "verified": "D146 PDF tr.73 mục 30 ghi kế hoạch 87.068.500 và thực tế 12.895.000. Cần bảng kê, vị trí, định mức và hợp đồng bao gồm vật tư.",
+      "verification": "Cần danh sách vật tư và công việc thực hiện.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD • Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "BT20",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Bốn đèn tuýp ngày 06/06/2026",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D048 tr.31 ngày 06/06/2026 ghi thay 04 bóng tuýp 1,2m tại phòng máy phát điện và hai phòng bơm. Tách 03 bóng ngày trước. Cần phiếu kho, hóa đơn, nguồn quỹ và quan hệ với BT17.",
+      "verification": "Báo cáo thay bốn đèn tuýp ngày 06/06/2026 cần phiếu xuất.",
+      "action": "Nội bộ · BQL tra phiếu xuất, lệnh kỹ thuật và hóa đơn theo ngày. Nếu vật tư thuộc kho dịch vụ đã bao giá, loại khỏi danh sách chi quỹ bảo trì.",
+      "legalBasis": "Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023 • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "BT21",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Ba đèn 15W tháng 09/2026",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D051 tr.32 ngày 11/09/2026 ghi thay 03 bóng 15W, hai tại hành lang P2, P3 tháp 1 và một tại phòng trẻ em. Chưa xác định nguồn quỹ từ báo cáo kỹ thuật. Đối chiếu BT17, BT19.",
+      "verification": "Ba bóng 15W tháng 9/2026 cần đối chiếu vị trí và nguồn.",
+      "action": "Nội bộ · BQL nối nhật ký với mã hàng, phiếu xuất và nguồn mua. Chỉ đưa số tiền vào bảng chi khi có chứng từ liên hệ.",
+      "legalBasis": "Khoản 1 Điều 7 Quy chế kèm TT 05/2024/TT-BXD, khoản 1 Điều 155 Luật Nhà ở 2023 • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "BT22",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Dây chống sét",
+      "pl": "PL05",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chi 8.100.000 đ",
+      "verified": "D101 tr.12 STT 186 ngày 11/08/2026 ghi 8.100.000. Đối chiếu phạm vi hợp đồng, nghiệm thu và nguồn quỹ. Không cộng lại cả dòng 109.",
+      "verification": "Tách vật tư thay thế và dịch vụ đo kiểm tiếp địa NS03.",
+      "action": "Nội bộ · BQL cung cấp kết quả kiểm định, đề xuất thay, vật tư và nghiệm thu. BQT xác nhận có hay không khoản đã bao trong gói.",
+      "legalBasis": "Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "BT23",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Bảo trì và tài sản",
+      "title": "Cửa nhà rác trung tâm và cửa đường vào MSB",
+      "pl": "PL04",
+      "fund": "QBT (nguồn đang kiểm tra)",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Tạm ứng chung 89.431.800 đ",
+      "verified": "D101 tr.12 STT 184 ngày 11/08/2026 tạm ứng 50% là 89.431.800 cho cả hai cửa, HĐ 10920. Đề nghị tách báo giá từng cửa và quyết toán. Không quy toàn bộ cho cửa nhà rác.",
+      "verification": "HĐ 10920 gộp cửa nhà rác và đường vào MSB. Cùng lệnh PB06.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu đủ điều kiện phân khu và thỏa thuận liên quan • Khoản 1–2 Điều 155 Luật Nhà ở 2023, Điều 34–35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "DT01",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Ngưỡng chi và lựa chọn nhà thầu",
+      "pl": "PL06.2",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Ngưỡng nội bộ 300.000.000 đ",
+      "verified": "D136 IX.5 D255 D254 D146. Tách gói bình chữa cháy, chào giá, hồ sơ mở giá và ngoại lệ. Công văn hội nghị năm 2023 thuộc HN07.",
+      "verification": "Kiểm tra hồ sơ mở giá, báo giá và quyết định áp dụng ngoại lệ từng gói bảo trì.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Áp dụng điều kiện lựa chọn nhà thầu theo đúng quỹ, giá gói và ngoại lệ.",
+      "legalBasis": "Quy chế tài chính D136 mục IX.5 với gói QBT, Điều 35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT02",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Thời hạn hợp đồng quản lý, bảo vệ và vệ sinh",
+      "pl": "PL06.3",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D258 D259 D146 D272. Đối chiếu ngày ký, nhiệm kỳ, phạm vi ủy quyền và phụ lục.",
+      "verification": "Tách gia hạn CBRE khỏi hợp đồng bảo vệ và vệ sinh.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · So thời hạn hợp đồng quản lý với nhiệm kỳ và quyết nghị lựa chọn.",
+      "legalBasis": "Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản lý vận hành • Khoản 3 Điều 19 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT03",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Biến động giá CBRE, Hùng Long, Care VN",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Phép thử dự toán 54.020.318 đ/tháng, chờ đối chiếu",
+      "verified": "CHECKPOINT_01 D3. So cùng dịch vụ, kỳ và cơ sở thuế với phiếu biểu quyết.",
+      "verification": "Dự toán từ tháng 7/2026 cần xác nhận giá thực hiện từng dịch vụ.",
+      "action": "02 · Đối chiếu cùng khối lượng, nhân sự, thuế và đơn giá ký.",
+      "legalBasis": "Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024 • Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản lý vận hành",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT04",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Hợp đồng thang máy Schindler",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D152, D145 tr.55, D022 tr.3, D258 và D259. Đối chiếu trang 12/12, bản ký, hiệu lực, hóa đơn và nghiệm thu. Thứ tự trang là thông tin kỹ thuật.",
+      "verification": "Bản D152 thiếu trang 12/12. Cần bản ký đầy đủ, phụ lục, hóa đơn và xác nhận nghiệm thu.",
+      "action": "02 · Đối chiếu bản hợp đồng đủ trang, thẩm quyền ký và hồ sơ bảo trì.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ • Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT05",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Hợp đồng bảo trì Anh Nguyên 1278",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Giá hợp đồng 609.000.000 đ",
+      "verified": "D148 tr.11–12 ghi 609.000.000 cho hai năm, mục III ghi 15/07/2025–14/07/2027. D146 tr.66 ghi từ tháng 08/2025. Tách ngày hiệu lực và kỳ thực hiện. Đối chiếu thẩm quyền, phạm vi ủy quyền, bàn giao.",
+      "verification": "Hợp đồng 1278 đến 14/07/2027 cần hồ sơ ủy quyền và bàn giao.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng • Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "DT06",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Hợp đồng kiểm toán năm 2026",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Hai phần 41.000.000 đ mỗi phần trước thuế",
+      "verified": "D150 tr.1,8–9. Hợp đồng ký 11/05/2026. Ngày 31/12/2026 là cuối kỳ kiểm toán. Công việc năm phải hoàn thành trước 25/04/2027 và trong giới hạn 60 ngày làm việc từ khi đủ hồ sơ. Đối chiếu điều khoản hiệu lực riêng.",
+      "verification": "Kỳ cuối đến 31/12/2026 cần đối chiếu đầu mối nghiệm thu sau chuyển giao.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng • Khoản 7 Điều 17 Quy chế kèm TT 05/2024/TT-BXD về giám sát, đối chiếu nghị quyết và phạm vi hợp đồng kiểm toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "DT07",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Môi trường Việt Úc",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D146 tr.46 mục 7 ghi 12/01/2026 đến 31/03/2027. So bản ký, dịch vụ thu gom chất thải nguy hại và phê duyệt chuyển tiếp.",
+      "verification": "Danh mục ghi đến 31/03/2027. Cần hợp đồng và chứng từ thực hiện.",
+      "action": "Nội bộ · BQL cung cấp hợp đồng, biên bản giao nhận chất thải, hóa đơn và điều kiện gia hạn. Xác nhận phần đã trả và phần còn lại.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng • Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "DT08",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Công nghệ QI",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D145 tr.55 dòng 21 ghi Công ty CP Công nghệ QI lắp hạ tầng viễn thông từ 24/02/2022 đến 31/12/2027. Không gán việc ký ban đầu cho nhiệm kỳ bắt đầu năm 2023. Kiểm tra phụ lục, quyền, phí và bàn giao.",
+      "verification": "Danh mục ghi đến 31/12/2027. Kiểm tra phê duyệt và nghĩa vụ còn lại.",
+      "action": "Nội bộ · BQT và đơn vị viễn thông xuất trình bản ký, phụ lục, quyền sử dụng hạ tầng, phí, chia sẻ doanh thu và sổ đối ứng. So TH03.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng • Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "DT09",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Phần mềm MISA và chữ ký số",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Lệnh gộp 9.451.000 đ",
+      "verified": "D133 tr.8 STT 92 ngày 23/09/2026 ghi 9.451.000 gồm nhiều dịch vụ. MISA đến 13/10/2027. Tách kỳ USB token, phê duyệt và người quản lý sau bàn giao.",
+      "verification": "Một lệnh gộp nhiều dịch vụ có kỳ khác nhau. Cùng lệnh TH02.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Đối chiếu chữ ký số với mã số thuế sử dụng.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "DT10",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Phạm vi bộ ảnh hợp đồng CBRE/HCM-AMD-C056/2024",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dãy IMG_4274–4324 có 51 số thứ tự. Bản trích nêu 50 ảnh, thiếu IMG_4307 tương ứng trang in 38. Đối chiếu thêm trang in 1–4.",
+      "verified": "Bản trích hợp đồng CBRE/HCM-AMD-C056/2024 ghi đã xem ảnh IMG_4274–4324, thiếu IMG_4307 tương ứng trang in 38 và các trang in 1–4. Chỉ mục D222–D241 là một phần bộ ảnh.",
+      "verification": "Thiếu ảnh trong kho chưa chứng minh bản hợp đồng thực thiếu chữ ký, dấu hoặc chưa ký.",
+      "action": "CBRE và BQT cung cấp bản liền trang, phụ lục, giấy ủy quyền và trang ký. Đối chiếu từng điều đã viện dẫn với bản hoàn chỉnh.",
+      "legalBasis": "Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản lý vận hành • Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT11",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Thay nhà thầu Care VN bằng Life Balance",
+      "pl": "PL06.2",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D146 tr.46 Care VN đến 30/06/2026. D049 tr.10 xác nhận Life Balance từ 01/07/2026, tr.12 có theo dõi công việc. Đối chiếu D272, hồ sơ lựa chọn, thẩm quyền, đơn giá và nghiệm thu.",
+      "verification": "Care kết thúc 30/06/2026 và Life Balance từ 01/07/2026. Cần hồ sơ chuyển giao.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Đối chiếu thẩm quyền thay nhà thầu, giá và phạm vi dịch vụ.",
+      "legalBasis": "Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản lý vận hành • Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "DT12",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Chi phí bảo vệ và mẫu số so sánh",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "D140 ghi 299.997.500 và 407.581.200 đ",
+      "verified": "D011 tr.4 ghi 230 lên 407 triệu nhưng gọi là tăng 43%. Cùng cơ sở sẽ tăng 76,96%. D140 tr.64 có 299.997.500 và 407.581.200. Kiểm tra số chốt, VAT, tháng và nhân sự, chưa chọn một tỷ lệ làm thực tăng.",
+      "verification": "Phản ánh tăng 43% dùng dữ liệu khác D140. Kiểm tra mẫu số thực tế.",
+      "action": "Nội bộ · BQT đối chiếu số vị trí, số ca, thời lượng, đơn giá và VAT trên hợp đồng, dự toán và hóa đơn. Ghi rõ giá gốc trước khi tính lại.",
+      "legalBasis": "Điều 106 Luật Nhà ở 2014 cho kỳ tương ứng trước 01/08/2024 • Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "DT13",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Megatech và mức tăng 50% được phản ánh",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Khoản cần phân loại 23.893.200 đ",
+      "verified": "D011 tr.4 và D156 HĐ 9327 ngày 17/10/2024. Phân biệt với dịch vụ từ tháng 03/2024, hợp đồng 9164 và camera biển số D101 tr.7 STT 100. Cần đơn giá cùng loại năm 2023.",
+      "verification": "Phản ánh tăng 50% cần giá gốc cùng phạm vi. Tách khoản kiểm tra thiết bị.",
+      "action": "Nội bộ · BQT cung cấp hợp đồng nền 2023, báo giá sau đó, quy cách, số lượng và biên bản thay. So giá cùng loại trước khi kết luận.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ • Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "DT14",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Hợp đồng mua thẻ Nam Sơn",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D155 tr.3 Phụ lục 02 của HĐ 9162 để trống ngày, tháng trên bản lưu. Phụ lục 03 tr.1 là tài liệu khác. Đề nghị xuất trình bản ký, ngày hiệu lực và giao hàng.",
+      "verification": "Phụ lục 02 để trống ngày tháng trên bản lưu.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 401 Bộ luật Dân sự 2015 và điều khoản hiệu lực của hợp đồng",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "DT15",
+      "isChild": false,
+      "rightId": "R4",
+      "chapter": "Chào giá và hợp đồng",
+      "title": "Nội dung phiếu về sửa chữa hoặc thay mới hệ thống bãi xe",
+      "pl": "PL02",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Năm 2024, IV-3 về hệ thống bãi xe đạt 14.630/21.460 = 68,17% (xem HN09). Năm 2025, mục 10 thu phí thẻ có 15.752 đồng ý, 8.029 không đồng ý. Còn 379 trong 24.160 quyền hợp lệ chưa…",
+      "verified": "D011 và D259 phản ánh khác biệt giữa sửa chữa và thay mới. Năm 2024, D140 tr.22 trình sửa chữa, nâng cấp với dự toán 280.000.000 đồng. D142 tr.11 nêu phương án thay hệ thống và một số thiết bị. D141 tr.2 ghi 68,17% cho hạng mục kiểm soát bãi xe. Cư dân phản…",
+      "verification": "Cam kết hoàn có điều kiện. D143 tr.13 công bố thông qua, chưa thể yêu cầu hoàn toàn bộ từ lời giải trình. Không mặc định số phát ra bằng tổng quyền của người tham dự khi biểu quyết. Tách thu phí phát hành mới khỏi đổi thẻ còn hiệu lực, thẻ vượt định mức và…",
+      "action": "Đối chiếu sổ phát và thu, người còn tham dự, ủy quyền, bảng tính mục 10 và mẫu số BQT đã dùng. Đề nghị BQL đối chiếu phí từng xe với biên nhận, giá gói, thẻ cũ, căn cứ thu và khoản hoàn. BQT xác nhận xử lý tiền đã thu…",
+      "legalBasis": "Điều 102 Luật Nhà ở 2014, Điều 16 Quy chế áp dụng năm 2024 cho IV-3. Khoản 5 Điều 145 Luật Nhà ở 2023, Điều 17–18 Quy chế kèm TT 05/2024/TT-BXD cho mục 10 năm 2025. Đối chiếu hợp đồng và Sổ tay cư…",
+      "roles": {
+        "Don_01_Phuong": 2,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 2
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "PB01",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Diện tích và hệ số phân bổ",
+      "pl": "PL04",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "CHECKPOINT_01 A1–A4 D002 D007 D008 D013 D014 D158. Kiểm tra diện tích, hiệu lực bảng năm 2016 và từng phương án.",
+      "verification": "Diện tích và hệ số theo nhiều tài liệu cần cùng phạm vi tính.",
+      "action": "02 · Phân bổ theo quyền, diện tích, công năng và thỏa thuận áp dụng.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền • Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu đủ điều kiện phân khu và thỏa thuận liên quan",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "PB02",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Đóng kinh phí bảo trì khu thương mại và căn hộ dịch vụ",
+      "pl": "PL14.1",
+      "fund": "QBT",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "UBND Phường An Khánh",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "Trong D255 tr.10 và D257 ngày 26/11/2026, BQL giải thích khu thương mại và căn hộ dịch vụ đóng phí chia sẻ vận hành. D140 tr.62 là bảng phí.",
+      "verification": "Phản hồi về cách thu hiện tại không chứng minh đã hoặc chưa hoàn thành nghĩa vụ ban đầu. Cần xử lý giao dịch theo thời kỳ và tình trạng chia tách khu chức năng.",
+      "action": "01 · Đối chiếu nghĩa vụ đóng và bàn giao ban đầu theo mốc từng hợp đồng. 02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 108–109 Luật Nhà ở 2014 nếu thuộc phạm vi áp dụng, kiểm tra ngày hợp đồng và chuyển tiếp • Điều 152–154 Luật Nhà ở 2023 cho thủ tục hiện hành theo điều kiện áp dụng",
+      "roles": {
+        "Don_01_Phuong": 1,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 1
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "PB03",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Phí chia sẻ và khoản thu thương mại",
+      "pl": "PL04",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "D140 ghi 21.057.960 và 66.996.930 đ/tháng cho các dòng khác nhau",
+      "verified": "D140 tr.62. Đối chiếu phí khoán, căn hộ dịch vụ, diện tích, ngày đến hạn, lãi và bù trừ.",
+      "verification": "Cần đối chiếu từng kỳ thu với diện tích và thỏa thuận từng khối.",
+      "action": "02 · Kiểm tra cơ sở tính và thanh toán phí chia sẻ.",
+      "legalBasis": "Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024 • Điều 106 Luật Nhà ở 2014 cho kỳ tương ứng trước 01/08/2024",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "PB04",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Bãi xe P1 và chỗ đỗ",
+      "pl": "PL03",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "P1 có số liệu diện tích 8.173 m². Tách riêng khoảng 150 chỗ xe hai bánh tầng trệt. Mức phí P1 lịch sử theo Quyết định 045/2014 là 5.808.000 đồng/tháng trước VAT, tương ứng…",
+      "verified": "D002, D007 và D011 cùng phản ánh phạm vi bãi xe. D259 yêu cầu làm rõ. Mức lịch sử cần tra là 5.808.000 đồng mỗi tháng chưa VAT cho P1. Theo Điều 1 Nội quy CapitaLand, khoảng 150 chỗ xe hai bánh tầng trệt được dành riêng cho cư dân. Phần bãi thương mại tầng…",
+      "verification": "Khoảng 150 chỗ xe hai bánh tầng trệt được Nội quy dành cho cư dân. Chưa đủ cơ sở đồng nhất với P1 hoặc xác nhận 30 chỗ ô tô do cư dân nêu. Mức phí quản lý cũ không chứng minh doanh thu giữ xe hay công nợ hiện tại.",
+      "action": "02 · Phụ lục. Đề nghị Sở Xây dựng đối chiếu bản vẽ được duyệt với danh sách chỗ đỗ. BQT và chủ bãi cung cấp thỏa thuận phân bổ. BQL tách sổ thu, chi phí bảo vệ, điện và bảo dưỡng theo từng khu, đối chiếu dòng A3 với…",
+      "legalBasis": "Điều 101 Luật Nhà ở 2014 và Điều 144 Luật Nhà ở 2023 về chỗ để xe của nhà chung cư. Xét thời điểm xác lập quyền, hồ sơ dự án và quy định chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "PB05",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Rác, lọc nước tháp 5 và chi phí dùng chung",
+      "pl": "PL04",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D007 D008. Tách hạng mục theo đối tượng hưởng lợi và chứng từ. Dòng 1–89 làm tập nền kiểm tra, không mặc định sai.",
+      "verification": "Đối chiếu chi phí riêng tháp 5 và các khối dùng chung.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 4–5 Điều 155 Luật Nhà ở 2023 nếu đủ điều kiện phân khu và thỏa thuận liên quan • Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "PB06",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Sở hữu và phân bổ",
+      "title": "Trạm điện MSB và bàn giao",
+      "pl": "PL03",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chung lệnh 89.431.800 đ với BT23, chưa tách",
+      "verified": "D011. Kiểm tra biên bản bàn giao, đơn vị vận hành và bên chịu chi.",
+      "verification": "Chi cửa MSB chưa xác nhận việc bàn giao trạm điện.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH01",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Thông báo phí, đơn giá và nhãn VAT",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Đơn giá mẫu 21.500 đ/m²",
+      "verified": "D264 D266–D269. Đối chiếu từng kỳ, hóa đơn, đơn vị thu. Bốn mẫu thuộc một căn.",
+      "verification": "Bốn thông báo một căn thay nhãn VAT và tài khoản thu. Cần hóa đơn thực tế.",
+      "action": "02 · Đối chiếu giá được duyệt, hóa đơn và tài khoản nhận theo kỳ. 03 · Phối hợp. Đối chiếu hóa đơn và VAT từng kỳ.",
+      "legalBasis": "Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024 • Điều 106 Luật Nhà ở 2014 cho kỳ tương ứng trước 01/08/2024 • Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra Điều…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 3,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "VH02",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Nguồn chi bảo hiểm và thù lao BQT",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dự toán chi hộ 961.632.460 đ. Bảo hiểm 6T/2026 là 761.632.480 đ",
+      "verified": "D146 tr.34–37 D092 D241. Đối chiếu bảng chiết tính và Thu khác 1.094.048.870. Không suy ra phụ thu.",
+      "verification": "Cần bảng chiết tính đơn giá, nghị quyết và nguồn Thu khác. Bốn thông báo mẫu không có dòng thu riêng.",
+      "action": "02 · Tách cấu thành giá dịch vụ khỏi cơ chế chi hộ.",
+      "legalBasis": "Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "VH03",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Nước sinh hoạt, giá kinh doanh và chiết khấu",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D003. Xác minh 480 m³ tháng 4/2025, chỉ số, hóa đơn và bút toán chiết khấu.",
+      "verification": "Kiểm tra 480 m³ tháng 4/2025 và ghi nhận giảm trừ. Đơn thuế chỉ đối chiếu hóa đơn.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Kiểm tra hóa đơn và giảm trừ thu hộ nước.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 4, 9 NĐ 123/2020/NĐ-CP theo bản tại ngày giao dịch",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH04",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Khoản điều chỉnh Nozomi",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Điều chỉnh 522.196.235 đ",
+      "verified": "D260. Đối chiếu số 522.196.235 với sổ theo dõi kỳ hiện tại và chứng từ điều chỉnh.",
+      "verification": "Khoản tháng 09/2021 cần chứng từ điều chỉnh và số dư mang sang.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 26–27 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH05",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Số dư phải thu khi chuyển tài khoản",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Số phải thu 2.754.626.887 đ",
+      "verified": "D260. Kiểm tra 2.754.626.887 tại 01/07/2024, bảng tuổi nợ, thu và bù trừ.",
+      "verification": "Cần bảng tuổi nợ và số thu sau 01/07/2024.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH06",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Biến động số dư trên bảng cân đối",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Dòng khai thác từ 427.500.014 đ xuống 14 đ",
+      "verified": "D092 PDF tr.18 mục III.2 ghi 14 đồng. Tr.19 mục III.5.b ghi nợ quá hạn 493.238.675 đồng. Đối chiếu sổ chi tiết và D158 trước khi giải thích.",
+      "verification": "Cần kiểm tra chuyển loại khoản phải thu khai thác và nợ quá hạn.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH07",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Thu từ vụ kiện Nozomi năm 2025",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "1.375.458.436 đ so với 975.821.723 đ, chênh 399.636.713 đ",
+      "verified": "D092 tr.22 cột 6 tháng 2025 ghi 1.375.458.436. D132 tr.8 STT 114 nhận 975.821.723 ngày 26/05/2025. Chênh 399.636.713. Cần phán quyết, biên bản cấn trừ và sổ công nợ. Không gộp VH04.",
+      "verification": "Số so sánh 6T/2025 tại D092 khác một lệnh VCB. Cần đối chiếu các kênh thanh toán.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 04 · Phụ lục. Đối chiếu khoản thu, thi hành và chứng từ cấn trừ.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 2,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH08",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Thu hộ khác năm 2025",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Phần dư 586.761.414 đ",
+      "verified": "D146 PDF tr.74,76. 3.221.918.207 trừ 1.659.335.070 trừ 975.821.723 còn 586.761.414. Chỉ là phép thử nếu cả hai nằm trong tổng cùng cơ sở. Đề nghị sổ chi tiết và đối chiếu VH07.",
+      "verification": "Phần dư phép thử cần sổ chi tiết. Tránh cộng với VH07.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Kiểm tra phân loại thu hộ với doanh thu tính thuế.",
+      "legalBasis": "Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH09",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Khoản sửa phòng gym 66.560.520",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Theo phản ánh 66.560.520 đ",
+      "verified": "D011 tr.3,5 phản ánh khác biệt báo cáo. Cần hai phiên bản, hạch toán và hồ sơ thanh toán. Đối chiếu BT13 trước khi tính.",
+      "verification": "Cần bản báo cáo từng kỳ và chứng từ phòng gym.",
+      "action": "Nội bộ · BQL xuất trình hai bản, sổ điều chỉnh và chứng từ liên quan. Chỉ khép khi lần theo được khoản tiền hoặc xác nhận không phát sinh.",
+      "legalBasis": "Điều 26–27 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH10",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Phí thương mại và căn hộ dịch vụ tháng 02/2024",
+      "pl": "PL04",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chênh tháng 24.014.970 đ",
+      "verified": "D078 tr.1 R2, R3. Tháng 2 thấp hơn tháng 1 tổng 24.014.970 gồm 5.743.080 và 18.271.890. Không đủ cơ sở gọi hoàn VAT. Kiểm tra hóa đơn, bút toán, hệ số ngày và đối tượng nhận.",
+      "verification": "Mức giảm tháng 02/2024 chưa xác định là hoàn thuế.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Tra hóa đơn điều chỉnh phí thương mại.",
+      "legalBasis": "Điều 106 Luật Nhà ở 2014 cho kỳ tương ứng trước 01/08/2024 • Điều 4, 9 NĐ 123/2020/NĐ-CP theo bản tại ngày giao dịch",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "VH11",
+      "isChild": false,
+      "rightId": "R2",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Lãi chậm trả và phí thu hồi nợ",
+      "pl": "PL08",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Mức nội quy 0,05%/ngày và phí tối đa 10%",
+      "verified": "D013 PDF tr.10–11 Điều 5.1.6.e. Trễ hơn 30 ngày từ yêu cầu thanh toán, 0,05% mỗi ngày trên số chưa trả. Phí thu hồi không quá 10% số đến hạn. Đối chiếu hiệu lực, chi phí, ngày thông báo và áp dụng cho từng bên.",
+      "verification": "Cần xác định hạn thanh toán và điều khoản áp dụng cho từng khoản.",
+      "action": "Nội bộ · BQT lập sổ yêu cầu, ngày nhận, thanh toán từng phần, căn cứ miễn giảm, chứng từ thu hồi. Luật sư kiểm tra hiệu lực trước khi lượng hóa.",
+      "legalBasis": "D013 Điều 5.1.6.e, Điều 357 và 468 Bộ luật Dân sự 2015 nếu thuộc quan hệ dân sự",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH12",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Cộng lại cột chi năm 2023 trong báo cáo kiểm toán",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chênh 22.000 đ",
+      "verified": "D084 PDF tr.19–20. Tổng sáu nhóm 25.425.612.455, dòng tổng 25.425.590.455, lệch 22.000. Đề nghị kiểm toán giải thích hoặc đính chính.",
+      "verification": "D084 tr.19–20 chênh tổng chi năm 2023.",
+      "action": "Nội bộ · Đơn vị kiểm toán xác nhận bảng làm việc, số đúng và việc phát hành giải thích hoặc đính chính nếu cần.",
+      "legalBasis": "Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH13",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Tổng chi quỹ vận hành năm 2023 giữa hai trang",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chênh 1.000.000 đ",
+      "verified": "D140 tr.15 ghi 25.425.590.455, tr.57 ghi 25.424.590.455. D084 tr.20 ghi 25.425.590.455. Lệch giữa hai trang D140 là 1.000.000, không cộng VH12.",
+      "verification": "Hai trang D140 ghi tổng chi 2023 khác nhau.",
+      "action": "Nội bộ · BQT cung cấp bảng nối giữa các phiên bản, bút toán điều chỉnh và bản được trình thông qua.",
+      "legalBasis": "Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH14",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Số dư cuối năm 2023 và điều chỉnh nước",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Phép thử 224.131 đ, số cũ 224.132 đ",
+      "verified": "D140 tr.15. 4.950.455.196 trừ 2.378.016.941 trừ 2.572.214.124 = 224.131. CHECKPOINT_01 E1 nêu 224.132. Kiểm tra bút toán điều chỉnh nước và làm tròn, tách khỏi chênh thu trừ chi.",
+      "verification": "D140 và checkpoint khác nhau một đồng. Cần sổ gốc.",
+      "action": "Nội bộ · Kế toán cung cấp bảng biến động, thuế, điều chỉnh thu hộ nước và quy tắc làm tròn. Chốt khi giải thích được cả số phát sinh lẫn số cuối kỳ.",
+      "legalBasis": "Điều 24, 26, 29 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH15",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Nhân sự lễ tân tại sảnh",
+      "pl": "PL06.3",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D011 tr.4 phản ánh giảm nhân sự. Đối chiếu số vị trí trong phụ lục dịch vụ, ca trực, nghiệm thu và khấu trừ.",
+      "verification": "Phản ánh giảm vị trí cần lịch trực, giá và phụ lục dịch vụ.",
+      "action": "Nội bộ · CBRE cung cấp phụ lục nhân sự, nhật ký trực và nghiệm thu ẩn danh. BQT xác nhận chênh lệch cùng xử lý giá dịch vụ.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "VH16",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Phí vận hành và công nợ",
+      "title": "Phản ánh ngưng cấp nước tháng 12/2024",
+      "pl": "PL06.3",
+      "fund": "QVH",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D003 phản ánh cư dân bị ngưng cấp nước. D260 tr.3–4 là tuổi nợ 382 căn ở kỳ khác. Không suy ra 382 căn bị cắt nước. Cần thông báo, nhật ký thực hiện và phản hồi, kiểm tra điều khoản D013 tr.11.",
+      "verification": "Phản ánh tháng 12/2024 cần nhật ký từng căn. Bảng 382 căn là danh sách tuổi nợ kỳ khác.",
+      "action": "Nội bộ · BQL cung cấp lệnh, thông báo, bằng chứng nhận và nhật ký. Đơn vị cấp nước xác nhận vai trò. Chỉ kết luận theo từng sự kiện đã được chứng minh.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ • D013 5.1.6.f",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "NH01",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Tiền gửi, sổ tiết kiệm và tất toán",
+      "pl": "PL07",
+      "fund": "Cả hai",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "PC03 - Công an TP.HCM",
+      "amount": "QBT 50.797.821.918 đ + QVH 6.786.357.146 đ = 57.584.179.064 đ",
+      "verified": "D262. Đối chiếu chủ tài khoản, BIDV, kỳ hạn, gốc và lãi thực nhận.",
+      "verification": "Kiểm tra danh sách đã xuất trình và ngày giao.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 04 · Xác nhận từng sổ, số gốc, lãi và tái tục.",
+      "legalBasis": "Điều 36–37 Quy chế kèm TT 05/2024/TT-BXD cho QBT, D136 mục III.2 và hợp đồng cho QVH • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH02",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Chênh số dư và đối chiếu kiểm toán độc lập từ cư dân",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "PC03 - Công an TP.HCM",
+      "amount": "3.501.100.000 đ so với 3.500.000.000 đ, chênh 1.100.000 đ",
+      "verified": "D133 tr.9 ghi lệnh VCB ngày 26/10/2026. D005 tr.2 ghi hai sổ BIDV. Cần báo Có, phí và ngày giá trị để giải thích 1.100.000 đồng. Phép thử 28 kỳ HSBC là đối chiếu tài khoản riêng.",
+      "verification": "Tách lệnh VCB sang BIDV ngày 26/10/2026 khỏi 28 kỳ HSBC đã khớp.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 04 · Xác minh báo Có BIDV, tài khoản nhận và chênh 1.100.000…",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH03",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Chứng từ khoản 1.368.485.280 đồng",
+      "pl": "PL07",
+      "fund": "Cả hai",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "1.368.485.280 đ gồm 907.800.887 và 460.684.393 đ",
+      "verified": "D258 D262 D158. D132 tr.14 STT 203 và D100 tr.14 ngày 27/11/2025 có khoản hoàn 907.800.887. Cộng 460.684.393 bằng 1.368.485.280. Xin sổ và biên bản bù trừ, đối chiếu D136 theo NH12. Không kết luận xóa nợ.",
+      "verification": "Phân biệt có giao dịch với đã giao chứng từ cho cư dân.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 04 · Phụ lục. Đối chiếu hoàn ứng và chứng từ cấn trừ.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • D136 VIII.5",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 2,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NH04",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "98 khoản ghi Có HSBC • tổng hợp NH04A–C",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "98 khoản ghi Có 3.488.330.071 đ, đã gồm A–C",
+      "verified": "D102–D129. NH04A gồm 74 RT PYMT có /ORDP/, NH04B gồm 18 NONREF Transfer và NH04C gồm 6 NONREF Deposit. Đối soát riêng theo nguồn, người thực hiện và quyền kiểm soát tài khoản.",
+      "verification": "Chỉ thống kê NH04 một lần. Mã con chi tiết hóa 98 lệnh, không cộng thêm vào tổng.",
+      "action": "04 · Xác minh riêng quyền kiểm soát tài khoản ở nhóm A và đối ứng thu nộp của B, C. 03 · Đối chiếu phiếu thu, hóa đơn và kê khai theo kỳ, loại trừ luân chuyển nội bộ.",
+      "legalBasis": "Khoản 5 Điều 8 NĐ 52/2024/NĐ-CP từ 01/07/2024 về mượn, cho mượn tài khoản • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH05",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Kết chuyển thu khai thác sang quỹ bảo trì",
+      "pl": "PL09",
+      "fund": "Cả hai",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chênh tổng 1.005.564 đ",
+      "verified": "D132 D133 D101 D092. Tách cặp chuyển 05/06 và 12/10/2026, chênh tổng 1.005.564. Đối chiếu phí và kỳ.",
+      "verification": "Có đối ứng hai đầu. Cần phí và ngày giá trị từng đợt.",
+      "action": "02 · Đối chiếu doanh thu sau thuế với tiền kết chuyển vào kinh phí bảo trì. 03 · Phối hợp. Đối chiếu doanh thu đã kê khai trước khi kết chuyển.",
+      "legalBasis": "Khoản 4 Điều 153 Luật Nhà ở 2023 • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 3,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "NH06",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Thu điện, nộp nhầm và khoản còn trên VCB",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Đến 31/10/2026 là 188.383.110 đ, nằm trong NH14",
+      "verified": "D133 đến 31/10/2026. 145.216.200 tiền điện + 43.166.910 nhóm cư dân = 188.383.110. Đây là mốc trung gian, xem NH13 và NH14. Không dùng làm số dư ngân hàng.",
+      "verification": "Kiểm tra hoàn trả, chuyển tiếp, hạch toán và xác định bên nộp.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Đối chiếu khoản thu với hóa đơn, thu hộ và bút toán hoàn trả.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NH07",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Quỹ bảo trì tại VietinBank và BIDV",
+      "pl": "PL07",
+      "fund": "QBT",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D099 D094 D100 D101 D136 tr.3. Khoản 4 Điều 36 yêu cầu tài khoản riêng cho từng tòa khi thành lập cụm. Kiểm tra thời điểm, chức năng, phân chia, đồng chủ và tài khoản kỳ hạn. Không kết luận từ số ngân hàng.",
+      "verification": "Tách tài khoản nhận, tiền gửi kỳ hạn và giai đoạn chuyển đổi VietinBank–BIDV.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Kiểm tra loại tài khoản, quy mô tòa và thời gian hoạt động từng ngân hàng.",
+      "legalBasis": "Điều 36–37 Quy chế kèm TT 05/2024/TT-BXD cho QBT, D136 mục III.2 và hợp đồng cho QVH • Điều 108–109 Luật Nhà ở 2014 nếu thuộc phạm vi áp dụng, kiểm tra ngày hợp đồng và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH08",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Quỹ vận hành tại VCB, HSBC và BIDV",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D132 D133 D102 D136 III.2. Đối chiếu chủ thể, kỳ sử dụng, tài khoản thu hộ, khai thác, tiền gửi có kỳ hạn, thẩm quyền mở. Không áp quy định riêng của quỹ bảo trì cho quỹ vận hành.",
+      "verification": "Tách VCB, HSBC và BIDV theo mục đích, chủ thể và thời điểm. Không áp riêng quy định QBT cho QVH.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Kiểm tra thẩm quyền quản lý tài khoản vận hành theo thỏa thuận.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • D136 III.2",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH09",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Xác nhận tài khoản Vietcombank một chủ sở hữu",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D134 tr.1 ngày 22/11/2026 ghi chủ tài khoản là BQT, tham chiếu 0274/QĐ-UBND ngày 05/08/2022. Không đồng nghĩa một cá nhân kiểm soát. Đề nghị xác nhận mục đích, thay đổi hồ sơ, người ký và cơ chế duyệt.",
+      "verification": "D134 ghi một chủ sở hữu. Cần hồ sơ chữ ký và căn cứ thay đổi sau D250.",
+      "action": "01 · Phối hợp. Đối chiếu hồ sơ quản trị và nghị quyết tại địa phương. 02 · Kiểm tra chủ tài khoản, người đại diện, người đồng ký và ủy quyền.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • D136 III.2",
+      "roles": {
+        "Don_01_Phuong": 3,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_01_Phuong",
+          "role": 3
+        },
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH10",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Dòng 39 tỷ đồng tháng 01/2024",
+      "pl": "PL07",
+      "fund": "QBT",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "39 tỷ đồng, gồm hai sổ 37 tỷ và 2 tỷ",
+      "verified": "D099 tr.1 số dư đầu kỳ 39.142.062.642, chuyển 39 tỷ ngày 16/01. D094 tr.1 BIDV nhận 18/01, lập hai khoản 2 và 37 tỷ ngày 26/01. 25 ngày là khoảng 01–26/01, riêng BIDV 8 ngày. Chưa xác nhận toàn kỳ nhàn rỗi, không ghi 125,55 triệu là thiệt hại.",
+      "verification": "D094 ghi nhận 18/01 và mở hai sổ 26/01/2024. Loại giả định 25 ngày.",
+      "action": "Nội bộ · BQT đối chiếu quyết định gửi tiền, báo Nợ, báo Có, lãi, phí và hợp đồng mới. Lưu nội bộ theo lịch sử.",
+      "legalBasis": "Điều 108–109 Luật Nhà ở 2014 nếu thuộc phạm vi áp dụng, kiểm tra ngày hợp đồng và chuyển tiếp • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "NH11",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Tất toán khoản tiền gửi 2 tỷ ngày 13/04/2026",
+      "pl": "PL07",
+      "fund": "QBT",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Gốc 2.000.000.000 đ, chênh 197.260 đ",
+      "verified": "D101 tr.4 STT 56 và tr.6 STT 90. Mã 924.2026.50835 gửi 26/02/2026, nhận 2.000.197.260. Chênh 197.260. Cần hợp đồng, kỳ hạn và bảng lãi để biết có trước hạn không.",
+      "verification": "Xác định ngày đáo hạn trước khi đánh giá lệnh tất toán 13/04/2026.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 36–37 Quy chế kèm TT 05/2024/TT-BXD cho QBT, D136 mục III.2 và hợp đồng cho QVH • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NH12",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "Điều kiện tạm dùng quỹ vận hành để bảo trì đột xuất",
+      "pl": "PL07",
+      "fund": "Cả hai",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Hạn mức nội bộ 5.000.000 đ/tháng",
+      "verified": "D136 tr.8 VIII.5 chỉ áp khi bảo trì đột xuất và quỹ tiền mặt bảo trì không còn, quyết toán hoàn lại cuối tháng. 1.368.485.280/5.000.000 = 273,697056. Chưa chứng minh phát sinh một tháng, thuộc loại này hay tồn trên 11 tháng. Cần sổ từng lần. Liên kết NH03.",
+      "verification": "Cần chứng minh NH03 thuộc phạm vi điều khoản trước khi so hạn mức.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • D136 VIII.5",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NH13",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "VCB tháng 8–12/2025",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Phát sinh phân loại 53.429.857 đ",
+      "verified": "D132 và d132_vcb_2025.json. Cộng nhóm thu phí quản lý và nước theo phân loại được 53.429.857. Cần đối chiếu hoàn trả, chuyển khoản và số dư đầu kỳ. Chưa gọi toàn bộ là nộp nhầm tồn đọng.",
+      "verification": "Tách nhóm phát sinh T8–12/2025 khỏi số năm 2026.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Đối chiếu khoản thu với hóa đơn, thu hộ và bút toán hoàn trả.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NH14",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "VCB cập nhật đến 22/11/2026",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "204.610.510 đ đã gồm NH06 và 16.227.400 đ bổ sung",
+      "verified": "D133 tr.9 STT 111 và tr.10 STT 113 ghi tiền điện 14.137.560 và 2.089.840. Cộng 188.383.110 trước đó thành 204.610.510, gồm điện 161.443.600 và nhóm cư dân 43.166.910. Không cộng lặp NH06. Số dư thực theo D134 là 770.118.680.",
+      "verification": "Số tổng đã gồm NH06 và hai khoản tiền điện tháng 11. Cần phân loại theo nguồn.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phụ lục. Đối chiếu khoản thu với hóa đơn, thu hộ và bút toán hoàn trả.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "TH01",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Thuế thu nhập cá nhân qua tài khoản CBRE",
+      "pl": "PL10",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "4 lệnh qua CBRE tổng 15.999.984 đ",
+      "verified": "So 5 quý và 4 quý. Đề nghị đối chiếu giấy nộp ngân sách 15.999.984, không kết luận vi phạm hợp đồng.",
+      "verification": "Năm quý chuyển theo thông tin Kho bạc, bốn quý sau chuyển CBRE. Cần giấy nộp tiền đối ứng.",
+      "action": "03 · Tra giấy nộp ngân sách 4 quý và kỳ hạch toán.",
+      "legalBasis": "Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp • Điều 55–58 Luật 38/2019/QH14, từ 01/07/2026 tra Điều 14 Luật 108/2025/QH15 • HĐ CBRE Điều…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "TH02",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Mã số thuế BQT và hóa đơn sau nghị quyết",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Dịch vụ chung lệnh DT09 trị giá 9.451.000 đ",
+      "verified": "D010 D252. Kiểm tra tình trạng đăng ký, hóa đơn và chữ ký số.",
+      "verification": "Cần ngày có hiệu lực xử lý đăng ký thuế sau nghị quyết và chủ thể trên từng hóa đơn.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Tra tình trạng mã số thuế và hóa đơn sau nghị quyết.",
+      "legalBasis": "Điều 39–40 Luật 38/2019/QH14 theo hồ sơ chấm dứt hoặc khôi phục, từ 01/07/2026 tra Điều 10–11 Luật 108/2025/QH15 • Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "TH03",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "23 khoản có tham chiếu hóa đơn và Interland",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "2025 là 300.000.000 đ, 2026 là 275.000.000 đ. Tổng 575.000.000 đ",
+      "verified": "D132 D133 D140 tr.63 D261. So 10 khoản 25 triệu với 23 khoản, tên người chuyển và hợp đồng. Không quy toàn bộ MDF cho một bên.",
+      "verification": "Cư dân cho biết đã tra cùng số tài khoản và thấy tên Interland. Đối chiếu độc lập từng giao dịch.",
+      "action": "03 · Ghép 23 khoản với hóa đơn và tờ khai, tách 10 khoản được hỏi. 04 · Phối hợp. Đối chiếu danh tính bên chuyển và tham chiếu từng hóa đơn.",
+      "legalBasis": "Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra Điều 9 NĐ 254/2026/NĐ-CP và chuyển tiếp • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 3,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "TH04",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Dãy hóa đơn và doanh thu khai thác",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D261. Tách mẫu, ký hiệu, điều chỉnh, thay thế, hủy, tờ khai GTGT và TNDN theo kỳ.",
+      "verification": "D261, không phải D257.",
+      "action": "03 · Đối chiếu hóa đơn điều chỉnh, hủy, thay thế và tờ khai.",
+      "legalBasis": "Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp • Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra Điều 9…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "TH05",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Hóa đơn dịch vụ CBRE theo từng thời kỳ",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D009 D010. Kiểm tra trước và sau 28/06/2025, chủ thể xuất và phạm vi dịch vụ.",
+      "verification": "Thông báo phí không thay hóa đơn. Đối chiếu hợp đồng trước và sau nghị quyết.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Xác định người lập hóa đơn và thời điểm xuất từng kỳ.",
+      "legalBasis": "Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra Điều 9 NĐ 254/2026/NĐ-CP và chuyển tiếp • Điều 17 và Điều 29 Quy chế kèm TT 05/2024/TT-BXD riêng cho hợp đồng quản…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "TH06",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Doanh thu thẻ, quảng cáo và khoản thu hộ",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D261. Ghép hợp đồng, hóa đơn, tài khoản, tờ khai và đối chiếu NH04.",
+      "verification": "Cần ghép dòng thu, bên thụ hưởng và hóa đơn. Kiểm tra giao với NH04.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 03 · Phân loại doanh thu thẻ, quảng cáo và thu hộ.",
+      "legalBasis": "Điều 4, 9 NĐ 123/2020/NĐ-CP (sửa bởi NĐ 70/2025 từ 01/06/2025), từ 01/07/2026 tra Điều 9 NĐ 254/2026/NĐ-CP và chuyển tiếp • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "TH07",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Bút toán thuế ngày 29/07/2025",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Nộp 27.104.284 đ",
+      "verified": "D132 tr.11 STT 152 ghi 27.104.284, TM 1052 thuộc TNDN, diễn giải Thue TNCN quy 2.2025. Xin đối chiếu giấy nộp, tờ khai, điều chỉnh và sổ thuế. Tách khỏi TH01.",
+      "verification": "D132 STT 152 ghi tiểu mục 1052 nhưng diễn giải TNCN. Cần giấy nộp và tra soát.",
+      "action": "03 · Phụ lục. Tra soát tiểu mục 1052 và kỳ thuế.",
+      "legalBasis": "Điều 42 Luật Quản lý thuế 38/2019/QH14 • Điều 55–58 Luật 38/2019/QH14",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "TH08",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Thuế và hóa đơn",
+      "title": "Tiền chậm nộp theo tiểu mục 4918",
+      "pl": "PL10",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "Chi 132.675 đ",
+      "verified": "D132 tr.11 STT 160 ngày 21/08/2025 ghi 132.675, kỳ 2024. Đối chiếu tiền chậm nộp TNDN, chủ thể chịu, nguồn thanh toán và hoàn trả. Không gọi là quyết định xử phạt.",
+      "verification": "Tiểu mục 4918 cần đối chiếu thông báo tính tiền chậm nộp năm 2024.",
+      "action": "03 · Phụ lục. Đối chiếu tiểu mục 4918 và thông báo chậm nộp.",
+      "legalBasis": "Điều 59 Luật Quản lý thuế 38/2019/QH14",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 2,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "AT01",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "An toàn và bảo hiểm",
+      "title": "Diễn tập phòng cháy chữa cháy",
+      "pl": "PL12",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "PC07 - Công an TP.HCM",
+      "amount": "Kỳ 2024 ghi 47.001.600 đ. Hai khoản kỳ 2025 tổng 49.998.060 đ",
+      "verified": "D256 D258 D109 D117. So xe thang, hóa đơn, kỳ diễn tập với 50 và 52 triệu dự toán.",
+      "verification": "Đối chiếu kỳ trước khi ghép yêu cầu với trả lời.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 05 · Kiểm tra từng lần thực tập và hồ sơ điều động.",
+      "legalBasis": "Điều 15 NĐ 136/2020/NĐ-CP cho kỳ trước 01/07/2025, từ đó Điều 10 Luật 55/2024/QH15 và Điều 16 NĐ 105/2025/NĐ-CP • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 1,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_05_PC07",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "AT02",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "An toàn và bảo hiểm",
+      "title": "Thay và bổ sung bình chữa cháy",
+      "pl": "PL12",
+      "fund": "Chờ xác minh",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "PC07 - Công an TP.HCM",
+      "amount": "Giá chào 702.120.000 đ",
+      "verified": "D154 tr.15 liệt kê 324 + 531 + 9 + 7 = 871 đơn vị, gồm 855 bình cầm tay, 9 xe và 7 quả cầu. Không mặc định 871 bình đã bảo dưỡng hoặc còn bảo hành. D039 tr.21,35 ghi kỳ ANZ 01/10/2025–30/09/2026 và kế hoạch giám sát. So D254 D146 D272, biên bản thực hiện, đề…",
+      "verification": "Danh mục 871 đơn vị gồm nhiều loại. Cần xác định từng phương tiện thực sự phải thay.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 05 · Đối chiếu danh mục, bảo dưỡng và nhu cầu thay từng phương tiện.",
+      "legalBasis": "Điều 42–43 Luật 55/2024/QH15 cho kỳ từ 01/07/2025 • Quy chế tài chính D136 mục IX.5 với gói QBT, Điều 35 Quy chế kèm TT 05/2024/TT-BXD",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 1,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_05_PC07",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "AT03",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "An toàn và bảo hiểm",
+      "title": "Bảo hiểm PVI và tài sản được bảo hiểm",
+      "pl": "PL12",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "PC07 - Công an TP.HCM",
+      "amount": "PVI 756.132.480 đ, trách nhiệm công cộng riêng 5.500.000 đ",
+      "verified": "D255 tr.8,10 D257 D259. So kho, karaoke, giá trị bảo hiểm và chủ thể hưởng. Tách 756.132.480 với 5.500.000.",
+      "verification": "Kho và karaoke trong phụ lục cần đối chiếu công năng thực tế và quyền sở hữu.",
+      "action": "02 · Phối hợp. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở. 05 · Kiểm tra danh mục tài sản phải bảo hiểm và phạm vi được bảo hiểm.",
+      "legalBasis": "Điều 23 NĐ 67/2023/NĐ-CP và Điều 35 NĐ 105/2025/NĐ-CP cho hồ sơ 24/12/2025 • Khoản 1–3 Điều 151 Luật Nhà ở 2023 từ 01/08/2024",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 3,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 1,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 3
+        },
+        {
+          "id": "Don_05_PC07",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "AT04",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "An toàn và bảo hiểm",
+      "title": "Đầu báo khói và nhiệt",
+      "pl": "PL12",
+      "fund": "Chờ xác minh",
+      "level": 3,
+      "levelLabel": "3 - Chỉ theo dõi nội bộ",
+      "agency": "Tòa án / Nội bộ HNNCC",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D258 ngày 21/11/2026 nêu 107 đầu khói và 7 đầu nhiệt. D005 tr.3 mục 1.3 ngày 03/12 ghi 104 đầu khói và 2 đầu nhiệt. Phải ghép đúng kỳ, vị trí, hợp đồng và nghiệm thu. Chỉ theo dõi nội bộ, tách AT05.",
+      "verification": "D005 ghi 104 đầu báo, D258 nêu 107 đầu khói và 7 đầu nhiệt. Cần cùng kỳ và phạm vi.",
+      "action": "Nội bộ · BQL và nhà thầu đối chiếu hồ sơ D147, D148 với từng phiếu và bảng nghiệm thu. Xác nhận trùng, khác kỳ và phần chưa giải thích. Không chuyển mục này vào đơn.",
+      "legalBasis": "Điều 42–43 Luật 55/2024/QH15 cho kỳ từ 01/07/2025 • Khoản 2 Điều 142 Luật Nhà ở 2023 cho hiện trạng, kiểm tra hợp đồng và luật khi xác lập quyền",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": []
+    },
+    {
+      "code": "AT05",
+      "isChild": false,
+      "rightId": "R5",
+      "chapter": "An toàn và bảo hiểm",
+      "title": "Bốn phiếu dịch vụ của Anh Nguyên",
+      "pl": "PL06.3",
+      "fund": "Chờ xác minh",
+      "level": 2,
+      "levelLabel": "2 - Phụ lục / Chứng cứ nền",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "Chưa có giá trị riêng được xác định",
+      "verified": "D005 tr.3 mục 1.3 ghi ý kiến cư dân về bốn phiếu không có dấu đỏ. Kiểm tra bản gốc, chữ ký, yêu cầu đóng dấu theo hợp đồng, phạm vi và nghiệm thu. Không tự bác giá trị hoặc suy ra giả mạo.",
+      "verification": "Bốn phiếu thiếu dấu đỏ theo phản ánh. Cần bản lưu nhà thầu để kiểm chứng.",
+      "action": "02 · Phụ lục. Kiểm tra hồ sơ quản lý, nguồn kinh phí và phần việc thuộc quản lý nhà ở.",
+      "legalBasis": "Điều 517 Bộ luật Dân sự 2015 theo hợp đồng dịch vụ",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 2,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 2
+        }
+      ]
+    },
+    {
+      "code": "NS01",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Vệ sinh kính ngoài trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 380.000.000 đ • QBT 360.000.000 đ",
+      "verified": "D146 tr.80, 83. Vận hành 380 triệu, bảo trì 360 triệu. D092 PDF tr.22 ghi 347.760.000. D125 tr.5 ngày 26/05/2026, hóa đơn 141 cho năm 2025. Không tính vào dịch vụ năm 2026 nếu chưa có căn cứ.",
+      "verification": "Hóa đơn 141 cho dịch vụ năm 2025 cần tách khỏi hai dự toán 2026.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. CBRE ghép hóa đơn 141 với biên bản nghiệm thu và sổ phải trả năm trước. BQT xác nhận dự toán 2026 được chọn và lịch thực hiện từng mặt kính.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS02",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Kiểm định thang máy trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 73.500.000 đ • QBT 73.500.000 đ",
+      "verified": "D146 tr.81 F5 và tr.84 đều dự kiến kiểm định thang máy. Hai bảng cùng 73.500.000. Bảng chi tiết tính 21 thang × 3.500.000. Đơn giá và tổng trùng nhau vẫn có thể chỉ là một đề xuất được trình theo hai phương án. Kiểm định khác bảo dưỡng theo hợp đồng tại DT04.",
+      "verification": "Cùng mức cho 21 thang cần xác nhận nguồn duyệt cuối cùng.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQT đối chiếu số hiệu 21 thang, ngày hết hạn, giấy chứng nhận, hợp đồng bảo dưỡng và hóa đơn kiểm định. Ghi rõ dòng đã loại hoặc số đã trả.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS03",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Kiểm định tiếp địa trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 10.000.000 đ • QBT 12.000.000 đ",
+      "verified": "D146 tr.81 F8 và tr.84 có chi phí kiểm định tiếp địa. Vận hành 10 triệu, bảo trì 12 triệu. Phần bảo trì cao hơn 2 triệu. Có thể khác vị trí đo, số điểm, phạm vi hệ thống chống sét hoặc thuế. Việc thay dây ở BT22 là công việc khác.",
+      "verification": "Hai bảng có thể khác phạm vi đo hoặc cơ sở VAT.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. Đơn vị kỹ thuật lập bảng vị trí đo, biên bản kết quả, số lần, thuế và nguồn quỹ. Tách phần sửa chữa phát sinh theo kết quả đo.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS04",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Dầu DO máy phát trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 40.000.000 đ • QBT 35.000.000 đ",
+      "verified": "D146 tr.81 F11 và tr.85 dự kiến mua dầu DO cho máy phát điện. Vận hành 40 triệu, bảo trì 35 triệu. Bảng sau tính 1.000 lít × 35.000 đồng. Nhiên liệu chạy thử, chạy khi mất điện và phục vụ một lần sửa máy có thể khác mục đích.",
+      "verification": "Kiểm tra 1.000 lít theo dự toán bảo trì với nhật ký chạy máy, phiếu xuất và đối ứng QVH.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQL đối chiếu tồn đầu kỳ, phiếu nhập, mức tiêu hao, nhật ký giờ chạy và tồn cuối kỳ theo từng máy. So hạng mục sửa chữa ở BT16.",
+      "legalBasis": "Điểm a khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS05",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Diễn tập PCCC trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 50.000.000 đ • QBT 52.000.000 đ",
+      "verified": "D146 tr.81 F14 và tr.86 dự kiến kinh phí diễn tập phòng cháy, chữa cháy. Vận hành 50 triệu, bảo trì 52 triệu. Chênh 2 triệu. Đối chiếu AT01. Một bảng có thể tính thêm điều xe hoặc vật tư. Chi phí tổ chức diễn tập phải tách khỏi sửa chữa thiết bị chung.",
+      "verification": "So cùng phương án, thời điểm và đầu việc với AT01.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQL lập bảng theo ngày diễn tập, đơn vị hỗ trợ, điều xe, vật tư, chứng từ thu và kết quả thanh toán từ từng quỹ. 05 · Chỉ xác nhận phạm vi…",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023 • Điều 16 NĐ 105/2025/NĐ-CP",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 3,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        },
+        {
+          "id": "Don_05_PC07",
+          "role": 3
+        }
+      ]
+    },
+    {
+      "code": "NS06",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Vệ sinh bể nước trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 25.000.000 đ • QBT 25.000.000 đ",
+      "verified": "D146 tr.81 F24 và tr.87 đều có vệ sinh bể nước sinh hoạt. Mỗi dự toán 25 triệu. Đối chiếu riêng việc thực hiện tại BT03, gồm giá trước và sau thuế. Phải xác nhận từng bể ngầm, bể mái, dung tích và số đợt. Không nhập chung với xử lý nước thải hoặc xét nghiệm…",
+      "verification": "Hai dự toán cùng số. Tách khoản chi cho dịch vụ kỳ trước tại BT03.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQL liệt kê bể, ngày ngừng cấp, ngày vệ sinh và biên bản bàn giao. BQT chỉ ra dự toán được thông qua, hóa đơn và tài khoản đã chi.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS07",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Kiểm định nước sinh hoạt trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 24.000.000 đ • QBT 55.000.000 đ",
+      "verified": "D146 tr.81 F25 và tr.87 có kiểm định nước sinh hoạt. Vận hành 24 triệu, bảo trì 55 triệu, trong đó 2 lần × 27,5 triệu. Chênh 31 triệu. Số mẫu, chỉ tiêu thử và thời điểm lấy mẫu có thể khác nhau. Vệ sinh bể không thay thế thử chất lượng nước.",
+      "verification": "Xác định phần giao giữa các mẫu và hai đợt kiểm định.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQL giao kế hoạch lấy mẫu, kết quả phòng thử nghiệm, vị trí, ngày, đơn giá và hóa đơn. Đối chiếu với NS08 theo số phiếu mẫu.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS08",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Kiểm định nước hồ bơi trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 15.180.000 đ • QBT 40.480.000 đ",
+      "verified": "D146 tr.82 F28 đề cập kiểm tra nước hồ bơi. Tr.87 ghi kiểm tra chất lượng nước, cần xác nhận loại nước của 32 mẫu. 15.180.000 so với 32 × 1.265.000 = 40.480.000. Chênh danh nghĩa 25.300.000. Tên dòng thứ hai chưa xác định đủ 32 mẫu là nước hồ bơi. Chỉ so…",
+      "verification": "Bảng 32 mẫu chưa xác định cùng loại nước. Kiểm tra giao với NS07.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQL phân loại mẫu theo vị trí, mã mẫu, ngày thử, kết quả và hóa đơn. Đối chiếu phần vận hành hồ tại BT11.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NS09",
+      "isChild": false,
+      "rightId": "R1",
+      "chapter": "Đối chiếu hai dự toán",
+      "title": "Giám sát môi trường STP trong hai dự toán",
+      "pl": "PL06.4",
+      "fund": "Cả hai (dự toán)",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "amount": "QVH 33.000.000 đ • QBT 26.000.000 đ",
+      "verified": "D146 tr.82 F33 và tr.88 thể hiện dự trù giám sát môi trường liên quan hệ thống xử lý nước thải. Vận hành 33 triệu, bảo trì 26 triệu một gói. Chênh 7 triệu. Gói giám sát, quan trắc và vận hành trạm có thể gồm những công việc khác nhau. Kiểm tra cả phạm vi hợp…",
+      "verification": "Tách quan trắc môi trường khỏi bảo trì hạng mục STP.",
+      "action": "02 · Kiểm tra chung 9 hạng mục, đối chiếu nguồn được duyệt và từng lần chi. BQT và BQL lập bảng chỉ tiêu, số đợt, đơn vị thực hiện, báo cáo kết quả, hóa đơn và nguồn quỹ. Xác định phần đã bao gồm trong hợp đồng vận hành.",
+      "legalBasis": "Khoản 1 Điều 7, khoản 4–5 Điều 33, Điều 34 Quy chế kèm TT 05/2024/TT-BXD, khoản 1–2 Điều 155 và Điều 151 Luật Nhà ở 2023",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 1,
+        "Don_03_Thue": 0,
+        "Don_04_PC03": 0,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_02_SXD",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH04A",
+      "isChild": true,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "74 RT PYMT • xác minh việc mượn, cho mượn tài khoản cá nhân",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "74 khoản ghi Có 2.077.064.721 đ",
+      "verified": "74 lệnh RT PYMT có thông tin /ORDP/ theo bốn nhóm tên. Cần xác nhận tài khoản nguồn, chỉ đạo nộp và người kiểm soát từng lệnh. Chỉ dấu tên trên /ORDP/ chưa xác định chủ tài khoản, người khởi tạo hoặc quyền sử dụng thực tế.",
+      "verification": "Chỉ dấu tên trên /ORDP/ chưa xác định chủ tài khoản, người khởi tạo hoặc quyền sử dụng thực tế. Nằm trong NH04.",
+      "action": "04 · Xác minh có hay không việc mượn, cho mượn tài khoản thanh toán cá nhân. Làm rõ bên chỉ đạo và người trực tiếp sử dụng theo từng lệnh. 03 · Đối chiếu phiếu thu, hóa đơn và kê khai theo kỳ, loại trừ luân chuyển nội…",
+      "legalBasis": "Khoản 5 Điều 8 NĐ 52/2024/NĐ-CP từ 01/07/2024 về mượn, cho mượn tài khoản • Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH04B",
+      "isChild": true,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "18 NONREF Transfer • chuyển nội bộ",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "18 khoản ghi Có 1.001.265.350 đ",
+      "verified": "18 lệnh NONREF Transfer cần xác nhận bên chuyển và căn cứ thu nộp. Tách khỏi RT PYMT. Ký hiệu chuyển nội bộ cần được xác nhận bằng thông tin tài khoản nguồn và bên chuyển.",
+      "verification": "Ký hiệu chuyển nội bộ cần được xác nhận bằng thông tin tài khoản nguồn và bên chuyển. Nằm trong NH04.",
+      "action": "04 · Truy nguyên 18 lệnh nội bộ, xác định tài khoản nguồn và loại bút toán chuyển giữa tài khoản. 03 · Đối chiếu phiếu thu, hóa đơn và kê khai theo kỳ, loại trừ luân chuyển nội bộ.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp • Khoản 5 Điều 8 NĐ…",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    },
+    {
+      "code": "NH04C",
+      "isChild": true,
+      "rightId": "R1",
+      "chapter": "Tài khoản và dòng tiền",
+      "title": "6 NONREF Deposit • nộp tiền",
+      "pl": "PL07",
+      "fund": "QVH",
+      "level": 1,
+      "levelLabel": "1 - Kiến nghị chính thức",
+      "agency": "Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "amount": "6 lần nộp 410.000.000 đ",
+      "verified": "6 giao dịch NONREF Deposit cần chứng từ nộp tiền và người giao nhận. Chưa có dữ kiện về tài khoản nguồn cá nhân. Không suy ra tài khoản nguồn cá nhân từ chứng từ nộp tiền.",
+      "verification": "Không suy ra tài khoản nguồn cá nhân từ chứng từ nộp tiền. Nằm trong NH04.",
+      "action": "04 · Ghép 6 giấy nộp tiền với biên bản giao ca và sổ quỹ. 03 · Đối chiếu phiếu thu, hóa đơn và kê khai theo kỳ, loại trừ luân chuyển nội bộ.",
+      "legalBasis": "Điều 16, 18, 24, 26 Luật Kế toán 2015 đối với đơn vị kế toán • Điều 42 Luật Quản lý thuế 38/2019/QH14, từ 01/07/2026 đối chiếu Điều 12 Luật 108/2025/QH15 và chuyển tiếp",
+      "roles": {
+        "Don_01_Phuong": 0,
+        "Don_02_SXD": 0,
+        "Don_03_Thue": 1,
+        "Don_04_PC03": 1,
+        "Don_05_PC07": 0,
+        "Don_06_UBNDTP": 0
+      },
+      "activePetitions": [
+        {
+          "id": "Don_03_Thue",
+          "role": 1
+        },
+        {
+          "id": "Don_04_PC03",
+          "role": 1
+        }
+      ]
+    }
+  ]
+}

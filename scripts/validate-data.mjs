@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const errors = [];
+
+function check(cond, msg) {
+  if (!cond) errors.push(msg);
+}
+
+// -----------------------------------------------------------------------------
+// GATE 1: Frontend Security (CSP, 0 dangerouslySetInnerHTML, base: './')
+// -----------------------------------------------------------------------------
+const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+check(indexHtml.includes('Content-Security-Policy'), 'Gate 1 FAIL: Missing Content-Security-Policy meta tag in index.html');
+check(indexHtml.includes('no-referrer'), 'Gate 1 FAIL: Missing no-referrer meta tag in index.html');
+
+const viteConfig = fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf8');
+check(viteConfig.includes("base: './'"), "Gate 1 FAIL: vite.config.js must set base: './'");
+
+function walkFiles(dir, exts) {
+  let out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out = out.concat(walkFiles(full, exts));
+    else if (exts.some((e) => entry.name.endsWith(e))) out.push(full);
+  }
+  return out;
+}
+
+const srcFiles = walkFiles(path.join(ROOT, 'src'), ['.js', '.jsx', '.css']);
+for (const f of srcFiles) {
+  const txt = fs.readFileSync(f, 'utf8');
+  check(!txt.includes('dangerouslySetInnerHTML'), `Gate 1 FAIL: dangerouslySetInnerHTML found in ${f}`);
+  check(!txt.includes('.innerHTML'), `Gate 1 FAIL: innerHTML found in ${f}`);
+  check(!txt.includes('eval('), `Gate 1 FAIL: eval() found in ${f}`);
+}
+
+// -----------------------------------------------------------------------------
+// GATE 2 & 3: SSOT JSON Accuracy, 130/130 Coverage, Anti-Spin & Zero-PII
+// -----------------------------------------------------------------------------
+const dataDir = path.join(ROOT, 'public/data');
+const requiredFiles = [
+  'overview-metrics.json',
+  'timeline.json',
+  'issue-groups.json',
+  'accountability.json',
+  'resident-actions.json',
+  'documents.json'
+];
+
+const parsed = {};
+for (const fn of requiredFiles) {
+  const full = path.join(dataDir, fn);
+  check(fs.existsSync(full), `Gate 2 FAIL: Missing ${fn}`);
+  if (fs.existsSync(full)) {
+    try {
+      parsed[fn] = JSON.parse(fs.readFileSync(full, 'utf8'));
+    } catch (e) {
+      errors.push(`Gate 2 FAIL: Invalid JSON in ${fn}: ${e.message}`);
+    }
+  }
+}
+
+const issuesJson = parsed['issue-groups.json'];
+const accJson = parsed['accountability.json'];
+const docsJson = parsed['documents.json'];
+
+if (issuesJson && accJson) {
+  const items = issuesJson.items || [];
+  const roots = items.filter((x) => !x.isChild);
+  const children = items.filter((x) => x.isChild);
+  const codes = items.map((x) => x.code);
+  const uniqueCodes = new Set(codes);
+
+  check(items.length === 133, `Gate 3 FAIL: Expected 133 total items, got ${items.length}`);
+  check(roots.length === 130, `Gate 3 FAIL: Expected 130 root codes, got ${roots.length}`);
+  check(children.length === 3, `Gate 3 FAIL: Expected 3 child codes (NH04A-C), got ${children.length}`);
+  check(uniqueCodes.size === 133, `Gate 3 FAIL: Duplicate codes detected (${uniqueCodes.size}/133)`);
+  check(!uniqueCodes.has('PB07') && !uniqueCodes.has('PB08'), 'Gate 3 FAIL: Historical codes PB07/PB08 leaked into public data');
+
+  // Verify 5 Rights coverage sums cleanly to 130 roots
+  const sumGroupRoots = (issuesJson.groups || []).reduce((acc, g) => acc + g.rootCount, 0);
+  check(sumGroupRoots === 130, `Gate 3 FAIL: 5-Rights root sum = ${sumGroupRoots} (expected 130)`);
+
+  // Cross-verify dynamic petition role counts against issue-groups items
+  for (const pet of accJson.petitions || []) {
+    const r1 = items.filter((x) => x.roles?.[pet.id] === 1).length;
+    const r2 = items.filter((x) => x.roles?.[pet.id] === 2).length;
+    const r3 = items.filter((x) => x.roles?.[pet.id] === 3).length;
+    check(
+      r1 === pet.role1 && r2 === pet.role2 && r3 === pet.role3,
+      `Gate 3 FAIL: Petition ${pet.id} count mismatch (accountability=${pet.role1}/${pet.role2}/${pet.role3} vs items=${r1}/${r2}/${r3})`
+    );
+  }
+  const internalRoots = roots.filter((x) => x.level === 3).length;
+  check(internalRoots === accJson.internalOnlyCodes, `Gate 3 FAIL: Internal code mismatch (${internalRoots} vs ${accJson.internalOnlyCodes})`);
+}
+
+if (docsJson) {
+  for (const d of docsJson.documents || []) {
+    check(d.path.startsWith('./docs/'), `Gate 2 FAIL: Document path must start with ./docs/: ${d.path}`);
+  }
+}
+
+// Banned terms, anti-spin & PII scan across public/data and src
+const forbiddenPhrases = [
+  'chưa có xác nhận của ngân hàng',
+  'chưa có xác nhận độc lập từ ngân hàng',
+  'xác nhận khối tm/chdv không đóng',
+  'đấu tranh',
+  'cố tình giữ',
+  'chiếm đoạt',
+  'trốn thuế',
+  'thanh tra sở xây dựng',
+  'chi cục thuế',
+  'thanh tra thuế',
+  'khuất tất',
+  'lạm quyền',
+  'trần xuân phương',
+  'nguyễn hoàng minh triết',
+  'nguyễn văn triển',
+  'võ thái thanh linh',
+  'phạm ngọc trâm',
+  'nguyễn vũ hiền',
+  'lawrence',
+  'llyod'
+];
+
+const scanTargets = [
+  ...requiredFiles.map((fn) => path.join(dataDir, fn)),
+  ...srcFiles
+];
+
+for (const f of scanTargets) {
+  const lower = fs.readFileSync(f, 'utf8').toLowerCase();
+  for (const phrase of forbiddenPhrases) {
+    if (lower.includes(phrase)) {
+      errors.push(`Gate 3 FAIL: Forbidden/PII phrase "${phrase}" found in ${path.relative(ROOT, f)}`);
+    }
+  }
+  // Check raw bank account number pattern (e.g., 001-067834-956 or 118002779948)
+  if (/\b001-\d{6}-\d{3}\b/.test(lower) || /\b11800\d{7}\b/.test(lower) || /\b007100\d{7}\b/.test(lower)) {
+    errors.push(`Gate 3 FAIL: Raw bank account number detected in ${path.relative(ROOT, f)}`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error('QA VALIDATION FAILED:\n' + errors.map((e) => ' - ' + e).join('\n'));
+  process.exit(1);
+}
+
+console.log('ALL QA GATES PASSED: Security/CSP OK · 130 root + 3 child codes (100% mapped) · 0 PB07-08 · 0 banned/anti-spin terms · 0 PII · Petition counts synced.');

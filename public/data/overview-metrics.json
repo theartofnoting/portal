@@ -1,0 +1,116 @@
+{
+  "asOf": "15/12/2026",
+  "scope": "130 mã gốc + 3 mã con (NH04A–C) = 133 dòng",
+  "notice": {
+    "vi": "Tổng hợp khách quan từ chứng từ 2023–2026, tách bạch dữ kiện đã ghi nhận với nội dung cần làm rõ, ẩn danh 100% thông tin cá nhân và chưa phải kết luận của cơ quan nhà nước.",
+    "en": "Objective compilation from 2023–2026 records separating verified documents from open clarifications; 100% PII-anonymized and not an official government or audit firm conclusion."
+  },
+  "avgPerUnit": {
+    "households": 750,
+    "commonFundPerUnitM": 76.8,
+    "annualFeePerUnitM": 33.1,
+    "threeYearFeePerUnitM": 99.4,
+    "viLine": "Tính bình quân cho 750 căn hộ, mỗi gia đình đang gắn với khoảng 76,8 triệu đồng trong tổng quỹ chung liệt kê và đóng khoảng 33,1 triệu đồng/năm (gần 100 triệu đồng cho một nhiệm kỳ BQT 3 năm) tiền phí quản lý.",
+    "enLine": "Averaged across 750 households, each home corresponds to roughly 76.8M VND in listed common funds and contributes about 33.1M VND/year (nearly 100M VND over a 3-year Board term) in service fees."
+  },
+  "exposureTiers": [
+    {
+      "id": "L1",
+      "tone": "navy",
+      "valueVi": "57,58 tỷ",
+      "valueEn": "57.58B",
+      "titleVi": "1. Tiền quỹ cần bảo toàn & kiểm toán độc lập từ cư dân",
+      "titleEn": "1. Common funds to safeguard & independently audit",
+      "descVi": "50,80 tỷ QBT + 6,79 tỷ QVH liệt kê ngày 03/12/2026 (cần kiểm toán độc lập do cư dân trực tiếp lựa chọn đối chiếu số dư & hợp đồng tiền gửi gốc) và 24,84 tỷ/năm phí quản lý.",
+      "descEn": "50.80B Maintenance + 6.79B Operating listed on 03/12/2026 (requiring a resident-selected independent audit against original term deposits) plus 24.84B/yr service fees."
+    },
+    {
+      "id": "L2",
+      "tone": "amber",
+      "valueVi": "3,49 tỷ+",
+      "valueEn": "3.49B+",
+      "titleVi": "2. Dòng tiền & khoản đã chi cần đối chiếu chứng từ gốc",
+      "titleEn": "2. Cash flows & past disbursements to reconcile",
+      "descVi": "98 GD HSBC (3,49 tỷ), Hồ bơi & Sauna (1,97 tỷ), Camera HĐ 9554 (1,36 tỷ), Bảo hiểm PVI (761,6 tr), 23 khoản MB Bank (575 tr), 04 quý thuế TNCN (16 tr)...",
+      "descEn": "98 HSBC entries (3.49B), Pool & Sauna (1.97B), CCTV Contract 9554 (1.36B), PVI Insurance (761.6M), 23 MB Bank credits (575M), 4 quarters PIT (16M)..."
+    },
+    {
+      "id": "L3",
+      "tone": "rust",
+      "valueVi": "09 mục",
+      "valueEn": "09 items",
+      "titleVi": "3. Nguy cơ giải ngân tiếp / chi trùng sắp tới",
+      "titleEn": "3. Upcoming disbursement & dual-budget overlap risks",
+      "descVi": "09 hạng mục xuất hiện ở cả hai bảng dự toán (NS01–NS09); các gói chào giá lớn (Intercom ~4,6 tỷ, 903 bình PCCC 702 tr) chưa mở thầu công khai.",
+      "descEn": "09 items appearing in both budgets (NS01–NS09); major quotes (Intercom ~4.6B, 903 fire extinguishers 702M) lacking open public tendering."
+    },
+    {
+      "id": "L4",
+      "tone": "teal",
+      "valueVi": "493,2 tr",
+      "valueEn": "493.2M",
+      "titleVi": "4. Công nợ khai thác quá hạn cần đối chiếu thu hồi",
+      "titleEn": "4. Overdue commercial-exploitation receivables",
+      "descVi": "Công nợ khai thác diện tích chung quá hạn tại 30/06/2026 (SVH Investment, Oxygen Retail) chưa khớp thuyết minh báo cáo tài chính.",
+      "descEn": "Overdue common-area exploitation receivables as of 30/06/2026 (SVH Investment, Oxygen Retail) unreconciled with financial notes."
+    }
+  ],
+  "faqs": [
+    {
+      "id": "FAQ1",
+      "qVi": "1. Vì sao cư dân cần kiến nghị cơ quan chức năng thay vì chỉ tiếp tục trao đổi nội bộ với BQT?",
+      "aVi": "Trong suốt nhiệm kỳ 2023–2026, cư dân đã nhiều lần gửi văn bản, làm việc trực tiếp và đề nghị cung cấp hồ sơ (gần nhất là chuỗi yêu cầu cuối tháng 11 – đầu tháng 12/2026), nhưng tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận được vẫn thiếu nhiều chứng từ gốc quan trọng (bản gốc BCKT QVH 2025, trang cuối HĐ thang máy, bảng đối ứng 98 giao dịch HSBC, giấy nộp NSNN 04 quý thuế TNCN). Đồng thời BQT đã hết nhiệm kỳ ngày 22/11/2026. Việc kiến nghị cơ quan nhà nước kiểm tra khách quan và tổ chức bầu BQT mới là bước đi đúng luật để bảo toàn hồ sơ và chấm dứt vòng lặp bế tắc nội bộ.",
+      "qEn": "1. Why petition authorities instead of continuing internal talks with the Board?",
+      "aEn": "Residents submitted repeated written requests throughout 2023–2026 (most recently Nov–Dec 2026), yet as of 15/12/2026 received files still miss key originals (2025 Operating Fund Audit Report, final elevator contract page, 98-entry HSBC receipt match, 4 quarters PIT Treasury slips). Meanwhile the Board term expired on 22/11/2026. Requesting lawful elections and independent inspections breaks the deadlock."
+    },
+    {
+      "id": "FAQ2",
+      "qVi": "2. Đã có báo cáo kiểm toán của AASCS rồi, sao vẫn cần kiểm toán độc lập từ cư dân?",
+      "aVi": "Có 03 lý do pháp lý và thực tế: *(i)* Về nguyên tắc độc lập, việc đơn vị trực tiếp giải chi quỹ tự lựa chọn công ty kiểm toán và tự xác định phạm vi kiểm toán (không qua chào thầu công khai do HNNCC chọn) không bảo đảm tính độc lập tuyệt đối; *(ii)* Theo Luật Kiểm toán độc lập 67/2011/QH12 (sửa bởi Luật 56/2024/QH15) và Chuẩn mực VSA 200/250, kiểm toán báo cáo tài chính định kỳ không phải kiểm toán tuân thủ pháp luật, không kiểm tra 100% giao dịch rủi ro và không thay thế kiểm tra của cơ quan nhà nước; *(iii)* Tính đến 15/12/2026, trong bộ hồ sơ cư dân nhận được vẫn thiếu bản gốc BCKT Quỹ vận hành cả năm 2025.",
+      "qEn": "2. AASCS already issued audit reports — why do we need a resident-selected independent audit?",
+      "aEn": "Three reasons: (i) Independence — an outgoing board selecting the auditor and scope without open AGM tendering cannot guarantee full independence; (ii) Scope — under Independent Audit Law 67/2011 (amended by Law 56/2024) and VSA 200/250, financial-statement audits are not legal compliance audits and do not test 100% of high-risk transactions; (iii) Completeness — as of 15/12/2026 the original 2025 Operating Fund Audit Report is still missing from received files."
+    },
+    {
+      "id": "FAQ3",
+      "qVi": "3. BQT đã sửa chữa camera, hồ bơi, tiện ích... vậy có nên kiểm tra kỹ Quỹ bảo trì không?",
+      "aVi": "Bảo trì tòa nhà là cần thiết, nhưng **Quỹ bảo trì 2% là cột sống tài chính dài hạn của chung cư**. Theo Luật Nhà ở 2023, nếu Quỹ bảo trì cạn kiệt, **chính các chủ sở hữu căn hộ sẽ có nghĩa vụ đóng góp thêm tiền theo diện tích m²**. Vì vậy mọi khoản chi lớn cần được kiểm chứng chặt chẽ ở 02 điểm: *(1)* đúng kế hoạch kỹ thuật và quy trình chọn thầu minh bạch; *(2)* đúng quyền sở hữu chung–riêng và tỷ lệ phân bổ giữa khối căn hộ với khối thương mại, CHDV, bãi xe.",
+      "qEn": "3. The Board repaired cameras and pools — why scrutinize the Maintenance Fund so closely?",
+      "aEn": "Maintenance is welcome, but the 2% Maintenance Fund is the building's financial backbone. Under the 2023 Housing Law, if this reserve runs dry, residential owners must contribute additional funds per square meter. Every major expenditure therefore requires verified technical need, open tendering, and clear cost allocation across residential, commercial, serviced-apartment, and parking blocks."
+    },
+    {
+      "id": "FAQ4",
+      "qVi": "4. Quỹ bảo trì có được dùng cho mục đích khác nếu Hội nghị nhà chung cư biểu quyết thông qua không?",
+      "aVi": "Pháp luật là trên hết. Theo Luật Nhà ở 2023 và hướng dẫn của Sở Xây dựng TP.HCM, Quỹ bảo trì chỉ được sử dụng đúng mục đích bảo trì phần sở hữu chung. Các kết quả biểu quyết tại HNNCC (như Tờ trình 05 hay khảo sát dịch vụ) không miễn trừ nghĩa vụ tuân thủ pháp luật và không hợp thức hóa các khoản chi vượt phạm vi quy định nếu thông tin trình biểu quyết chưa đầy đủ.",
+      "qEn": "4. Can the Maintenance Fund be spent on other purposes if approved by a Condominium Meeting vote?",
+      "aEn": "Statutory law takes precedence. Under the 2023 Housing Law and HCMC Department of Construction guidance, the Maintenance Fund may only be spent on common-area maintenance. AGM votes based on incomplete disclosures do not waive statutory compliance."
+    },
+    {
+      "id": "FAQ5",
+      "qVi": "5. Công khai báo cáo và kiến nghị cơ quan chức năng có làm giảm giá căn hộ hay gián đoạn điện, nước, thang máy không?",
+      "aVi": "Hoàn toàn **KHÔNG**. Điện, nước, bảo vệ, vệ sinh và bảo trì thang máy vẫn vận hành liên tục theo hợp đồng dịch vụ và nghĩa vụ pháp luật. Về giá trị tài sản, thực tế tại nhiều chung cư lớn ở TP.HCM cho thấy: chỉ khi cư dân thiết lập được cơ chế quản trị minh bạch, kiểm toán độc lập và BQT mới đúng luật thì chất lượng sống và giá trị căn hộ mới tăng bền vững (*\"đất lành chim đậu\"*).",
+      "qEn": "5. Will publishing this report or petitioning authorities hurt property values or disrupt utilities?",
+      "aEn": "No. Water, power, security, cleaning, and elevator maintenance continue uninterrupted under existing contracts and legal duties. Across major HCMC condominiums, transparent governance and independent audits protect and strengthen long-term home values."
+    },
+    {
+      "id": "FAQ6",
+      "qVi": "6. Ký Phiếu Đồng thuận có phải là tố cáo cá nhân hay quy kết tội phạm hình sự không?",
+      "aVi": "**Không.** Ký Phiếu Đồng thuận là thực hiện quyền giám sát hợp pháp của chủ sở hữu để đề nghị: *(a)* UBND Phường tổ chức bầu BQT mới trong 30 ngày do hết nhiệm kỳ 22/11/2026; *(b)* bảo toàn tài sản, hồ sơ; *(c)* HNNCC trực tiếp chọn kiểm toán độc lập; và *(d)* cơ quan chức năng kiểm tra khách quan theo thẩm quyền. Người ký **không tự quy kết trách nhiệm hình sự hay dân sự**. Nếu có ủy quyền đại diện nộp đơn sẽ lập **Giấy ủy quyền riêng** ghi rõ phạm vi và thời hạn.",
+      "qEn": "6. Is signing the Consensus Sheet a personal criminal accusation?",
+      "aEn": "No. Signing lawfully requests: (a) An Khanh Ward to convene a new election within 30 days due to the 22/11/2026 term expiry; (b) preservation of accounts and records; (c) an AGM-selected independent audit; and (d) objective authority verification. Signatories make zero criminal accusations. Any Power of Attorney for filing petitions is executed as a separate document."
+    },
+    {
+      "id": "FAQ7",
+      "qVi": "7. Chủ sở hữu đang cho thuê căn hộ, khách thuê hoặc cư dân Tháp 4 tham gia thế nào?",
+      "aVi": "- **Chủ sở hữu đang cho thuê căn hộ:** Vẫn giữ đầy đủ 100% quyền ký đồng thuận, tiếp cận thông tin và trực tiếp dự họp (hoặc lập giấy ủy quyền hợp lệ) tại HNNCC.\n- **Khách thuê có hợp đồng hợp lệ:** Có quyền phản ánh về chất lượng dịch vụ vận hành và có thể thay mặt chủ sở hữu dự họp/biểu quyết khi có giấy ủy quyền hợp lệ.\n- **Cư dân Tháp 4:** Sự tham gia của Tháp 4 đặc biệt quan trọng vì Tháp 4 hiện khuyết đại diện trong BQT kể từ QĐ 210 — cần ứng viên và lá phiếu của Tháp 4 để khôi phục đủ cơ cấu 05 tháp.",
+      "qEn": "7. How can landlords, tenants, or Tower 4 owners participate?",
+      "aEn": "Landlords leasing out units retain full legal rights to sign consensus sheets and vote or grant proxies at the AGM. Tenants with valid leases may report service issues and attend/vote when holding a valid owner proxy. Tower 4 owners are especially encouraged to participate and nominate a representative to fill the vacant Tower 4 seat."
+    },
+    {
+      "id": "FAQ8",
+      "qVi": "8. Tôi muốn tự kiểm tra chứng từ, đối chiếu số liệu trước khi ký thì xem ở đâu?",
+      "aVi": "Bạn có thể xem ngay bảng **Đặt cạnh nhau 2 cột** trong từng nhóm quyền lợi, đối chiếu toàn bộ **130 mã gốc + 3 mã con** tại Phụ lục cuối báo cáo (hoặc mục Tra cứu trên Cổng thông tin cư dân), và kiểm chứng tính toàn vẹn (SHA-256) đối với bộ PDF tóm tắt đã ẩn danh thông tin cá nhân trước khi quyết định đồng thuận.",
+      "qEn": "8. Where can I verify the underlying records myself before signing?",
+      "aEn": "Review the side-by-side comparisons under each of the 5 rights, browse all 130 root codes + 3 child codes in the Verification Explorer below, and check browser-computed SHA-256 hashes of anonymized summary PDFs."
+    }
+  ]
+}

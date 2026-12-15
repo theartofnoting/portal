@@ -1,0 +1,54 @@
+{
+  "asOf": "15/12/2026",
+  "milestones": [
+    {
+      "date": "11/2023",
+      "titleVi": "Bầu BQT 2023–2026",
+      "titleEn": "Board Elected",
+      "descVi": "QĐ 369 công nhận nhiệm kỳ 03 năm.",
+      "descEn": "Decision 369 recognized 3-year term.",
+      "issueId": "HN08"
+    },
+    {
+      "date": "04/2024",
+      "titleVi": "Chuyển vốn TM/CHDV",
+      "titleEn": "Equity Transfer Notice",
+      "descVi": "Thông báo chuyển vốn sang Vista Sài Gòn.",
+      "descEn": "Notice transferring equity to Vista Saigon.",
+      "issueId": "QT01"
+    },
+    {
+      "date": "03/2025",
+      "titleVi": "QĐ 210 · Khuyết Tháp 4",
+      "titleEn": "Dec. 210 · No Tower 4",
+      "descVi": "Kiện toàn còn 05 thành viên, thiếu Tháp 4.",
+      "descEn": "5-member board; Tower 4 seat vacant.",
+      "issueId": "QT03"
+    },
+    {
+      "date": "06/2026",
+      "titleVi": "HNNCC 2026",
+      "titleEn": "2026 Annual Meeting",
+      "descVi": "Biên bản lệch tỷ lệ (32,80% vs 34,02%).",
+      "descEn": "Minutes ratio gap (32.80% vs 34.02%).",
+      "issueId": "HN02"
+    },
+    {
+      "date": "22/11/2026",
+      "titleVi": "Hết nhiệm kỳ BQT",
+      "titleEn": "Board Term Ended",
+      "descVi": "Chính BQT xác nhận tại Thông báo 18/11/2026.",
+      "descEn": "Confirmed in Board Notice dated 18/11/2026.",
+      "issueId": "QT04"
+    },
+    {
+      "date": "12/2026",
+      "titleVi": "Hiện tại · Hành động",
+      "titleEn": "Now · Collective Action",
+      "descVi": "Kiểm chứng, bầu mới 30 ngày & kiểm toán từ cư dân.",
+      "descEn": "Verify records, 30-day election & independent audit.",
+      "issueId": "CQ01",
+      "current": true
+    }
+  ]
+}

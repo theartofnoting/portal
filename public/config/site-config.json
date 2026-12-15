@@ -1,0 +1,16 @@
+{
+  "siteName": "The Vista An Phú",
+  "defaultLang": "vi",
+  "supportedLangs": [
+    "vi",
+    "en"
+  ],
+  "asOf": "15/12/2026",
+  "scope": "2023–2026",
+  "households": 750,
+  "towers": 5,
+  "totalAreaSqm": 158752.28,
+  "votingBaseSqm": 95422,
+  "proxyCapPerRep": 3,
+  "bylawProxyClause": "D013 Điều 6.4(c)"
+}

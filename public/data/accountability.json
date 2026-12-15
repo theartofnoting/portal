@@ -1,0 +1,73 @@
+{
+  "asOf": "15/12/2026",
+  "totalRows": 133,
+  "rootCodes": 130,
+  "childCodes": 3,
+  "internalOnlyCodes": 20,
+  "petitions": [
+    {
+      "id": "Don_01_Phuong",
+      "viName": "Đơn 01 · UBND Phường An Khánh",
+      "enName": "Petition 01 · An Khanh Ward",
+      "role1": 10,
+      "role2": 15,
+      "role3": 16,
+      "viDesc": "Tổ chức HNNCC bất thường trong 30 ngày (căn cứ hết nhiệm kỳ 22/11/2026, không vướng thủ tục bãi nhiệm), đính chính Đ2 QĐ 210, văn bản yêu cầu bảo toàn hồ sơ & dừng giải ngân gói ≥ 300 tr (không đề nghị phường phong tỏa ngân hàng).",
+      "enDesc": "Convene extraordinary AGM within 30 days (term-expiry ground 22/11/2026), rectify Art. 2 of Decision 210, and issue administrative notice to preserve records & pause ≥ 300M VND disbursements."
+    },
+    {
+      "id": "Don_02_SXD",
+      "viName": "Đơn 02 · Sở Xây dựng TP.HCM (đồng gửi Thanh tra TP.HCM)",
+      "enName": "Petition 02 · HCMC Dept. of Construction",
+      "role1": 38,
+      "role2": 39,
+      "role3": 16,
+      "viDesc": "Kiểm tra chuyên ngành đột xuất (Đ61 Luật 84/2025, NĐ 217/2025, QĐ 19/2026): chi QBT, ranh giới 5 khối, 09 mục trùng hai dự toán (PL06.4), giá QLVH, chọn thầu & công khai.",
+      "enDesc": "Unscheduled specialized inspection (Law 84/2025, Decree 217/2025, Decision 19/2026): maintenance fund usage, 5-block cost allocation, 9 dual-budget items, service fee structure, procurement & disclosure."
+    },
+    {
+      "id": "Don_03_Thue",
+      "viName": "Đơn 03 · Thuế TP.HCM & Thuế cơ sở 2 TP.HCM",
+      "enName": "Petition 03 · HCMC Tax Authority (Office No. 2)",
+      "role1": 10,
+      "role2": 9,
+      "role3": 2,
+      "role1NoteVi": "7 mã gốc + 3 mã con NH04A–C",
+      "role1NoteEn": "7 root + 3 child NH04A–C",
+      "viDesc": "Kiểm tra thuế đối với 04 quý thuế TNCN (16 tr), MST 0317439163, hóa đơn VAT, 98 GD HSBC (3,49 tỷ) và 23 khoản tham chiếu hóa đơn qua MB Bank (575 tr).",
+      "enDesc": "Tax audit covering 4 quarters of PIT transfers (16M), Tax ID 0317439163, VAT invoicing, 98 HSBC entries (3.49B) and 23 invoice-referenced credits via MB Bank (575M)."
+    },
+    {
+      "id": "Don_04_PC03",
+      "viName": "Đơn 04 · PC03 Công an TP.HCM (chờ duyệt riêng)",
+      "enName": "Petition 04 · PC03 Economic Police HCMC (pending)",
+      "role1": 6,
+      "role2": 3,
+      "role3": 2,
+      "role1NoteVi": "3 gốc + 3 con trên CSV; chốt 15/12 dự kiến chuyển NH04B–C sang phụ lục bắt buộc của NH04",
+      "role1NoteEn": "3 root + 3 child in CSV; 15/12 plan places NH04B–C as mandatory annex to NH04",
+      "viDesc": "Chỉ đề nghị xác minh nguồn tin (Đ143–147 BLTTHS) đối với 57,58 tỷ sổ tiết kiệm, chênh 1,1 tr & trọn bộ 98 GD HSBC; tuyệt đối không tự gán tội danh BLHS.",
+      "enDesc": "Fact-finding verification request only (Criminal Procedure Code Arts. 143–147) for 57.58B deposit schedule, 1.1M discrepancy & 98 HSBC entries; strictly no criminal accusations."
+    },
+    {
+      "id": "Don_05_PC07",
+      "viName": "Đơn 05 · PC07 Công an TP.HCM",
+      "enName": "Petition 05 · PC07 Fire Police HCMC",
+      "role1": 3,
+      "role2": 1,
+      "role3": 1,
+      "viDesc": "Kiểm tra đột xuất an toàn PCCC: diễn tập PCCC, hiện trạng 871 bình chữa cháy vs chào giá 702 tr, danh mục tài sản bảo hiểm cháy nổ bắt buộc 756 tr.",
+      "enDesc": "Unscheduled fire-safety inspection: fire drills, physical condition of 871 extinguishers vs 702M quote, and mandatory fire insurance asset schedule (756M)."
+    },
+    {
+      "id": "Don_06_UBNDTP",
+      "viName": "Đơn 06 · Chủ tịch UBND TP.HCM",
+      "enName": "Petition 06 · Chairman of HCMC People's Committee",
+      "role1": 2,
+      "role2": 1,
+      "role3": 6,
+      "viDesc": "Kiến nghị kiểm tra, giám sát trách nhiệm quản lý nhà nước cấp dưới đối với các phản ánh công vụ (tách bạch hoàn toàn với 20 mã Nội bộ HNNCC).",
+      "enDesc": "Supervisory review of lower-level administrative handling (strictly separated from the 20 internal Condominium Meeting items)."
+    }
+  ]
+}
