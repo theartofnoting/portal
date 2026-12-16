@@ -334,7 +334,7 @@ if (timeline) {
   if (stages.length !== 8) tlProblems.push(`expected 8 stages, got ${stages.length}`);
   const seenSteps = new Set();
   const seenCoords = new Set();
-  const validTabs = new Set(['overview', 'roadmap', 'actions', 'verify']);
+  const validTabs = new Set(['overview', 'reports', 'roadmap', 'actions', 'verify']);
   const validStatuses = new Set(['done', 'active', 'planned']);
   let hereCount = 0;
 
@@ -375,6 +375,17 @@ if (timeline) {
   }
   if (hereCount !== 1) tlProblems.push(`expected 1 isHere pin, got ${hereCount}`);
 
+  const s3Stage = stages.find((s) => s.id === 'S3');
+  if (!s3Stage || s3Stage.issueId !== 'QT03') {
+    tlProblems.push(`expected S3.issueId === 'QT03', got ${s3Stage?.issueId}`);
+  }
+  const tlText = JSON.stringify(timeline);
+  for (const reqToken of ['QĐ 369', 'QĐ 210', '15/05/2025', '474', '09/06/2025', '22/11/2026']) {
+    if (!tlText.includes(reqToken)) {
+      tlProblems.push(`missing required timeline milestone token "${reqToken}"`);
+    }
+  }
+
   for (const ms of timeline.milestones || []) {
     if (ms.issueId && !codeSet.has(ms.issueId)) {
       tlProblems.push(`milestone ${ms.date} unknown issueId ${ms.issueId}`);
@@ -383,9 +394,9 @@ if (timeline) {
 
   recordCheck(
     G2,
-    'Verify timeline.json 8-stage serpentine grid, milestones & deep-link targets',
+    'Verify timeline.json 8-stage serpentine grid, mandatory milestones & deep-link targets',
     tlProblems.length === 0,
-    tlProblems.length === 0 ? '8 stages + 6 milestones + all deep links verified' : tlProblems.join('; ')
+    tlProblems.length === 0 ? '8 stages + 6 milestones + CV 474 (09/06/2025) & all deep links verified' : tlProblems.join('; ')
   );
 }
 

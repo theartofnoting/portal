@@ -1,5 +1,6 @@
 {
   "asOf": "15/12/2026",
+  "horizon": "2023–2027",
   "legend": [
     {
       "key": "done",
@@ -109,13 +110,13 @@
       ],
       "pills": [
         {
-          "labelVi": "Xem mã CQ02",
-          "labelEn": "Inspect CQ02",
+          "labelVi": "Xem mã QT03",
+          "labelEn": "Inspect QT03",
           "targetTab": "verify",
-          "issueId": "CQ02"
+          "issueId": "QT03"
         }
       ],
-      "issueId": "CQ02"
+      "issueId": "QT03"
     },
     {
       "id": "S4",
@@ -123,19 +124,19 @@
       "row": 2,
       "col": 3,
       "status": "done",
-      "dateVi": "05/2025",
-      "dateEn": "May 2025",
-      "titleVi": "08 vận đơn ngày 15/05 & CV 474",
-      "titleEn": "08 Slips (15 May) & Dispatch 474",
-      "summaryVi": "Gửi 08 vận đơn Viettel Post tới 07 cơ quan; hồ sơ hiện chỉ ghi nhận 02 SMS phát thành công.",
-      "summaryEn": "08 Viettel Post filings dispatched to 07 agencies; records only reflect 02 delivery SMS.",
+      "dateVi": "05–06/2025",
+      "dateEn": "May–Jun 2025",
+      "titleVi": "08 vận đơn 15/05/2025 & CV 474 UBND P. An Phú (09/06/2025)",
+      "titleEn": "08 Slips (15 May 2025) & Ward Reply 474 (09 Jun 2025)",
+      "summaryVi": "Ngày 15/05/2025 gửi 08 vận đơn tới 07 cơ quan (02 SMS giao 16/05 & 19/05); UBND P. An Phú cấp phiếu 13/TNHS (20/05), họp 22/05 & 03/06 và trả lời một phần qua CV 474/UBND ngày 09/06/2025 — 06 cơ quan khác chưa phản hồi.",
+      "summaryEn": "08 parcels sent to 07 agencies (02 delivery SMS on 16 & 19 May); An Phu Ward logged 13/TNHS (20 May), met on 22 May & 03 Jun, and issued partial reply Dispatch 474/UBND on 09 Jun 2025 — 06 other agencies gave no written reply.",
       "bulletsVi": [
-        "Hồ sơ phản ánh từ 2025 cần sổ tiếp nhận rõ ràng",
-        "Tạo nhánh giám sát hành chính ở Đơn 06"
+        "CV 474 (09/06/2025) đề nghị BQT vận động Tháp 4 & báo cáo phường",
+        "Tồn đọng kéo dài qua mốc hết nhiệm kỳ 22/11/2026 — tạo nhánh Đơn 06"
       ],
       "bulletsEn": [
-        "2025 filings still await intake log verification",
-        "Anchor of Petition 06 supervisory track"
+        "Dispatch 474 (09 Jun 2025) asked the Board to recruit Tower 4 & report compliance",
+        "Unresolved gaps persisted past 22 Nov 2026 term end — anchoring Petition 06"
       ],
       "pills": [
         {
@@ -143,6 +144,12 @@
           "labelEn": "Pet. 06 (9 codes)",
           "targetTab": "verify",
           "petId": "Don_06_UBNDTP"
+        },
+        {
+          "labelVi": "Xem mã CQ02",
+          "labelEn": "Inspect CQ02",
+          "targetTab": "verify",
+          "issueId": "CQ02"
         }
       ],
       "issueId": "CQ02"
@@ -291,39 +298,39 @@
       "date": "11/2023",
       "titleVi": "Bầu BQT 2023–2026",
       "titleEn": "Board Elected",
-      "descVi": "QĐ 369 công nhận nhiệm kỳ 03 năm.",
-      "descEn": "Decision 369 recognized 3-year term.",
+      "descVi": "QĐ 369/QĐ-UBND ngày 22/11/2023 công nhận nhiệm kỳ 03 năm.",
+      "descEn": "Decision 369 dated 22/11/2023 recognized 3-year term.",
       "issueId": "HN08"
     },
     {
       "date": "04/2024",
       "titleVi": "Chuyển vốn TM/CHDV",
       "titleEn": "Equity Transfer Notice",
-      "descVi": "Thông báo chuyển vốn sang Vista Sài Gòn.",
-      "descEn": "Notice transferring equity to Vista Saigon.",
+      "descVi": "Thông báo chuyển nhượng phần vốn khối TM/CHDV sang Vista Sài Gòn.",
+      "descEn": "Notice transferring commercial/SA equity to Vista Saigon.",
       "issueId": "QT01"
     },
     {
-      "date": "03–05/2025",
-      "titleVi": "QĐ 210 & 08 vận đơn 15/05",
-      "titleEn": "Dec. 210 & 08 Parcels (15/05)",
-      "descVi": "Khuyết Tháp 4; gửi 08 vận đơn tới 07 cơ quan (02 SMS giao).",
-      "descEn": "Tower 4 vacant; 08 Viettel Post parcels sent to 07 agencies.",
+      "date": "03–06/2025",
+      "titleVi": "QĐ 210, 08 vận đơn 15/05 & CV 474 (09/06)",
+      "titleEn": "Dec. 210, 08 Parcels (15/05) & Dispatch 474 (09/06)",
+      "descVi": "QĐ 210 (28/03/2025) kiện toàn khuyết Tháp 4; gửi 08 vận đơn 15/05/2025 tới 07 cơ quan (02 SMS giao 16/05 & 19/05); UBND P. An Phú cấp phiếu 13/TNHS (20/05), họp 22/05 & 03/06 và trả lời một phần qua CV 474/UBND ngày 09/06/2025 (D018), 06 cơ quan khác chưa phản hồi (CQ02).",
+      "descEn": "Dec. 210 (28 Mar) left Tower 4 vacant; 08 parcels sent 15 May to 07 agencies; An Phu Ward logged 13/TNHS (20 May), met 22 May & 03 Jun, and issued partial reply Dispatch 474/UBND on 09 Jun 2025 (D018); 06 other agencies gave no reply.",
       "issueId": "CQ02"
     },
     {
       "date": "06/2026",
       "titleVi": "HNNCC 2026",
       "titleEn": "2026 Annual Meeting",
-      "descVi": "Biên bản lệch tỷ lệ (32,80% vs 34,02%).",
-      "descEn": "Minutes ratio gap (32.80% vs 34.02%).",
+      "descVi": "Biên bản HNNCC 07/06/2026 lệch tỷ lệ (32,80% vs 34,02%).",
+      "descEn": "07/06/2026 AGM minutes ratio gap (32.80% vs 34.02%).",
       "issueId": "HN02"
     },
     {
       "date": "22/11/2026",
       "titleVi": "Hết nhiệm kỳ BQT",
       "titleEn": "Board Term Ended",
-      "descVi": "Chính BQT xác nhận tại Thông báo 18/11/2026.",
+      "descVi": "Chính BQT xác nhận hết nhiệm kỳ tại Thông báo ngày 18/11/2026.",
       "descEn": "Confirmed in Board Notice dated 18/11/2026.",
       "issueId": "QT04"
     },
@@ -331,8 +338,8 @@
       "date": "12/2026",
       "titleVi": "Hiện tại · Hành động",
       "titleEn": "Now · Collective Action",
-      "descVi": "Kiểm chứng, bầu mới 30 ngày & kiểm toán từ cư dân.",
-      "descEn": "Verify records, 30-day election & independent audit.",
+      "descVi": "Kiểm chứng hồ sơ, kiến nghị bầu BQT mới trong 30 ngày & kiểm toán độc lập từ cư dân.",
+      "descEn": "Verify records, request 30-day election & independent resident audit.",
       "issueId": "CQ01",
       "current": true
     }
