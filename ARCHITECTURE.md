@@ -31,6 +31,19 @@
   - Kiến trúc **100% Static SPA + JSON** loại bỏ bề mặt tấn công máy chủ (SQLi, SSRF, chiếm quyền quản trị, lộ khóa API), chịu tải hàng chục nghìn lượt truy cập đồng thời với chi phí **`0 đ`** trên GitHub Pages / Cloudflare Pages, đồng thời hỗ trợ đóng gói offline `window.__PORTAL_BUNDLE__` thành 1 tệp HTML duy nhất qua `scripts/build-standalone.mjs`.
   - Mọi cấu hình định mức (`households: 750`, `votingBaseSqm: 95422`, `proxyCapPerRep: 3`, `bylawProxyClause`) được nạp động từ `public/config/site-config.json`.
 
+### 1.1. Bảng Ánh xạ Component React ↔ Tệp JSON Công khai (Nguyên tắc Anti-Hardcode `D-010`)
+
+Mọi số liệu sống, mốc thời gian, cấu hình máy tính hộ, nội dung tóm tắt, mẫu văn bản và điều khoản in ấn đều nạp 100% từ `public/data/*.json` & `public/config/*.json` (do luồng xuất SSOT bên kho nguồn tạo ra). Tầng React chỉ giữ khung giao diện, không viết cứng số liệu nghiệp vụ:
+
+| Component / Module (`src/`) | Nguồn JSON công khai (`public/`) | Các trường dữ liệu nạp động |
+| :--- | :--- | :--- |
+| `App.jsx` *(Shell 5 tuyến, `#/tong-quan`, `#/hanh-dong`)* | `data/overview-metrics.json` · `data/timeline.json` · `data/issue-groups.json` · `data/resident-actions.json` · `config/site-config.json` | `hero`, `calculator` (`commonFundTotalM`, `presets`, `feeRates`), `stakeholderTiers`, `exposureTiers`, `avgPerUnit`, `faqs`, `actions`, `stages.length` |
+| `ReportsHub.jsx` · `TopicCardFace.jsx` · `reportDeckBuilder.js` | `data/issue-groups.json` · `data/overview-metrics.json` | `categories` (`finance_gov`, `democracy_safety`), `groups[]` (`accent`, `coverFactsVi/En`, `zaloCard`, so sánh 2 cột), `items[]` (`133` dòng) |
+| `RoadmapTab.jsx` *(`#/lo-trinh`)* | `data/timeline.json` · `data/accountability.json` · `config/site-config.json` | `horizon`, `legend`, `goal`, `stages[]` (`S1..S8` — gồm `S4` mốc `15/05/2025` & `CV 474` `09/06/2025`), `petitions[]` (`6` kênh) |
+| `ActionModal.jsx` · `PrintableConsentSheet.jsx` | `data/resident-actions.json` · `config/site-config.json` · `data/overview-metrics.json` | `modals.zaloTemplate`, `modals.voteText`, `modals.consentSheet` (`clausesVi/En`, `guardrail`, `signRowsCount`), `modals.receiptGuide`, `modals.hnnccSim` |
+| `VerificationHub.jsx` *(`#/kiem-chung`)* | `data/issue-groups.json` · `data/accountability.json` · `data/documents.json` | `items[]` (`133` mã), `petitions[]`, `internalOnlyCodes` (`20` mã), `documents[]` (`4` PDF + `sha256` Web Crypto) |
+| `zaloCardCanvas.js` · `build-standalone.mjs` | Toàn bộ 08 tệp JSON (`public/data/*` + `public/config/*`) | Sinh ảnh Zalo `1080×1350` cục bộ và đóng gói `window.__PORTAL_BUNDLE__` |
+
 ---
 
 ## 2. Kiến trúc Trình bày Ngăn nắp & Bản đồ Stakeholder

@@ -33,45 +33,6 @@ function parseRouteFromHash() {
   return { tab: 'overview', rightId: null };
 }
 
-const STAKEHOLDER_TIERS = [
-  {
-    id: 'resident',
-    badgeVi: 'Tầng 1 · Cư dân / Chủ hộ',
-    badgeEn: 'Tier 1 · Homeowners & Tenants',
-    titleVi: 'Ảnh hưởng gì tới nhà mình & làm gì ngay?',
-    titleEn: 'How does this affect my unit & what do I do?',
-    bodyVi: 'Quỹ 57,58 tỷ chưa có kiểm toán độc lập do cư dân chọn, Tháp 4 khuyết đại diện và nhiệm kỳ BQT đã kết thúc ngày 22/11/2026. Mỗi chủ hộ chỉ cần ký Phiếu đồng thuận & xác nhận trạng thái dự họp.',
-    bodyEn: 'The 57.58B common fund awaits a resident-selected audit, Tower 4 has no Board seat, and the Board term ended on 22 Nov 2026. Sign the Consensus Sheet and confirm attendance.',
-    ctaVi: 'Xem 05 Việc làm ngay →',
-    ctaEn: 'Go to 5 Resident Actions →',
-    tab: 'actions'
-  },
-  {
-    id: 'working_group',
-    badgeVi: 'Tầng 2 · Tổ Tháp / Kiểm toán',
-    badgeEn: 'Tier 2 · Tower Leads & Auditors',
-    titleVi: 'Đối chiếu 130 mã gốc + 3 mã con theo chứng từ 1 chiều',
-    titleEn: 'Trace all 130 root + 3 child codes cleanly',
-    bodyVi: 'Toàn bộ 133 dòng đã ẩn danh 100% PII, tách bạch 20 mã Nội bộ HNNCC, kiểm soát ngôn từ trung lập và đi kèm bộ công cụ HNNCC chống ủy quyền vượt trần.',
-    bodyEn: 'All 133 rows are PII-anonymized, separated from 20 internal AGM items, checked for neutral language, and paired with a Zero-PII proxy cap tool.',
-    ctaVi: 'Mở Kho tra cứu 133 mã →',
-    ctaEn: 'Open 133-Code Verifier →',
-    tab: 'verify'
-  },
-  {
-    id: 'authority',
-    badgeVi: 'Tầng 3 · 06 Cơ quan chức năng',
-    badgeEn: 'Tier 3 · 06 Statutory Agencies',
-    titleVi: 'Phân tuyến đơn nhất — 0% trùng lặp thẩm quyền',
-    titleEn: 'Single-remit routing — zero duplicate requests',
-    bodyVi: 'UBND Phường giải quyết hết nhiệm kỳ & bầu mới 30 ngày; SXD kiểm tra QBT & 5 khối; Thuế đối ứng MST; PC07 kiểm tra PCCC; UBND TP giám sát 08 vận đơn 15/05/2025.',
-    bodyEn: 'Ward oversees 30-day AGM election; Construction audits fund/5 blocks; Tax reviews filings; Fire Police checks PCCC; City Chairman tracks 2025 intake logs.',
-    ctaVi: 'Xem Lộ trình & 06 Đơn →',
-    ctaEn: 'View Roadmap & 06 Petitions →',
-    tab: 'roadmap'
-  }
-];
-
 export default function App() {
   const initialRoute = parseRouteFromHash();
   const [lang, setLang] = useState('vi');
@@ -93,8 +54,8 @@ export default function App() {
   const toastTimerRef = useRef(null);
 
   // Calculator inputs ("Quy đổi về Chính căn hộ của tôi")
-  const [areaM2, setAreaM2] = useState(101.5);
-  const [feeRate, setFeeRate] = useState(22000);
+  const [areaM2, setAreaM2] = useState('');
+  const [feeRate, setFeeRate] = useState(null);
 
   // Verification tab deep-link filters
   const [verifyPetFilter, setVerifyPetFilter] = useState('ALL');
@@ -368,18 +329,26 @@ export default function App() {
     return getRightDeck(issueGroups, lightboxState.rightId, overview);
   }, [lightboxState, issueGroups, overview]);
 
+  const stakeholderTiers = useMemo(() => overview?.stakeholderTiers || [], [overview]);
   const activeTierObj = useMemo(
-    () => STAKEHOLDER_TIERS.find((t) => t.id === activeTier) || STAKEHOLDER_TIERS[0],
-    [activeTier]
+    () => stakeholderTiers.find((t) => t.id === activeTier) || stakeholderTiers[0] || {},
+    [stakeholderTiers, activeTier]
   );
 
-  // Household calculator calculations (strictly client-side proportions)
-  const numericArea = Math.max(20, Math.min(600, Number(areaM2) || 101.5));
+  // Household calculator calculations (strictly client-side proportions from overview.calculator & site-config)
+  const calcCfg = overview?.calculator || {};
+  const calcPresets = calcCfg.presets || [];
+  const calcFeeRates = calcCfg.feeRates || [];
+  const commonFundTotalM = Number(calcCfg.commonFundTotalM) || 0;
+  const commonFundLabel = isVi ? (calcCfg.commonFundLabelVi || '') : (calcCfg.commonFundLabelEn || '');
+  const effectiveArea = areaM2 === '' ? (calcCfg.defaultAreaM2 || 101.5) : areaM2;
+  const effectiveFeeRate = feeRate === null ? Number(calcCfg.defaultFeeRate || 22000) : Number(feeRate);
+  const numericArea = Math.max(20, Math.min(600, Number(effectiveArea) || Number(calcCfg.defaultAreaM2) || 101.5));
   const votingSqmBase = siteConfig?.votingBaseSqm || 95422;
-  const monthlyFeeM = (numericArea * feeRate) / 1e6;
+  const monthlyFeeM = (numericArea * effectiveFeeRate) / 1e6;
   const yearlyFeeM = monthlyFeeM * 12;
   const threeYearFeeM = yearlyFeeM * 3;
-  const shareOfFundM = (numericArea / votingSqmBase) * 57584.179;
+  const shareOfFundM = votingSqmBase > 0 ? (numericArea / votingSqmBase) * commonFundTotalM : 0;
 
   const doneCount = useMemo(() => {
     const acts = residentActions?.actions || [];
@@ -407,6 +376,21 @@ export default function App() {
     );
   }
 
+  const heroCfg = overview.hero || {};
+  const householdsCount = siteConfig?.households || overview.avgPerUnit?.households || '';
+  const formatOverviewText = (tpl) =>
+    String(tpl || '')
+      .replace(/\{scope\}/g, overview.scope || '')
+      .replace(/\{households\}/g, String(householdsCount))
+      .replace(/\{asOf\}/g, overview.asOf || '')
+      .replace(/\{rootTotal\}/g, String(issueGroups.rootTotal || ''))
+      .replace(/\{childTotal\}/g, String(issueGroups.childTotal || ''));
+
+  const tlStages = timeline.stages || [];
+  const tlActiveIdx = tlStages.findIndex((s) => s.status === 'active' || s.isHere);
+  const tlCompletedOrCurrent = tlActiveIdx >= 0 ? tlActiveIdx + 1 : tlStages.length;
+  const tlTotalStages = Math.max(1, tlStages.length);
+
   const totalActions = (residentActions.actions || []).length;
   const endowedActionPct = doneCount === 0 ? 12 : Math.round((doneCount / Math.max(1, totalActions)) * 100);
 
@@ -420,7 +404,7 @@ export default function App() {
       vi: `Việc làm ngay (${doneCount}/${totalActions})`,
       en: `Actions (${doneCount}/${totalActions})`
     },
-    { key: 'verify', href: TAB_ROUTES.verify, vi: 'Tra cứu 133 mã', en: '133-Code Verifier' }
+    { key: 'verify', href: TAB_ROUTES.verify, vi: `Tra cứu ${issueGroups.rowTotal} mã`, en: `${issueGroups.rowTotal}-Code Verifier` }
   ];
 
   const activeModalAction = (residentActions?.actions || []).find((a) => a.modalType === modalType);
@@ -560,23 +544,12 @@ export default function App() {
                 <div className="container">
                   <div className="hero-center">
                     <h1 className="hero-title">
-                      {isVi ? (
-                        <>
-                          <span>Quỹ chung 57,58 tỷ · BQT hết nhiệm kỳ 22/11/2026</span>
-                          <span>Cư dân cần biết &amp; hành động thế nào?</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>57.58B VND common funds · Board term ended 22 Nov 2026</span>
-                          <span>What residents need to know &amp; do next</span>
-                        </>
-                      )}
+                      <span>{isVi ? heroCfg.titleLine1Vi : heroCfg.titleLine1En}</span>
+                      <span>{isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}</span>
                     </h1>
 
                     <p className="hero-lead">
-                      {isVi
-                        ? 'Tổng hợp trung lập từ 130 mã gốc + 3 mã con đã ẩn danh 100% thông tin cá nhân: tra cứu tác động tới từng căn hộ, xem 05 chủ đề phản ánh và theo dõi 06 kênh kiến nghị.'
-                        : 'Neutral, 100% PII-anonymized synthesis across 130 root + 3 child codes: see unit-level financial impact, browse 5 visual briefing decks, and track all 6 statutory petitions.'}
+                      {formatOverviewText(isVi ? heroCfg.leadVi : heroCfg.leadEn)}
                     </p>
 
                     <div className="hero-search-row">
@@ -589,7 +562,7 @@ export default function App() {
                           type="search"
                           value={heroQuery}
                           onChange={(e) => setHeroQuery(e.target.value)}
-                          aria-label={isVi ? 'Tìm kiếm nhanh trong 133 mã hồ sơ' : 'Search 133 audit codes'}
+                          aria-label={isVi ? `Tìm kiếm nhanh trong ${issueGroups.rowTotal} mã hồ sơ` : `Search ${issueGroups.rowTotal} audit codes`}
                           placeholder={isVi ? 'Tìm mã BT01, NH04, CQ01 hoặc nội dung...' : 'Search BT01, NH04, CQ01 or keywords...'}
                         />
                         <button type="submit" className="btn btn-primary hero-search-cta">
@@ -602,14 +575,12 @@ export default function App() {
                           <circle cx="12" cy="12" r="10" />
                           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                         </svg>
-                        <span>{isVi ? '05 Việc làm ngay' : '05 Resident Actions'}</span>
+                        <span>{isVi ? `0${totalActions} Việc làm ngay` : `0${totalActions} Resident Actions`}</span>
                       </button>
                     </div>
 
                     <div className="hero-meta-strip">
-                      {isVi
-                        ? `${overview.scope} · 57,58 tỷ quỹ chung · 750 căn hộ · Cập nhật ${overview.asOf}`
-                        : `130 root + 3 child codes · 57.58B common fund · 750 units · Updated ${overview.asOf}`}
+                      {formatOverviewText(isVi ? heroCfg.metaVi : heroCfg.metaEn)}
                     </div>
                   </div>
 
@@ -624,11 +595,11 @@ export default function App() {
                       </div>
 
                       <div className="unit-presets-row" role="group" aria-label={isVi ? 'Diện tích phổ biến' : 'Preset floor areas'}>
-                        {[71, 101.5, 142.2, 173].map((preset) => (
+                        {calcPresets.map((preset) => (
                           <button
                             key={preset}
                             type="button"
-                            className={`soft-chip ${Number(areaM2) === preset ? 'active' : ''}`}
+                            className={`soft-chip ${Number(effectiveArea) === preset ? 'active' : ''}`}
                             onClick={() => setAreaM2(preset)}
                           >
                             {preset} m²
@@ -645,7 +616,7 @@ export default function App() {
                             max="600"
                             step="0.5"
                             className="input-ctrl"
-                            value={areaM2}
+                            value={effectiveArea}
                             onChange={(e) => setAreaM2(e.target.value)}
                           />
                         </label>
@@ -653,11 +624,14 @@ export default function App() {
                           <span>{isVi ? 'Đơn giá phí QLVH (đ/m²/tháng)' : 'Service fee rate (VND/m²/mo)'}</span>
                           <select
                             className="input-ctrl"
-                            value={feeRate}
+                            value={effectiveFeeRate}
                             onChange={(e) => setFeeRate(Number(e.target.value))}
                           >
-                            <option value={21500}>21.500 đ/m²</option>
-                            <option value={22000}>22.000 đ/m²</option>
+                            {calcFeeRates.map((rate) => (
+                              <option key={rate.value} value={rate.value}>
+                                {isVi ? rate.labelVi : rate.labelEn}
+                              </option>
+                            ))}
                           </select>
                         </label>
                       </div>
@@ -665,7 +639,9 @@ export default function App() {
 
                     <div className="unit-outputs calc-results">
                       <div>
-                        <div className="unit-stat-label">{isVi ? 'Tỷ trọng quỹ chung (57,58 tỷ)' : 'Share of common funds'}</div>
+                        <div className="unit-stat-label">
+                          {isVi ? `Tỷ trọng quỹ chung (${commonFundLabel})` : `Share of common funds (${commonFundLabel})`}
+                        </div>
                         <div className="unit-stat-val tone-accent">~{shareOfFundM.toFixed(1)} {isVi ? 'triệu đ' : 'M VND'}</div>
                       </div>
                       <div>
@@ -691,8 +667,8 @@ export default function App() {
                       </h2>
                       <p className="section-sub">
                         {isVi
-                          ? 'Toàn bộ 130 mã gốc + 3 mã con được sắp xếp thành 05 chủ đề. Chạm để lật xem nhanh 5 trang hoặc mở Báo cáo đầy đủ.'
-                          : 'All 130 root + 3 child codes organized into 05 themes. Tap any card to flip through its 5-slide briefing or view the full report.'}
+                          ? `Toàn bộ ${issueGroups.rootTotal} mã gốc + ${issueGroups.childTotal} mã con được sắp xếp thành 05 chủ đề. Chạm để lật xem nhanh 5 trang hoặc mở Báo cáo đầy đủ.`
+                          : `All ${issueGroups.rootTotal} root + ${issueGroups.childTotal} child codes organized into 05 themes. Tap any card to flip through its 5-slide briefing or view the full report.`}
                       </p>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>
@@ -745,7 +721,9 @@ export default function App() {
                       </p>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('roadmap')}>
-                      {isVi ? 'Xem Diễn biến kiến nghị (6/8) →' : 'View Petition Timeline (6/8) →'}
+                      {isVi
+                        ? `Xem Diễn biến kiến nghị (${tlCompletedOrCurrent}/${tlTotalStages}) →`
+                        : `View Petition Timeline (${tlCompletedOrCurrent}/${tlTotalStages}) →`}
                     </button>
                   </div>
 
@@ -771,7 +749,7 @@ export default function App() {
                   <div style={{ marginTop: '28px' }}>
                     <div className="stakeholder-strip panel" aria-label={isVi ? 'Góc nhìn cho 3 đối tượng' : '3-Stakeholder View'}>
                       <div className="stakeholder-tabs" role="tablist">
-                        {STAKEHOLDER_TIERS.map((tier) => (
+                        {stakeholderTiers.map((tier) => (
                           <button
                             key={tier.id}
                             type="button"
@@ -835,6 +813,7 @@ export default function App() {
               lang={lang}
               timeline={timeline}
               accountability={accountability}
+              config={siteConfig}
               onNavigateTarget={handleNavigateTarget}
             />
           )}
@@ -1037,7 +1016,7 @@ export default function App() {
                 {isVi ? 'Diễn biến kiến nghị' : 'Timeline'}
               </button>
               <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('verify')}>
-                {isVi ? 'Tra cứu 133 mã' : 'Verify 133'}
+                {isVi ? `Tra cứu ${issueGroups.rowTotal} mã` : `Verify ${issueGroups.rowTotal}`}
               </button>
               <button type="button" className="btn btn-outline btn-sm no-print" onClick={() => triggerPrint('summary')}>
                 {isVi ? 'In A4' : 'Print A4'}
@@ -1067,7 +1046,7 @@ export default function App() {
             className={`mobile-bottom-btn ${activeTab === 'verify' ? 'active' : ''}`}
             onClick={() => navigateTab('verify')}
           >
-            {isVi ? '133 mã' : '133 Codes'}
+            {isVi ? `${issueGroups.rowTotal} mã` : `${issueGroups.rowTotal} Codes`}
           </button>
           <button
             type="button"
@@ -1075,7 +1054,7 @@ export default function App() {
             style={{ padding: '6px 14px' }}
             onClick={() => navigateTab('actions')}
           >
-            {isVi ? `Làm ngay (${doneCount}/5)` : `Actions (${doneCount}/5)`}
+            {isVi ? `Làm ngay (${doneCount}/${totalActions})` : `Actions (${doneCount}/${totalActions})`}
           </button>
         </nav>
 
@@ -1098,6 +1077,7 @@ export default function App() {
           modalType={modalType}
           lang={lang}
           config={siteConfig}
+          modals={residentActions.modals}
           asOf={overview.asOf}
           isDone={activeModalAction ? Boolean(doneActions[activeModalAction.id]) : false}
           onToggleDone={activeModalAction ? () => toggleActionDone(activeModalAction.id) : undefined}
@@ -1112,7 +1092,12 @@ export default function App() {
         {toast && <div className="toast" role="status">{toast}</div>}
       </div>
 
-      <PrintableConsentSheet lang={lang} config={siteConfig} asOf={overview.asOf} />
+      <PrintableConsentSheet
+        lang={lang}
+        config={siteConfig}
+        asOf={overview.asOf}
+        consentSheet={residentActions.modals?.consentSheet}
+      />
     </>
   );
 }

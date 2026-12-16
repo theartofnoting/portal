@@ -1,6 +1,79 @@
 {
   "asOf": "15/12/2026",
   "scope": "130 mã gốc + 3 mã con (NH04A–C) = 133 dòng",
+  "hero": {
+    "titleLine1Vi": "Quỹ chung 57,58 tỷ · BQT hết nhiệm kỳ 22/11/2026",
+    "titleLine2Vi": "Cư dân cần biết & hành động thế nào?",
+    "titleLine1En": "57.58B VND common funds · Board term ended 22 Nov 2026",
+    "titleLine2En": "What residents need to know & do next",
+    "leadVi": "Tổng hợp trung lập từ {rootTotal} mã gốc + {childTotal} mã con đã ẩn danh 100% thông tin cá nhân: tra cứu tác động tới từng căn hộ, xem 05 chủ đề phản ánh và theo dõi 06 kênh kiến nghị.",
+    "leadEn": "Neutral, 100% PII-anonymized synthesis across {rootTotal} root + {childTotal} child codes: see unit-level financial impact, browse 5 visual briefing decks, and track all 6 statutory petitions.",
+    "metaVi": "{scope} · 57,58 tỷ quỹ chung · {households} căn hộ · Cập nhật {asOf}",
+    "metaEn": "{rootTotal} root + {childTotal} child codes · 57.58B common fund · {households} units · Updated {asOf}"
+  },
+  "calculator": {
+    "commonFundTotalM": 57584.179,
+    "commonFundLabelVi": "57,58 tỷ",
+    "commonFundLabelEn": "57.58B",
+    "defaultAreaM2": 101.5,
+    "presets": [
+      71,
+      101.5,
+      142.2,
+      173
+    ],
+    "defaultFeeRate": 22000,
+    "feeRates": [
+      {
+        "value": 21500,
+        "labelVi": "21.500 đ/m²",
+        "labelEn": "21,500 VND/m²"
+      },
+      {
+        "value": 22000,
+        "labelVi": "22.000 đ/m²",
+        "labelEn": "22,000 VND/m²"
+      }
+    ]
+  },
+  "stakeholderTiers": [
+    {
+      "id": "resident",
+      "badgeVi": "Tầng 1 · Cư dân / Chủ hộ",
+      "badgeEn": "Tier 1 · Homeowners & Tenants",
+      "titleVi": "Ảnh hưởng gì tới nhà mình & làm gì ngay?",
+      "titleEn": "How does this affect my unit & what do I do?",
+      "bodyVi": "Quỹ 57,58 tỷ chưa có kiểm toán độc lập do cư dân chọn, Tháp 4 khuyết đại diện và nhiệm kỳ BQT đã kết thúc ngày 22/11/2026. Mỗi chủ hộ chỉ cần ký Phiếu đồng thuận & xác nhận trạng thái dự họp.",
+      "bodyEn": "The 57.58B common fund awaits a resident-selected audit, Tower 4 has no Board seat, and the Board term ended on 22 Nov 2026. Sign the Consensus Sheet and confirm attendance.",
+      "ctaVi": "Xem 05 Việc làm ngay →",
+      "ctaEn": "Go to 5 Resident Actions →",
+      "tab": "actions"
+    },
+    {
+      "id": "working_group",
+      "badgeVi": "Tầng 2 · Tổ Tháp / Kiểm toán",
+      "badgeEn": "Tier 2 · Tower Leads & Auditors",
+      "titleVi": "Đối chiếu 130 mã gốc + 3 mã con theo chứng từ 1 chiều",
+      "titleEn": "Trace all 130 root + 3 child codes cleanly",
+      "bodyVi": "Toàn bộ 133 dòng đã ẩn danh 100% PII, tách bạch 20 mã Nội bộ HNNCC, kiểm soát ngôn từ trung lập và đi kèm bộ công cụ HNNCC chống ủy quyền vượt trần.",
+      "bodyEn": "All 133 rows are PII-anonymized, separated from 20 internal AGM items, checked for neutral language, and paired with a Zero-PII proxy cap tool.",
+      "ctaVi": "Mở Kho tra cứu 133 mã →",
+      "ctaEn": "Open 133-Code Verifier →",
+      "tab": "verify"
+    },
+    {
+      "id": "authority",
+      "badgeVi": "Tầng 3 · 06 Cơ quan chức năng",
+      "badgeEn": "Tier 3 · 06 Statutory Agencies",
+      "titleVi": "Phân tuyến đơn nhất — 0% trùng lặp thẩm quyền",
+      "titleEn": "Single-remit routing — zero duplicate requests",
+      "bodyVi": "UBND Phường giải quyết hết nhiệm kỳ & bầu mới 30 ngày; SXD kiểm tra QBT & 5 khối; Thuế đối ứng MST; PC07 kiểm tra PCCC; UBND TP giám sát 08 vận đơn 15/05/2025 & CV 474 (09/06/2025).",
+      "bodyEn": "Ward oversees 30-day AGM election; Construction audits fund/5 blocks; Tax reviews filings; Fire Police checks PCCC; City Chairman tracks 15 May 2025 parcels & Dispatch 474 (09 Jun 2025).",
+      "ctaVi": "Xem Lộ trình & 06 Đơn →",
+      "ctaEn": "View Roadmap & 06 Petitions →",
+      "tab": "roadmap"
+    }
+  ],
   "notice": {
     "vi": "Tổng hợp khách quan từ chứng từ 2023–2026, tách bạch dữ kiện đã ghi nhận với nội dung cần làm rõ, ẩn danh 100% thông tin cá nhân và chưa phải kết luận của cơ quan nhà nước.",
     "en": "Objective compilation from 2023–2026 records separating verified documents from open clarifications; 100% PII-anonymized and not an official government or audit firm conclusion."
@@ -59,9 +132,9 @@
     {
       "id": "FAQ1",
       "qVi": "1. Vì sao cư dân cần kiến nghị cơ quan chức năng thay vì chỉ tiếp tục trao đổi nội bộ với BQT?",
-      "aVi": "Trong suốt nhiệm kỳ 2023–2026, cư dân đã nhiều lần gửi văn bản, làm việc trực tiếp và thậm chí từ 15/05/2025 đã gửi 08 vận đơn Viettel Post tới 07 cơ quan 3 cấp/3 ngành (trong đó 02 mã có SMS giao thành công ngày 16/05 và 19/05/2025; lưu ý vận đơn xác nhận việc gửi/giao bưu gửi theo đúng ranh giới chứng cứ), tiếp nối bằng chuỗi yêu cầu cuối tháng 11 – đầu tháng 12/2026. Tuy vậy, tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận được vẫn thiếu nhiều chứng từ gốc quan trọng (bản gốc BCKT QVH 2025, trang cuối HĐ thang máy, bảng đối ứng 98 giao dịch HSBC, giấy nộp NSNN 04 quý thuế TNCN) trong khi BQT đã hết nhiệm kỳ ngày 22/11/2026. Kiến nghị cơ quan nhà nước kiểm tra đột xuất và tổ chức bầu BQT mới là bước đi đúng luật để bảo toàn hồ sơ và chấm dứt vòng lặp bế tắc kéo dài.",
+      "aVi": "Trong suốt nhiệm kỳ 2023–2026, cư dân đã nhiều lần gửi văn bản, làm việc trực tiếp và từ 15/05/2025 đã gửi 08 vận đơn Viettel Post tới 07 cơ quan 3 cấp/3 ngành (trong đó 02 mã có SMS giao thành công ngày 16/05 và 19/05/2025; lưu ý vận đơn xác nhận việc gửi/giao bưu gửi theo đúng ranh giới chứng cứ). Riêng UBND P. An Phú đã tiếp nhận (phiếu 13/TNHS ngày 20/05/2025), làm việc (22/05 và 03/06/2025) và trả lời một phần qua Công văn 474/UBND ngày 09/06/2025 (D018), còn 06 cơ quan khác chưa ghi nhận văn bản phản hồi. Tiếp nối bằng chuỗi yêu cầu cuối tháng 11 – đầu tháng 12/2026, tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận được vẫn thiếu nhiều chứng từ gốc quan trọng (bản gốc BCKT QVH 2025, trang cuối HĐ thang máy, bảng đối ứng 98 giao dịch HSBC, giấy nộp NSNN 04 quý thuế TNCN) trong khi BQT đã hết nhiệm kỳ ngày 22/11/2026. Kiến nghị cơ quan nhà nước kiểm tra đột xuất và tổ chức bầu BQT mới là bước đi đúng luật để bảo toàn hồ sơ và chấm dứt vòng lặp bế tắc kéo dài.",
       "qEn": "1. Why petition authorities instead of continuing internal talks with the Board?",
-      "aEn": "Residents submitted repeated written requests throughout 2023–2026 — including 08 Viettel Post parcels sent on 15/05/2025 to 07 agencies across 3 levels (with 02 verified delivery SMS on 16/05 & 19/05/2025; keeping exact evidentiary bounds that slips confirm dispatch/delivery) and follow-up demands in Nov–Dec 2026. Yet as of 15/12/2026 received files still miss key originals (2025 Operating Fund Audit Report, final elevator contract page, 98-entry HSBC receipt match, 4 quarters PIT Treasury slips), while the Board term expired on 22/11/2026. Requesting lawful elections and unscheduled inspections breaks the deadlock."
+      "aEn": "Residents submitted repeated written requests throughout 2023–2026 — including 08 Viettel Post parcels sent on 15/05/2025 to 07 agencies across 3 levels (with 02 verified delivery SMS on 16/05 & 19/05/2025; keeping exact evidentiary bounds that slips confirm dispatch/delivery). An Phu Ward logged receipt 13/TNHS (20/05/2025), held sessions on 22/05 and 03/06/2025, and issued partial reply Dispatch 474/UBND on 09/06/2025 (D018), while 06 other agencies gave no written reply. Following Nov–Dec 2026 demands, as of 15/12/2026 received files still miss key originals (2025 Operating Fund Audit Report, final elevator contract page, 98-entry HSBC receipt match, 4 quarters PIT Treasury slips), while the Board term expired on 22/11/2026. Requesting lawful elections and unscheduled inspections breaks the deadlock."
     },
     {
       "id": "FAQ2",

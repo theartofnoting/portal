@@ -143,29 +143,33 @@ export function SerpentineTimeline({ lang = 'vi', timeline, onNavigateTarget }) 
   );
 }
 
-export default function RoadmapTab({ lang, timeline, accountability, onNavigateTarget }) {
+export default function RoadmapTab({ lang, timeline, accountability, config, onNavigateTarget }) {
   const isVi = lang === 'vi';
   const petitions = accountability?.petitions || [];
   const stages = timeline?.stages || [];
   const activeIdx = stages.findIndex((s) => s.status === 'active' || s.isHere);
-  const completedOrCurrent = activeIdx >= 0 ? activeIdx + 1 : 6;
-  const totalStages = Math.max(1, stages.length || 8);
+  const activeStage = activeIdx >= 0 ? stages[activeIdx] : null;
+  const completedOrCurrent = activeIdx >= 0 ? activeIdx + 1 : stages.length;
+  const totalStages = Math.max(1, stages.length);
   const roadmapPct = Math.round((completedOrCurrent / totalStages) * 100);
   const remainingSteps = Math.max(0, totalStages - completedOrCurrent);
+  const horizon = timeline?.horizon || '';
+  const households = config?.households || '';
+  const petitionCountLabel = String(petitions.length).padStart(2, '0');
 
   return (
     <section id="sec-roadmap" className="section-block" aria-labelledby="roadmap-heading">
       <div className="page-hero-bar">
         <div className="box-kicker tone-muted">
-          {isVi ? 'LỘ TRÌNH PHÁP LÝ & QUẢN TRỊ · TOÀN CẢNH 2023–2027' : 'GOVERNANCE & PETITION TIMELINE · 2023–2027'}
+          {isVi ? `LỘ TRÌNH PHÁP LÝ & QUẢN TRỊ · TOÀN CẢNH ${horizon}` : `GOVERNANCE & PETITION TIMELINE · ${horizon}`}
         </div>
         <h1 id="roadmap-heading" className="page-hero-title">
-          {isVi ? 'Diễn biến kiến nghị & Tiến trình 06 Đơn' : 'Petition Timeline & 06-Agency Tracker'}
+          {isVi ? `Diễn biến kiến nghị & Tiến trình ${petitionCountLabel} Đơn` : `Petition Timeline & ${petitionCountLabel}-Agency Tracker`}
         </h1>
         <p className="page-hero-lead">
           {isVi
-            ? 'Toàn cảnh các mốc sự kiện đã xảy ra, vị trí hiện tại của 750 hộ cư dân, và 06 kênh cơ quan chức năng đang phân tuyến xử lý không chồng chéo.'
-            : 'Key governance milestones to date, where 750 households stand today, and the 06 non-overlapping statutory petition channels.'}
+            ? `Toàn cảnh các mốc sự kiện đã xảy ra, vị trí hiện tại của ${households} hộ cư dân, và ${petitionCountLabel} kênh cơ quan chức năng đang phân tuyến xử lý không chồng chéo.`
+            : `Key governance milestones to date, where ${households} households stand today, and the ${petitionCountLabel} non-overlapping statutory petition channels.`}
         </p>
       </div>
 
@@ -180,8 +184,8 @@ export default function RoadmapTab({ lang, timeline, accountability, onNavigateT
             </div>
             <div className="goal-gradient-sub">
               {isVi
-                ? `Đang ở Bước ${completedOrCurrent}/${totalStages} (Khóa 130 mã & Ký đồng thuận) — chỉ còn ${remainingSteps} bước tới HNNCC bất thường 30 ngày.`
-                : `Currently at Step ${completedOrCurrent}/${totalStages} — only ${remainingSteps} steps left to convene the 30-day Extraordinary AGM.`}
+                ? `Đang ở Bước ${completedOrCurrent}/${totalStages} (${activeStage?.titleVi || ''}) — còn ${remainingSteps} bước tới mục tiêu.`
+                : `Currently at Step ${completedOrCurrent}/${totalStages} (${activeStage?.titleEn || ''}) — ${remainingSteps} steps left to target.`}
             </div>
           </div>
         </div>
@@ -196,11 +200,11 @@ export default function RoadmapTab({ lang, timeline, accountability, onNavigateT
         onNavigateTarget={onNavigateTarget}
       />
 
-      {/* 06-Agency Petition Tracker (Linked directly to filtered Verification Explorer) */}
+      {/* Agency Petition Tracker (Linked directly to filtered Verification Explorer) */}
       <div className="section-block section-divider">
         <div>
           <div className="kicker">
-            {isVi ? 'THEO DÕI 06 KÊNH KIẾN NGHỊ ĐÚNG THẨM QUYỀN' : 'TRACK 06 SINGLE-REMIT AGENCY PETITIONS'}
+            {isVi ? `THEO DÕI ${petitionCountLabel} KÊNH KIẾN NGHỊ ĐÚNG THẨM QUYỀN` : `TRACK ${petitionCountLabel} SINGLE-REMIT AGENCY PETITIONS`}
           </div>
           <h2 className="section-title">
             {isVi ? 'Mỗi cơ quan giải quyết đúng một phần việc — không gửi trùng' : 'Dedicated Accountability Channels — Zero Overlaps'}

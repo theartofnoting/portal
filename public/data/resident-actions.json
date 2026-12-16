@@ -81,5 +81,66 @@
       "btnEn": "Try Proxy Cap & Parallel Vote Tool",
       "modalType": "hnncc"
     }
-  ]
+  ],
+  "modals": {
+    "zaloTemplateVi": "Chào anh/chị hàng xóm The Vista An Phú,\n\nBan quản trị nhiệm kỳ 2023–2026 đã kết thúc nhiệm kỳ ngày 22/11/2026 (theo QĐ 210 và Thông báo 18/11/2026), Tháp 4 hiện khuyết đại diện, trong khi quỹ chung liệt kê 57,58 tỷ đ và phí quản lý 24,84 tỷ/năm cần được kiểm toán độc lập do cư dân trực tiếp lựa chọn.\n\nMời anh/chị xem bản tóm tắt 05 quyền lợi & 05 việc cần làm (dữ liệu đối chiếu đến {asOf}, chưa kết luận thay cơ quan nhà nước) để cùng đồng thuận đề nghị UBND Phường tổ chức HNNCC bầu BQT mới trong 30 ngày:\n👉 {url}",
+    "zaloTemplateEn": "Hello The Vista An Phu neighbors,\n\nThe 2023–2026 Management Board term ended on 22/11/2026 (Decision 210 & Board Notice 18/11/2026), Tower 4 has no representative, and the listed 57.58B VND common funds plus 24.84B/yr fees require an independent audit chosen directly by residents.\n\nPlease review our objective 5-rights summary & 5 action steps (compiled as of {asOf}, no premature official conclusions) so we can collectively request An Khanh Ward to convene a new election within 30 days:\n👉 {url}",
+    "voteTextVi": "03 NỘI DUNG CẦN BIỂU QUYẾT TẠI HNNCC THE VISTA AN PHÚ:\n1. Bầu Ban quản trị nhiệm kỳ mới đủ đại diện cả 05 tháp (bổ sung đại diện Tháp 4).\n2. HNNCC trực tiếp lựa chọn đơn vị kiểm toán độc lập mới (công khai hồ sơ năng lực, báo giá, không xung đột lợi ích) kiểm tra 100% giao dịch rủi ro cả nhiệm kỳ 2023–2026.\n3. Sửa đổi quy chế theo hướng bắt buộc công khai sao kê định kỳ và báo giá trước khi chi.",
+    "voteTextEn": "3 KEY RESOLUTIONS FOR THE NEXT VISTA AN PHU AGM:\n1. Elect a new Board with representatives from all 5 towers (filling Tower 4).\n2. Directly appoint a new independent auditor (open quotes, conflict-free) to audit 100% of high-risk 2023–2026 transactions.\n3. Amend charter to mandate periodic bank statement disclosure and pre-spending vendor quotes.",
+    "consentSheet": {
+      "titleVi": "PHIẾU ĐỒNG THUẬN TẬP THỂ CƯ DÂN THE VISTA AN PHÚ",
+      "titleEn": "COLLECTIVE RESIDENT CONSENSUS SHEET — THE VISTA AN PHU",
+      "subtitleVi": "Tách biệt hoàn toàn với Giấy ủy quyền · Không thu thập số CCCD, SĐT hay số tài khoản cá nhân (Zero-PII)",
+      "subtitleEn": "Strictly separate from Power of Attorney · Zero ID numbers, phone numbers, or personal bank accounts collected",
+      "clausesVi": [
+        "Đề nghị UBND Phường An Khánh tổ chức Hội nghị nhà chung cư (HNNCC) bất thường để bầu Ban quản trị nhiệm kỳ mới trong thời hạn 30 ngày, đủ đại diện cả 05 tháp (bổ sung vị trí khuyết tại Tháp 4), căn cứ nhiệm kỳ 2023–2026 đã kết thúc ngày 22/11/2026 (điểm d khoản 5 Điều 16 Quy chế).",
+        "Yêu cầu Ban quản trị hết nhiệm kỳ tuân thủ nghiêm Quy chế Tài chính D136 trong giai đoạn chuyển tiếp: bảo toàn nguyên trạng hồ sơ, chứng từ, tài khoản và tạm dừng giải ngân các gói chi lớn từ 300 triệu đồng trở lên khi chưa được HNNCC thông qua.",
+        "Đưa nội dung lựa chọn đơn vị kiểm toán độc lập mới (do HNNCC trực tiếp chọn từ các báo giá công khai, không xung đột lợi ích) ra biểu quyết để kiểm tra toàn diện các giao dịch trọng yếu giai đoạn 2023–2026.",
+        "Đề nghị các cơ quan chức năng có thẩm quyền (UBND Phường, Sở Xây dựng, Cơ quan Thuế, PC07, UBND TP.HCM) kiểm tra khách quan theo đúng phạm vi quản lý nhà nước."
+      ],
+      "clausesEn": [
+        "Request An Khanh Ward People's Committee to convene an extraordinary Condominium Meeting to elect a new Board across all 5 towers (filling the vacant Tower 4 seat) within 30 days, based on term expiry on 22/11/2026.",
+        "Require the outgoing Board to strictly follow Financial Charter D136 during the transition: preserve all accounts and records in full and pause disbursements of ≥ 300M VND without prior AGM approval.",
+        "Place direct AGM selection of a new independent auditor (via open, conflict-free quotes) on the meeting ballot to examine material 2023–2026 transactions.",
+        "Request competent authorities (Ward PC, Dept. of Construction, Tax Authority, Fire Police PC07, HCMC PC) to conduct objective reviews within their statutory mandates."
+      ],
+      "modalSummaryVi": [
+        "Đề nghị UBND Phường An Khánh tổ chức HNNCC bất thường bầu BQT mới trong 30 ngày (căn cứ hết nhiệm kỳ 22/11/2026 theo điểm d K5 Đ16 Quy chế).",
+        "Đề nghị bảo toàn nguyên trạng hồ sơ, tài khoản và dừng giải ngân gói lớn ≥ 300 triệu chưa qua HNNCC.",
+        "Đề nghị đưa việc lựa chọn kiểm toán độc lập từ cư dân ra HNNCC biểu quyết công khai.",
+        "Chữ ký đồng thuận KHÔNG đồng nghĩa xác nhận vi phạm hình sự/dân sự; ủy quyền đại diện (nếu có) lập thành văn bản riêng."
+      ],
+      "modalSummaryEn": [
+        "Request An Khanh Ward to convene an extraordinary meeting within 30 days (term expiry ground 22/11/2026).",
+        "Preserve all accounts/records and pause ≥ 300M VND disbursements pending AGM approval.",
+        "Place direct resident selection of an independent auditor on the AGM ballot.",
+        "Signing does NOT assert proven violations; any Power of Attorney is executed separately."
+      ],
+      "guardrailVi": "Việc ký Phiếu đồng thuận này là thực hiện quyền giám sát hợp pháp của chủ sở hữu căn hộ, KHÔNG đồng nghĩa khẳng định hay quy kết trách nhiệm hình sự/dân sự đối với bất kỳ cá nhân hay tổ chức nào trước khi có kết luận của cơ quan nhà nước có thẩm quyền. Nếu chủ sở hữu ủy quyền cho người khác dự họp hoặc nộp đơn, phải lập Giấy ủy quyền riêng ghi rõ phạm vi và thời hạn.",
+      "guardrailEn": "Signing this Consensus Sheet exercises lawful owner oversight and does NOT constitute a civil or criminal accusation prior to official findings. Any Power of Attorney for attending meetings or filing petitions must be executed as a separate document stating scope and duration.",
+      "intakeDeskVi": "Điểm tiếp nhận trực tiếp: Sảnh Tháp 1–5 (theo khung giờ thông báo chính thức của Tổ Điều phối Cư dân).",
+      "intakeDeskEn": "In-person intake desks: Towers 1–5 Lobbies (hours announced by the Resident Coordination Team).",
+      "modalDeskNoteVi": "• Sảnh Tháp 1–5: Công bố khung giờ chi tiết khi phát hành bộ Phiếu chính thức. Bấm nút bên dưới để in riêng tờ Phiếu đồng thuận khổ A4 (kèm bảng ký 10 hộ, không chứa trang web).",
+      "modalDeskNoteEn": "• Towers 1–5 Lobbies: Exact desk hours announced upon launch. Click below to print a dedicated A4 Consensus Sheet (clean 10-row signing form).",
+      "signRowsCount": 10
+    },
+    "receiptGuide": {
+      "redactVi": "Số CCCD, số điện thoại, số tài khoản ngân hàng cá nhân, chữ ký tay.",
+      "redactEn": "ID/Passport number, phone number, personal bank account number, handwritten signature.",
+      "keepVi": "Ngày nộp tiền, số tiền, kỳ phí / nội dung thu, hình thức nộp (tiền mặt tại quầy / chuyển khoản) và đơn vị phát hành biên nhận.",
+      "keepEn": "Payment date, amount, billing period, payment method (cash at counter / transfer), and issuing entity.",
+      "intakeVi": "Cổng thông tin này không có máy chủ thu thập dữ liệu nên không nhận tải ảnh trực tiếp trên web. Khi nộp ảnh đã che PII, cư dân bàn giao qua Tổ Điều phối 5 Tháp tại bàn tiếp nhận sảnh hoặc kênh tiếp nhận chính thức được xác thực của từng tháp.",
+      "intakeEn": "This static portal runs with zero backend storage and does not accept file uploads. Submit redacted receipt photos directly through the verified 5-Tower Coordination Desk or your tower's official intake channel.",
+      "noteVi": "Ảnh biên nhận chỉ dùng phục vụ đối ứng mốc ngày & số tiền với 98 giao dịch HSBC; không công khai thông tin cá nhân lên mạng.",
+      "noteEn": "Redacted receipts are strictly used to reconcile dates/amounts against the 98 HSBC entries; zero personal data is ever published."
+    },
+    "hnnccSim": {
+      "sampleUnitCode": "T4-8F2A",
+      "sampleAreaSqm": 101.5,
+      "baseUnits": 246,
+      "baseAreaSqm": 28940,
+      "footnoteVi": "* Số 246 căn / 28.940 m² là dữ liệu mô phỏng minh họa cơ chế tính song song 02 mẫu số, không phải kết quả biểu quyết thật.",
+      "footnoteEn": "* Baseline 246 units / 28,940 m² is illustrative simulation data only, not an actual meeting tally."
+    }
+  }
 }

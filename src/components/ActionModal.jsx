@@ -4,7 +4,8 @@ export default function ActionModal({
   modalType,
   lang,
   config,
-  asOf = '15/12/2026',
+  modals,
+  asOf = '',
   isDone = false,
   onToggleDone,
   onPrintConsent,
@@ -44,6 +45,16 @@ export default function ActionModal({
   const proxyCap = config?.proxyCapPerRep || 3;
   const bylawClause = config?.bylawProxyClause || 'D013 Điều 6.4(c)';
 
+  const modalCfg = modals || {};
+  const consentCfg = modalCfg.consentSheet || {};
+  const receiptCfg = modalCfg.receiptGuide || {};
+  const simCfg = modalCfg.hnnccSim || {};
+
+  const sampleUnitCode = simCfg.sampleUnitCode || 'T4-8F2A';
+  const sampleAreaSqm = Number(simCfg.sampleAreaSqm) || 101.5;
+  const baseUnits = Number(simCfg.baseUnits) || 246;
+  const baseAreaSqm = Number(simCfg.baseAreaSqm) || 28940;
+
   const simReps = [
     {
       id: 'REP_A',
@@ -66,14 +77,14 @@ export default function ActionModal({
   ];
 
   const shareBaseUrl = window.location.href.split('#')[0];
+  const formatTemplate = (tpl) =>
+    String(tpl || '')
+      .replace(/\{asOf\}/g, asOf)
+      .replace(/\{url\}/g, shareBaseUrl);
 
-  const zaloText = isVi
-    ? `Chào anh/chị hàng xóm The Vista An Phú,\n\nBan quản trị nhiệm kỳ 2023–2026 đã kết thúc nhiệm kỳ ngày 22/11/2026 (theo QĐ 210 và Thông báo 18/11/2026), Tháp 4 hiện khuyết đại diện, trong khi quỹ chung liệt kê 57,58 tỷ đ và phí quản lý 24,84 tỷ/năm cần được kiểm toán độc lập do cư dân trực tiếp lựa chọn.\n\nMời anh/chị xem bản tóm tắt 05 quyền lợi & 05 việc cần làm (dữ liệu đối chiếu đến ${asOf}, chưa kết luận thay cơ quan nhà nước) để cùng đồng thuận đề nghị UBND Phường tổ chức HNNCC bầu BQT mới trong 30 ngày:\n👉 ${shareBaseUrl}`
-    : `Hello The Vista An Phu neighbors,\n\nThe 2023–2026 Management Board term ended on 22/11/2026 (Decision 210 & Board Notice 18/11/2026), Tower 4 has no representative, and the listed 57.58B VND common funds plus 24.84B/yr fees require an independent audit chosen directly by residents.\n\nPlease review our objective 5-rights summary & 5 action steps (compiled as of ${asOf}, no premature official conclusions) so we can collectively request An Khanh Ward to convene a new election within 30 days:\n👉 ${shareBaseUrl}`;
-
-  const voteText = isVi
-    ? '03 NỘI DUNG CẦN BIỂU QUYẾT TẠI HNNCC THE VISTA AN PHÚ:\n1. Bầu Ban quản trị nhiệm kỳ mới đủ đại diện cả 05 tháp (bổ sung đại diện Tháp 4).\n2. HNNCC trực tiếp lựa chọn đơn vị kiểm toán độc lập mới (công khai hồ sơ năng lực, báo giá, không xung đột lợi ích) kiểm tra 100% giao dịch rủi ro cả nhiệm kỳ 2023–2026.\n3. Sửa đổi quy chế theo hướng bắt buộc công khai sao kê định kỳ và báo giá trước khi chi.'
-    : '3 KEY RESOLUTIONS FOR THE NEXT VISTA AN PHU AGM:\n1. Elect a new Board with representatives from all 5 towers (filling Tower 4).\n2. Directly appoint a new independent auditor (open quotes, conflict-free) to audit 100% of high-risk 2023–2026 transactions.\n3. Amend charter to mandate periodic bank statement disclosure and pre-spending vendor quotes.';
+  const zaloText = formatTemplate(isVi ? modalCfg.zaloTemplateVi : modalCfg.zaloTemplateEn);
+  const voteText = isVi ? modalCfg.voteTextVi || '' : modalCfg.voteTextEn || '';
+  const consentSummary = (isVi ? consentCfg.modalSummaryVi : consentCfg.modalSummaryEn) || [];
 
   const titles = {
     zalo: isVi ? 'Tin nhắn mẫu gửi nhóm Zalo tầng / tháp' : 'Ready-to-Share Resident Message',
@@ -87,14 +98,14 @@ export default function ActionModal({
   const capExceeded = simStatus === 'proxy' && repObj.used >= proxyCap;
   const eligibleToCount = simStatus === 'attend' || (simStatus === 'proxy' && !capExceeded);
   const addUnit = eligibleToCount && simVote === 'yes' ? 1 : 0;
-  const totalUnits = 246 + addUnit;
-  const totalArea = 28940 + (addUnit ? 101.5 : 0);
+  const totalUnits = baseUnits + addUnit;
+  const totalArea = baseAreaSqm + (addUnit ? sampleAreaSqm : 0);
 
   let liveReasonVi = '';
   let liveReasonEn = '';
   if (addUnit === 1) {
-    liveReasonVi = 'Đang cộng căn mô phỏng T4-8F2A (+1 căn · +101,5 m²) vào kết quả ủng hộ.';
-    liveReasonEn = 'Simulated unit T4-8F2A is currently counted (+1 unit · +101.5 m²) toward approval.';
+    liveReasonVi = `Đang cộng căn mô phỏng ${sampleUnitCode} (+1 căn · +${sampleAreaSqm.toLocaleString('vi-VN')} m²) vào kết quả ủng hộ.`;
+    liveReasonEn = `Simulated unit ${sampleUnitCode} is currently counted (+1 unit · +${sampleAreaSqm.toLocaleString('en-US')} m²) toward approval.`;
   } else if (simStatus === 'noproxy') {
     liveReasonVi = 'Không cộng (+0): Đang bật Khóa chống ủy quyền khống (không họp & không ủy quyền).';
     liveReasonEn = 'Not counted (+0): Anti-Ghost-Proxy lock active (not attending & no proxy).';
@@ -155,21 +166,16 @@ export default function ActionModal({
                   {isVi ? 'Nội dung Phiếu đồng thuận (Tách riêng với Giấy ủy quyền)' : 'Consensus Scope (Separate from Power of Attorney)'}
                 </div>
                 <ul className="rich-list" style={{ marginTop: '8px' }}>
-                  <li>{isVi ? 'Đề nghị UBND Phường An Khánh tổ chức HNNCC bất thường bầu BQT mới trong 30 ngày (căn cứ hết nhiệm kỳ 22/11/2026 theo điểm d K5 Đ16 Quy chế).' : 'Request An Khanh Ward to convene an extraordinary meeting within 30 days (term expiry ground 22/11/2026).'}</li>
-                  <li>{isVi ? 'Đề nghị bảo toàn nguyên trạng hồ sơ, tài khoản và dừng giải ngân gói lớn ≥ 300 triệu chưa qua HNNCC.' : 'Preserve all accounts/records and pause ≥ 300M VND disbursements pending AGM approval.'}</li>
-                  <li>{isVi ? 'Đề nghị đưa việc lựa chọn kiểm toán độc lập từ cư dân ra HNNCC biểu quyết công khai.' : 'Place direct resident selection of an independent auditor on the AGM ballot.'}</li>
-                  <li>{isVi ? 'Chữ ký đồng thuận KHÔNG đồng nghĩa xác nhận vi phạm hình sự/dân sự; ủy quyền đại diện (nếu có) lập thành văn bản riêng.' : 'Signing does NOT assert proven violations; any Power of Attorney is executed separately.'}</li>
+                  {consentSummary.map((line, idx) => (
+                    <li key={idx}>{line}</li>
+                  ))}
                 </ul>
               </div>
               <div className="action-callout">
                 <div className="box-kicker tone-navy">
                   {isVi ? 'Điểm ký trực tiếp & Bản in A4 sạch' : 'In-Person Signing Desk & Dedicated A4 Print'}
                 </div>
-                <div>
-                  {isVi
-                    ? '• Sảnh Tháp 1–5: Công bố khung giờ chi tiết khi phát hành bộ Phiếu chính thức. Bấm nút bên dưới để in riêng tờ Phiếu đồng thuận khổ A4 (kèm bảng ký 10 hộ, không chứa trang web).'
-                    : '• Towers 1–5 Lobbies: Exact desk hours announced upon launch. Click below to print a dedicated A4 Consensus Sheet (clean 10-row signing form).'}
-                </div>
+                <div>{isVi ? consentCfg.modalDeskNoteVi : consentCfg.modalDeskNoteEn}</div>
               </div>
               <div className="btn-row" style={{ justifyContent: 'flex-end' }}>
                 <button
@@ -206,25 +212,17 @@ export default function ActionModal({
                   {isVi ? 'Bắt buộc che thông tin cá nhân trước khi gửi ảnh' : 'Redact Personal Data Before Sharing'}
                 </div>
                 <ul className="rich-list" style={{ marginTop: '8px' }}>
-                  <li><strong>{isVi ? 'Nên che:' : 'Redact:'}</strong> {isVi ? 'Số CCCD, số điện thoại, số tài khoản ngân hàng cá nhân, chữ ký tay.' : 'ID/Passport number, phone number, personal bank account number, handwritten signature.'}</li>
-                  <li><strong>{isVi ? 'Giữ rõ:' : 'Keep visible:'}</strong> {isVi ? 'Ngày nộp tiền, số tiền, kỳ phí / nội dung thu, hình thức nộp (tiền mặt tại quầy / chuyển khoản) và đơn vị phát hành biên nhận.' : 'Payment date, amount, billing period, payment method (cash at counter / transfer), and issuing entity.'}</li>
+                  <li><strong>{isVi ? 'Nên che:' : 'Redact:'}</strong> {isVi ? receiptCfg.redactVi : receiptCfg.redactEn}</li>
+                  <li><strong>{isVi ? 'Giữ rõ:' : 'Keep visible:'}</strong> {isVi ? receiptCfg.keepVi : receiptCfg.keepEn}</li>
                 </ul>
               </div>
               <div className="action-callout">
                 <div className="box-kicker tone-navy">
                   {isVi ? 'Kênh tiếp nhận bảo mật (Không tải ảnh lên cổng tĩnh)' : 'Privacy-First Intake Channel (Zero-Backend Static Portal)'}
                 </div>
-                <div>
-                  {isVi
-                    ? 'Cổng thông tin này không có máy chủ thu thập dữ liệu nên không nhận tải ảnh trực tiếp trên web. Khi nộp ảnh đã che PII, cư dân bàn giao qua Tổ Điều phối 5 Tháp tại bàn tiếp nhận sảnh hoặc kênh tiếp nhận chính thức được xác thực của từng tháp.'
-                    : 'This static portal runs with zero backend storage and does not accept file uploads. Submit redacted receipt photos directly through the verified 5-Tower Coordination Desk or your tower’s official intake channel.'}
-                </div>
+                <div>{isVi ? receiptCfg.intakeVi : receiptCfg.intakeEn}</div>
               </div>
-              <p className="disclaimer-note">
-                {isVi
-                  ? 'Ảnh biên nhận chỉ dùng phục vụ đối ứng mốc ngày & số tiền với 98 giao dịch HSBC; không công khai thông tin cá nhân lên mạng.'
-                  : 'Redacted receipts are strictly used to reconcile dates/amounts against the 98 HSBC entries; zero personal data is ever published.'}
-              </p>
+              <p className="disclaimer-note">{isVi ? receiptCfg.noteVi : receiptCfg.noteEn}</p>
             </>
           )}
 
@@ -236,8 +234,8 @@ export default function ActionModal({
                 </div>
                 <div style={{ fontSize: '0.82rem' }}>
                   {isVi
-                    ? 'Sau khi Tổ xác thực 5 Tháp đối chiếu 1 lần và xóa ảnh gốc, căn hộ chỉ gắn với mã ẩn danh T4-8F2A (101,5 m²).'
-                    : 'After one-time verification by the 5-Tower committee and instant image deletion, your unit is linked only to anonymous hash T4-8F2A (101.5 m²).'}
+                    ? `Sau khi Tổ xác thực đối chiếu 1 lần và xóa ảnh gốc, căn hộ chỉ gắn với mã ẩn danh ${sampleUnitCode} (${sampleAreaSqm.toLocaleString('vi-VN')} m²).`
+                    : `After one-time verification and instant image deletion, your unit is linked only to anonymous hash ${sampleUnitCode} (${sampleAreaSqm.toLocaleString('en-US')} m²).`}
                 </div>
               </div>
 
@@ -301,7 +299,7 @@ export default function ActionModal({
                   <span className="box-kicker tone-navy" style={{ margin: 0 }}>
                     {isVi ? 'Bước 3 · Kiểm đếm song song ẩn danh (02 mẫu số)' : 'Step 3 · Anonymous Dual-Denominator Parallel Tally'}
                   </span>
-                  <code>T4-8F2A</code>
+                  <code>{sampleUnitCode}</code>
                 </div>
                 <div className="btn-row" style={{ marginTop: '8px', alignItems: 'center' }}>
                   <span className="disclaimer-note">{isVi ? 'Thử chọn kiểm toán độc lập mới:' : 'Sample motion — New independent auditor:'}</span>
@@ -336,9 +334,7 @@ export default function ActionModal({
                   {isVi ? liveReasonVi : liveReasonEn}
                 </p>
                 <p className="disclaimer-note" style={{ marginTop: '6px' }}>
-                  {isVi
-                    ? '* Số 246 căn / 28.940 m² là dữ liệu mô phỏng minh họa cơ chế tính song song 02 mẫu số, không phải kết quả biểu quyết thật.'
-                    : '* Baseline 246 units / 28,940 m² is illustrative simulation data only, not an actual meeting tally.'}
+                  {isVi ? simCfg.footnoteVi : simCfg.footnoteEn}
                 </p>
               </div>
             </>
