@@ -1,0 +1,910 @@
+#!/usr/bin/env node
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const args = process.argv.slice(2);
+const checkDist = args.includes('--dist');
+const checkStandalone = args.includes('--standalone');
+
+let jsonOutPath = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--json') {
+    if (!args[i + 1] || args[i + 1].startsWith('--')) {
+      console.error('Missing file path after --json');
+      process.exit(2);
+    }
+    jsonOutPath = path.resolve(ROOT, args[i + 1]);
+    i++;
+  } else if (args[i].startsWith('--json=')) {
+    jsonOutPath = path.resolve(ROOT, args[i].slice('--json='.length));
+  }
+}
+
+const checks = [];
+const failures = [];
+const warnings = [];
+const checksums = {};
+
+function sha256File(absPath) {
+  const buf = fs.readFileSync(absPath);
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function recordCheck(group, name, cond, detail = '') {
+  checks.push({
+    group,
+    name,
+    status: cond ? 'pass' : 'fail',
+    detail
+  });
+  if (!cond) {
+    failures.push(`[${group}] ${name}${detail ? `: ${detail}` : ''}`);
+  }
+  return cond;
+}
+
+function readJsonSafe(relPath, group, name) {
+  const absPath = path.join(ROOT, relPath);
+  if (!fs.existsSync(absPath)) {
+    recordCheck(group, name, false, `Missing file ${relPath}`);
+    return null;
+  }
+  try {
+    const raw = fs.readFileSync(absPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    checksums[relPath] = sha256File(absPath);
+    recordCheck(group, name, true, `Loaded ${relPath}`);
+    return parsed;
+  } catch (err) {
+    recordCheck(group, name, false, `Invalid JSON in ${relPath}: ${err.message}`);
+    return null;
+  }
+}
+
+function walkFiles(dir, exts) {
+  if (!fs.existsSync(dir)) return [];
+  let out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out = out.concat(walkFiles(full, exts));
+    else if (!exts || exts.some((e) => entry.name.endsWith(e))) out.push(full);
+  }
+  return out;
+}
+
+function scanJsonStrings(obj, cb, trail = []) {
+  if (typeof obj === 'string') {
+    cb(trail.join('.'), obj);
+  } else if (Array.isArray(obj)) {
+    obj.forEach((v, idx) => scanJsonStrings(v, cb, [...trail, String(idx)]));
+  } else if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) {
+      scanJsonStrings(v, cb, [...trail, k]);
+    }
+  }
+}
+
+// =============================================================================
+// GROUP 1: Config & SSOT Metadata Sync
+// =============================================================================
+const G1 = 'Group 1 · Config & SSOT Sync';
+
+const siteConfig = readJsonSafe('public/config/site-config.json', G1, 'Load site-config.json');
+const cfgCommunityFund = readJsonSafe('public/config/community-fund.json', G1, 'Load config/community-fund.json');
+const overview = readJsonSafe('public/data/overview-metrics.json', G1, 'Load overview-metrics.json');
+const timeline = readJsonSafe('public/data/timeline.json', G1, 'Load timeline.json');
+const issues = readJsonSafe('public/data/issue-groups.json', G1, 'Load issue-groups.json');
+const accountability = readJsonSafe('public/data/accountability.json', G1, 'Load accountability.json');
+const actions = readJsonSafe('public/data/resident-actions.json', G1, 'Load resident-actions.json');
+const documents = readJsonSafe('public/data/documents.json', G1, 'Load documents.json');
+const dataCommunityFund = readJsonSafe('public/data/community-fund.json', G1, 'Load data/community-fund.json');
+
+if (siteConfig) {
+  const validConfig =
+    typeof siteConfig.siteName === 'string' &&
+    siteConfig.siteName.trim().length > 0 &&
+    siteConfig.defaultLang === 'vi' &&
+    Array.isArray(siteConfig.supportedLangs) &&
+    siteConfig.supportedLangs.includes('vi') &&
+    siteConfig.supportedLangs.includes('en') &&
+    siteConfig.households === 750 &&
+    siteConfig.towers === 5 &&
+    siteConfig.votingBaseSqm === 95422 &&
+    siteConfig.proxyCapPerRep === 3 &&
+    typeof siteConfig.bylawProxyClause === 'string' &&
+    siteConfig.bylawProxyClause.trim().length > 0 &&
+    typeof siteConfig.asOf === 'string' &&
+    siteConfig.asOf.trim().length > 0;
+  recordCheck(
+    G1,
+    'Validate site-config.json baseline invariants',
+    validConfig,
+    `households=${siteConfig.households}, votingBaseSqm=${siteConfig.votingBaseSqm}, proxyCap=${siteConfig.proxyCapPerRep}, asOf=${siteConfig.asOf}`
+  );
+}
+
+const asOfFiles = [
+  ['public/config/site-config.json', siteConfig],
+  ['public/data/overview-metrics.json', overview],
+  ['public/data/timeline.json', timeline],
+  ['public/data/issue-groups.json', issues],
+  ['public/data/accountability.json', accountability],
+  ['public/data/resident-actions.json', actions],
+  ['public/data/documents.json', documents],
+  ['public/data/community-fund.json', dataCommunityFund]
+];
+
+if (siteConfig?.asOf) {
+  const mismatchedAsOf = asOfFiles
+    .filter(([, obj]) => obj && obj.asOf !== siteConfig.asOf)
+    .map(([file, obj]) => `${file}=${obj.asOf}`);
+  recordCheck(
+    G1,
+    'Verify asOf synchronized across all 8 JSON files',
+    mismatchedAsOf.length === 0,
+    mismatchedAsOf.length === 0 ? `All 8 files at ${siteConfig.asOf}` : `Mismatches: ${mismatchedAsOf.join(', ')}`
+  );
+}
+
+if (siteConfig && overview) {
+  recordCheck(
+    G1,
+    'Verify overview households matches site-config',
+    overview.avgPerUnit?.households === siteConfig.households,
+    `overview=${overview.avgPerUnit?.households} vs siteConfig=${siteConfig.households}`
+  );
+}
+
+if (cfgCommunityFund && dataCommunityFund) {
+  const syncedBool =
+    typeof cfgCommunityFund.enabled === 'boolean' &&
+    typeof dataCommunityFund.enabled === 'boolean' &&
+    cfgCommunityFund.enabled === dataCommunityFund.enabled;
+  recordCheck(
+    G1,
+    'Verify community-fund.json enabled flags match across config/ and data/',
+    syncedBool,
+    `config.enabled=${cfgCommunityFund.enabled}, data.enabled=${dataCommunityFund.enabled}`
+  );
+  if (syncedBool && cfgCommunityFund.enabled !== false) {
+    warnings.push('Community fund module is enabled (non-default); confirm resident charter approval.');
+  }
+}
+
+// =============================================================================
+// GROUP 2: Cross-File Referential Graph Integrity
+// =============================================================================
+const G2 = 'Group 2 · Cross-File Referential Graph';
+
+const codeSet = new Set((issues?.items || []).map((x) => x.code));
+const rightSet = new Set((issues?.groups || []).map((g) => g.id));
+const petSet = new Set((accountability?.petitions || []).map((p) => p.id));
+const actionSet = new Set((actions?.actions || []).map((a) => a.id));
+
+if (issues && accountability) {
+  const items = issues.items || [];
+  const roots = items.filter((x) => !x.isChild);
+  const children = items.filter((x) => x.isChild);
+
+  const countsAligned =
+    issues.rootTotal === 130 &&
+    accountability.rootCodes === 130 &&
+    roots.length === 130 &&
+    issues.childTotal === 3 &&
+    accountability.childCodes === 3 &&
+    children.length === 3 &&
+    issues.rowTotal === 133 &&
+    accountability.totalRows === 133 &&
+    items.length === 133 &&
+    codeSet.size === 133;
+
+  recordCheck(
+    G2,
+    'Verify 130 root + 3 child = 133 unique codes across metadata and items',
+    countsAligned,
+    `items=${items.length}, unique=${codeSet.size}, roots=${roots.length}, children=${children.length}`
+  );
+
+  // Per-group root & child sums
+  const groupMismatches = [];
+  for (const g of issues.groups || []) {
+    const actualRoots = items.filter((x) => x.rightId === g.id && !x.isChild).length;
+    const actualChildren = items.filter((x) => x.rightId === g.id && x.isChild).length;
+    if (g.rootCount !== actualRoots || (g.childCount || 0) !== actualChildren) {
+      groupMismatches.push(
+        `${g.id}(declared=${g.rootCount}+${g.childCount || 0}, actual=${actualRoots}+${actualChildren})`
+      );
+    }
+  }
+  recordCheck(
+    G2,
+    'Verify every Rights group rootCount and childCount matches actual items',
+    groupMismatches.length === 0,
+    groupMismatches.length === 0 ? 'All 5 groups exact' : groupMismatches.join('; ')
+  );
+
+  // Per-item schema, roles <-> activePetitions parity, CR-101 isolation
+  const itemProblems = [];
+  const requiredItemFields = ['code', 'title', 'chapter', 'pl', 'amount', 'verified', 'verification', 'action', 'legalBasis'];
+  for (const it of items) {
+    if (!rightSet.has(it.rightId)) itemProblems.push(`${it.code}: invalid rightId ${it.rightId}`);
+    if (![1, 2, 3].includes(it.level)) itemProblems.push(`${it.code}: invalid level ${it.level}`);
+    for (const f of requiredItemFields) {
+      if (typeof it[f] !== 'string' || !it[f].trim()) {
+        itemProblems.push(`${it.code}: empty field ${f}`);
+      }
+    }
+
+    const roleEntries = Object.entries(it.roles || {})
+      .filter(([, v]) => v > 0)
+      .map(([k, v]) => [k, v]);
+    for (const [pid, roleVal] of roleEntries) {
+      if (!petSet.has(pid)) itemProblems.push(`${it.code}: unknown petition in roles: ${pid}`);
+      if (![1, 2, 3].includes(roleVal)) itemProblems.push(`${it.code}: invalid role value ${pid}=${roleVal}`);
+    }
+
+    const apList = Array.isArray(it.activePetitions) ? it.activePetitions : [];
+    const apSeen = new Set();
+    for (const ap of apList) {
+      if (!petSet.has(ap.id)) itemProblems.push(`${it.code}: unknown petition in activePetitions: ${ap.id}`);
+      if (![1, 2, 3].includes(ap.role)) itemProblems.push(`${it.code}: invalid activePetitions role ${ap.id}=${ap.role}`);
+      if (apSeen.has(ap.id)) itemProblems.push(`${it.code}: duplicate activePetition ${ap.id}`);
+      apSeen.add(ap.id);
+    }
+
+    const sortedRoles = [...roleEntries].sort((a, b) => a[0].localeCompare(b[0]));
+    const sortedAp = apList.map((ap) => [ap.id, ap.role]).sort((a, b) => a[0].localeCompare(b[0]));
+    if (JSON.stringify(sortedRoles) !== JSON.stringify(sortedAp)) {
+      itemProblems.push(`${it.code}: roles vs activePetitions mismatch`);
+    }
+
+    if (it.level === 3) {
+      const hasAnyRole = Object.values(it.roles || {}).some((v) => v !== 0);
+      if (apList.length > 0 || hasAnyRole) {
+        itemProblems.push(`${it.code}: CR-101 violation (level 3 internal code routed to petitions)`);
+      }
+    }
+  }
+  recordCheck(
+    G2,
+    'Verify all 133 items schema, roles<->activePetitions parity & CR-101 isolation',
+    itemProblems.length === 0,
+    itemProblems.length === 0 ? 'All 133 items valid & CR-101 enforced' : itemProblems.slice(0, 10).join('; ')
+  );
+
+  // Petition counts sync + internalOnlyCodes
+  const petSyncIssues = [];
+  for (const pet of accountability.petitions || []) {
+    const r1 = items.filter((x) => x.roles?.[pet.id] === 1).length;
+    const r2 = items.filter((x) => x.roles?.[pet.id] === 2).length;
+    const r3 = items.filter((x) => x.roles?.[pet.id] === 3).length;
+    if (r1 !== pet.role1 || r2 !== pet.role2 || r3 !== pet.role3) {
+      petSyncIssues.push(`${pet.id}(${pet.role1}/${pet.role2}/${pet.role3} vs ${r1}/${r2}/${r3})`);
+    }
+  }
+  const actualInternalRoots = roots.filter((x) => x.level === 3).length;
+  if (actualInternalRoots !== accountability.internalOnlyCodes) {
+    petSyncIssues.push(`internalOnlyCodes(${accountability.internalOnlyCodes} vs ${actualInternalRoots})`);
+  }
+  recordCheck(
+    G2,
+    'Verify petition role totals and internalOnlyCodes across accountability.json & items',
+    petSyncIssues.length === 0,
+    petSyncIssues.length === 0 ? `6 petitions + ${actualInternalRoots} internal codes synced` : petSyncIssues.join('; ')
+  );
+}
+
+// Inline cross-references [CODE](#code) across all public/data/*.json
+const inlineRefErrors = [];
+let inlineRefCount = 0;
+const dataJsonPairs = [
+  ['overview-metrics.json', overview],
+  ['timeline.json', timeline],
+  ['issue-groups.json', issues],
+  ['accountability.json', accountability],
+  ['resident-actions.json', actions],
+  ['documents.json', documents],
+  ['community-fund.json', dataCommunityFund]
+];
+for (const [fname, obj] of dataJsonPairs) {
+  if (!obj) continue;
+  scanJsonStrings(obj, (keyPath, val) => {
+    for (const m of val.matchAll(/\[([^\]]+)\]\(#([a-zA-Z0-9_-]+)\)/g)) {
+      inlineRefCount++;
+      const target = m[2].toUpperCase();
+      if (!codeSet.has(target)) {
+        inlineRefErrors.push(`${fname}:${keyPath} -> #${target}`);
+      }
+    }
+  });
+}
+recordCheck(
+  G2,
+  'Verify inline [CODE](#id) cross-references resolve in 133-code ledger',
+  inlineRefErrors.length === 0,
+  inlineRefErrors.length === 0 ? `${inlineRefCount} inline cross-ref(s) resolved` : inlineRefErrors.join('; ')
+);
+
+// Timeline graph validation
+if (timeline) {
+  const tlProblems = [];
+  const stages = timeline.stages || [];
+  if (stages.length !== 8) tlProblems.push(`expected 8 stages, got ${stages.length}`);
+  const seenSteps = new Set();
+  const seenCoords = new Set();
+  const validTabs = new Set(['overview', 'roadmap', 'actions', 'verify']);
+  const validStatuses = new Set(['done', 'active', 'planned']);
+  let hereCount = 0;
+
+  for (const st of stages) {
+    if (!Number.isInteger(st.step) || st.step < 1 || st.step > 8 || seenSteps.has(st.step)) {
+      tlProblems.push(`invalid or duplicate stage step: ${st.step}`);
+    }
+    seenSteps.add(st.step);
+
+    if (![1, 2, 3].includes(st.row) || ![1, 2, 3].includes(st.col) || (st.row === 3 && st.col === 3)) {
+      tlProblems.push(`stage ${st.id} invalid grid coordinate (${st.row},${st.col})`);
+    }
+    const coordKey = `${st.row},${st.col}`;
+    if (seenCoords.has(coordKey)) tlProblems.push(`duplicate stage coordinate (${coordKey})`);
+    seenCoords.add(coordKey);
+
+    if (!validStatuses.has(st.status)) tlProblems.push(`stage ${st.id} invalid status ${st.status}`);
+    if (st.isHere === true) hereCount++;
+    if (st.issueId && !codeSet.has(st.issueId)) tlProblems.push(`stage ${st.id} unknown issueId ${st.issueId}`);
+
+    for (const pill of st.pills || []) {
+      if (pill.targetTab && !validTabs.has(pill.targetTab)) {
+        tlProblems.push(`stage ${st.id} pill unknown targetTab ${pill.targetTab}`);
+      }
+      if (pill.issueId && !codeSet.has(pill.issueId)) {
+        tlProblems.push(`stage ${st.id} pill unknown issueId ${pill.issueId}`);
+      }
+      if (pill.petId && !petSet.has(pill.petId)) {
+        tlProblems.push(`stage ${st.id} pill unknown petId ${pill.petId}`);
+      }
+      if (pill.rightId && !rightSet.has(pill.rightId)) {
+        tlProblems.push(`stage ${st.id} pill unknown rightId ${pill.rightId}`);
+      }
+      if (pill.actionId && !actionSet.has(pill.actionId)) {
+        tlProblems.push(`stage ${st.id} pill unknown actionId ${pill.actionId}`);
+      }
+    }
+  }
+  if (hereCount !== 1) tlProblems.push(`expected 1 isHere pin, got ${hereCount}`);
+
+  for (const ms of timeline.milestones || []) {
+    if (ms.issueId && !codeSet.has(ms.issueId)) {
+      tlProblems.push(`milestone ${ms.date} unknown issueId ${ms.issueId}`);
+    }
+  }
+
+  recordCheck(
+    G2,
+    'Verify timeline.json 8-stage serpentine grid, milestones & deep-link targets',
+    tlProblems.length === 0,
+    tlProblems.length === 0 ? '8 stages + 6 milestones + all deep links verified' : tlProblems.join('; ')
+  );
+}
+
+// Documents manifest validation
+if (documents) {
+  const docProblems = [];
+  const seenIds = new Set();
+  for (const doc of documents.documents || []) {
+    if (!doc.id || seenIds.has(doc.id)) docProblems.push(`duplicate/empty doc id: ${doc.id}`);
+    seenIds.add(doc.id);
+    if (!doc.titleVi?.trim() || !doc.titleEn?.trim()) docProblems.push(`${doc.id}: missing bilingual title`);
+    if (!String(doc.path || '').startsWith('./docs/')) docProblems.push(`${doc.id}: path must start with ./docs/`);
+    if (!['pending_release', 'published'].includes(doc.status)) {
+      docProblems.push(`${doc.id}: invalid status ${doc.status}`);
+    } else if (doc.status === 'pending_release') {
+      if (doc.sha256 !== '') docProblems.push(`${doc.id}: pending_release must have empty sha256`);
+    } else if (doc.status === 'published') {
+      if (!/^[a-f0-9]{64}$/i.test(doc.sha256 || '')) {
+        docProblems.push(`${doc.id}: published document requires valid 64-hex sha256`);
+      } else {
+        const diskPath = path.join(ROOT, 'public', doc.path.replace(/^\.\//, ''));
+        if (!fs.existsSync(diskPath)) {
+          docProblems.push(`${doc.id}: published file missing at ${path.relative(ROOT, diskPath)}`);
+        } else {
+          const actualHash = sha256File(diskPath);
+          if (actualHash.toLowerCase() !== doc.sha256.toLowerCase()) {
+            docProblems.push(`${doc.id}: sha256 mismatch (manifest=${doc.sha256}, disk=${actualHash})`);
+          }
+        }
+      }
+    }
+  }
+  recordCheck(
+    G2,
+    'Verify documents.json manifest structure and published PDF SHA-256 digests',
+    docProblems.length === 0,
+    docProblems.length === 0 ? `${(documents.documents || []).length} manifest entries valid` : docProblems.join('; ')
+  );
+}
+
+// =============================================================================
+// GROUP 3: Content Safety, Zero-PII, Anti-Spin, Typography & Markup Hygiene
+// =============================================================================
+const G3 = 'Group 3 · Safety, Zero-PII, Typography & Markup';
+
+const forbiddenPhrases = [
+  'chưa có xác nhận của ngân hàng',
+  'chưa có xác nhận độc lập từ ngân hàng',
+  'xác nhận khối tm/chdv không đóng',
+  'đấu tranh',
+  'cố tình giữ',
+  'chiếm đoạt',
+  'trốn thuế',
+  'thanh tra sở xây dựng',
+  'chi cục thuế',
+  'thanh tra thuế',
+  'khuất tất',
+  'lạm quyền',
+  'giả mạo',
+  'saigon south',
+  'phú mỹ hưng',
+  'công ty thành công',
+  'tnhh thành công',
+  'bảo vệ thành công',
+  '480 tỷ',
+  '342 tỷ',
+  '148 tỷ',
+  'trần xuân phương',
+  'nguyễn hoàng minh triết',
+  'nguyễn văn triển',
+  'võ thái thanh linh',
+  'phạm ngọc trâm',
+  'nguyễn vũ hiền',
+  'nguyễn thị thịnh',
+  'nguyễn đức bon',
+  'lawrence',
+  'llyod'
+];
+
+const bankAccPatterns = [/\b001-\d{6}-\d{3}\b/, /\b11800\d{7}\b/, /\b007100\d{7}\b/];
+const phongToaRe = /(?<!không dùng từ )(?<!không dùng từ ["'])phong tỏa(?:\s*["'])?\s*(?:tài khoản|quỹ|chi tiêu)/i;
+
+const publicJsonFiles = [
+  ...walkFiles(path.join(ROOT, 'public/data'), ['.json']),
+  ...walkFiles(path.join(ROOT, 'public/config'), ['.json'])
+];
+const srcFiles = walkFiles(path.join(ROOT, 'src'), ['.js', '.jsx', '.css']);
+const rootShellFiles = [path.join(ROOT, 'index.html'), path.join(ROOT, 'public/favicon.svg')].filter((p) =>
+  fs.existsSync(p)
+);
+const allSafetyTargets = [...publicJsonFiles, ...srcFiles, ...rootShellFiles];
+
+const safetyHits = [];
+for (const absPath of allSafetyTargets) {
+  const rel = path.relative(ROOT, absPath);
+  const raw = fs.readFileSync(absPath, 'utf8');
+  const lower = raw.toLowerCase();
+  for (const phrase of forbiddenPhrases) {
+    if (lower.includes(phrase)) {
+      safetyHits.push(`${rel}: forbidden/PII phrase "${phrase}"`);
+    }
+  }
+  for (const rx of bankAccPatterns) {
+    if (rx.test(lower)) {
+      safetyHits.push(`${rel}: raw bank account pattern ${rx}`);
+    }
+  }
+  if (phongToaRe.test(lower)) {
+    safetyHits.push(`${rel}: unguarded "phong tỏa" wording`);
+  }
+}
+recordCheck(
+  G3,
+  'Verify Zero-PII, anti-spin, anti-contamination & bank-account hygiene',
+  safetyHits.length === 0,
+  safetyHits.length === 0 ? `Scanned ${allSafetyTargets.length} files cleanly` : safetyHits.join('; ')
+);
+
+// Raw HTML & unintended Markdown syntax in JSON
+const rawHtmlHits = [];
+const rawMdHits = [];
+const allowedMarkdownRules = {
+  'overview-metrics.json': [/^faqs\.\d+\.a(Vi|En)$/],
+  'issue-groups.json': [
+    /^groups\.\d+\.actionNow(Vi|En)$/,
+    /^items\.\d+\.(amount|verified|verification|action|legalBasis)$/
+  ]
+};
+const allJsonToScan = [
+  ...dataJsonPairs,
+  ['config/site-config.json', siteConfig],
+  ['config/community-fund.json', cfgCommunityFund]
+];
+for (const [fname, obj] of allJsonToScan) {
+  if (!obj) continue;
+  const allowRegexes = allowedMarkdownRules[fname] || [];
+  scanJsonStrings(obj, (keyPath, val) => {
+    if (/<[a-zA-Z!/][^>]*>/.test(val)) {
+      rawHtmlHits.push(`${fname}:${keyPath}`);
+    }
+    if (/\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(#/.test(val)) {
+      const allowed = allowRegexes.some((rx) => rx.test(keyPath));
+      if (!allowed) {
+        rawMdHits.push(`${fname}:${keyPath}`);
+      }
+    }
+  });
+}
+recordCheck(
+  G3,
+  'Verify zero raw HTML tags in JSON datasets',
+  rawHtmlHits.length === 0,
+  rawHtmlHits.length === 0 ? '0 raw HTML tags in JSON' : rawHtmlHits.join(', ')
+);
+recordCheck(
+  G3,
+  'Verify Markdown tokens only appear in RichText/RichInline-rendered JSON fields',
+  rawMdHits.length === 0,
+  rawMdHits.length === 0 ? 'All rich tokens strictly in RichText/RichInline fields' : rawMdHits.join(', ')
+);
+
+// Dangerous DOM sinks in src/
+const sinkHits = [];
+const dangerousSinks = ['dangerouslySetInnerHTML', '.innerHTML', 'eval(', 'new Function(', 'document.write('];
+for (const f of srcFiles) {
+  const txt = fs.readFileSync(f, 'utf8');
+  for (const sink of dangerousSinks) {
+    if (txt.includes(sink)) {
+      sinkHits.push(`${path.relative(ROOT, f)}: ${sink}`);
+    }
+  }
+}
+recordCheck(
+  G3,
+  'Verify zero dangerous DOM/eval sinks in src/',
+  sinkHits.length === 0,
+  sinkHits.length === 0 ? `0 sinks across ${srcFiles.length} src files` : sinkHits.join('; ')
+);
+
+// Legacy serif font check
+const legacyFontHits = [];
+const fontCheckTargets = [...srcFiles, ...rootShellFiles];
+for (const f of fontCheckTargets) {
+  const txt = fs.readFileSync(f, 'utf8');
+  if (/\bGeorgia\b/i.test(txt) || /Times New Roman/i.test(txt)) {
+    legacyFontHits.push(path.relative(ROOT, f));
+  }
+}
+recordCheck(
+  G3,
+  'Verify zero legacy Georgia / Times New Roman font regressions',
+  legacyFontHits.length === 0,
+  legacyFontHits.length === 0 ? 'Self-hosted Be Vietnam Pro cleanly enforced' : legacyFontHits.join(', ')
+);
+
+// External URL check across src/, public/, index.html
+const externalUrlHits = [];
+const allowedXmlNs = new Set(['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink']);
+const publicAllFiles = walkFiles(path.join(ROOT, 'public'));
+for (const f of [...srcFiles, ...publicAllFiles, path.join(ROOT, 'index.html')]) {
+  if (!fs.existsSync(f)) continue;
+  const txt = fs.readFileSync(f, 'utf8');
+  for (const m of txt.matchAll(/https?:\/\/[^\s"'`)<>]+/gi)) {
+    const url = m[0];
+    if (!allowedXmlNs.has(url)) {
+      externalUrlHits.push(`${path.relative(ROOT, f)} -> ${url}`);
+    }
+  }
+}
+recordCheck(
+  G3,
+  'Verify zero external HTTP/HTTPS URLs (Zero-CDN / Zero-Exfiltration)',
+  externalUrlHits.length === 0,
+  externalUrlHits.length === 0 ? '0 external URLs in src/, public/, index.html' : externalUrlHits.join('; ')
+);
+
+// =============================================================================
+// GROUP 4: Upstream SSOT Backlog Telemetry & Regression Cap
+// =============================================================================
+const G4 = 'Group 4 · SSOT Backlog Regression Cap';
+
+const truncationBaselines = {
+  title: 0,
+  verified: 19,
+  verification: 5,
+  action: 23,
+  legalBasis: 30,
+  amount: 7
+};
+
+const ssotBacklog = {
+  truncations: {},
+  qt01MaskedTaxOrBizId: false
+};
+
+if (issues?.items) {
+  const regressions = [];
+  for (const [field, baseline] of Object.entries(truncationBaselines)) {
+    const count = issues.items.filter((it) => {
+      const val = String(it[field] || '').trim();
+      return val.endsWith('…') || val.endsWith('...');
+    }).length;
+    ssotBacklog.truncations[field] = { count, baseline };
+    if (count > baseline) {
+      regressions.push(`${field}: ${count} > baseline ${baseline}`);
+    }
+  }
+  recordCheck(
+    G4,
+    'Verify upstream CSV ellipsis truncations do not exceed recorded baseline',
+    regressions.length === 0,
+    regressions.length === 0
+      ? Object.entries(ssotBacklog.truncations)
+          .map(([k, v]) => `${k}=${v.count}/${v.baseline}`)
+          .join(', ')
+      : `Regressions: ${regressions.join('; ')}`
+  );
+
+  const qt01 = issues.items.find((it) => it.code === 'QT01');
+  ssotBacklog.qt01MaskedTaxOrBizId = Boolean(qt01?.verified?.includes('[TK đã ẩn]'));
+  if (ssotBacklog.qt01MaskedTaxOrBizId) {
+    warnings.push('Tracked SSOT backlog (ADR-006): QT01.verified still holds [TK đã ẩn] for public enterprise ID.');
+  }
+  const activeTruncations = Object.entries(ssotBacklog.truncations)
+    .filter(([, v]) => v.count > 0)
+    .map(([k, v]) => `${k}:${v.count}`);
+  if (activeTruncations.length > 0) {
+    warnings.push(`Tracked SSOT backlog (ADR-006): upstream CSV ellipsis fields [${activeTruncations.join(', ')}].`);
+  }
+}
+
+// =============================================================================
+// GROUP 5: Production Bundle Integrity (--dist)
+// =============================================================================
+if (checkDist) {
+  const G5 = 'Group 5 · Production Bundle (dist/)';
+  const distDir = path.join(ROOT, 'dist');
+  const distIndexPath = path.join(distDir, 'index.html');
+  const distAssetsDir = path.join(distDir, 'assets');
+
+  if (recordCheck(G5, 'Verify dist/index.html exists', fs.existsSync(distIndexPath), 'dist/index.html')) {
+    const distHtml = fs.readFileSync(distIndexPath, 'utf8');
+    checksums['dist/index.html'] = sha256File(distIndexPath);
+
+    const cspOk =
+      distHtml.includes("default-src 'self';") &&
+      distHtml.includes("script-src 'self';") &&
+      distHtml.includes("style-src 'self' 'unsafe-inline';") &&
+      distHtml.includes("font-src 'self';") &&
+      distHtml.includes("connect-src 'self';") &&
+      distHtml.includes("object-src 'none';") &&
+      distHtml.includes("form-action 'none';") &&
+      distHtml.includes('no-referrer');
+    recordCheck(G5, 'Verify strict production CSP and no-referrer in dist/index.html', cspOk, 'All strict directives present');
+
+    const rootAbsMatch = /(src|href)="\/(?!\/)/.test(distHtml);
+    const devLeak = distHtml.includes('ws:') || distHtml.includes('wss:') || distHtml.includes('@vite/client');
+    recordCheck(
+      G5,
+      'Verify relative asset URLs and zero dev HMR leaks in dist/index.html',
+      !rootAbsMatch && !devLeak,
+      `rootAbs=${rootAbsMatch}, devLeak=${devLeak}`
+    );
+  }
+
+  if (recordCheck(G5, 'Verify dist/assets directory exists', fs.existsSync(distAssetsDir), 'dist/assets')) {
+    const assetEntries = fs.readdirSync(distAssetsDir);
+    const jsAssets = assetEntries.filter((f) => f.endsWith('.js'));
+    const cssAssets = assetEntries.filter((f) => f.endsWith('.css'));
+    const mapAssets = assetEntries.filter((f) => f.endsWith('.map'));
+    const vnFonts = assetEntries.filter((f) => /^be-vietnam-pro-vietnamese-.*\.woff2$/.test(f));
+    const latFonts = assetEntries.filter((f) => /^be-vietnam-pro-latin-.*\.woff2$/.test(f));
+
+    recordCheck(
+      G5,
+      'Verify built JS, CSS, zero sourcemaps & self-hosted Vietnamese+Latin woff2 fonts',
+      jsAssets.length >= 1 && cssAssets.length >= 1 && mapAssets.length === 0 && vnFonts.length >= 6 && latFonts.length >= 6,
+      `js=${jsAssets.length}, css=${cssAssets.length}, maps=${mapAssets.length}, vn_woff2=${vnFonts.length}, latin_woff2=${latFonts.length}`
+    );
+
+    const forbiddenCdns = [
+      'fonts.googleapis.com',
+      'fonts.gstatic.com',
+      'cdn.jsdelivr.net',
+      'unpkg.com',
+      'cdnjs.cloudflare.com',
+      'googletagmanager.com',
+      'google-analytics.com'
+    ];
+    const assetProblems = [];
+    for (const f of [...jsAssets, ...cssAssets]) {
+      const full = path.join(distAssetsDir, f);
+      checksums[`dist/assets/${f}`] = sha256File(full);
+      const txt = fs.readFileSync(full, 'utf8');
+      const lower = txt.toLowerCase();
+      for (const cdn of forbiddenCdns) {
+        if (lower.includes(cdn)) assetProblems.push(`${f}: CDN ${cdn}`);
+      }
+      if (/\bGeorgia\b/i.test(txt) || /Times New Roman/i.test(txt)) {
+        assetProblems.push(`${f}: legacy font reference`);
+      }
+    }
+    recordCheck(
+      G5,
+      'Verify zero CDN domains or legacy serif fonts in compiled JS/CSS assets',
+      assetProblems.length === 0,
+      assetProblems.length === 0 ? 'Compiled JS/CSS clean' : assetProblems.join('; ')
+    );
+  }
+
+  // Byte-for-byte SHA-256 identity between public/ and dist/
+  const mirrorTargets = [
+    ...fs.readdirSync(path.join(ROOT, 'public/data')).map((f) => `data/${f}`),
+    ...fs.readdirSync(path.join(ROOT, 'public/config')).map((f) => `config/${f}`),
+    'favicon.svg'
+  ];
+  const syncProblems = [];
+  for (const rel of mirrorTargets) {
+    const pubPath = path.join(ROOT, 'public', rel);
+    const distPath = path.join(distDir, rel);
+    if (!fs.existsSync(distPath)) {
+      syncProblems.push(`missing dist/${rel}`);
+    } else {
+      const pubHash = sha256File(pubPath);
+      const distHash = sha256File(distPath);
+      checksums[`dist/${rel}`] = distHash;
+      if (pubHash !== distHash) {
+        syncProblems.push(`hash mismatch for ${rel}`);
+      }
+    }
+  }
+  recordCheck(
+    G5,
+    'Verify byte-for-byte SHA-256 sync between public/ and dist/ assets/JSON',
+    syncProblems.length === 0,
+    syncProblems.length === 0 ? `${mirrorTargets.length} files SHA-256 matched` : syncProblems.join('; ')
+  );
+}
+
+// =============================================================================
+// GROUP 6: Standalone Offline HTML Integrity (--standalone)
+// =============================================================================
+if (checkStandalone) {
+  const G6 = 'Group 6 · Standalone Offline Bundle';
+  const standalonePath = path.join(ROOT, 'dist', 'thevista-portal-standalone.html');
+
+  if (recordCheck(G6, 'Verify dist/thevista-portal-standalone.html exists', fs.existsSync(standalonePath), 'standalone.html')) {
+    const html = fs.readFileSync(standalonePath, 'utf8');
+    checksums['dist/thevista-portal-standalone.html'] = sha256File(standalonePath);
+
+    const offlineCspOk =
+      html.includes("connect-src 'none';") &&
+      html.includes("font-src 'self' data:;") &&
+      html.includes("object-src 'none';") &&
+      html.includes("form-action 'none';") &&
+      html.includes('no-referrer');
+    recordCheck(G6, 'Verify strict offline CSP in standalone HTML', offlineCspOk, 'connect-src none & font-src self data:');
+
+    const extStylesheet = /<link[^>]*rel=["']stylesheet["']/i.test(html);
+    const extScript = /<script[^>]*\bsrc=/i.test(html);
+    recordCheck(
+      G6,
+      'Verify zero external stylesheet links or script src tags in standalone HTML',
+      !extStylesheet && !extScript,
+      `extStylesheet=${extStylesheet}, extScript=${extScript}`
+    );
+
+    const fontDataMatches = html.match(/data:font\/woff2;base64,/g) || [];
+    recordCheck(
+      G6,
+      'Verify embedded Base64 Be Vietnam Pro woff2 fonts in standalone HTML',
+      fontDataMatches.length >= 12,
+      `Found ${fontDataMatches.length} embedded woff2 Base64 font faces`
+    );
+
+    // Parse embedded window.__PORTAL_BUNDLE__
+    const marker = 'window.__PORTAL_BUNDLE__=';
+    const startIdx = html.indexOf(marker);
+    let parsedBundleOk = false;
+    let bundleDetail = 'marker not found';
+    if (startIdx !== -1) {
+      const jsonStart = startIdx + marker.length;
+      const jsonEnd = html.indexOf(';</script>', jsonStart);
+      if (jsonEnd !== -1) {
+        try {
+          const bundle = JSON.parse(html.slice(jsonStart, jsonEnd));
+          parsedBundleOk =
+            bundle?.issues?.items?.length === 133 &&
+            bundle?.accountability?.petitions?.length === 6 &&
+            bundle?.timeline?.stages?.length === 8 &&
+            bundle?.config?.households === 750 &&
+            bundle?.issues?.asOf === siteConfig?.asOf;
+          bundleDetail = `items=${bundle?.issues?.items?.length}, petitions=${bundle?.accountability?.petitions?.length}, stages=${bundle?.timeline?.stages?.length}, households=${bundle?.config?.households}, asOf=${bundle?.issues?.asOf}`;
+        } catch (err) {
+          bundleDetail = `JSON parse error: ${err.message}`;
+        }
+      }
+    }
+    recordCheck(G6, 'Verify embedded window.__PORTAL_BUNDLE__ payload integrity', parsedBundleOk, bundleDetail);
+
+    // Scan standalone HTML for CDNs, legacy fonts, banned/PII phrases, bank accounts
+    const lowerHtml = html.toLowerCase();
+    const standaloneProblems = [];
+    const forbiddenCdns = [
+      'fonts.googleapis.com',
+      'fonts.gstatic.com',
+      'cdn.jsdelivr.net',
+      'unpkg.com',
+      'cdnjs.cloudflare.com',
+      'googletagmanager.com',
+      'google-analytics.com'
+    ];
+    for (const cdn of forbiddenCdns) {
+      if (lowerHtml.includes(cdn)) standaloneProblems.push(`CDN: ${cdn}`);
+    }
+    if (/\bGeorgia\b/i.test(html) || /Times New Roman/i.test(html)) {
+      standaloneProblems.push('legacy font reference');
+    }
+    for (const phrase of forbiddenPhrases) {
+      if (lowerHtml.includes(phrase)) standaloneProblems.push(`forbidden/PII phrase: ${phrase}`);
+    }
+    for (const rx of bankAccPatterns) {
+      if (rx.test(lowerHtml)) standaloneProblems.push(`raw bank account: ${rx}`);
+    }
+    if (phongToaRe.test(lowerHtml)) {
+      standaloneProblems.push('unguarded "phong tỏa" wording');
+    }
+    recordCheck(
+      G6,
+      'Verify zero CDNs, legacy fonts, banned phrases & PII in standalone HTML',
+      standaloneProblems.length === 0,
+      standaloneProblems.length === 0
+        ? `Standalone clean (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`
+        : standaloneProblems.join('; ')
+    );
+  }
+}
+
+// =============================================================================
+// REPORT OUTPUT & EXIT
+// =============================================================================
+const modeParts = ['source'];
+if (checkDist) modeParts.push('dist');
+if (checkStandalone) modeParts.push('standalone');
+const mode = modeParts.join('+');
+
+const report = {
+  timestamp: new Date().toISOString(),
+  mode,
+  passed: failures.length === 0,
+  summary: {
+    totalChecks: checks.length,
+    passedChecks: checks.filter((c) => c.status === 'pass').length,
+    failedChecks: failures.length,
+    warningCount: warnings.length
+  },
+  checks,
+  failures,
+  warnings,
+  ssotBacklog,
+  checksums
+};
+
+if (jsonOutPath) {
+  fs.mkdirSync(path.dirname(jsonOutPath), { recursive: true });
+  fs.writeFileSync(jsonOutPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
+}
+
+if (warnings.length > 0) {
+  console.log('AUDIT TELEMETRY / WARNINGS:');
+  for (const w of warnings) console.log(`  [INFO] ${w}`);
+}
+
+if (failures.length > 0) {
+  console.error(`\nINTEGRITY AUDIT FAILED (${failures.length}/${checks.length} checks failed, mode=${mode}):`);
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exit(1);
+}
+
+console.log(
+  `INTEGRITY AUDIT PASSED (${checks.length}/${checks.length} checks, mode=${mode}${jsonOutPath ? `, report=${path.relative(ROOT, jsonOutPath)}` : ''}).`
+);

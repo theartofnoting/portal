@@ -62,7 +62,13 @@ const STAKEHOLDER_TIERS = [
 
 export default function App() {
   const [lang, setLang] = useState('vi');
-  const [theme, setTheme] = useState(() => localStorage.getItem('vista_theme') || 'light');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('vista_theme') || 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [activeTab, setActiveTab] = useState(() => parseTabFromHash());
   const [activeTier, setActiveTier] = useState('resident');
   const [activeRightId, setActiveRightId] = useState('R1');
@@ -123,7 +129,11 @@ export default function App() {
     const onHash = () => setActiveTab(parseTabFromHash());
     window.addEventListener('hashchange', onHash);
     if (!window.location.hash) {
-      window.history.replaceState(null, '', TAB_ROUTES.overview);
+      try {
+        window.history.replaceState(null, '', TAB_ROUTES.overview);
+      } catch {
+        window.location.hash = TAB_ROUTES.overview;
+      }
     }
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -291,7 +301,8 @@ export default function App() {
   const monthlyFeeM = (numericArea * feeRate) / 1e6;
   const yearlyFeeM = monthlyFeeM * 12;
   const threeYearFeeM = yearlyFeeM * 3;
-  const shareOfFundM = (numericArea / 95422) * 57584.179;
+  const votingBaseSqm = siteConfig?.votingBaseSqm || 95422;
+  const shareOfFundM = (numericArea / votingBaseSqm) * 57584.179;
 
   const doneCount = useMemo(() => {
     const acts = residentActions?.actions || [];

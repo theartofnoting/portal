@@ -1,0 +1,140 @@
+# Architecture Decision Records (ADRs) — Cổng Giám sát Cư dân The Vista An Phú
+
+Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt lõi của `theartofnoting/portal`, bao gồm bối cảnh, phương án lựa chọn, hệ quả kỹ thuật và cơ chế kiểm chứng tự động cho từng quyết định. Xem thêm bản đồ bảo vệ tại [SAFEGUARDS.md](./SAFEGUARDS.md) và tổng quan kiến trúc tại [../ARCHITECTURE.md](../ARCHITECTURE.md).
+
+---
+
+## Mục lục Quyết định Kiến trúc
+
+| Mã ADR | Tên quyết định | Trạng thái | Ngày chốt | Cơ chế kiểm chứng tự động |
+| :--- | :--- | :--- | :--- | :--- |
+| **ADR-001** | Static SPA + JSON một chiều + Gói Offline Độc lập | Accepted | 15/12/2026 | `validate-data.mjs`, `audit-integrity.mjs --standalone`, `TC-W14` |
+| **ADR-002** | Bộ dựng Rich-Text thuần React (`0` HTML injection) | Accepted | 15/12/2026 | `validate-data.mjs` (Gate 1), `audit-integrity.mjs` (Group 3), `TC-W11` |
+| **ADR-003** | Tách biệt CSP Dev và Production tại `vite.config.js` | Accepted | 15/12/2026 | `validate-data.mjs --dist` (Gate 4), `audit-integrity.mjs --dist` (Group 5) |
+| **ADR-004** | Đọc cấu hình định mức từ `site-config.json` & In kép A4 | Accepted | 15/12/2026 | `audit-integrity.mjs` (Group 1), `TC-W06`, `TC-W13` |
+| **ADR-005** | Giữ nguyên văn tiếng Việt trong 133 dòng khi chuyển `EN` | Accepted | 15/12/2026 | `VerificationHub.jsx` (Documentary Fidelity Notice), `TC-W08` |
+| **ADR-006** | Không sửa tay SSOT (`public/data/*.json`) từ Frontend | Accepted | 15/12/2026 | `audit-integrity.mjs` (Group 4 — SSOT Backlog Regression Cap) |
+| **ADR-007** | Bộ font tự chủ chuyên tiếng Việt `@fontsource/be-vietnam-pro` | Accepted | 16/12/2026 | `audit-integrity.mjs` (Groups 3, 5, 6), `TC-W11`, `TC-W14` |
+| **ADR-008** | Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`) | Accepted | 16/12/2026 | `npm run audit:integrity` & `npm run audit:integrity:full` |
+| **ADR-009** | Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`) | Accepted | 16/12/2026 | GitHub Actions `ci.yml` (`pull_request`) & `deploy.yml` (`main`) |
+| **ADR-010** | Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone) | Accepted | 16/12/2026 | `scripts/test-e2e-effectiveness.py` (`TC-W01..TC-W14`) |
+
+---
+
+## ADR-001 — Static SPA + JSON một chiều + Gói Offline Độc lập (`build-standalone.mjs`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-15 (cập nhật 2026-12-16)
+- **Context:** Cổng thông tin phục vụ 750 hộ cư dân, kiểm toán viên, luật sư và 06 cơ quan nhà nước để tra cứu dữ liệu giám sát **chỉ đọc (read-only)**. Nếu dựng backend/CSDL ở Giai đoạn 1 sẽ phát sinh chi phí vận hành, bề mặt tấn công máy chủ (SQLi, SSRF, lộ khóa API), và phụ thuộc kết nối mạng khi mở tệp gửi qua Zalo/email.
+- **Decision:**
+  - Triển khai 100% Static SPA (Vite + React 18 + CSS thuần) nạp dữ liệu tĩnh một chiều từ `public/data/*.json` và `public/config/*.json` với đường dẫn tương đối (`base: './'`).
+  - Duy trì script `scripts/build-standalone.mjs` nhúng JS/CSS, `.woff2` (Base64), `favicon.svg` (Base64) và `window.__PORTAL_BUNDLE__` thành duy nhất 1 tệp `dist/thevista-portal-standalone.html` hoạt động ở chế độ `connect-src 'none'` qua `file://`.
+  - Bọc `localStorage.getItem` và `window.history.replaceState` trong `try/catch` tại `src/App.jsx` để tránh lỗi `SecurityError` khi trình duyệt mở trực tiếp tệp cục bộ `file://`.
+- **Consequences:**
+  - Chi phí hạ tầng bằng `0 đ`, chịu tải cao qua CDN tĩnh (GitHub Pages), và bản offline bảo toàn đủ `133/133` mã không cần Internet.
+  - Các tác vụ ghi nhận/đối chiếu cá nhân thật (như Việc 5) chỉ ở trạng thái mô phỏng giao diện cho tới khi kích hoạt Giai đoạn 2 theo thiết kế tách biệt.
+- **Automated Verification:** `scripts/validate-data.mjs`, `scripts/audit-integrity.mjs --standalone` (Group 6), và kịch bản E2E `TC-W14` mở `file://.../thevista-portal-standalone.html`.
+
+---
+
+## ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML Injection
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Context:** Nguồn SSOT JSON chứa định dạng nhấn mạnh (`**...**`, `*(...)*`, `- `) tại FAQ/Action và tham chiếu chéo dạng `[HN09](#hn09)` tại bản ghi `HN02`. Nếu dùng `dangerouslySetInnerHTML` hoặc parser Markdown ngoài sẽ tạo rủi ro XSS và tăng kích thước bundle.
+- **Decision:** Xây dựng tokenizer JSX thuần React (`RichText` và `RichInline` trong `src/utils/renderRichText.jsx`) chỉ hỗ trợ danh sách dấu `- `, đậm `**`, nghiêng `*` và liên kết mã nội bộ `[CODE](#id)` có callback nhảy thẳng tới dòng tương ứng trong Explorer. Cấm tuyệt đối `dangerouslySetInnerHTML`, `.innerHTML`, `eval(`, `new Function(`, `document.write(`.
+- **Consequences:** Loại bỏ bề mặt XSS DOM injection; đồng thời yêu cầu kiểm soát tự động để đảm bảo ký pháp Markdown chỉ xuất hiện trong các trường JSON đi qua `RichText`/`RichInline` và không có thẻ HTML thô trong JSON.
+- **Automated Verification:** `validate-data.mjs` (Gate 1), `audit-integrity.mjs` (Group 3 — raw HTML, unintended Markdown & DOM sink scans), và `TC-W11` + `TC-W12` trong Chromium E2E.
+
+---
+
+## ADR-003 — Tách biệt CSP Dev và Production tại `vite.config.js`
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Context:** `index.html` khóa cứng Content Security Policy (`script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; form-action 'none';`), nhưng Vite HMR khi chạy `npm run dev` cần WebSocket (`ws:`/`wss:`) và inline module preamble.
+- **Decision:** Sử dụng plugin `devCspRelaxPlugin` (`apply: 'serve'`) trong `vite.config.js` để chỉ nới lỏng CSP khi chạy dev server cục bộ; tuyệt đối không sửa đổi `index.html` gốc và khóa `build.sourcemap: false`.
+- **Consequences:** Môi trường dev hoạt động mượt mà với HMR trong khi bản build `dist/index.html` luôn giữ nguyên CSP chặt chẽ; bản standalone chỉ nới có kiểm soát cho inline bundle (`script-src 'self' 'unsafe-inline'`, `font-src 'self' data:`, `connect-src 'none'`).
+- **Automated Verification:** `validate-data.mjs --dist` (Gate 4) và `audit-integrity.mjs --dist --standalone` (Groups 5–6).
+
+---
+
+## ADR-004 — Nối cấu hình thực tế `site-config.json` & Chế độ in kép A4
+
+- **Status:** Accepted
+- **Date:** 2026-12-15 (cập nhật 2026-12-16)
+- **Context:** Các định mức quản trị (`households: 750`, `votingBaseSqm: 95422`, `proxyCapPerRep: 3`, `bylawProxyClause: "D013 Điều 6.4(c)"`, `asOf`) cần nhất quán giữa máy tính căn hộ, công cụ Việc 5 và bản in Phiếu đồng thuận A4. Ngoài ra, bấm in trình duyệt thông thường sẽ in cả thanh điều hướng và SVG.
+- **Decision:**
+  - Nạp động định mức từ `public/config/site-config.json` (bao gồm `votingBaseSqm` trong phép tính `shareOfFundM` tại `src/App.jsx` và các ngưỡng trong `ActionModal.jsx` + `PrintableConsentSheet.jsx`).
+  - Thiết lập thuộc tính `data-print-mode="summary" | "consent"` khi in để xuất riêng `PrintableConsentSheet` (bảng ký 10 hộ Zero-PII) sạch sẽ trên khổ A4.
+- **Consequences:** Tránh lệch số liệu giữa các màn hình khi cập nhật kỳ báo cáo; giữ tách bạch hoàn toàn *Phiếu đồng thuận tập thể* với *Giấy ủy quyền*.
+- **Automated Verification:** `audit-integrity.mjs` (Group 1 — sync `site-config.json` & `asOf` trên toàn bộ 8 tệp JSON), `TC-W02`, `TC-W06`, `TC-W13`.
+
+---
+
+## ADR-005 — Giữ văn bản đối chiếu gốc tiếng Việt trong Explorer 133 dòng khi chuyển `EN`
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Context:** Cổng hỗ trợ song ngữ `VI/EN` cho điều hướng, Tổng quan, Lộ trình, 05 Quyền lợi, 05 Việc làm ngay và 08 FAQ. Tuy nhiên, việc dịch máy 133 bản ghi chi tiết và trích dẫn luật/biên bản tiếng Việt dễ gây sai lệch thuật ngữ pháp lý trước cơ quan nhà nước.
+- **Decision:** Giữ nguyên văn tiếng Việt chuẩn hóa trong bảng tra cứu 133 mã chi tiết ở chế độ `EN`, đồng thời hiển thị khung **Documentary Fidelity Notice** giải thích rõ lý do bảo toàn nguyên bản chứng từ.
+- **Consequences:** Đảm bảo người đọc tiếng Anh hiểu toàn bộ bối cảnh và kết luận tóm tắt mà không làm biến dạng văn bản chứng cứ gốc.
+- **Automated Verification:** `TC-W08` xác minh chuyển đổi `VI <-> EN` và `VerificationHub.jsx` kiểm soát hiển thị notice theo `lang !== 'vi'`.
+
+---
+
+## ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ Frontend
+
+- **Status:** Accepted
+- **Date:** 2026-12-15 (cập nhật 2026-12-16)
+- **Context:** Quá trình trích xuất từ Google Sheet / `audit_issues_master.csv` còn tồn đọng một số trường kết thúc bằng dấu cắt chuỗi `…` (`verified: 19`, `verification: 5`, `action: 23`, `legalBasis: 30`, `amount: 7`) và chuỗi `QT01.verified` đang hiển thị `[TK đã ẩn]` tại vị trí mã số doanh nghiệp công khai.
+- **Decision:** Nghiêm cấm vá tay dữ liệu trong JSON tại tầng Frontend để tránh phân kỳ với tệp nguồn sự thật duy nhất (SSOT). Ghi nhận tồn đọng vào Backlog SSOT và đặt **ngưỡng chặn hồi quy (regression cap)** trong kiểm toán tự động để đảm bảo số chuỗi cắt `…` chỉ có thể giữ nguyên hoặc giảm xuống `0` ở các lần đồng bộ nguồn sau.
+- **Consequences:** Bảo toàn truy xuất nguồn gốc 1-1 với sổ theo dõi gốc; mọi bản đồng bộ mới làm tăng số dòng bị cắt `…` sẽ bị chặn ngay tại CI.
+- **Automated Verification:** `audit-integrity.mjs` (Group 4 — SSOT Backlog Telemetry & Regression Cap).
+
+---
+
+## ADR-007 — Bộ font tự chủ chuyên tiếng Việt (`@fontsource/be-vietnam-pro`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** Font hệ thống `Georgia` / `Times New Roman` thiếu tập ký tự tiếng Việt mở rộng (`ệ`, `ộ`, `ử`, `ỹ`, `đ`), khiến trình duyệt tự fallback giữa từ và làm vỡ chữ trên tiêu đề, thẻ Zalo PNG cũng như `public/favicon.svg`. Việc gọi Google Fonts CDN lại vi phạm nguyên tắc `Zero-CDN` và `font-src 'self'`.
+- **Decision:** Đóng gói cục bộ `@fontsource/be-vietnam-pro` (đầy đủ tập con `vietnamese` + `latin` `.woff2`) vào Vite bundle (`src/main.jsx`), cập nhật `src/index.css`, `src/utils/zaloCardCanvas.js`, và `public/favicon.svg` dùng cùng stack `'Be Vietnam Pro'` thay thế hoàn toàn `Georgia`/`Times New Roman`. Nhúng trực tiếp `.woff2` dạng Base64 (`data:font/woff2;base64,...`) trong bản offline standalone.
+- **Consequences:** Hiển thị dấu tiếng Việt đồng nhất trên mọi hệ điều hành và trong cả bản offline `file://`, không phát sinh kết nối mạng ngoài.
+- **Automated Verification:** `audit-integrity.mjs` (Groups 3, 5, 6 — phát hiện mọi hồi quy `Georgia`/`Times New Roman` và kiểm đếm tối thiểu 6 tệp `vietnamese` + 6 tệp `latin` `.woff2`), `TC-W11`, `TC-W14`.
+
+---
+
+## ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** `scripts/validate-data.mjs` (4 cổng QA) kiểm tra tốt CSP cơ bản, tổng số `130 + 3` mã, đồng bộ số đếm 6 đơn và từ cấm; tuy nhiên chưa kiểm tra tính đồng nhất `asOf` trên cả 8 tệp JSON, đồ thị tham chiếu chéo (`timeline.json` stages/milestones/pills -> `issueId`/`petId`/`rightId`/`actionId`, `[CODE](#id)` inline), tính đối xứng 1-1 giữa `roles` và `activePetitions`, quy tắc tách 20 mã Nội bộ `CR-101`, HTML/Markdown rò rỉ trong JSON, SHA-256 đồng bộ 1-1 giữa `public/` và `dist/`, cũng như tính toàn vẹn của gói offline `thevista-portal-standalone.html`.
+- **Decision:** Bổ sung `scripts/audit-integrity.mjs` (Node ESM thuần, 0 dependency ngoài) chạy 6 nhóm kiểm toán độc lập với các cờ `--dist`, `--standalone`, và `--json <path>` xuất báo cáo kiểm toán có chữ ký SHA-256 của toàn bộ tệp nguồn và bản build.
+- **Consequences:** Mọi sai lệch cấu hình, đứt gãy liên kết chéo, rò rỉ PII/từ cấm/HTML/CDN/legacy font hoặc sai khác bản build đều bị phát hiện trước khi phát hành và lưu vết thành artifact JSON có checksum.
+- **Automated Verification:** `npm run audit:integrity` (Groups 1–4 trong `npm run check`) và `npm run audit:integrity:full` (Groups 1–6 trong `npm run build:standalone` và CI).
+
+---
+
+## ADR-009 — Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** Workflow `.github/workflows/deploy.yml` ban đầu chỉ chạy khi `push` lên `main` và chỉ dừng ở `validate` → `build` → `validate:dist` (chưa chạy trên Pull Request, chưa đóng gói/kiểm toán standalone, chưa chạy Chromium E2E playback).
+- **Decision:**
+  - Tạo `.github/workflows/ci.yml` chạy tự động trên `pull_request` nhắm vào `main` (và `workflow_dispatch`).
+  - Nâng cấp job `build` trong `.github/workflows/deploy.yml` trước bước `upload-pages-artifact` (chỉ xuất `./dist`) và job `deploy` (`needs: build`).
+  - Cả hai workflow bắt buộc vượt qua tuần tự: `npm ci` → `npm run validate` → `npm run audit:integrity` → `npm run build` → `npm run validate:dist` → `node scripts/build-standalone.mjs` → `node scripts/audit-integrity.mjs --dist --standalone --json .ci-artifacts/integrity-audit-report.json` → Playwright Chromium E2E (`TC-W01..TC-W14`) → tải lên CI artifacts (`.ci-artifacts/`, giữ tách biệt khỏi `./dist`).
+- **Consequences:** Mọi bản thay đổi đều phải chứng minh vượt qua cả kiểm toán tĩnh, kiểm toán gói build/standalone và phát lại trình duyệt thật trước khi được merge hoặc xuất bản lên GitHub Pages.
+- **Automated Verification:** Trạng thái xanh của workflow `CI Gate` trên PR và `Validate, Build & Deploy Resident Portal` trên `main`.
+
+---
+
+## ADR-010 — Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone)
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** Bộ kiểm thử E2E ban đầu (`TC-W01..TC-W10`) chỉ trỏ cứng `/usr/bin/google-chrome`, chưa kiểm tra tải font `Be Vietnam Pro`, render rich-text FAQ/Rights, hồ sơ 4 phần & cross-ref `[HN09]`, thoát Modal bằng `Escape`, tải ảnh Zalo 4:5 PNG, bản in A4 DOM và khả năng chạy offline của `thevista-portal-standalone.html` qua giao thức `file://`.
+- **Decision:** Mở rộng `scripts/test-e2e-effectiveness.py` với hàm dò tìm trình duyệt di động (`CHROME_PATH` env → `/usr/bin/google-chrome` → `chromium` → Playwright bundled Chromium) và bổ sung 4 kịch bản `TC-W11..TC-W14` bao phủ toàn bộ luồng tương tác Desktop (`1440x900`), Mobile (`390x844`) và Standalone HTML (`file://`).
+- **Consequences:** Đảm bảo 0 lỗi console, 0 lỗi JS runtime, 0 lỗi HTTP ≥ 400 trên cả bản web phục vụ qua HTTP và bản offline gửi qua Zalo/email.
+- **Automated Verification:** `npm run test:e2e` và `npm run test:all` (yêu cầu `14/14 PASSED`).

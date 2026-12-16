@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Kiểm thử E2E bằng trình duyệt thật (Google Chrome + Playwright) cho cổng thông tin
-thevistaanphu/portal trên cả Desktop (1440x900) và Mobile (390x844).
-Đo lường đầy đủ 10 kịch bản (TC-W01..TC-W10): 4 route hash, sơ đồ S-curve lộ trình,
-liên kết chéo tới Bộ lọc kiểm chứng 133 dòng, máy tính căn hộ, công cụ HNNCC,
-hàm băm SHA-256 trên trình duyệt, đổi ngôn ngữ VI/EN, Dark/Light mode và quét từ cấm/PII.
+Kiểm thử E2E bằng trình duyệt thật (Chromium/Chrome + Playwright) cho cổng thông tin
+thevistaanphu/portal trên cả Desktop (1440x900), Mobile (390x844) và Standalone HTML (file://).
+Đo lường đầy đủ 14 kịch bản (TC-W01..TC-W14): 4 route hash, sơ đồ S-curve lộ trình,
+liên kết chéo tới Bộ lọc kiểm chứng 133 dòng, hồ sơ 4 phần, máy tính căn hộ, công cụ HNNCC,
+hàm băm SHA-256 trên trình duyệt, Zalo 4:5 PNG, bản in A4, typography Be Vietnam Pro,
+đổi ngôn ngữ VI/EN, Dark/Light mode, quét từ cấm/PII và bản offline standalone.
 """
 
 import hashlib
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -22,7 +24,25 @@ from playwright.sync_api import sync_playwright
 PORTAL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "http://127.0.0.1:4173"
 ARTIFACT_DIR = os.environ.get("E2E_ARTIFACT_DIR", os.path.join(tempfile.gettempdir(), "thevista-portal-e2e"))
-CHROME_PATH = "/usr/bin/google-chrome"
+
+
+def resolve_launch_kwargs() -> tuple[dict, str]:
+    kwargs = {
+        "headless": True,
+        "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+    }
+    candidates = [
+        os.environ.get("CHROME_PATH"),
+        "/usr/bin/google-chrome",
+        shutil.which("google-chrome"),
+        shutil.which("chromium"),
+        shutil.which("chromium-browser"),
+    ]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            kwargs["executable_path"] = candidate
+            return kwargs, candidate
+    return kwargs, "playwright-bundled-chromium"
 
 
 def wait_for_server(url: str, timeout: float = 20.0) -> None:
@@ -73,13 +93,11 @@ def run_tests() -> int:
 
     try:
         wait_for_server(BASE_URL, timeout=20.0)
+        launch_kwargs, browser_desc = resolve_launch_kwargs()
+        print(f"[INFO] Launching Chromium browser: {browser_desc}")
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                executable_path=CHROME_PATH,
-                headless=True,
-                args=["--no-sandbox", "--disable-dev-shm-usage"],
-            )
+            browser = p.chromium.launch(**launch_kwargs)
 
             def attach_listeners(page):
                 page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
@@ -336,6 +354,134 @@ def run_tests() -> int:
                 w08_ok,
                 f"VI<->EN translated pin & nav cleanly; Dark/Light toggled ({dark_attr}->{light_attr})",
             )
+
+            # TC-W11: Be Vietnam Pro Typography & Rich-Text Hygiene
+            page.locator('header nav a[href="#/tong-quan"]').click()
+            page.wait_for_selector(".hero-title", timeout=8000)
+            font_info = page.evaluate("""async () => {
+                await document.fonts.ready;
+                const loaded = Array.from(document.fonts)
+                    .filter(f => f.status === 'loaded')
+                    .map(f => f.family.replace(/["']/g, ''));
+                const heroFont = getComputedStyle(document.querySelector('.hero-title')).fontFamily;
+                const bodyFont = getComputedStyle(document.body).fontFamily;
+                return { loaded, heroFont, bodyFont };
+            }""")
+            page.locator(".right-tab").nth(3).click()
+            r4_callout = page.locator(".right-detail .action-callout").inner_text()
+            page.locator(".right-tab").nth(0).click()
+
+            page.locator('header a[href="#/hanh-dong"]').click()
+            page.wait_for_selector("#sec-actions", timeout=8000)
+            faq_cards = page.locator("#sec-actions details.details-card")
+            for idx in range(faq_cards.count()):
+                card = faq_cards.nth(idx)
+                if card.get_attribute("open") is None:
+                    card.locator("summary").click()
+            actions_full_text = page.locator("#sec-actions").inner_text()
+            all_tab_texts.append(actions_full_text)
+
+            w11_fonts_ok = (
+                any("be vietnam pro" in f.lower() for f in font_info["loaded"])
+                and "be vietnam pro" in font_info["heroFont"].lower()
+                and "be vietnam pro" in font_info["bodyFont"].lower()
+                and "georgia" not in font_info["heroFont"].lower()
+                and "georgia" not in font_info["bodyFont"].lower()
+            )
+            w11_richtext_ok = (
+                "**" not in r4_callout
+                and "*(1)*" not in r4_callout
+                and "**" not in actions_full_text
+                and "*(i)*" not in actions_full_text
+                and "[HN09](#hn09)" not in actions_full_text
+            )
+            w11_ok = w11_fonts_ok and w11_richtext_ok
+            record_case(
+                results,
+                "TC-W11",
+                w11_ok,
+                f"Typography & RichText: BeVietnamPro loaded={w11_fonts_ok}, 0 raw markdown leaks={w11_richtext_ok}",
+            )
+
+            # TC-W12: 4-Part Dossier, [HN09] Cross-Ref, Petition Cards, Role Pills & 4-PDF Manifest
+            page.locator('header a[href="#/kiem-chung"]').click()
+            page.wait_for_selector("#sec-verify details.details-card", timeout=8000)
+            v_search = page.locator("#sec-verify .filter-bar input").first
+            v_search.fill("HN02")
+            page.locator("#sec-verify .inline-code-link", has_text="HN09").first.click()
+            dossier = page.locator("#sec-verify .dossier-panel")
+            dossier.wait_for(state="visible", timeout=5000)
+            quadrant_ok = all(
+                dossier.locator(f".{cls}").count() == 1
+                for cls in ["dossier-teal", "dossier-bronze", "dossier-navy", "dossier-slate"]
+            )
+            hn09_expanded = "HN09" in page.locator("#sec-verify tr.issue-row.expanded").inner_text()
+
+            page.locator("#sec-verify .pet-card", has_text="Đơn 01").first.click()
+            page.locator("#sec-verify .role-pills").wait_for(state="visible", timeout=5000)
+            page.locator("#sec-verify .role-pills button.role-pill", has_text="Vai trò 1 · Chính").click()
+            don1_role1_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
+
+            page.locator("#sec-verify .pet-internal-btn").click()
+            internal_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
+            pdf_manifest_cnt = page.locator("#sec-verify .doc-manifest .doc-row").count()
+
+            page.locator("#sec-verify .filter-bar button", has_text="Xóa lọc").click()
+            reset_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
+
+            w12_ok = (
+                quadrant_ok
+                and hn09_expanded
+                and don1_role1_cnt == 11
+                and internal_cnt == 20
+                and pdf_manifest_cnt == 4
+                and reset_cnt == 133
+            )
+            record_case(
+                results,
+                "TC-W12",
+                w12_ok,
+                f"4-Part Dossier={quadrant_ok}, [HN09] jump={hn09_expanded}, Don01_R1={don1_role1_cnt}, Internal={internal_cnt}, PDFs={pdf_manifest_cnt}, Reset={reset_cnt}",
+            )
+
+            # TC-W13: Modal Escape/Scroll Lock, A4 Consent Sheet DOM & Zalo 4:5 PNG Export
+            page.locator('header a[href="#/hanh-dong"]').click()
+            page.wait_for_selector("#action-A2", timeout=8000)
+            page.locator("#action-A2 button.btn-primary").click()
+            a2_modal = page.locator(".modal-box")
+            a2_modal.wait_for(state="visible", timeout=5000)
+            overflow_locked = page.evaluate("document.body.style.overflow")
+            page.keyboard.press("Escape")
+            a2_modal.wait_for(state="hidden", timeout=5000)
+            overflow_restored = page.evaluate("document.body.style.overflow")
+
+            consent_rows = page.locator(".print-consent-sheet .print-sign-table tbody tr").count()
+            consent_text = page.evaluate("document.querySelector('.print-consent-sheet')?.textContent || ''")
+
+            page.locator('header nav a[href="#/tong-quan"]').click()
+            page.wait_for_selector(".right-tab", timeout=8000)
+            page.locator(".right-tab").nth(0).click()
+            with page.expect_download(timeout=8000) as dl_info:
+                page.get_by_role("button", name="Tải ảnh Zalo 4:5").click()
+            download = dl_info.value
+            zalo_dl_path = os.path.join(ARTIFACT_DIR, download.suggested_filename)
+            download.save_as(zalo_dl_path)
+            zalo_size = os.path.getsize(zalo_dl_path) if os.path.isfile(zalo_dl_path) else 0
+
+            w13_ok = (
+                overflow_locked == "hidden"
+                and overflow_restored != "hidden"
+                and consent_rows == 10
+                and "Zero-PII" in consent_text
+                and download.suggested_filename == "TheVista_R1_vi.png"
+                and zalo_size > 10000
+            )
+            record_case(
+                results,
+                "TC-W13",
+                w13_ok,
+                f"Modal Esc/scroll-lock ok, A4 rows={consent_rows}, Zalo PNG={download.suggested_filename} ({zalo_size} B)",
+            )
             ctx_desktop.close()
 
             # ------------------------------------------------------------------
@@ -419,7 +565,10 @@ def run_tests() -> int:
                 re.search(r"\b001-\d{6}-\d{3}\b|\b11800\d{7}\b|\b007100\d{7}\b", combined_dom)
             )
             phong_toa_bad = bool(
-                re.search(r"(?<!không dùng từ )phong tỏa(?:\s*[\"'])?\s*(?:tài khoản|quỹ|chi tiêu)", combined_dom)
+                re.search(
+                    r"(?<!không dùng từ )(?<!không dùng từ [\"'])phong tỏa(?:\s*[\"'])?\s*(?:tài khoản|quỹ|chi tiêu)",
+                    combined_dom,
+                )
             )
             w10_ok = len(hits) == 0 and not raw_bank_hits and not phong_toa_bad
             record_case(
@@ -428,6 +577,48 @@ def run_tests() -> int:
                 w10_ok,
                 f"Rendered DOM scan across all 4 tabs: hits={hits}, raw_bank={raw_bank_hits}, phong_toa_bad={phong_toa_bad}",
             )
+
+            # ------------------------------------------------------------------
+            # TC-W14: Offline Standalone HTML Playback (file://)
+            # ------------------------------------------------------------------
+            standalone_path = os.path.join(PORTAL_DIR, "dist", "thevista-portal-standalone.html")
+            if not os.path.isfile(standalone_path):
+                record_case(
+                    results,
+                    "TC-W14",
+                    False,
+                    "Missing dist/thevista-portal-standalone.html — run `npm run build:standalone` first",
+                )
+            else:
+                ctx_standalone = browser.new_context(viewport={"width": 1440, "height": 900})
+                spage = ctx_standalone.new_page()
+                attach_listeners(spage)
+
+                spage.goto(f"file://{standalone_path}#/tong-quan", wait_until="load")
+                spage.wait_for_selector(".hero-title", timeout=10000)
+                has_bundle = spage.evaluate("Boolean(window.__PORTAL_BUNDLE__)")
+                s_hero = spage.locator(".hero-title").inner_text()
+                s_fonts = spage.evaluate("""async () => {
+                    await document.fonts.ready;
+                    return Array.from(document.fonts)
+                        .filter(f => f.status === 'loaded')
+                        .map(f => f.family.replace(/["']/g, ''));
+                }""")
+                s_font_ok = any("be vietnam pro" in f.lower() for f in s_fonts)
+
+                spage.locator('header a[href="#/kiem-chung"]').click()
+                spage.wait_for_selector("#sec-verify table tbody tr.issue-row", timeout=8000)
+                s_rows = spage.locator("#sec-verify table tbody tr.issue-row").count()
+                spage.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_standalone_desktop.png"))
+                ctx_standalone.close()
+
+                w14_ok = has_bundle and ("57,58 tỷ" in s_hero) and s_font_ok and s_rows == 133
+                record_case(
+                    results,
+                    "TC-W14",
+                    w14_ok,
+                    f"Standalone file:// bundle={has_bundle}, BeVietnamPro={s_font_ok}, explorerRows={s_rows}",
+                )
 
             browser.close()
     finally:

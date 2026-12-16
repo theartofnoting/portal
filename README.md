@@ -7,14 +7,22 @@ Cổng thông tin tĩnh minh bạch cho **750 hộ cư dân The Vista An Phú (2
 - `#/hanh-dong` — **05 việc cư dân làm ngay** (Zalo 4:5 mẫu trung tính, Phiếu đồng thuận A4, biểu quyết HNNCC, gửi biên nhận đã che PII, và công cụ Ủy quyền Zero-PII / kiểm đếm song song 2 mẫu số) + 08 FAQ.
 - `#/kiem-chung` — Bảng tra cứu **130 mã gốc + 3 mã con (`NH04A–C`)** và kiểm tra **SHA-256 cục bộ** trên trình duyệt.
 
-## Kiểm thử & Build cục bộ
+## Kiểm thử, Kiểm toán & Build cục bộ
 
 ```bash
 npm ci
-npm run validate    # Kiểm tra CSP, hợp đồng 6 JSON, 130+3 mã, 0 từ cấm & 0 PII
-npm run build       # Build Vite tĩnh với đường dẫn tương đối ./
-npm run test:e2e    # Kiểm thử Chrome Playwright E2E (Desktop 1440x900 & Mobile 390x844)
-npm run test:all    # Chạy toàn bộ: validate + build + E2E
+npm run validate         # Gates 1–3: CSP, schema JSON, 130+3 mã, 0 từ cấm & Zero-PII
+npm run audit:integrity  # Kiểm toán 6 nhóm sâu hơn (asOf/config, tham chiếu chéo, CR-101, font, HTML/MD)
+npm run check            # Chạy toàn bộ: validate + audit:integrity + build + Gate 4 (validate:dist)
+npm run build:standalone # Đóng gói tệp offline 133/133 mã + audit:integrity:full (--dist --standalone)
+npm run test:e2e         # Kiểm thử Chromium Playwright E2E (TC-W01..TC-W14: Desktop, Mobile & file://)
+npm run test:all         # Quy trình đầy đủ: build:standalone + test:e2e
 ```
 
-Xem chi tiết kiến trúc và hợp đồng dữ liệu tại [ARCHITECTURE.md](./ARCHITECTURE.md).
+## Tài liệu Kiến trúc & Quy trình CI/CD
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Kiến trúc tổng thể, Stakeholder Matrix, luồng dữ liệu & backlog SSOT.
+- [docs/ADR.md](./docs/ADR.md) — Nhật ký Quyết định Kiến trúc (`ADR-001`..`ADR-010`).
+- [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) — Ma trận phòng vệ đa tầng, quy trình CI Gate & Rollback.
+- **CI/CD tự động:** Mọi Pull Request chạy [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) và mọi push lên `main` chạy [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) — yêu cầu vượt qua toàn bộ QA Gates, Integrity Audit (`--dist --standalone --json`), bản Offline Standalone và Chromium E2E (`14/14`) trước khi xuất bản lên GitHub Pages.
+

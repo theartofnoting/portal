@@ -51,18 +51,23 @@ Thiết kế phân tách rõ nhu cầu, mức độ tin cậy và giới hạn p
 
 ```text
 portal/
-├── ARCHITECTURE.md                 # Tài liệu kiến trúc, Stakeholder Matrix, ADRs & UI/UX Log
-├── README.md                       # Hướng dẫn chạy cục bộ, E2E Chrome & chuyển quyền repo
+├── ARCHITECTURE.md                 # Tài liệu kiến trúc tổng thể, Stakeholder Matrix & UI/UX Log
+├── README.md                       # Hướng dẫn chạy cục bộ, Audit, E2E Chromium & quy trình CI
+├── docs/
+│   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-010)
+│   └── SAFEGUARDS.md               # Ma trận bảo vệ đa tầng, quy trình CI Gate & Rollback
 ├── index.html                      # CSP khép kín production, no-referrer, SEO meta, ./favicon.svg
 ├── vite.config.js                  # base: './', sourcemap: false, plugin dev-csp-relax (chỉ serve)
 ├── scripts/
 │   ├── validate-data.mjs           # Bộ 04 cổng QA tự động (Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
+│   ├── audit-integrity.mjs         # Kiểm toán toàn vẹn 6 nhóm (SSOT sync, graph, markup, --dist, --standalone, --json)
 │   ├── build-standalone.mjs        # Đóng gói tệp HTML đơn chạy offline đủ 133/133 mã (npm run build:standalone)
-│   └── test-e2e-effectiveness.py   # Kiểm thử E2E bằng Google Chrome + Playwright (TC-W01..TC-W10)
+│   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W14, Desktop/Mobile/file://)
 ├── .github/workflows/
-│   └── deploy.yml                  # CI/CD: npm ci → validate → build → validate:dist → GitHub Pages
+│   ├── ci.yml                      # CI Gate trên PR: validate → audit → build → standalone → audit --json → E2E
+│   └── deploy.yml                  # CI/CD trên main: toàn bộ cổng kiểm toán + E2E (TC-W01..14) → GitHub Pages
 ├── public/
-│   ├── favicon.svg                 # Biểu tượng nội bộ (tránh 404 /favicon.ico, 0 CDN)
+│   ├── favicon.svg                 # Biểu tượng nội bộ (Be Vietnam Pro, tránh 404 /favicon.ico, 0 CDN)
 │   ├── config/
 │   │   ├── site-config.json        # Cấu hình động (750 căn, 95.422 m², trần 03 ủy quyền, D013 Đ6.4c)
 │   │   └── community-fund.json     # Cờ bật/tắt quỹ cộng đồng (mặc định enabled: false)
@@ -75,7 +80,7 @@ portal/
 │       ├── community-fund.json     # Cờ dữ liệu quỹ cộng đồng tùy chọn (default enabled: false)
 │       └── documents.json          # Danh mục 04 PDF tóm tắt kèm mã SHA-256 kiểm chứng
 └── src/
-    ├── main.jsx                    # Điểm vào React 18
+    ├── main.jsx                    # Điểm vào React 18 & nạp @fontsource/be-vietnam-pro cục bộ
     ├── index.css                   # Hệ thống thiết kế (Ivory/Navy/Teal/Bronze), S-curve, Dark Mode & Print A4 kép
     ├── App.jsx                     # 4 Hash Routes + 3-Tier Switcher + Máy tính căn hộ + Điều phối in A4 kép
     ├── components/
@@ -93,13 +98,18 @@ portal/
 
 ## 4. Quyết định Kiến trúc (ADRs) & Phạm vi Loại trừ (Non-Goals)
 
+> Chi tiết bối cảnh, phương án, hệ quả và cơ chế kiểm chứng của từng quyết định được ghi nhận đầy đủ tại [docs/ADR.md](./docs/ADR.md).
+
 - **ADR-001 — Static SPA + JSON một chiều + Gói Offline Độc lập (`build-standalone.mjs`):** Giữ Stage 1 không máy chủ để đạt chi phí `0 đ`, miễn nhiễm lỗi server và cho phép cư dân/kiểm toán viên mở trọn `133/133` mã ngay cả khi ngoại tuyến (`connect-src 'none'`).
 - **ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML injection:** JSON nguồn chứa ký hiệu nhấn mạnh (`**...**`, `*(...)*`, `- `) và tham chiếu chéo (`[HN09](#hn09)`). Tokenizer JSX thuần giữ nguyên `0 dangerouslySetInnerHTML` và không sửa tay tệp SSOT.
 - **ADR-003 — Tách CSP Dev và Production tại `vite.config.js` (`devCspRelaxPlugin`):** `index.html` khóa cứng `script-src 'self'; connect-src 'self'`; plugin `apply: 'serve'` chỉ nới cho HMR khi chạy `npm run dev`, và **Gate 4 (`--dist`)** xác minh `dist/index.html` sạch cấu hình dev.
 - **ADR-004 — Nối cấu hình thực tế `site-config.json` & chế độ in kép A4:** Mọi hằng số (`750`, `95.422 m²`, trần `3`, `D013 Điều 6.4(c)`) đọc từ `site-config.json`; nút in trong *Việc 2* kích hoạt `PrintableConsentSheet` khổ A4 thay vì in cả trang web.
 - **ADR-005 — Giữ văn bản đối chiếu gốc tiếng Việt trong Explorer 133 dòng khi chuyển `EN`:** Khung UI, Lộ trình, 5 Quyền lợi, 5 Việc và FAQ đều song ngữ `VI/EN`; riêng 133 bản ghi chi tiết giữ nguyên tiếng Việt gốc kèm ghi chú *Documentary Fidelity Notice* để bảo toàn thuật ngữ pháp lý.
-- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Mọi chuỗi cắt `…` từ CSV nguồn được ghi nhận vào **Backlog SSOT** (Mục 8) để xử lý đúng tại nguồn xuất.
-- **ADR-007 — Bộ font tự chủ chuyên tiếng Việt (`@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` (vốn thiếu dấu tiếng Việt mở rộng nên trình duyệt tự fallback giữa từ, gây lệch chữ). Nhập trực tiếp tập con `vietnamese` + `latin` (`.woff2`) vào bundle Vite cục bộ (`dist/assets/*.woff2`) giữ nguyên `0` CDN và `font-src 'self'`; bản offline `build-standalone.mjs` nhúng `.woff2` dạng Base64 (`font-src 'self' data:`).
+- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Mọi chuỗi cắt `…` từ CSV nguồn được ghi nhận vào **Backlog SSOT** (Mục 8) để xử lý đúng tại nguồn xuất và giám sát hồi quy tự động.
+- **ADR-007 — Bộ font tự chủ chuyên tiếng Việt (`@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` trong CSS, Canvas và `favicon.svg`. Nhập trực tiếp tập con `vietnamese` + `latin` (`.woff2`) vào bundle Vite cục bộ (`dist/assets/*.woff2`) giữ nguyên `0` CDN và `font-src 'self'`; bản offline `build-standalone.mjs` nhúng `.woff2` dạng Base64 (`font-src 'self' data:`).
+- **ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`):** Đối soát đồng bộ `asOf`/config, đồ thị tham chiếu chéo, quy tắc `CR-101`, HTML/Markdown/font hygiene, SHA-256 `public/` ↔ `dist/`, gói offline standalone và xuất báo cáo JSON có checksum.
+- **ADR-009 — Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`):** Chặn mọi PR và lần deploy lên GitHub Pages nếu chưa vượt qua đủ QA Gates, Integrity Audit (`--dist --standalone`), Build Standalone và Chromium E2E (`TC-W01..TC-W14`).
+- **ADR-010 — Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone):** Dò trình duyệt tự động (Chrome/Chromium/Playwright) và kiểm chứng đồng thời bản HTTP preview (Desktop + Mobile) lẫn bản offline standalone `file://`.
 
 **Phạm vi cố ý KHÔNG làm (Anti-Over-Engineering Non-Goals):**
 - Không cài đặt thư viện UI/biểu đồ/Markdown ngoài; không nhúng Google Fonts hay bất kỳ CDN/tracker bên thứ ba nào (`Zero-CDN`).
@@ -118,22 +128,22 @@ portal/
 | **5. In Phiếu đồng thuận, Modal & Clipboard** | Nút in Action 2 in cả trang web; Modal chưa đóng bằng `Escape` / chưa khóa cuộn nền; Action 5 thiếu dòng giải thích `+1`/`+0`; copy không có fallback. | Tách **`PrintableConsentSheet` A4**; thêm `Escape` + lock scroll + nút hoàn thành trong Modal; thêm giải thích live ở Bước 3 Action 5; nâng cấp `handleCopy` với fallback trung thực. |
 | **6. Thẻ Zalo PNG 4:5 & Độ tương phản** | Header Zalo luôn tiếng Việt ở mode `EN`; số rộng (`R2`, `R5`) dễ tràn lề; đoạn dài có nguy cơ đè hộp dưới đáy; màu `--bronze` và dấu `✓` Dark Mode hơi nhạt. | Bản địa hóa `VI/EN`, tự động co cỡ chữ (`104px → 56px`), cắt `…` an toàn trước `y=1030`, dùng `asOf` động; nâng `--bronze: #7C5217`, dùng `--navy-ink` cho `✓` Dark Mode, thêm thanh tiến độ & bảo toàn lề ngang `.main-stack`. |
 | **7. Dev HMR & Favicon** | `npm run dev` bị meta CSP chặn HMR; icon chỉ dùng placeholder `data:,`. | Thêm `public/favicon.svg` + `devCspRelaxPlugin` (`apply: 'serve'`) kèm **Gate 4 (`--dist`)** bảo vệ bản build tĩnh. |
-| **8. Lỗi nhảy font tiếng Việt (Georgia)** | `--font-serif` dùng `Georgia` thiếu dấu tiếng Việt mở rộng (`ỹ`, `ệ`, `ộ`, `ử`, `đ`), gây vỡ chữ & nhảy sang font hệ thống trên tiêu đề, số liệu và thẻ Zalo. | Cài đặt self-hosted `@fontsource/be-vietnam-pro` (`vietnamese` + `latin` `.woff2`), xóa sạch `Georgia`/`Times New Roman` khỏi CSS và Canvas, chỉnh line-height/letter-spacing cho dấu tiếng Việt. |
+| **8. Lỗi nhảy font tiếng Việt (Georgia)** | `--font-serif` dùng `Georgia` thiếu dấu tiếng Việt mở rộng (`ỹ`, `ệ`, `ộ`, `ử`, `đ`), gây vỡ chữ & nhảy sang font hệ thống trên tiêu đề, số liệu và thẻ Zalo. | Cài đặt self-hosted `@fontsource/be-vietnam-pro` (`vietnamese` + `latin` `.woff2`), xóa sạch `Georgia`/`Times New Roman` khỏi CSS, Canvas và `favicon.svg`, chỉnh line-height/letter-spacing cho dấu tiếng Việt. |
 
 ---
 
-## 6. Bảo mật Frontend & Bốn Cổng Kiểm thử Tự động + E2E Chrome
+## 6. Bảo mật Frontend, Kiểm toán Toàn vẹn & Cổng CI/CD + Chromium E2E
+
+> Ma trận kiểm soát bảo mật và quy trình phát hành chi tiết xem tại [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md).
 
 1. **Content Security Policy (CSP) khép kín (`index.html` & `dist/index.html`):**
    - `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';`
    - **0 CDN bên thứ ba**, `referrer-policy: no-referrer`, `X-Content-Type-Options: nosniff`.
-2. **Chống XSS & Xử lý cục bộ:** **0 `dangerouslySetInnerHTML`**, **0 `.innerHTML`**, **0 `eval()`** trong toàn bộ `src/`.
-3. **Bốn Cổng QA (`npm run check`) & Chrome E2E (`npm run test:e2e`):**
-   - **Gate 1 (Security & 0-CDN):** 0 `dangerouslySetInnerHTML`/`.innerHTML`/`eval(`, có CSP & `no-referrer`, `base: './'`, 0 URL CDN ngoài.
-   - **Gate 2 (Relative Paths & Schema):** Đủ 6 tệp JSON hợp lệ, đủ 8 mốc lộ trình + 1 `isHere` + legend + tracker 6 đơn, mọi đường dẫn dùng `./`.
-   - **Gate 3 (130/130 SSOT Coverage, Anti-Spin & Zero-PII):** Đủ `130` mã gốc + `3` mã con (`NH04A–C`), `0` mã `PB07–PB08`, khớp chính xác số liệu vai trò `Don_01..Don_06`, `0` từ cấm / nhiễm chéo dự án / tên cá nhân / số tài khoản.
-   - **Gate 4 (Production Bundle `--dist`):** Xác minh `dist/index.html` giữ nguyên `script-src 'self';` và `connect-src 'self';`, không chứa `/` tuyệt đối cho tài sản cục bộ, có đủ `dist/favicon.svg` và `dist/data/issue-groups.json`.
-   - **Chrome E2E (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W10`):** Kiểm tra 4 route hash, S-curve SVG, máy tính hộ, Action 5, SHA-256, VI/EN, Dark/Light, Mobile `390px` 0 tràn ngang, và quét DOM đã render.
+2. **Chống XSS & Xử lý cục bộ:** **0 `dangerouslySetInnerHTML`**, **0 `.innerHTML`**, **0 `eval()`**, **0 `new Function(`**, **0 `document.write(`** trong toàn bộ `src/`.
+3. **Chuỗi Kiểm tra Toàn diện (`npm run test:all`) & Cổng CI GitHub Actions (`ci.yml` / `deploy.yml`):**
+   - **Gates 1–4 (`validate-data.mjs`):** Security/0-CDN, Schema 6 JSON, `130` gốc + `3` con (`NH04A–C`), `0` `PB07–08`, đồng bộ 06 Đơn, `0` từ cấm/PII, và xác thực CSP production trong `dist/index.html`.
+   - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán 6 nhóm sâu hơn: đồng bộ `asOf`/config cả 8 tệp JSON, đồ thị tham chiếu chéo `timeline.json` & `[CODE](#id)`, đối xứng 1-1 `roles ↔ activePetitions`, tách bạch 20 mã Nội bộ `CR-101`, kiểm chứng PDF SHA-256, 0 HTML/Markdown rò rỉ trong JSON, 0 URL ngoài, 0 `Georgia`, ngưỡng hồi quy SSOT backlog, xác minh `.woff2` Vietnamese+Latin, SHA-256 đồng nhất `public/ ↔ dist/`, và bóc tách kiểm tra `window.__PORTAL_BUNDLE__` trong `thevista-portal-standalone.html`.
+   - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W14`):** Kiểm tra 4 route hash, S-curve SVG, máy tính hộ, Action 5, SHA-256, VI/EN, Dark/Light, Mobile `390px` 0 tràn ngang, quét DOM đã render, font `Be Vietnam Pro` & clean rich-text (`TC-W11`), hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ (`TC-W12`), `Escape` lock + bảng ký A4 + tải ảnh Zalo 4:5 PNG (`TC-W13`), và mở trực tiếp bản offline standalone qua `file://` (`TC-W14`).
 
 ---
 

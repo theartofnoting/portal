@@ -4,3 +4,6 @@ dist/
 *.log
 .env
 .env.*
+.ci-artifacts/
+e2e-artifacts/
+audit-report.json

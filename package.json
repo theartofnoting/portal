@@ -7,12 +7,14 @@
     "dev": "vite",
     "validate": "node scripts/validate-data.mjs",
     "validate:dist": "node scripts/validate-data.mjs --dist",
+    "audit:integrity": "node scripts/audit-integrity.mjs",
+    "audit:integrity:full": "node scripts/audit-integrity.mjs --dist --standalone",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run validate && npm run build && npm run validate:dist",
-    "build:standalone": "npm run check && node scripts/build-standalone.mjs",
+    "check": "npm run validate && npm run audit:integrity && npm run build && npm run validate:dist",
+    "build:standalone": "npm run check && node scripts/build-standalone.mjs && npm run audit:integrity:full",
     "test:e2e": "python3 scripts/test-e2e-effectiveness.py",
-    "test:all": "npm run check && npm run test:e2e"
+    "test:all": "npm run build:standalone && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

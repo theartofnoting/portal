@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#13304A"/>
   <rect x="8" y="8" width="48" height="4" rx="2" fill="#D8B064"/>
-  <text x="32" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#FAF9F6">V</text>
+  <text x="32" y="45" text-anchor="middle" font-family="'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="34" font-weight="700" fill="#FAF9F6">V</text>
 </svg>

@@ -1,0 +1,68 @@
+name: CI Gate — Validate, Integrity Audit, Build & Chromium E2E
+
+on:
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run QA Validation Gates (Gates 1–3)
+        run: npm run validate
+
+      - name: Run Source Integrity Audit
+        run: npm run audit:integrity
+
+      - name: Build static portal
+        run: npm run build
+
+      - name: Run Gate 4 (Production Bundle & Strict CSP Check)
+        run: npm run validate:dist
+
+      - name: Build offline standalone HTML bundle
+        run: node scripts/build-standalone.mjs
+
+      - name: Run Full Integrity Audit (dist + standalone + JSON report)
+        run: node scripts/audit-integrity.mjs --dist --standalone --json .ci-artifacts/integrity-audit-report.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright & ensure Chromium
+        run: |
+          python3 -m pip install --quiet playwright
+          if [ ! -x /usr/bin/google-chrome ]; then
+            python3 -m playwright install chromium --with-deps
+          fi
+
+      - name: Run Chromium E2E Playback Suite (TC-W01..TC-W14)
+        env:
+          E2E_ARTIFACT_DIR: .ci-artifacts/e2e
+        run: npm run test:e2e
+
+      - name: Upload Integrity Audit & E2E Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-integrity-and-e2e-artifacts
+          path: .ci-artifacts
+          retention-days: 14
