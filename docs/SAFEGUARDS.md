@@ -76,7 +76,7 @@ npm run check:scope && npm run test:all
 
 ## 3. Quy trình Đồng bộ SSOT & Công bố SHA-256 Tài liệu PDF
 
-1. **Không sửa tay `public/data/*.json` đối với nội dung văn bản từ `audit_issues_master.csv` (ADR-006):** Mọi chỉnh sửa nội dung mã vấn đề (kể cả xử lý dấu cắt chuỗi `…` và rà soát `[TK đã ẩn]` ở `QT01`) phải thực hiện tại nguồn SSOT rồi xuất lại đồng bộ cả 7 tệp JSON trong `public/data/`.
+1. **Không sửa tay `public/data/*.json` đối với nội dung văn bản SSOT (ADR-006 / D-009):** Mọi chỉnh sửa nội dung mã vấn đề phải thực hiện tại nguồn SSOT rồi xuất lại đồng bộ cả 7 tệp JSON trong `public/data/`. Nhóm kiểm tra Group 4 trong `scripts/audit-integrity.mjs` khóa cứng `0` trường cắt chuỗi `…` (`truncationBaselines = 0/0/0/0/0/0`) và bắt buộc `QT01.verified` giữ nguyên mã số doanh nghiệp công khai `0317883957`.
 2. **Đồng bộ ngày phát hành (`asOf`):** Khi cập nhật dữ liệu mới, cập nhật đồng nhất trường `asOf` ở `public/config/site-config.json` và toàn bộ 7 tệp trong `public/data/`. `audit-integrity.mjs` sẽ từ chối nếu bất kỳ tệp nào lệch `asOf`.
 3. **Công bố 04 tệp PDF chuẩn (`DOC-01..DOC-04`):**
    - Khi chuyển `status` từ `"pending_release"` sang `"published"` trong `public/data/documents.json`, bắt buộc đặt tệp PDF tương ứng vào `public/docs/` đúng trường `path` (`./docs/...`) và điền đủ chuỗi hex 64 ký tự `sha256` thật.
