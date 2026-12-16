@@ -1,10 +1,43 @@
 import React from 'react';
 
 const INLINE_TOKEN_RE = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(#[a-zA-Z0-9_-]+\))/g;
+const ISSUE_CODE_RE = /\b((?:QT|HN|CQ|HS|BT|DT|PB|VH|NH|TH|AT|NS)\d{2}[A-C]?)\b/g;
 
 export function RichInline({ text, onCodeRef }) {
   if (!text) return null;
   const parts = String(text).split(INLINE_TOKEN_RE);
+
+  const renderPlainWithCodeLinks = (segment, keyPrefix) => {
+    if (!onCodeRef) {
+      return <React.Fragment key={keyPrefix}>{segment}</React.Fragment>;
+    }
+    const subParts = segment.split(ISSUE_CODE_RE);
+    return (
+      <React.Fragment key={keyPrefix}>
+        {subParts.map((sub, j) => {
+          if (!sub) return null;
+          if (j % 2 === 1) {
+            const targetCode = sub.toUpperCase();
+            return (
+              <button
+                key={`${keyPrefix}-code-${j}`}
+                type="button"
+                className="inline-code-link"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCodeRef(targetCode);
+                }}
+                title={targetCode}
+              >
+                {sub}
+              </button>
+            );
+          }
+          return <React.Fragment key={`${keyPrefix}-txt-${j}`}>{sub}</React.Fragment>;
+        })}
+      </React.Fragment>
+    );
+  };
 
   return (
     <>
@@ -42,7 +75,7 @@ export function RichInline({ text, onCodeRef }) {
           return <code key={idx}>{label}</code>;
         }
 
-        return <React.Fragment key={idx}>{part}</React.Fragment>;
+        return renderPlainWithCodeLinks(part, idx);
       })}
     </>
   );
