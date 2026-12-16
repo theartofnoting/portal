@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-Kiểm thử E2E bằng trình duyệt thật (Chromium/Chrome + Playwright) cho cổng thông tin
-thevistaanphu/portal trên cả Desktop (1440x900), Mobile (390x844) và Standalone HTML (file://).
-Đo lường đầy đủ 14 kịch bản (TC-W01..TC-W14): 4 route hash, sơ đồ S-curve lộ trình,
-liên kết chéo tới Bộ lọc kiểm chứng 133 dòng, hồ sơ 4 phần, máy tính căn hộ, công cụ HNNCC,
-hàm băm SHA-256 trên trình duyệt, Zalo 4:5 PNG, bản in A4, typography Be Vietnam Pro,
-đổi ngôn ngữ VI/EN, Dark/Light mode, quét từ cấm/PII và bản offline standalone.
+Kiểm thử E2E & Hình học giao diện (Gate 5) bằng trình duyệt thật (Chromium/Chrome + Playwright)
+cho cổng thông tin The Vista An Phú trên Desktop (1440x900), Laptop (1280x800), Mobile (390x844)
+và Standalone Offline HTML (file://).
+Bao gồm:
+ - TC-W01..TC-W13: Luồng tương tác đầy đủ trên cả 05 tuyến + Lightbox + 4-part Dossier + [HN09] cross-ref +
+   Role pills + Modal Escape lock + Zalo 4:5 PNG + In A4 + SHA-256 + Rich-Text + Anti-Spin/Zero-PII.
+ - TC-G01..TC-G06: Zero tràn ngang, điều hướng 390px + bottom bar, hình học Serpentine không đè chữ,
+   dual self-hosted fonts (Lora + Be Vietnam Pro), bản offline file:// và Architectural Platinum #E5E5E5
+   + Heritage Emerald #244C38 + gradients + 4-7 lớp shadow + Obsidian/Gold Dark Mode.
 """
 
 import hashlib
@@ -65,12 +68,138 @@ def record_case(results: list, case_id: str, passed: bool, detail: str) -> None:
     results.append((case_id, passed, detail))
 
 
+def check_serpentine_geometry(page, is_desktop: bool) -> tuple[bool, str]:
+    info = page.evaluate("""(isDesktop) => {
+        const container = document.querySelector('.serp-timeline');
+        if (!container) return { ok: false, reason: 'Missing .serp-timeline' };
+
+        const ids = ['S1','S2','S3','S4','S5','S6','S7','S8','GOAL'];
+        const rects = {};
+        const circleRects = {};
+        const bodyRects = {};
+        const headRects = {};
+
+        for (const id of ids) {
+            const el = container.querySelector(`[data-stage-id="${id}"]`);
+            if (!el) return { ok: false, reason: `Missing stage ${id}` };
+            rects[id] = el.getBoundingClientRect();
+            const c = el.querySelector('.serp-circle');
+            const b = el.querySelector('.serp-body');
+            const h = el.querySelector('.serp-node-head');
+            if (c) circleRects[id] = c.getBoundingClientRect();
+            if (b) bodyRects[id] = b.getBoundingClientRect();
+            if (h) headRects[id] = h.getBoundingClientRect();
+        }
+
+        if (!isDesktop) {
+            for (let i = 0; i < ids.length - 1; i++) {
+                const a = rects[ids[i]];
+                const b = rects[ids[i + 1]];
+                if (a.top >= b.top) {
+                    return { ok: false, reason: `Mobile chronological order broken at ${ids[i]} (${a.top}) >= ${ids[i+1]} (${b.top})` };
+                }
+            }
+            return { ok: true, reason: 'Mobile vertical order S1..S8->GOAL strictly top-to-bottom' };
+        }
+
+        // Desktop LTR/RTL row ordering
+        if (!(circleRects.S1.left < circleRects.S2.left && circleRects.S2.left < circleRects.S3.left)) {
+            return { ok: false, reason: 'Row 1 LTR order broken' };
+        }
+        if (!(circleRects.S6.left < circleRects.S5.left && circleRects.S5.left < circleRects.S4.left)) {
+            return { ok: false, reason: 'Row 2 RTL order broken' };
+        }
+        if (!(circleRects.S7.left < circleRects.S8.left && circleRects.S8.left < rects.GOAL.left)) {
+            return { ok: false, reason: 'Row 3 LTR order broken' };
+        }
+
+        // Horizontal alignment of circles within each row
+        const row1Tops = [circleRects.S1.top, circleRects.S2.top, circleRects.S3.top];
+        const row2Tops = [circleRects.S4.top, circleRects.S5.top, circleRects.S6.top];
+        const row3Tops = [circleRects.S7.top, circleRects.S8.top];
+        if (Math.max(...row1Tops) - Math.min(...row1Tops) > 2) return { ok: false, reason: `Row 1 circles misaligned: ${row1Tops}` };
+        if (Math.max(...row2Tops) - Math.min(...row2Tops) > 2) return { ok: false, reason: `Row 2 circles misaligned: ${row2Tops}` };
+        if (Math.max(...row3Tops) - Math.min(...row3Tops) > 2) return { ok: false, reason: `Row 3 circles misaligned: ${row3Tops}` };
+
+        // Pin clearance check above S6 and below Row 1
+        const pin = container.querySelector('[data-stage-id="S6"] .here-pin');
+        if (!pin) return { ok: false, reason: 'Missing .here-pin on S6' };
+        const pinRect = pin.getBoundingClientRect();
+        const row1MaxBottom = Math.max(rects.S1.bottom, rects.S2.bottom, rects.S3.bottom);
+        if (pinRect.bottom > circleRects.S6.top + 1) {
+            return { ok: false, reason: `Pin overlaps circle S6: pin.bottom=${pinRect.bottom} > c6.top=${circleRects.S6.top}` };
+        }
+        if (pinRect.top < row1MaxBottom - 1) {
+            return { ok: false, reason: `Pin overlaps Row 1: pin.top=${pinRect.top} < row1MaxBottom=${row1MaxBottom}` };
+        }
+
+        // Body text must lie strictly below node-head rail (zero line through text)
+        for (const id of ['S1','S2','S3','S4','S5','S6','S7','S8']) {
+            if (bodyRects[id].top < headRects[id].bottom - 1) {
+                return { ok: false, reason: `Body text intersects rail track on ${id}: body.top=${bodyRects[id].top} < head.bottom=${headRects[id].bottom}` };
+            }
+        }
+
+        // U-turn gutters must not overlap any node box
+        const turnR = container.querySelector('.serp-turn-right')?.getBoundingClientRect();
+        const turnL = container.querySelector('.serp-turn-left')?.getBoundingClientRect();
+        if (turnR && turnR.left < Math.max(rects.S3.right, rects.S4.right) - 2) {
+            return { ok: false, reason: `Right U-turn overlaps Col 3: turnR.left=${turnR.left}` };
+        }
+        if (turnL && turnL.right > Math.min(rects.S6.left, rects.S7.left) + 2) {
+            return { ok: false, reason: `Left U-turn overlaps Col 1: turnL.right=${turnL.right}` };
+        }
+
+        // Goal box opaque background and Row 3 dashed rail must stop before Goal box
+        const goalBox = container.querySelector('.serp-goal');
+        const goalBg = getComputedStyle(goalBox).backgroundColor;
+        const m = goalBg.match(/rgba?\\([^)]+\\)/);
+        if (!m || (goalBg.startsWith('rgba') && goalBg.endsWith(', 0)'))) {
+            return { ok: false, reason: `Goal box background not opaque: ${goalBg}` };
+        }
+        const rail3 = container.querySelector('.serp-rail-dashed-r3')?.getBoundingClientRect();
+        const goalRect = goalBox.getBoundingClientRect();
+        if (rail3 && rail3.right > goalRect.left + 2) {
+            return { ok: false, reason: `Row 3 rail container crosses into Goal box: rail3.right=${rail3.right} > goal.left=${goalRect.left}` };
+        }
+
+        return { ok: true, reason: 'Desktop LTR/RTL rows, circle alignment, pin clearance, non-overlapping rails, and opaque GOAL verified' };
+    }""", is_desktop)
+    return bool(info.get("ok")), str(info.get("reason"))
+
+
+def check_header_integrity(page, viewport_name: str) -> tuple[bool, str]:
+    res = page.evaluate("""() => {
+        const hdr = document.querySelector('.site-header');
+        if (!hdr) return { ok: false, reason: 'Missing .site-header' };
+        const hdrRect = hdr.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const items = Array.from(hdr.querySelectorAll('a, button')).filter(el => {
+            const st = getComputedStyle(el);
+            return st.display !== 'none' && st.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+        });
+        for (const el of items) {
+            const r = el.getBoundingClientRect();
+            if (r.right > vw + 1 || r.left < -1) {
+                return { ok: false, reason: `Clipped header control "${el.innerText.trim()}" (left=${r.left}, right=${r.right}, vw=${vw})` };
+            }
+            if (el.scrollWidth > el.clientWidth + 2) {
+                return { ok: false, reason: `Truncated header text "${el.innerText.trim()}" (scrollW=${el.scrollWidth} > clientW=${el.clientWidth})` };
+            }
+        }
+        if (hdrRect.height > 90) {
+            return { ok: false, reason: `Header wrapped too tall: ${hdrRect.height}px` };
+        }
+        return { ok: true, reason: `Header clean (${items.length} visible controls, h=${Math.round(hdrRect.height)}px)` };
+    }""")
+    return bool(res.get("ok")), f"{viewport_name}: {res.get('reason')}"
+
+
 def run_tests() -> int:
     os.makedirs(ARTIFACT_DIR, exist_ok=True)
     if not os.path.isdir(os.path.join(PORTAL_DIR, "dist")):
         raise RuntimeError("Missing portal/dist — run `npm run build` before E2E tests.")
 
-    # Check port 4173 availability
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         if s.connect_ex(("127.0.0.1", 4173)) == 0:
             raise RuntimeError("Port 4173 is already in use; stop existing process before running strictPort preview.")
@@ -110,18 +239,22 @@ def run_tests() -> int:
                 )
 
             # ------------------------------------------------------------------
-            # DESKTOP VIEWPORT (1440x900)
+            # 1. DESKTOP VIEWPORT (1440x900) - CALM LIGHT MODE DEFAULT + E2E
             # ------------------------------------------------------------------
             ctx_desktop = browser.new_context(viewport={"width": 1440, "height": 900})
             page = ctx_desktop.new_page()
             attach_listeners(page)
 
-            # TC-W01: Overview load & 3-Stakeholder quick switcher
+            # TC-W01: Overview load (Mist-Jade Light default), Pure Wordmark, 5-Card Directory Grid, 4-Row Index & 3-Stakeholder switcher
             page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
             page.wait_for_selector(".hero-title", timeout=10000)
+            default_theme_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
+            brand_badge_cnt = page.locator("header .brand .brand-mark").count()
             hero_text = page.locator(".hero-title").inner_text()
-            cta_roadmap = page.get_by_role("button", name="Xem Lộ trình & 06 Đơn →").is_visible()
-            cta_actions = page.get_by_role("button", name="Đi tới 05 Việc cư dân làm ngay").is_visible()
+            search_vis = page.locator(".hero-search-pill").is_visible()
+            cta_actions = page.get_by_role("button", name="05 Việc làm ngay", exact=True).is_visible()
+            dir_cnt = page.locator(".dir-grid .dir-card").count()
+            index_cnt = page.locator(".index-list .index-row").count()
 
             tier_titles = []
             tier_btns = page.locator(".stakeholder-tab")
@@ -130,21 +263,45 @@ def run_tests() -> int:
                 tier_titles.append(page.locator(".stakeholder-title").inner_text().strip())
             tier_btns.nth(0).click()
 
-            page.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_overview_desktop.png"))
+            # Capture Light-mode baseline styles before toggling theme
+            light_styles = page.evaluate("""() => {
+                const bodySt = getComputedStyle(document.body);
+                const ctaEl = document.querySelector('.hero-search-row .btn-primary') || document.querySelector('.btn-primary');
+                const ctaSt = getComputedStyle(ctaEl);
+                const dirEl = document.querySelector('.dir-card');
+                const dirShadow = dirEl ? getComputedStyle(dirEl).boxShadow : '';
+                return {
+                    bodyBg: bodySt.backgroundColor,
+                    bodyImage: bodySt.backgroundImage,
+                    ctaBg: ctaSt.backgroundColor,
+                    ctaImage: ctaSt.backgroundImage,
+                    dirShadow,
+                };
+            }""")
+
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_overview.png"), full_page=True)
             all_tab_texts.append(page.locator("body").inner_text())
 
             w01_ok = (
-                "57,58 tỷ" in hero_text
+                default_theme_attr == "light"
+                and brand_badge_cnt == 0
+                and "57,58 tỷ" in hero_text
                 and "22/11/2026" in hero_text
-                and cta_roadmap
+                and "Cư dân cần biết & hành động thế nào?" in hero_text
+                and "PHẢI MINH BẠCH" not in hero_text
+                and search_vis
                 and cta_actions
+                and dir_cnt == 5
+                and index_cnt == 4
                 and len(set(tier_titles)) == 3
             )
             record_case(
                 results,
                 "TC-W01",
                 w01_ok,
-                f"Hero rendered ({cta_roadmap}/{cta_actions}), 3 stakeholder views distinct: {len(set(tier_titles))}/3",
+                f"Overview Platinum-Emerald default ({default_theme_attr}), brandBadges={brand_badge_cnt}, search={search_vis}, dir={dir_cnt}, index={index_cnt}, 3 stakeholder views distinct",
             )
 
             # TC-W02: Interactive Household Calculator
@@ -167,102 +324,181 @@ def run_tests() -> int:
                 "Calculator dynamically updated across 142.2 m² preset & 21.500 đ rate with 0 NaN",
             )
 
-            # TC-W03: All 05 Household Rights tabs (R1..R5)
-            right_tabs = page.locator(".right-tab")
-            r_count = right_tabs.count()
-            r_checks = []
-            for idx in range(r_count):
-                right_tabs.nth(idx).click()
-                detail = page.locator(".right-detail")
-                has_teal = detail.locator(".badge-teal").count() == 1
-                has_bronze = detail.locator(".badge-bronze").count() == 1
-                has_why = "vì sao chủ căn hộ cần quan tâm?" in detail.locator(".why-box").inner_text().lower()
-                has_two_cols = detail.locator(".compare-col").count() == 2
-                has_callout = len(detail.locator(".action-callout").inner_text().strip()) > 20
-                r_checks.append(has_teal and has_bronze and has_why and has_two_cols and has_callout)
-            w03_ok = r_count == 5 and all(r_checks)
-            record_case(results, "TC-W03", w03_ok, f"{sum(r_checks)}/5 Rights tabs verified with 2-col evidence & badges")
-
-            # TC-W04: Roadmap Tab (#/lo-trinh) & Serpentine S-Curve + 6 Petition Tracker
-            page.locator('header a[href="#/lo-trinh"]').click()
-            page.wait_for_selector("#sec-roadmap", timeout=10000)
-            legend_cnt = page.locator(".roadmap-legend .legend-item").count()
-            stage_cnt = page.locator("[data-stage-id^='S']").count()
-            goal_cnt = page.locator("[data-stage-id='GOAL']").count()
-            here_pins = page.locator(".here-pin")
-            pin_cnt = here_pins.count()
-            pin_text = here_pins.first.inner_text() if pin_cnt else ""
-            s6_has_pin = page.locator("[data-stage-id='S6'] .here-pin").count() == 1
-            svg_box = page.locator(".serpentine-svg").bounding_box()
-            tracker_cards = page.locator(".tracker-card")
-            tracker_cnt = tracker_cards.count()
-
-            page.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_roadmap_desktop.png"), full_page=True)
+            # TC-W03: Reports Hub (#/bao-cao) Card Stacks + Lightbox Carousel
+            page.locator('header nav a[href="#/bao-cao"]').click()
+            page.wait_for_selector("#sec-reports", timeout=10000)
+            cat_cnt = page.locator("#sec-reports .stack-category-block").count()
+            stack_cnt = page.locator("#sec-reports .topic-stack-item").count()
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_reports.png"), full_page=True)
             all_tab_texts.append(page.locator("body").inner_text())
 
-            w04_ok = (
-                legend_cnt == 3
-                and stage_cnt == 8
-                and goal_cnt == 1
-                and pin_cnt == 1
-                and s6_has_pin
-                and "chúng ta đang ở đây" in pin_text.lower()
-                and svg_box is not None
-                and svg_box["width"] > 300
-                and tracker_cnt == 6
+            # Capture card-face Porcelain gradient & 7-layer shadow for TC-G06
+            card_styles = page.evaluate("""() => {
+                const el = document.querySelector('#sec-reports .card-face');
+                if (!el) return {};
+                const st = getComputedStyle(el);
+                return { cardBg: st.backgroundColor, cardImage: st.backgroundImage, cardShadow: st.boxShadow };
+            }""")
+            light_styles.update(card_styles)
+
+            # Open Lightbox on R1
+            page.locator("#sec-reports [data-right-id='R1'] .topic-stack-pile").click()
+            lightbox = page.locator("[data-testid='card-lightbox']")
+            lightbox.wait_for(state="visible", timeout=5000)
+            story_segs = lightbox.locator(".lightbox-story-bar .story-seg").count()
+            story_filled_1 = lightbox.locator(".lightbox-story-bar .story-seg.filled").count()
+            counter_1 = lightbox.locator("[data-testid='lightbox-counter']").inner_text().strip()
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_lightbox.png"))
+            lightbox.locator("button[aria-label='Thẻ tiếp theo']").click()
+            counter_2 = lightbox.locator("[data-testid='lightbox-counter']").inner_text().strip()
+            lightbox.locator(".lightbox-dot").nth(4).click()
+            counter_5 = lightbox.locator("[data-testid='lightbox-counter']").inner_text().strip()
+            story_filled_5 = lightbox.locator(".lightbox-story-bar .story-seg.filled").count()
+            page.keyboard.press("Escape")
+            lightbox.wait_for(state="hidden", timeout=5000)
+
+            w03_ok = (
+                cat_cnt == 2
+                and stack_cnt == 5
+                and story_segs == 5
+                and story_filled_1 == 1
+                and story_filled_5 == 5
+                and counter_1 == "1 / 5"
+                and counter_2 == "2 / 5"
+                and counter_5 == "5 / 5"
             )
+            record_case(
+                results,
+                "TC-W03",
+                w03_ok,
+                f"Reports hub: {cat_cnt} categories, {stack_cnt} card stacks, {story_segs}-seg story bar ({story_filled_1}->{story_filled_5}), Lightbox {counter_1} -> {counter_2} -> {counter_5} & closed on Esc",
+            )
+
+            # TC-W04: Full Report Detail (#/bao-cao/R1)
+            page.locator("#sec-reports [data-right-id='R1'] .stack-report-link").click()
+            page.wait_for_selector("#sec-report-detail", timeout=8000)
+            strip_cnt = page.locator("#sec-report-detail .strip-card-btn").count()
+            compare_cnt = page.locator("#sec-report-detail .compare-col").count()
+            page.locator("#sec-report-detail .row-expand-btn").first.click()
+            dossier_cnt = page.locator("#sec-report-detail .dossier-box").count()
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_report_r1.png"), full_page=True)
+            all_tab_texts.append(page.locator("body").inner_text())
+
+            w04_ok = strip_cnt == 5 and compare_cnt == 2 and dossier_cnt == 4
             record_case(
                 results,
                 "TC-W04",
                 w04_ok,
-                f"Roadmap legend={legend_cnt}, stages={stage_cnt}+goal={goal_cnt}, pin_on_S6={s6_has_pin}, svg_w={int(svg_box['width']) if svg_box else 0}, tracker={tracker_cnt}",
+                f"Full Report R1: {strip_cnt} quick-view cards, {compare_cnt}-col evidence comparison, 4-part inline dossier expanded",
             )
 
-            # TC-W05: Roadmap Deep-Linking -> Actions & Filtered Verification
-            page.locator("[data-stage-id='S6'] button.stage-pill").first.click()
-            page.wait_for_selector("#sec-actions", timeout=8000)
-            hash_actions = page.evaluate("window.location.hash")
+            # TC-W05: Serpentine Roadmap (#/lo-trinh), 75% Goal-Gradient Progress & 6 Petition Tracker
+            page.locator('header nav a[href="#/lo-trinh"]').click()
+            page.wait_for_selector("#sec-roadmap", timeout=10000)
+            roadmap_prog = page.locator("#sec-roadmap [data-testid='roadmap-progress']")
+            prog_vis = roadmap_prog.is_visible()
+            prog_txt = roadmap_prog.inner_text() if prog_vis else ""
+            legend_cnt = page.locator("#sec-roadmap .roadmap-legend .legend-item").count()
+            stage_cnt = page.locator("#sec-roadmap [data-stage-id^='S']").count()
+            goal_cnt = page.locator("#sec-roadmap [data-stage-id='GOAL']").count()
+            s6_pin = page.locator("#sec-roadmap [data-stage-id='S6'] .here-pin")
+            pin_text = s6_pin.inner_text() if s6_pin.count() else ""
+            tracker_cnt = page.locator("#sec-roadmap .tracker-card").count()
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_roadmap.png"), full_page=True)
+            all_tab_texts.append(page.locator("body").inner_text())
 
-            page.locator('header a[href="#/lo-trinh"]').click()
-            page.wait_for_selector("#sec-roadmap", timeout=8000)
-            page.locator("[data-petition-id='Don_02_SXD'] button").click()
-            page.wait_for_selector("#sec-verify", timeout=8000)
-            hash_verify = page.evaluate("window.location.hash")
-            details_open = page.locator("#sec-verify details.details-card").get_attribute("open") is not None
-            verify_text = page.locator("#sec-verify").inner_text()
-            select_vals = page.locator("#sec-verify select").all_inner_texts()
-            # Check selected value of petition filter or count banner (93 rows for Don_02_SXD)
-            selected_pet = page.evaluate(
-                "Array.from(document.querySelectorAll('#sec-verify select')).map(s => s.value)"
-            )
+            geom_1440_ok, geom_1440_msg = check_serpentine_geometry(page, is_desktop=True)
+
             w05_ok = (
-                hash_actions == "#/hanh-dong"
-                and hash_verify == "#/kiem-chung"
-                and details_open
-                and "Don_02_SXD" in selected_pet
-                and ("93" in verify_text)
+                prog_vis
+                and "75%" in prog_txt
+                and legend_cnt == 3
+                and stage_cnt == 8
+                and goal_cnt == 1
+                and s6_pin.count() == 1
+                and "chúng ta đang ở đây" in pin_text.lower()
+                and tracker_cnt == 6
             )
             record_case(
                 results,
                 "TC-W05",
                 w05_ok,
-                f"Deep links verified (S6->'{hash_actions}', Don_02->'{hash_verify}', open={details_open}, filters={selected_pet})",
+                f"Roadmap: 75%GoalGradient={prog_vis}, legend={legend_cnt}, stages={stage_cnt}+goal={goal_cnt}, pin_on_S6={s6_pin.count()==1}, tracker={tracker_cnt}",
             )
 
-            # TC-W06: Action Checklist Persistence & Action 5 HNNCC Simulator Modal
-            page.locator('header a[href="#/hanh-dong"]').click()
+            # TC-W06: Deep-Linking (S6 -> Actions, S2 -> Report R2, Don_02 -> Verifier 93 rows)
+            page.locator("#sec-roadmap [data-stage-id='S6'] button.serp-pill").first.click()
+            page.wait_for_selector("#sec-actions", timeout=8000)
+            hash_actions = page.evaluate("window.location.hash")
+
+            page.locator('header nav a[href="#/lo-trinh"]').click()
+            page.wait_for_selector("#sec-roadmap", timeout=8000)
+            page.locator("#sec-roadmap [data-stage-id='S2'] button.serp-pill").first.click()
+            page.wait_for_selector("#sec-report-detail", timeout=8000)
+            hash_r2 = page.evaluate("window.location.hash")
+
+            page.locator('header nav a[href="#/lo-trinh"]').click()
+            page.wait_for_selector("#sec-roadmap", timeout=8000)
+            page.locator("#sec-roadmap [data-petition-id='Don_02_SXD'] button").click()
+            page.wait_for_selector("#sec-verify", timeout=8000)
+            hash_verify = page.evaluate("window.location.hash")
+            don02_pressed = page.locator("#sec-verify [data-petition-chip='Don_02_SXD']").get_attribute("aria-pressed")
+            don02_ctx_vis = page.locator("#sec-verify [data-testid='channel-context']").is_visible()
+            don02_row_cnt = page.locator("#sec-verify table tbody tr").count()
+            verify_text = page.locator("#sec-verify").inner_text()
+
+            w06_ok = (
+                hash_actions == "#/hanh-dong"
+                and hash_r2 == "#/bao-cao/R2"
+                and hash_verify == "#/kiem-chung"
+                and don02_pressed == "true"
+                and don02_ctx_vis
+                and don02_row_cnt == 93
+                and "93" in verify_text
+            )
+            record_case(
+                results,
+                "TC-W06",
+                w06_ok,
+                f"Deep-links: S6->'{hash_actions}', S2->'{hash_r2}', Don_02->'{hash_verify}' (pressed={don02_pressed}, ctx={don02_ctx_vis}, rows={don02_row_cnt})",
+            )
+
+            # TC-W07: Actions Checklist Persistence, Fitts >=44px, Von Restorff A2 CTA, Peak-End 5/5 & HNNCC Simulator
+            page.locator('header nav a[href="#/hanh-dong"]').click()
             page.wait_for_selector("#action-A1", timeout=8000)
-            page.locator("#action-A1 .check-box").click()
-            page.locator("#action-A2 .check-box").click()
-            badge_before = page.locator("#sec-actions .badge-teal").inner_text().strip()
+            a1_hit = page.locator("#action-A1 .check-box-hit")
+            hit_box = a1_hit.bounding_box()
+            fitts_hit_ok = bool(hit_box and hit_box["width"] >= 44 and hit_box["height"] >= 44)
+            prim_cnt = page.locator("#sec-actions .action-list .action-cta.btn-primary").count()
+            a2_prim = page.locator("#action-A2 .action-cta.btn-primary").count() == 1
+            von_restorff_ok = (prim_cnt == 1 and a2_prim)
+
+            a1_hit.click()
+            page.locator("#action-A2 .check-box-hit").click()
+            badge_before = page.locator("#sec-actions .progress-card .badge-teal").first.inner_text().strip()
             page.reload(wait_until="networkidle")
             page.wait_for_selector("#sec-actions", timeout=8000)
-            badge_after = page.locator("#sec-actions .badge-teal").inner_text().strip()
+            badge_after = page.locator("#sec-actions .progress-card .badge-teal").first.inner_text().strip()
 
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_actions.png"), full_page=True)
             all_tab_texts.append(page.locator("body").inner_text())
 
-            # Open Action 5 HNNCC modal
-            page.locator("#action-A5 button.btn-primary").click()
+            # Test Peak-End appreciation banner when all 5 actions are marked done, then restore A3..A5
+            for aid in ("A3", "A4", "A5"):
+                page.locator(f"#action-{aid} .check-box-hit").click()
+            peak_end_vis = page.locator("#sec-actions [data-testid='actions-peak-end']").is_visible()
+            for aid in ("A3", "A4", "A5"):
+                page.locator(f"#action-{aid} .check-box-hit").click()
+
+            page.locator("#action-A5 button.action-cta").click()
             modal = page.locator(".modal-box")
             modal.wait_for(state="visible", timeout=5000)
             modal.locator("select.input-ctrl").select_option("REP_C")
@@ -273,31 +509,47 @@ def run_tests() -> int:
             vote_no = modal.inner_text()
             modal.locator("button[aria-label='Close']").click()
 
-            w06_ok = (
-                badge_before.startswith("2 / 5")
+            w07_ok = (
+                fitts_hit_ok
+                and von_restorff_ok
+                and badge_before.startswith("2 / 5")
                 and badge_after.startswith("2 / 5")
+                and peak_end_vis
                 and "CẢNH BÁO VƯỢT TRẦN (3/3)" in cap_warn
                 and "247 / 750" in vote_yes
                 and "246 / 750" in vote_no
             )
             record_case(
                 results,
-                "TC-W06",
-                w06_ok,
-                f"Checklist persisted '{badge_after}', cap warning + dual-denominator tally (247 vs 246) confirmed",
+                "TC-W07",
+                w07_ok,
+                f"Actions: fitts>=44={fitts_hit_ok}, vonRestorff={von_restorff_ok}, persisted '{badge_after}', peakEnd5/5={peak_end_vis}, HNNCC cap & tally verified",
             )
 
-            # TC-W07: Verification Explorer Search + Client-Side SHA-256 Verifier
-            page.locator('header a[href="#/kiem-chung"]').click()
-            page.wait_for_selector("#sec-verify details.details-card", timeout=8000)
+            # TC-W08: Verification Hub (#/kiem-chung) - Hick filter simplicity, channel chips, search & SHA-256 banner
+            page.locator('header nav a[href="#/kiem-chung"]').click()
+            page.wait_for_selector("#sec-verify", timeout=8000)
+            outer_details_cnt = page.locator("#sec-verify > details").count()
+            filter_selects_cnt = page.locator("#sec-verify .filter-bar select").count()
+            adv_hidden_init = page.locator("#sec-verify .adv-filters-panel").count() == 0
+            chip_cnt = page.locator("#sec-verify .channel-chip").count()
+            page.locator("#sec-verify [data-petition-chip='Don_01_Phuong']").click()
+            ctx_banner_vis = page.locator("#sec-verify [data-testid='channel-context']").is_visible()
+            page.locator("#sec-verify .channel-chip").first.click()
+
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_verify.png"), full_page=True)
+
             search_input = page.locator("#sec-verify .filter-bar input").first
             search_input.fill("NH04A")
             filtered_text = page.locator("#sec-verify table tbody").inner_text()
+            page.locator("#sec-verify .row-expand-btn").first.click()
+            verify_dossier_cnt = page.locator("#sec-verify .dossier-box").count()
             search_input.fill("")
             full_verify_text = page.locator("#sec-verify").inner_text()
             all_tab_texts.append(full_verify_text)
 
-            # Test local browser SHA-256 verification
             probe_bytes = b"The Vista An Phu Portal SHA-256 Client Probe 2026"
             expected_sha = hashlib.sha256(probe_bytes).hexdigest()
             with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tf:
@@ -312,66 +564,44 @@ def run_tests() -> int:
                         sha_found = True
                         break
                     time.sleep(0.1)
+                sha_banner_vis = page.locator("#sec-verify [data-testid='sha-trust-banner']").is_visible()
             finally:
                 if os.path.exists(tmp_pdf):
                     os.unlink(tmp_pdf)
 
-            w07_ok = ("NH04A" in filtered_text) and ("133" in full_verify_text) and sha_found
-            record_case(
-                results,
-                "TC-W07",
-                w07_ok,
-                f"Search NH04A ok, 133 code explorer ok, WebCrypto SHA-256 verified ({expected_sha[:12]}...)",
-            )
-
-            # TC-W08: Bilingual VI/EN & Dark/Light Mode Toggles
-            page.locator('header a[href="#/lo-trinh"]').click()
-            page.wait_for_selector(".here-pin", timeout=8000)
-            lang_btn = page.locator('button[aria-label="Toggle language"]')
-            theme_btn = page.locator('button[aria-label="Toggle theme"]')
-
-            lang_btn.click()
-            en_pin = page.locator(".here-pin").inner_text().lower()
-            en_nav = page.locator("header nav").inner_text()
-            lang_btn.click()
-            vi_pin = page.locator(".here-pin").inner_text().lower()
-
-            theme_btn.click()
-            dark_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
-            theme_btn.click()
-            light_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
-
             w08_ok = (
-                "we are here" in en_pin
-                and "Overview" in en_nav
-                and "chúng ta đang ở đây" in vi_pin
-                and dark_attr == "dark"
-                and light_attr == "light"
+                outer_details_cnt == 0
+                and filter_selects_cnt == 0
+                and adv_hidden_init
+                and chip_cnt == 8
+                and ctx_banner_vis
+                and "NH04A" in filtered_text
+                and verify_dossier_cnt == 4
+                and "133" in full_verify_text
+                and sha_found
+                and sha_banner_vis
             )
             record_case(
                 results,
                 "TC-W08",
                 w08_ok,
-                f"VI<->EN translated pin & nav cleanly; Dark/Light toggled ({dark_attr}->{light_attr})",
+                f"Verify Hub: 0 outer details, 0 dup selects, advHidden={adv_hidden_init}, {chip_cnt} chips, NH04A dossier=4 boxes, WebCrypto SHA-256 banner={sha_banner_vis} ({expected_sha[:12]}...)",
             )
-
-            # TC-W11: Be Vietnam Pro Typography & Rich-Text Hygiene
-            page.locator('header nav a[href="#/tong-quan"]').click()
-            page.wait_for_selector(".hero-title", timeout=8000)
-            font_info = page.evaluate("""async () => {
+            # TC-W11: Dual Self-Hosted Fonts (Lora + Be Vietnam Pro) & Rich-Text Hygiene
+            page.goto(f"{BASE_URL}/#/bao-cao/R4", wait_until="networkidle")
+            page.wait_for_selector("#sec-report-detail .report-callout-teal", timeout=8000)
+            w11_fonts = page.evaluate("""async () => {
                 await document.fonts.ready;
                 const loaded = Array.from(document.fonts)
                     .filter(f => f.status === 'loaded')
                     .map(f => f.family.replace(/["']/g, ''));
-                const heroFont = getComputedStyle(document.querySelector('.hero-title')).fontFamily;
+                const brandFont = getComputedStyle(document.querySelector('.brand')).fontFamily;
                 const bodyFont = getComputedStyle(document.body).fontFamily;
-                return { loaded, heroFont, bodyFont };
+                return { loaded, brandFont, bodyFont };
             }""")
-            page.locator(".right-tab").nth(3).click()
-            r4_callout = page.locator(".right-detail .action-callout").inner_text()
-            page.locator(".right-tab").nth(0).click()
+            r4_callout = page.locator("#sec-report-detail .report-callout-teal").inner_text()
 
-            page.locator('header a[href="#/hanh-dong"]').click()
+            page.locator('header nav a[href="#/hanh-dong"]').click()
             page.wait_for_selector("#sec-actions", timeout=8000)
             faq_cards = page.locator("#sec-actions details.details-card")
             for idx in range(faq_cards.count()):
@@ -382,11 +612,12 @@ def run_tests() -> int:
             all_tab_texts.append(actions_full_text)
 
             w11_fonts_ok = (
-                any("be vietnam pro" in f.lower() for f in font_info["loaded"])
-                and "be vietnam pro" in font_info["heroFont"].lower()
-                and "be vietnam pro" in font_info["bodyFont"].lower()
-                and "georgia" not in font_info["heroFont"].lower()
-                and "georgia" not in font_info["bodyFont"].lower()
+                any("be vietnam pro" in f.lower() for f in w11_fonts["loaded"])
+                and any("lora" in f.lower() for f in w11_fonts["loaded"])
+                and "lora" in w11_fonts["brandFont"].lower()
+                and "be vietnam pro" in w11_fonts["bodyFont"].lower()
+                and "georgia" not in w11_fonts["brandFont"].lower()
+                and "georgia" not in w11_fonts["bodyFont"].lower()
             )
             w11_richtext_ok = (
                 "**" not in r4_callout
@@ -400,12 +631,12 @@ def run_tests() -> int:
                 results,
                 "TC-W11",
                 w11_ok,
-                f"Typography & RichText: BeVietnamPro loaded={w11_fonts_ok}, 0 raw markdown leaks={w11_richtext_ok}",
+                f"Typography & RichText: Lora+BeVietnamPro={w11_fonts_ok}, 0 raw markdown leaks={w11_richtext_ok}",
             )
 
-            # TC-W12: 4-Part Dossier, [HN09] Cross-Ref, Petition Cards, Role Pills & 4-PDF Manifest
-            page.locator('header a[href="#/kiem-chung"]').click()
-            page.wait_for_selector("#sec-verify details.details-card", timeout=8000)
+            # TC-W12: 4-Part Dossier, [HN09] Cross-Ref, Channel Chips, Role Pills & 4-PDF Manifest
+            page.locator('header nav a[href="#/kiem-chung"]').click()
+            page.wait_for_selector("#sec-verify .filter-bar input", timeout=8000)
             v_search = page.locator("#sec-verify .filter-bar input").first
             v_search.fill("HN02")
             page.locator("#sec-verify .inline-code-link", has_text="HN09").first.click()
@@ -417,16 +648,17 @@ def run_tests() -> int:
             )
             hn09_expanded = "HN09" in page.locator("#sec-verify tr.issue-row.expanded").inner_text()
 
-            page.locator("#sec-verify .pet-card", has_text="Đơn 01").first.click()
+            v_search.fill("")
+            page.locator("#sec-verify [data-petition-chip='Don_01_Phuong']").click()
             page.locator("#sec-verify .role-pills").wait_for(state="visible", timeout=5000)
             page.locator("#sec-verify .role-pills button.role-pill", has_text="Vai trò 1 · Chính").click()
             don1_role1_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
 
-            page.locator("#sec-verify .pet-internal-btn").click()
+            page.locator("#sec-verify [data-petition-chip='INTERNAL']").click()
             internal_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
             pdf_manifest_cnt = page.locator("#sec-verify .doc-manifest .doc-row").count()
 
-            page.locator("#sec-verify .filter-bar button", has_text="Xóa lọc").click()
+            page.locator("#sec-verify button", has_text="Xóa lọc").first.click()
             reset_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
 
             w12_ok = (
@@ -445,9 +677,9 @@ def run_tests() -> int:
             )
 
             # TC-W13: Modal Escape/Scroll Lock, A4 Consent Sheet DOM & Zalo 4:5 PNG Export
-            page.locator('header a[href="#/hanh-dong"]').click()
+            page.locator('header nav a[href="#/hanh-dong"]').click()
             page.wait_for_selector("#action-A2", timeout=8000)
-            page.locator("#action-A2 button.btn-primary").click()
+            page.locator("#action-A2 button.action-cta").click()
             a2_modal = page.locator(".modal-box")
             a2_modal.wait_for(state="visible", timeout=5000)
             overflow_locked = page.evaluate("document.body.style.overflow")
@@ -458,9 +690,8 @@ def run_tests() -> int:
             consent_rows = page.locator(".print-consent-sheet .print-sign-table tbody tr").count()
             consent_text = page.evaluate("document.querySelector('.print-consent-sheet')?.textContent || ''")
 
-            page.locator('header nav a[href="#/tong-quan"]').click()
-            page.wait_for_selector(".right-tab", timeout=8000)
-            page.locator(".right-tab").nth(0).click()
+            page.goto(f"{BASE_URL}/#/bao-cao/R1", wait_until="networkidle")
+            page.wait_for_selector("#sec-report-detail", timeout=8000)
             with page.expect_download(timeout=8000) as dl_info:
                 page.get_by_role("button", name="Tải ảnh Zalo 4:5").click()
             download = dl_info.value
@@ -482,48 +713,141 @@ def run_tests() -> int:
                 w13_ok,
                 f"Modal Esc/scroll-lock ok, A4 rows={consent_rows}, Zalo PNG={download.suggested_filename} ({zalo_size} B)",
             )
-            ctx_desktop.close()
 
-            # ------------------------------------------------------------------
-            # MOBILE VIEWPORT (390x844)
-            # ------------------------------------------------------------------
-            ctx_mobile = browser.new_context(viewport={"width": 390, "height": 844})
-            mpage = ctx_mobile.new_page()
-            attach_listeners(mpage)
+            # TC-W09: Bilingual VI/EN & Light <-> Dark Mode Toggles + Dark Mode Captures
+            page.locator('header nav a[href="#/lo-trinh"]').click()
+            page.wait_for_selector(".here-pin", timeout=8000)
+            en_btn = page.locator('header button[data-lang="en"]')
+            vi_btn = page.locator('header button[data-lang="vi"]')
+            theme_btn = page.locator('header button[aria-label="Toggle theme"]')
 
-            overflow_issues = []
-            for route in ["#/tong-quan", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
-                mpage.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
-                mpage.wait_for_timeout(150)
-                dims = mpage.evaluate(
-                    "({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
-                )
-                if dims["sw"] > dims["iw"] + 1:
-                    overflow_issues.append(f"{route}: {dims['sw']}>{dims['iw']}")
+            en_btn.click()
+            en_pin = page.locator("#sec-roadmap .here-pin").inner_text().lower()
+            en_nav = page.locator("header nav").inner_text()
+            vi_btn.click()
+            vi_pin = page.locator("#sec-roadmap .here-pin").inner_text().lower()
 
-            mpage.goto(f"{BASE_URL}/#/lo-trinh", wait_until="networkidle")
-            mpage.wait_for_selector("#sec-roadmap", timeout=8000)
-            nav_box = mpage.locator(".header-nav").bounding_box()
-            nav_link_cnt = mpage.locator(".header-nav .nav-pill").count()
-            svg_display = mpage.evaluate(
-                "getComputedStyle(document.querySelector('.serpentine-svg')).display"
-            )
-            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_roadmap_mobile.png"), full_page=True)
-            ctx_mobile.close()
+            theme_btn.click()
+            page.wait_for_timeout(300)
+            dark_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_dark_roadmap.png"), full_page=True)
+
+            page.locator('header nav a[href="#/tong-quan"]').click()
+            page.wait_for_selector(".hero-title", timeout=8000)
+            page.wait_for_timeout(200)
+            dark_styles = page.evaluate("""() => {
+                const bodyBg = getComputedStyle(document.body).backgroundColor;
+                const ctaEl = document.querySelector('.hero-search-row .btn-primary') || document.querySelector('.btn-primary');
+                const ctaBg = ctaEl ? getComputedStyle(ctaEl).backgroundColor : '';
+                return { bodyBg, ctaBg };
+            }""")
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_dark_overview.png"), full_page=True)
+
+            page.locator('header nav a[href="#/bao-cao"]').click()
+            page.wait_for_selector("#sec-reports", timeout=8000)
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(80)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_dark_reports.png"), full_page=True)
+
+            theme_btn.click()
+            page.wait_for_timeout(250)
+            light_attr_back = page.evaluate("document.documentElement.getAttribute('data-theme')")
 
             w09_ok = (
-                len(overflow_issues) == 0
-                and nav_link_cnt == 4
-                and nav_box is not None
-                and nav_box["height"] > 20
-                and svg_display == "none"
+                "we are here" in en_pin
+                and "Issue Reports" in en_nav
+                and "chúng ta đang ở đây" in vi_pin
+                and dark_attr == "dark"
+                and light_attr_back == "light"
             )
             record_case(
                 results,
                 "TC-W09",
                 w09_ok,
-                f"Mobile 390px: 4 nav tabs visible (h={int(nav_box['height']) if nav_box else 0}), svg='{svg_display}', overflow={overflow_issues}",
+                f"VI<->EN translated pin/nav cleanly; Theme toggled light -> {dark_attr} -> {light_attr_back}",
             )
+
+            # ------------------------------------------------------------------
+            # 2. GEOMETRY & OVERFLOW AUDITS ON 1440px AND 1280px
+            # ------------------------------------------------------------------
+            overflow_issues = []
+            header_checks = []
+            for route in ["#/tong-quan", "#/bao-cao", "#/bao-cao/R1", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
+                page.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
+                page.wait_for_timeout(120)
+                dims = page.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+                if dims["sw"] > dims["iw"] + 1:
+                    overflow_issues.append(f"1440:{route} {dims['sw']}>{dims['iw']}")
+            h1440_ok, h1440_msg = check_header_integrity(page, "1440px")
+            header_checks.append((h1440_ok, h1440_msg))
+
+            # Switch to Laptop 1280x800
+            page.set_viewport_size({"width": 1280, "height": 800})
+            for route in ["#/tong-quan", "#/bao-cao", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
+                page.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
+                page.wait_for_timeout(120)
+                dims = page.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+                if dims["sw"] > dims["iw"] + 1:
+                    overflow_issues.append(f"1280:{route} {dims['sw']}>{dims['iw']}")
+            h1280_ok, h1280_msg = check_header_integrity(page, "1280px")
+            header_checks.append((h1280_ok, h1280_msg))
+
+            page.goto(f"{BASE_URL}/#/lo-trinh", wait_until="networkidle")
+            page.wait_for_selector(".serp-timeline", timeout=8000)
+            geom_1280_ok, geom_1280_msg = check_serpentine_geometry(page, is_desktop=True)
+
+            # TC-G04: Font & Runtime Check on desktop
+            font_info = page.evaluate("""async () => {
+                await document.fonts.ready;
+                const loaded = Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family);
+                const bodyFont = getComputedStyle(document.body).fontFamily;
+                const headingEl = document.querySelector('.brand, .hero-title, h1');
+                const headingFont = headingEl ? getComputedStyle(headingEl).fontFamily : '';
+                return { loaded: Array.from(new Set(loaded)), bodyFont, headingFont };
+            }""")
+            ctx_desktop.close()
+
+            # ------------------------------------------------------------------
+            # 3. MOBILE VIEWPORT (390x844) - LIGHT MODE DEFAULT
+            # ------------------------------------------------------------------
+            ctx_mobile = browser.new_context(viewport={"width": 390, "height": 844})
+            mpage = ctx_mobile.new_page()
+            attach_listeners(mpage)
+
+            for route in ["#/tong-quan", "#/bao-cao", "#/bao-cao/R1", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
+                mpage.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
+                mpage.wait_for_timeout(150)
+                dims = mpage.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+                if dims["sw"] > dims["iw"] + 1:
+                    overflow_issues.append(f"390:{route} {dims['sw']}>{dims['iw']}")
+
+            hmob_ok, hmob_msg = check_header_integrity(mpage, "390px")
+            header_checks.append((hmob_ok, hmob_msg))
+
+            # Mobile drawer & bottom bar check + screenshots
+            mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+            mpage.wait_for_selector(".hero-title", timeout=8000)
+            mob_bottom_bar_vis = mpage.locator(".mobile-bottom-bar").is_visible()
+            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_overview.png"), full_page=True)
+
+            mpage.locator(".mobile-menu-btn").click()
+            mpage.wait_for_selector("#mobile-nav-drawer", timeout=5000)
+            drawer_links = mpage.locator("#mobile-nav-drawer .mobile-drawer-link").count()
+            drawer_prefs = mpage.locator("#mobile-nav-drawer .ctrl-pill").count()
+            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_menu.png"))
+            mpage.locator("#mobile-nav-drawer a[href='#/bao-cao']").click()
+            mpage.wait_for_selector("#sec-reports", timeout=8000)
+            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_reports.png"), full_page=True)
+
+            mpage.goto(f"{BASE_URL}/#/lo-trinh", wait_until="networkidle")
+            mpage.wait_for_selector("#sec-roadmap", timeout=8000)
+            geom_mob_ok, geom_mob_msg = check_serpentine_geometry(mpage, is_desktop=False)
+            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_roadmap.png"), full_page=True)
+            ctx_mobile.close()
 
             # TC-W10: Rendered DOM Banned-Term, Zero-PII & Anti-Contamination Sweep
             combined_dom = "\n".join(all_tab_texts).lower()
@@ -575,7 +899,97 @@ def run_tests() -> int:
                 results,
                 "TC-W10",
                 w10_ok,
-                f"Rendered DOM scan across all 4 tabs: hits={hits}, raw_bank={raw_bank_hits}, phong_toa_bad={phong_toa_bad}",
+                f"Rendered DOM scan across all routes: hits={hits}, raw_bank={raw_bank_hits}, phong_toa_bad={phong_toa_bad}",
+            )
+
+            # Record TC-G01..TC-G04
+            g01_ok = len(overflow_issues) == 0
+            record_case(
+                results,
+                "TC-G01",
+                g01_ok,
+                f"Zero horizontal overflow across 1440px, 1280px, 390px on all routes (issues={overflow_issues})",
+            )
+
+            g02_ok = all(ok for ok, _ in header_checks) and drawer_links == 5 and drawer_prefs == 2 and mob_bottom_bar_vis
+            record_case(
+                results,
+                "TC-G02",
+                g02_ok,
+                f"Header, drawer & mobile bottom bar integrity: {[msg for _, msg in header_checks]}, drawer={drawer_links} links/{drawer_prefs} prefs, bottom_bar={mob_bottom_bar_vis}",
+            )
+
+            g03_ok = geom_1440_ok and geom_1280_ok and geom_mob_ok
+            record_case(
+                results,
+                "TC-G03",
+                g03_ok,
+                f"Serpentine geometry: 1440=[{geom_1440_msg}]; 1280=[{geom_1280_msg}]; mobile=[{geom_mob_msg}]",
+            )
+
+            loaded_fonts = font_info.get("loaded", [])
+            has_be_vietnam = any("Be Vietnam Pro" in fam for fam in loaded_fonts)
+            has_lora = any("Lora" in fam for fam in loaded_fonts)
+            no_georgia = (
+                "georgia" not in font_info.get("bodyFont", "").lower()
+                and "georgia" not in font_info.get("headingFont", "").lower()
+            )
+            g04_ok = has_be_vietnam and has_lora and no_georgia
+            record_case(
+                results,
+                "TC-G04",
+                g04_ok,
+                f"Self-hosted fonts loaded={loaded_fonts}, body='{font_info.get('bodyFont')}', heading='{font_info.get('headingFont')}', noGeorgia={no_georgia}",
+            )
+
+            # TC-G05: Offline Standalone HTML check via file://
+            standalone_path = os.path.join(PORTAL_DIR, "dist", "thevista-portal-standalone.html")
+            if os.path.isfile(standalone_path):
+                ctx_off = browser.new_context(viewport={"width": 1280, "height": 800})
+                opage = ctx_off.new_page()
+                off_errors = []
+                opage.on("pageerror", lambda err: off_errors.append(str(err)))
+                opage.on("console", lambda m: off_errors.append(m.text) if m.type == "error" else None)
+                opage.goto(f"file://{standalone_path}#/kiem-chung", wait_until="load")
+                opage.wait_for_selector("#sec-verify", timeout=10000)
+                off_txt = opage.locator("#sec-verify").inner_text()
+                g05_ok = ("133" in off_txt) and len(off_errors) == 0
+                record_case(
+                    results,
+                    "TC-G05",
+                    g05_ok,
+                    f"Offline standalone file:// loaded 133 codes cleanly with {len(off_errors)} errors",
+                )
+                ctx_off.close()
+            else:
+                record_case(
+                    results,
+                    "TC-G05",
+                    False,
+                    "Missing dist/thevista-portal-standalone.html — run npm run build:standalone first",
+                )
+
+            # TC-G06: Locked Baseline Contract Guard (Architectural Platinum #E5E5E5 & Heritage Emerald Light + Gradients + 4-7 Layer Shadows + Obsidian/Gold Dark)
+            has_layered_card_shadow = light_styles.get("cardShadow", "").count("rgba") >= 5
+            has_layered_dir_shadow = light_styles.get("dirShadow", "").count("rgba") >= 4
+            g06_ok = (
+                default_theme_attr == "light"
+                and light_styles.get("bodyBg") == "rgb(229, 229, 229)"
+                and "gradient" in light_styles.get("bodyImage", "")
+                and light_styles.get("ctaBg") == "rgb(36, 76, 56)"
+                and "linear-gradient" in light_styles.get("ctaImage", "")
+                and light_styles.get("cardBg") == "rgb(249, 249, 248)"
+                and "linear-gradient" in light_styles.get("cardImage", "")
+                and has_layered_card_shadow
+                and has_layered_dir_shadow
+                and dark_styles.get("bodyBg") == "rgb(11, 12, 15)"
+                and dark_styles.get("ctaBg") == "rgb(242, 196, 55)"
+            )
+            record_case(
+                results,
+                "TC-G06",
+                g06_ok,
+                f"Locked baseline contract: light={light_styles}, dark={dark_styles}, layeredCard5+={has_layered_card_shadow}, layeredDir4+={has_layered_dir_shadow}",
             )
 
             # ------------------------------------------------------------------
@@ -604,20 +1018,27 @@ def run_tests() -> int:
                         .filter(f => f.status === 'loaded')
                         .map(f => f.family.replace(/["']/g, ''));
                 }""")
-                s_font_ok = any("be vietnam pro" in f.lower() for f in s_fonts)
+                s_font_ok = (
+                    any("be vietnam pro" in f.lower() for f in s_fonts)
+                    and any("lora" in f.lower() for f in s_fonts)
+                )
 
                 spage.locator('header a[href="#/kiem-chung"]').click()
                 spage.wait_for_selector("#sec-verify table tbody tr.issue-row", timeout=8000)
+                s_init_rows = spage.locator("#sec-verify table tbody tr.issue-row").count()
+                expand_btn = spage.locator("#sec-verify button", has_text="Xem toàn bộ 133 dòng")
+                if expand_btn.count() > 0:
+                    expand_btn.first.click()
                 s_rows = spage.locator("#sec-verify table tbody tr.issue-row").count()
                 spage.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_standalone_desktop.png"))
                 ctx_standalone.close()
 
-                w14_ok = has_bundle and ("57,58 tỷ" in s_hero) and s_font_ok and s_rows == 133
+                w14_ok = has_bundle and ("57,58 tỷ" in s_hero) and s_font_ok and s_init_rows == 25 and s_rows == 133
                 record_case(
                     results,
                     "TC-W14",
                     w14_ok,
-                    f"Standalone file:// bundle={has_bundle}, BeVietnamPro={s_font_ok}, explorerRows={s_rows}",
+                    f"Standalone file:// bundle={has_bundle}, Lora+BeVietnamPro={s_font_ok}, initRows={s_init_rows}->expanded={s_rows}",
                 )
 
             browser.close()

@@ -1,0 +1,69 @@
+# DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
+
+> **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
+> Mọi quyết định về bảng màu, thẩm mỹ, typography, tương tác và quy trình do người dùng phê duyệt hoặc bác bỏ **bắt buộc phải ghi thành một mục đánh số `D-XXX` tại đây** trước hoặc ngay khi chỉnh mã. Không bao giờ ghi đè ngầm các quyết định đang có trạng thái `Active`.
+
+---
+
+## Quy trình Bắt buộc Khi Có Quyết định Mới hoặc Thay đổi (3 Bước)
+
+Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đổi phong cách, hoặc bác bỏ một hướng đề xuất:
+
+1. **Ghi mục mới `D-XXX` vào Nhật ký dưới đây:** ghi rõ ngày, bối cảnh yêu cầu của người dùng, thông số/nguyên tắc cụ thể và trạng thái **`Active`** (hoặc **`Rejected`** nếu là hướng bị bác bỏ).
+2. **Đánh dấu mục cũ tương ứng thành `Superseded by D-XXX`:** tuyệt đối không xóa lịch sử để agent sau hiểu rõ *tại sao* phương án trước chưa đạt và tránh lặp lại.
+3. **Đồng bộ Chuẩn & Khóa Tự động:** cập nhật đồng thời [DESIGN.md](./DESIGN.md), [AGENTS.md](./AGENTS.md), [.agents/skills/thevista-portal/SKILL.md](./.agents/skills/thevista-portal/SKILL.md) (cùng bản skill toàn cục) và nâng cấp khóa kiểm tra trong [scripts/validate-data.mjs](./scripts/validate-data.mjs) + `TC-G06` của [scripts/test-e2e-effectiveness.py](./scripts/test-e2e-effectiveness.py).
+
+---
+
+## Danh mục Quyết định Theo Thời gian
+
+| Mã | Ngày | Chủ đề | Trạng thái | Tóm tắt ngắn |
+| :--- | :--- | :--- | :--- | :--- |
+| **D-001** | 2026-12-15 | Giao diện Ivory `#FAF9F6` & Navy `#13304A` (`c34b103`) | `Superseded by D-006` | Nền kem `#FAF9F6` chữ Navy, ổn định nhưng nhiều hộp lồng hộp, nút thô. |
+| **D-002** | 2026-12-15 | Đề xuất v1: Xanh lá `#0B6B3A` + Logo vuông `VA`/lá | `Rejected` | Bị bác bỏ: màu xanh sáng gắt, logo quê, nút 1 màu cứng và thiếu sang trọng. |
+| **D-003** | 2026-12-15 | Dark Mode tùy chọn: *Obsidian & Gold* | `Active` | Nền `#0B0C0F` / Surface `#13151A` / Card `#181B22` + Vàng Kim `#F2C437` khi người dùng bật công tắc tối. |
+| **D-004** | 2026-12-15 | Wordmark thuần `Lora 500` & Font tự chủ Zero-CDN | `Active` | Chữ serif thuần `The Vista An Phú` (0 icon), tự nhúng `@fontsource/lora` + `@fontsource/be-vietnam-pro`, cấm `Georgia`. |
+| **D-005** | 2026-12-15 | Kiến trúc 5 Tuyến & Trọn vẹn 09 Luật UI/UX | `Active` | 5 hash routes, thẻ 5 cột Tổng quan, Von Restorff `A2`, Fitts `>= 44px` + bottom bar, Goal-Gradient, Peak-End. |
+| **D-006** | 2026-12-15 | Giao diện Light *Mist-Jade Classy* (`#FFFFFF` / `#1B6452`) | `Superseded by D-007` | Sạch sẽ, nhẹ nhàng nhưng nền trắng phẳng chưa đủ chiều sâu và độ sang trọng điêu khắc. |
+| **D-007** | 2026-12-16 | Giao diện Light Mặc định: **Architectural Platinum (`#E5E5E5`) & Heritage Emerald-Pine (`#244C38`) + Gradients + Shadow Đa tầng 5–7 lớp** | `Active` | Lấy cảm hứng trực tiếp từ ảnh mẫu người dùng gửi: nền đá bạch kim `#E5E5E5` chuyển sắc studio, thẻ sứ nổi `#FFFFFF → #F0F1EF`, nút Emerald-Pine gradient `#33634B → #244C38 → #193627`, đồng bộ vàng đồng `#8E743D`, và đổ bóng tiến cấp 5–7 lớp nhỏ mịn. |
+| **D-008** | 2026-12-16 | Quy trình Nhật ký Quyết định Bắt buộc tại Gate 0 | `Active` | Tạo `DECISIONS.md`, ràng buộc trong `AGENTS.md`, `SKILL.md`, `QA_PROCESS.md` và kiểm tra tự động trong `validate-data.mjs`. |
+
+---
+
+## Chi tiết Từng Quyết định
+
+### `D-001` — Nền tảng Ban đầu Ivory `#FAF9F6` & Navy `#13304A` (`Superseded by D-006`)
+- **Bối cảnh:** Phiên bản khởi điểm sau khi sửa hồi quy Dark-mode mặc định (`L-001`).
+- **Quyết định:** Khóa `vista_theme` mặc định là `'light'`, giữ giọng văn trung lập và Serpentine từng hàng (`L-002`).
+- **Lý do thay thế:** Giao diện còn nặng hộp lồng hộp, nút `font-weight: 800` gắt và chưa áp dụng đủ 09 Luật UX.
+
+### `D-002` — Đề xuất Sửa v1 Xanh lá `#0B6B3A` & Logo Vuông `VA` (`Rejected`)
+- **Bối cảnh:** Thử nghiệm đổi màu theo cảm quan dự án trước khi chốt bộ quy chuẩn.
+- **Lý do bác bỏ:** Người dùng nhận xét trực tiếp logo rất quê, không sang trọng, bảng màu sáng gắt và nút bấm quá cứng một màu. **Cấm lặp lại trong mọi phiên làm việc.**
+
+### `D-003` — Giao diện Tối Tùy chọn: *Obsidian & Gold* (`Active`)
+- **Bối cảnh:** Người dùng xác nhận bảng màu tối Obsidian & Vàng kim ổn và đề nghị giữ nguyên cho nút chuyển Dark Mode.
+- **Quy cách khóa:** `[data-theme="dark"]` dùng `--bg: #0B0C0F`, `--surface: #13151A`, `--card: #181B22`, `--accent: #F2C437` (chữ nút `#14120A`), kết hợp gradient dịu nhẹ và bóng tối 4–6 lớp. Không bao giờ đặt làm mặc định.
+
+### `D-004` — Wordmark Thuần túy & Typography Tự chủ (`Active`)
+- **Quy cách khóa:** Header chỉ dùng chữ **`The Vista An Phú`** bằng **`Lora` `500`** (`22px`, `-0.025em`) — không gắn icon lá hay ô vuông `VA`. Toàn bộ font là `@fontsource/lora` + `@fontsource/be-vietnam-pro` (`vietnamese` + `latin`), 0 CDN, 0 `Georgia`.
+
+### `D-005` — Kiến trúc 5 Tuyến & 09 Luật UI/UX (`Active`)
+- **Quy cách khóa:** Bảo toàn 5 tuyến (`#/tong-quan`, `#/bao-cao(/R1..R5)`, `#/lo-trinh`, `#/hanh-dong`, `#/kiem-chung`), thẻ 5 cột Tổng quan, thanh tìm kiếm 50px + Máy tính hộ, Chồng thẻ 4:5 + Lightbox 5 đoạn, Lộ trình 75% + Serpentine 0 đè chữ, duy nhất 1 CTA chính `A2` (Von Restorff), ô tích `>= 44×44px` + bottom bar di động (Fitts), lọc 8 chip (Hick), Peak-End `5/5` & SHA-256 cục bộ, Zero-PII và 100% Static SPA.
+
+### `D-006` — Giao diện Light *Mist-Jade Classy* (`Superseded by D-007`)
+- **Bối cảnh:** Thiết kế lấy cảm hứng từ sự tinh giản của `theartofnoting.com` trên nền trắng `#FFFFFF` + `#F4F8F6` + `#1B6452`.
+- **Lý do nâng cấp:** Dù bố cục sạch và đạt đủ 09 Luật UX, người dùng đánh giá nền trắng `#FFFFFF` vẫn chưa đủ sang trọng ("vẫn chưa sang"), thiếu độ nổi khối điêu khắc và bóng đổ đa tầng rõ nét như bảng màu tham chiếu `#E5E5E5`.
+
+### `D-007` — Giao diện Light Mặc định: **Architectural Platinum `#E5E5E5` & Heritage Emerald-Pine (`Active`)**
+- **Bối cảnh:** Người dùng gửi ảnh tham khảo trực quan với thẻ màu nền `#E5E5E5`, ghế da xanh ngọc trầm sâu, chi tiết đồng thau, khối tối xanh rêu đậm và ánh sáng studio dịu trên bề mặt xám bạch kim.
+- **Thông số chính thức:**
+  1. **Canvas kiến trúc (`#E5E5E5` + studio gradients):** `--bg: #E5E5E5`, kết hợp `radial-gradient` ánh sáng nhẹ phía đỉnh & ánh đồng/lục phảng phất dọc nền `#EBEBEA → #E5E5E5 → #DDDDDB`.
+  2. **Thẻ sứ nổi có gradient bề mặt:** `--card: #F8F8F7`, `--card-bg: linear-gradient(180deg, #FFFFFF 0%, #F7F7F5 58%, #F0F1EF 100%)` với viền ánh sáng trên (`inset 0 1px 0 rgba(255,255,255,0.92)`), tách bạch tinh tế trên nền `#E5E5E5`.
+  3. **Màu nhấn & chuyển sắc đồng bộ:** Xanh lục ngọc trầm **Heritage Emerald-Pine** `--accent: #244C38` (`#33634B → #244C38 → #193627` trên `.btn-primary`), rêu than `--navy: #2B3B32`, mực chữ `--ink: #1C211E` / `--secondary: #4C534F` / `--muted: #6C7470`, đồng thau dịu `--bronze: #8E743D`, đất nung `--terracotta: #96433A`, thanh tiến trình chuyển sắc `--progress-gradient: linear-gradient(90deg, #1E3E2E 0%, #2E6047 68%, #9B8249 100%)`.
+  4. **Đổ bóng Đa tầng Chuyên sâu (5–7 lớp nhỏ mịn):** Tuyệt đối không dùng một bóng mờ cỡ lớn duy nhất; tách thành các lớp `1px / 2px / 4px / 10px / 20px / 36–44px` với độ mờ nhỏ `0.035–0.052` pha sắc than lục `rgba(24, 30, 27, ...)` kèm đường sáng mép trên `inset` và bóng lõm `--shadow-inset` cho input/track.
+  5. **In A4 (`@media print`):** Luôn ép nền trắng `#FFFFFF`, ẩn `background-image` và giữ điểm nhấn `#244C38`.
+
+### `D-008` — Bắt buộc Ghi Nhật ký Quyết định tại Gate 0 (`Active`)
+- **Bối cảnh:** Người dùng hỏi quy trình ghi log quyết định thiết kế hiện có để tránh sót/mất ngữ cảnh giữa các phiên làm việc.
+- **Quyết định:** Chính thức hóa tệp `DECISIONS.md` làm **bước bắt buộc trong Gate 0**, liệt kê trong [AGENTS.md](./AGENTS.md), [QA_PROCESS.md](./QA_PROCESS.md), [SKILL.md](./.agents/skills/thevista-portal/SKILL.md) và kiểm tra tồn tại tự động trong [scripts/validate-data.mjs](./scripts/validate-data.mjs).

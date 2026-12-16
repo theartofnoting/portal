@@ -1,0 +1,47 @@
+# LEARN.md — Nhật ký Bài học & Phòng ngừa Lỗi Tái diễn (`theartofnoting/portal`)
+
+> Ghi lại từng sự cố thực tế đã phát hiện, nguyên nhân gốc rễ, quy tắc phòng ngừa và cổng tự động khóa cứng để mọi phiên làm việc sau không bao giờ lặp lại lỗi cũ.
+
+---
+
+## Danh mục Bài học Đã Chốt
+
+### `L-001` — Đánh đồng Bố cục (Layout) với Bảng màu (Theme) & Giọng điệu (Tone)
+- **Hiện tượng:** Khi người dùng góp ý bố cục chưa tối ưu và đưa trang tham khảo ngăn nắp để học theo cách sắp xếp, agent đã mang luôn **nền đen mặc định** và **tiêu đề khẩu hiệu IN HOA** của trang tham khảo vào dự án, làm mất **theme sáng dịu nhẹ** và văn phong điềm tĩnh đã chốt từ trước.
+- **Nguyên nhân gốc:** Chưa có tệp quy tắc khóa quyết định (`AGENTS.md`) và chưa tách riêng quyết định **Layout** với quyết định **Theme / Voice** ở bước kiểm tra trước khi sửa.
+- **Cách khắc phục:**
+  1. Khóa `vista_theme` mặc định là `'light'` trong [AGENTS.md](./AGENTS.md) và [DESIGN.md](./DESIGN.md), giữ Dark Mode (`[data-theme="dark"]` Obsidian/Gold) ở chế độ tùy chọn.
+  2. Giữ tiêu đề viết hoa đầu câu điềm tĩnh, trung lập.
+  3. Khóa cứng bằng **`TC-G06` (Locked Baseline Contract Guard)** trong [test-e2e-effectiveness.py](./scripts/test-e2e-effectiveness.py) + kiểm tra trong [validate-data.mjs](./scripts/validate-data.mjs).
+
+### `L-002` — Đường SVG co giãn đè ngang chữ trên Lộ trình Serpentine
+- **Hiện tượng:** Dùng một `<svg viewBox="0 0 900 540" preserveAspectRatio="none">` kéo giãn toàn lưới khiến đường nối đè ngang chữ trên hộp *Mục tiêu cuối cùng* khi chiều cao thẻ thay đổi.
+- **Nguyên nhân gốc:** Phối hợp SVG tọa độ cứng phía sau lưới thẻ có chiều cao động.
+- **Cách khắc phục:** Dựng Serpentine theo **từng hàng CSS Grid**, tách rãnh vòng tròn `40px` phía trên vùng chữ, đặt đường U-turn ngoài lề `36px`, dừng mũi tên đúng mép trái `.serp-goal` có nền đục; khóa bằng **`TC-G03`**.
+
+### `L-003` — Cắt chữ thanh điều hướng & tràn ngang trên Di động `390px`
+- **Hiện tượng:** Dải tab cuộn ngang trên `390px` cắt mất chữ; nút có `white-space: nowrap`, thẻ xoay âm và `::before` tràn mép `390px`.
+- **Nguyên nhân gốc:** Thiếu menu ngăn kéo di động, thiếu thanh chạm ngón cái di động và thiếu kiểm thử bounding box toàn DOM ở `390px`.
+- **Cách khắc phục:** Dùng header gọn + `#mobile-nav-drawer` + thanh chạm đáy `.mobile-bottom-bar`, cho phép xuống dòng nút dài trên di động, giới hạn hiệu ứng trong mép khung; khóa bằng **`TC-G01`** và **`TC-G02`**.
+
+### `L-004` — Lỗi nhảy font chữ tiếng Việt khi dùng `Georgia` hoặc `monospace` thuần
+- **Hiện tượng:** Font `Georgia` thiếu dấu tiếng Việt mở rộng; và dùng `ui-monospace` thuần cho nhãn chữ hoa tiếng Việt có dấu (`Ố`, `Ể`, `Ề`) cũng gây rơi font lệch nét.
+- **Cách khắc phục:** Nạp self-hosted **`@fontsource/lora`** + **`@fontsource/be-vietnam-pro`** (`vietnamese` + `latin`), ưu tiên `Be Vietnam Pro` kèm `tabular-nums` cho `--font-mono`, xóa sạch `Georgia`; khóa bằng **`TC-G04`**.
+
+### `L-005` — Chỉ kiểm thử DOM text mà bỏ qua Rà soát Ảnh chụp Trực quan
+- **Hiện tượng:** Các kiểm thử chức năng cũ báo PASS nhưng lỗi chồng lấn thị giác hoặc thiếu tinh tế vẫn lọt tới người dùng.
+- **Cách khắc phục:** Bắt buộc **Gate 6 (Visual Screenshot Sign-off)** — tự chụp full-page cả **Light Mode (mặc định)**, **Dark Mode**, và **Mobile `390px`** rồi kiểm tra trực tiếp bằng mắt trước khi bàn giao.
+
+### `L-006` — Thẩm mỹ thô (Logo quê, nút cứng 1 màu, bóng đơn giả tạo & bỏ sót luật UI/UX)
+- **Hiện tượng:** Mẫu giao diện dùng khung vuông `VA` / icon lá thô ở Header, nút bấm `font-weight: 800` phẳng lì 1 màu gắt, đổ bóng đơn cỡ lớn trông giả tạo, nhiều nút phụ cạnh tranh nhau (vi phạm Hick & Von Restorff), vùng chạm `< 44px` (vi phạm Fitts) và hộp lồng hộp nặng nề.
+- **Nguyên nhân gốc:** Chưa có tệp chuẩn thẩm mỹ (`DESIGN.md`) định nghĩa chi tiết logo chữ thuần, chiều sâu nút bấm mềm, đổ bóng đa tầng và danh sách đối chiếu 09 Luật UX.
+- **Cách khắc phục:**
+  1. Ban hành **[DESIGN.md](./DESIGN.md)** chốt chuẩn *Mist-Jade Classy* + *Obsidian/Gold Dark Mode*, Wordmark serif thuần `Lora 500`, nút gradient dịu, đổ bóng đa tầng và đủ **09 Luật UI/UX**.
+  2. Kiểm tra tự động nút duy nhất `A2` (Von Restorff), ô tích `>= 44×44px` (Fitts), thanh Peak-End `5/5`, font `Lora + Be Vietnam Pro` và bóng đa tầng trong **`TC-W07`**, **`TC-G04`** và **`TC-G06`**.
+
+### `L-007` — Nền trắng phẳng `#FFFFFF` làm nhạt chiều sâu sang trọng & thiếu sổ nhật ký quyết định tách riêng (`DECISIONS.md`)
+- **Hiện tượng:** Khi dùng nền `#FFFFFF` và thẻ trắng `#FFFFFF`, các bóng nhỏ đa tầng không đủ độ tương phản nên tổng thể vẫn trông phẳng ("chưa sang"); đồng thời người dùng phải hỏi xem quyết định đã được log vào đâu.
+- **Nguyên nhân gốc:** Đặt thẻ sáng trên nền trắng thuần khiến độ nổi bề mặt không bật lên bằng đặt thẻ sứ nổi có gradient (`#FFFFFF → #F0F1EF`) trên nền kiến trúc `#E5E5E5`; và lịch sử quyết định trước đó nằm rải trong `DESIGN.md`/`ARCHITECTURE.md` chưa tách thành sổ quyết định đánh số riêng.
+- **Cách khắc phục:**
+  1. Ban hành **[DECISIONS.md](./DECISIONS.md)** đánh số `D-001`..`D-008` kèm quy trình log 3 bước bắt buộc tại **Gate 0** (kiểm tra tự động qua `validate-data.mjs`).
+  2. Nâng cấp Light Mode mặc định sang **Architectural Platinum (`#E5E5E5`) & Heritage Emerald-Pine (`#244C38`)** (`D-007`): nền chuyển sắc studio dịu, thẻ sứ có gradient, bóng tiến cấp 4–7 lớp nhỏ mịn và `TC-G06` khóa cứng cả mã màu lẫn số lớp shadow + gradient.

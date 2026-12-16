@@ -1,5 +1,13 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource/lora/vietnamese-400.css';
+import '@fontsource/lora/vietnamese-400-italic.css';
+import '@fontsource/lora/vietnamese-500.css';
+import '@fontsource/lora/vietnamese-600.css';
+import '@fontsource/lora/latin-400.css';
+import '@fontsource/lora/latin-400-italic.css';
+import '@fontsource/lora/latin-500.css';
+import '@fontsource/lora/latin-600.css';
 import '@fontsource/be-vietnam-pro/vietnamese-400.css';
 import '@fontsource/be-vietnam-pro/vietnamese-400-italic.css';
 import '@fontsource/be-vietnam-pro/vietnamese-500.css';

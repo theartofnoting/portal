@@ -1,154 +1,214 @@
 import React from 'react';
 
-export default function RoadmapTab({ lang, timeline, accountability, onNavigateTarget }) {
+function renderStageNode(st, isVi, onNavigateTarget) {
+  const bullets = isVi ? st.bulletsVi : st.bulletsEn;
+  const statusClass =
+    st.status === 'active'
+      ? 'stage-active'
+      : st.status === 'planned'
+        ? 'stage-planned'
+        : 'stage-done';
+
+  return (
+    <li
+      key={st.id}
+      className={`serp-node ${statusClass} serp-col-${st.col}`}
+      data-stage-id={st.id}
+    >
+      <div className="serp-node-head">
+        {st.isHere && (
+          <div className="here-pin">
+            <span className="here-pulse" aria-hidden="true" />
+            <span>{isVi ? st.pinVi : st.pinEn}</span>
+          </div>
+        )}
+        <span className="serp-circle" aria-label={`Step ${st.step}`}>
+          {st.step}
+        </span>
+      </div>
+
+      <div className="serp-body">
+        <div className="serp-date-row">
+          <span className="serp-date">{isVi ? st.dateVi : st.dateEn}</span>
+          {st.status === 'active' && (
+            <span className="serp-status-chip serp-status-active">
+              {isVi ? 'Đang thực hiện' : 'In progress'}
+            </span>
+          )}
+          {st.status === 'planned' && (
+            <span className="serp-status-chip serp-status-planned">
+              {isVi ? 'Dự kiến' : 'Planned'}
+            </span>
+          )}
+        </div>
+
+        <h3 className="serp-title">{isVi ? st.titleVi : st.titleEn}</h3>
+        <p className="serp-summary">{isVi ? st.summaryVi : st.summaryEn}</p>
+
+        {Array.isArray(bullets) && bullets.length > 0 && (
+          <ul className="serp-bullets">
+            {bullets.map((b, idx) => (
+              <li key={idx}>{b}</li>
+            ))}
+          </ul>
+        )}
+
+        {Array.isArray(st.pills) && st.pills.length > 0 && (
+          <div className="serp-pills">
+            {st.pills.map((pill, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className="serp-pill"
+                onClick={() => onNavigateTarget && onNavigateTarget(pill)}
+              >
+                <span className="serp-pill-icon" aria-hidden="true" />
+                <span>{isVi ? pill.labelVi : pill.labelEn}</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function SerpentineTimeline({ lang = 'vi', timeline, onNavigateTarget }) {
   const isVi = lang === 'vi';
   const stages = timeline?.stages || [];
   const legend = timeline?.legend || [];
   const goal = timeline?.goal;
-  const petitions = accountability?.petitions || [];
+
+  const row1 = stages.filter((s) => s.row === 1);
+  const row2 = stages.filter((s) => s.row === 2);
+  const row3 = stages.filter((s) => s.row === 3);
 
   return (
-    <section id="sec-roadmap" className="section-block" aria-labelledby="roadmap-heading">
-      {/* Header banner with left bronze bar */}
-      <div className="roadmap-banner">
-        <div>
-          <div className="box-kicker tone-amber">
-            {isVi ? 'Lộ trình pháp lý & Quản trị · Toàn cảnh 2023–2027' : 'Governance & Petition Roadmap · 2023–2027 Overview'}
-          </div>
-          <h1 id="roadmap-heading" className="section-title" style={{ marginTop: '4px' }}>
-            {isVi ? 'Diễn biến kiến nghị & Lộ trình hành động của 750 hộ' : 'Resident Petition Timeline & Strategic Action Path'}
-          </h1>
-          <p className="section-sub">
-            {isVi
-              ? 'Nhìn trong 15 giây để thấy bức tranh xuyên suốt: điều gì đã xảy ra, chúng ta đang ở mốc nào, và 06 kênh cơ quan chức năng đang xử lý nhóm việc gì.'
-              : 'Grasp the full picture in 15 seconds: key events so far, where residents stand today, and how the 6 statutory petitions route every issue.'}
-          </p>
-        </div>
-
-        <div className="roadmap-legend" role="list" aria-label={isVi ? 'Chú giải trạng thái lộ trình' : 'Roadmap state legend'}>
-          {legend.map((item) => (
-            <span key={item.key} className={`legend-item legend-${item.key}`} role="listitem">
-              <span className="legend-dot" aria-hidden="true" />
-              <span>{isVi ? item.labelVi : item.labelEn}</span>
-            </span>
-          ))}
-        </div>
+    <div className="serp-container">
+      <div className="roadmap-legend" role="list" aria-label={isVi ? 'Chú giải trạng thái lộ trình' : 'Roadmap state legend'}>
+        {legend.map((item) => (
+          <span key={item.key} className={`legend-item legend-${item.key}`} role="listitem">
+            <span className="legend-dot" aria-hidden="true" />
+            <span>{isVi ? item.labelVi : item.labelEn}</span>
+          </span>
+        ))}
       </div>
 
-      {/* Serpentine S-Curve Timeline (3x3 Grid on Desktop >=960px, 1-Col on Mobile) */}
-      <div className="serpentine-wrap panel">
-        <svg
-          className="serpentine-svg"
-          viewBox="0 0 900 540"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {/* Completed & Current Solid Line: S1(150,90) -> S2(450,90) -> S3(750,90) -> S4(750,270) -> S5(450,270) -> S6(150,270) */}
-          <path
-            d="M 150 90 L 750 90 Q 820 90 820 180 Q 820 270 750 270 L 150 270"
-            className="track-solid"
-            fill="none"
-          />
-          {/* Planned Dashed Line: S6(150,270) -> S7(150,450) -> S8(450,450) -> Goal(750,450) */}
-          <path
-            d="M 150 270 Q 80 270 80 360 Q 80 450 150 450 L 750 450"
-            className="track-dashed"
-            fill="none"
-          />
-        </svg>
+      <div className="serp-timeline">
+        {/* ROW 1: Left-to-Right (S1 -> S2 -> S3) + Right U-Turn */}
+        <ol className="serp-row serp-row-1 serp-row-ltr" aria-label={isVi ? 'Giai đoạn 1 đến 3' : 'Stages 1 to 3'}>
+          <li className="serp-rail serp-rail-solid-r1" aria-hidden="true" />
+          <li className="serp-uturn serp-turn-right" aria-hidden="true" />
+          {row1.map((st) => renderStageNode(st, isVi, onNavigateTarget))}
+        </ol>
 
-        <ol className="serpentine-grid">
-          {stages.map((st) => {
-            const bullets = isVi ? st.bulletsVi : st.bulletsEn;
-            const statusClass =
-              st.status === 'active'
-                ? 'stage-active'
-                : st.status === 'planned'
-                  ? 'stage-planned'
-                  : 'stage-done';
+        {/* ROW 2: Right-to-Left on Desktop (S4 -> S5 -> S6), Chronological on Mobile + Left Dashed U-Turn */}
+        <ol className="serp-row serp-row-2 serp-row-rtl" aria-label={isVi ? 'Giai đoạn 4 đến 6' : 'Stages 4 to 6'}>
+          <li className="serp-rail serp-rail-solid-r2" aria-hidden="true" />
+          <li className="serp-rail serp-rail-dashed-r2" aria-hidden="true" />
+          <li className="serp-uturn serp-turn-left" aria-hidden="true" />
+          {row2.map((st) => renderStageNode(st, isVi, onNavigateTarget))}
+        </ol>
 
-            return (
-              <li
-                key={st.id}
-                className={`stage-card ${statusClass} pos-r${st.row}-c${st.col}`}
-                data-stage-id={st.id}
-              >
-                {st.isHere && (
-                  <div className="here-pin">
-                    <span className="here-pulse" aria-hidden="true" />
-                    <span>{isVi ? st.pinVi : st.pinEn}</span>
-                  </div>
-                )}
-
-                <div className="stage-head">
-                  <span className="stage-step">#{String(st.step).padStart(2, '0')}</span>
-                  <span className="stage-date">{isVi ? st.dateVi : st.dateEn}</span>
-                </div>
-
-                <h2 className="stage-title">{isVi ? st.titleVi : st.titleEn}</h2>
-                <p className="stage-summary">{isVi ? st.summaryVi : st.summaryEn}</p>
-
-                {Array.isArray(bullets) && bullets.length > 0 && (
-                  <ul className="stage-bullets">
-                    {bullets.map((b, idx) => (
-                      <li key={idx}>{b}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {Array.isArray(st.pills) && st.pills.length > 0 && (
-                  <div className="stage-pills">
-                    {st.pills.map((pill, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className="stage-pill"
-                        onClick={() => onNavigateTarget && onNavigateTarget(pill)}
-                      >
-                        {isVi ? pill.labelVi : pill.labelEn} →
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
+        {/* ROW 3: Left-to-Right (S7 -> S8 -> GOAL) */}
+        <ol className="serp-row serp-row-3 serp-row-ltr serp-row-last" aria-label={isVi ? 'Giai đoạn 7 đến Mục tiêu' : 'Stages 7 to Goal'}>
+          <li className="serp-rail serp-rail-dashed-r3" aria-hidden="true" />
+          {row3.map((st) => renderStageNode(st, isVi, onNavigateTarget))}
 
           {goal && (
-            <li className="stage-card stage-goal pos-r3-c3" data-stage-id="GOAL">
-              <div className="stage-head">
-                <span className="stage-step stage-step-goal">{isVi ? goal.labelVi : goal.labelEn}</span>
-                <span className="stage-date">{isVi ? 'Đích đến' : 'Target'}</span>
-              </div>
-              <h2 className="stage-title">{isVi ? goal.titleVi : goal.titleEn}</h2>
-              <p className="stage-summary">{isVi ? goal.descVi : goal.descEn}</p>
-              <div className="stage-pills">
-                <button
-                  type="button"
-                  className="stage-pill stage-pill-primary"
-                  onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'actions', actionId: 'A2' })}
-                >
-                  {isVi ? 'Tham gia 05 Việc làm ngay →' : 'Join 5 Resident Actions →'}
-                </button>
+            <li className="serp-node serp-col-3 serp-goal-wrap" data-stage-id="GOAL">
+              <div className="serp-goal">
+                <div className="serp-goal-head">
+                  <span className="serp-goal-kicker">{isVi ? goal.labelVi : goal.labelEn}</span>
+                  <span className="serp-goal-target">{isVi ? 'Đích đến' : 'Target'}</span>
+                </div>
+                <h3 className="serp-goal-title">{isVi ? goal.titleVi : goal.titleEn}</h3>
+                <p className="serp-goal-desc">{isVi ? goal.descVi : goal.descEn}</p>
+                <div className="serp-pills" style={{ marginTop: '12px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'actions', actionId: 'A2' })}
+                  >
+                    {isVi ? 'Tham gia 05 Việc làm ngay →' : 'Join 5 Resident Actions →'}
+                  </button>
+                </div>
               </div>
             </li>
           )}
         </ol>
       </div>
+    </div>
+  );
+}
+
+export default function RoadmapTab({ lang, timeline, accountability, onNavigateTarget }) {
+  const isVi = lang === 'vi';
+  const petitions = accountability?.petitions || [];
+  const stages = timeline?.stages || [];
+  const activeIdx = stages.findIndex((s) => s.status === 'active' || s.isHere);
+  const completedOrCurrent = activeIdx >= 0 ? activeIdx + 1 : 6;
+  const totalStages = Math.max(1, stages.length || 8);
+  const roadmapPct = Math.round((completedOrCurrent / totalStages) * 100);
+  const remainingSteps = Math.max(0, totalStages - completedOrCurrent);
+
+  return (
+    <section id="sec-roadmap" className="section-block" aria-labelledby="roadmap-heading">
+      <div className="page-hero-bar">
+        <div className="box-kicker tone-muted">
+          {isVi ? 'LỘ TRÌNH PHÁP LÝ & QUẢN TRỊ · TOÀN CẢNH 2023–2027' : 'GOVERNANCE & PETITION TIMELINE · 2023–2027'}
+        </div>
+        <h1 id="roadmap-heading" className="page-hero-title">
+          {isVi ? 'Diễn biến kiến nghị & Tiến trình 06 Đơn' : 'Petition Timeline & 06-Agency Tracker'}
+        </h1>
+        <p className="page-hero-lead">
+          {isVi
+            ? 'Toàn cảnh các mốc sự kiện đã xảy ra, vị trí hiện tại của 750 hộ cư dân, và 06 kênh cơ quan chức năng đang phân tuyến xử lý không chồng chéo.'
+            : 'Key governance milestones to date, where 750 households stand today, and the 06 non-overlapping statutory petition channels.'}
+        </p>
+      </div>
+
+      {/* Goal-Gradient Progress Strip */}
+      <div className="goal-gradient-strip" data-testid="roadmap-progress">
+        <div className="goal-gradient-head">
+          <div>
+            <div className="goal-gradient-kicker">
+              {isVi
+                ? `TIẾN ĐỘ LỘ TRÌNH · ĐÃ ĐI QUA ${completedOrCurrent} / ${totalStages} CHẶNG (${roadmapPct}%)`
+                : `ROADMAP PROGRESS · ${completedOrCurrent} / ${totalStages} STAGES (${roadmapPct}%)`}
+            </div>
+            <div className="goal-gradient-sub">
+              {isVi
+                ? `Đang ở Bước ${completedOrCurrent}/${totalStages} (Khóa 130 mã & Ký đồng thuận) — chỉ còn ${remainingSteps} bước tới HNNCC bất thường 30 ngày.`
+                : `Currently at Step ${completedOrCurrent}/${totalStages} — only ${remainingSteps} steps left to convene the 30-day Extraordinary AGM.`}
+            </div>
+          </div>
+        </div>
+        <div className="progress-track" aria-hidden="true">
+          <div className="progress-fill" style={{ width: `${roadmapPct}%` }} />
+        </div>
+      </div>
+
+      <SerpentineTimeline
+        lang={lang}
+        timeline={timeline}
+        onNavigateTarget={onNavigateTarget}
+      />
 
       {/* 06-Agency Petition Tracker (Linked directly to filtered Verification Explorer) */}
-      <div className="section-block" style={{ marginTop: '8px' }}>
+      <div className="section-block section-divider">
         <div>
-          <div className="box-kicker tone-navy">
-            {isVi ? 'Theo dõi 06 kênh kiến nghị đúng thẩm quyền' : 'Track 06 Single-Remit Agency Petitions'}
+          <div className="kicker">
+            {isVi ? 'THEO DÕI 06 KÊNH KIẾN NGHỊ ĐÚNG THẨM QUYỀN' : 'TRACK 06 SINGLE-REMIT AGENCY PETITIONS'}
           </div>
           <h2 className="section-title">
             {isVi ? 'Mỗi cơ quan giải quyết đúng một phần việc — không gửi trùng' : 'Dedicated Accountability Channels — Zero Overlaps'}
           </h2>
           <p className="section-sub">
             {isVi
-              ? 'Bấm vào từng thẻ để lọc đúng danh sách mã hồ sơ đã ẩn danh trong tab Kiểm chứng.'
-              : 'Select any channel card to jump straight to its anonymized code breakdown in the Verification tab.'}
+              ? 'Bấm vào từng thẻ để lọc đúng danh sách mã hồ sơ đã ẩn danh trong Kho tra cứu 133 mã.'
+              : 'Select any channel card to jump straight to its anonymized code breakdown in the Verification Hub.'}
           </p>
         </div>
 
@@ -159,7 +219,7 @@ export default function RoadmapTab({ lang, timeline, accountability, onNavigateT
             return (
               <article key={pet.id} className="tracker-card panel" data-petition-id={pet.id}>
                 <div className="tracker-top">
-                  <span className={`badge ${isPending ? 'badge-bronze' : 'badge-navy'}`}>
+                  <span className={`badge ${isPending ? 'badge-bronze' : 'badge-gold'}`}>
                     {isVi ? pet.statusVi : pet.statusEn}
                   </span>
                   <span className="tracker-deadline">{isVi ? pet.deadlineVi : pet.deadlineEn}</span>
@@ -191,7 +251,7 @@ export default function RoadmapTab({ lang, timeline, accountability, onNavigateT
                     className="btn btn-soft btn-sm"
                     onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', petId: pet.id })}
                   >
-                    {isVi ? `Mở ${totalRows} dòng tại Kiểm chứng →` : `Inspect ${totalRows} rows in Verify →`}
+                    {isVi ? `Mở ${totalRows} dòng tại Kho tra cứu →` : `Inspect ${totalRows} rows in Verifier →`}
                   </button>
                 </div>
               </article>

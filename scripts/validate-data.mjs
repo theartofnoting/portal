@@ -58,6 +58,18 @@ for (const f of srcFiles) {
 }
 
 // -----------------------------------------------------------------------------
+// GATE 0: Locked Baseline & Agent Governance Presence
+// -----------------------------------------------------------------------------
+for (const govFile of ['AGENTS.md', 'DECISIONS.md', 'DESIGN.md', 'LEARN.md', 'QA_PROCESS.md', '.agents/skills/thevista-portal/SKILL.md']) {
+  check(fs.existsSync(path.join(ROOT, govFile)), `Gate 0 FAIL: Missing mandatory governance file ${govFile}`);
+}
+const appJsx = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf8');
+check(
+  appJsx.includes("localStorage.getItem('vista_theme') || 'light'"),
+  "Gate 0 FAIL: src/App.jsx must keep locked default theme 'light' under localStorage key 'vista_theme' unless explicitly approved"
+);
+
+// -----------------------------------------------------------------------------
 // GATE 2 & 3: SSOT JSON Accuracy, 130/130 Coverage, Anti-Spin & Zero-PII
 // -----------------------------------------------------------------------------
 const dataDir = path.join(ROOT, 'public/data');

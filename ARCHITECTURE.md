@@ -1,10 +1,10 @@
 # ARCHITECTURE.md — Cổng Thông tin Giám sát Cư dân The Vista An Phú
 
-> **Nguyên tắc cốt lõi:** Tối giản đủ dùng (Anti-Over-Engineering), một nguồn sự thật duy nhất (SSOT), an toàn bảo mật ngay từ thiết kế (**Zero-Backend / Zero-PII** ở Giai đoạn 1), đặt lợi ích thực tế của từng nhóm stakeholder làm trục thiết kế và kiểm thử tự động 4 cổng + E2E trước khi xuất bản.
+> **Nguyên tắc cốt lõi:** Tối giản đủ dùng (Anti-Over-Engineering), một nguồn sự thật duy nhất (SSOT), an toàn bảo mật ngay từ thiết kế (**Zero-Backend / Zero-PII** ở Giai đoạn 1), đặt trải nghiệm đọc mạch lạc của từng nhóm stakeholder làm trục thiết kế và bắt buộc vượt qua **06 Cổng Kiểm thử & Trực quan ([QA_PROCESS.md](./QA_PROCESS.md))** trước khi xuất bản.
 
 ---
 
-## 1. Kiến trúc Luồng Dữ liệu Một chiều & Phân tuyến 4 Hash Routes
+## 1. Kiến trúc Luồng Dữ liệu Một chiều & Phân tuyến 5 Hash Routes
 
 ```text
 [Google Sheet audit_issues_master (133 dòng × 48 cột)]
@@ -14,15 +14,16 @@
                                                                        │
                                               (Kiểm duyệt Zero-PII & Anti-Spin)
                                                                        ▼
-                                                        [public/data/*.json (07 tệp)]
+                                                        [public/data/*.json (06 tệp chính + 01 cờ quỹ)]
                                                       + [public/config/site-config.json]
                                                                        │
                                                                        ▼
-                                              [Static SPA (Vite + React 18 + Pure CSS)]
-                                                  ├─ #/tong-quan   : 3-Tier Switcher · 04 lớp tiền + Máy tính hộ · 05 Quyền lợi
-                                                  ├─ #/lo-trinh    : Lộ trình 8 mốc Serpentine S-Curve + Thẻ theo dõi 06 Đơn
-                                                  ├─ #/hanh-dong   : 05 Việc làm ngay + Phiếu A4 tách riêng + 08 FAQ
-                                                  └─ #/kiem-chung  : 06 Kênh lọc động · Hồ sơ 4 phần (133 dòng) · SHA-256
+                                               [Static SPA (Vite + React 18 + Pure CSS)]
+                                                   ├─ #/tong-quan         : Trục Editorial 01–04 · Máy tính hộ · Chồng thẻ · Sơ đồ lộ trình
+                                                   ├─ #/bao-cao(/R1..R5)  : Báo cáo phản ánh · Chồng thẻ 5 trang + Lightbox · Báo cáo đầy đủ 2 cột
+                                                   ├─ #/lo-trinh          : Diễn biến kiến nghị Serpentine 8 mốc + Thẻ theo dõi 06 Đơn
+                                                   ├─ #/hanh-dong         : 05 Việc làm ngay + Phiếu A4 tách riêng + 08 FAQ
+                                                   └─ #/kiem-chung        : 08 Chip lọc kênh · Bảng 133 dòng Hồ sơ 4 phần · SHA-256
 ```
 
 - **Vì sao KHÔNG dựng Backend / Cơ sở dữ liệu ở Giai đoạn 1?**
@@ -32,18 +33,18 @@
 
 ---
 
-## 2. Bản đồ Stakeholder & Phân tầng Thông tin (Stakeholder-First Architecture)
+## 2. Kiến trúc Trình bày Ngăn nắp & Bản đồ Stakeholder
 
-Thiết kế phân tách rõ nhu cầu, mức độ tin cậy và giới hạn pháp lý của từng nhóm stakeholder:
+Thiết kế phân tầng thông tin theo mức độ tiếp nhận (**Lướt nhanh 30 giây → Chồng thẻ 5 trang → Báo cáo 2 cột → Kho tra cứu 133 dòng**):
 
-| Nhóm Stakeholder | Nhu cầu cốt lõi (Job-to-be-Done) | Điểm nghẽn / Rủi ro lớn nhất | Lớp UI & Cơ chế kiến trúc phục vụ |
-| :--- | :--- | :--- | :--- |
-| **1. Cư dân đọc nhanh qua Zalo trên di động** | Hiểu bản chất vấn đề trong **30–60 giây**, quy đổi tác động tài chính vào chính căn hộ mình và biết việc làm ngay. | Quá tải 130 mã pháp lý, lầm tưởng tổng tiền liên quan là "thiệt hại đã mất", không hình dung tỷ trọng theo diện tích thực tế. | **Bộ chuyển 3 Tầng đối tượng**, **Máy tính quy đổi theo m² & đơn giá** (`21.500` / `22.000 đ/m²`), **06 mốc Timeline bấm nhảy tới mã**, **05 Quyền lợi** + **Thẻ ảnh Zalo PNG 4:5** chạy cục bộ Canvas. |
-| **2. Cư dân thận trọng / Ngại rủi ro pháp lý** | Biết rõ ký đồng thuận có phải tố cáo cá nhân không, có bị lộ CCCD/SĐT không, và chứng từ nói gì so với giải trình. | Ngôn từ quy kết sớm dễ bị phản tác dụng, gộp chung *Phiếu đồng thuận* với *Giấy ủy quyền*, hoặc lo ngại lộ dữ liệu cá nhân. | **So sánh 2 cột đặt cạnh nhau**, **Block 4 FAQ** render rich-text chuẩn xác, **Khung Guardrails pháp lý/bảo mật**, **Phiếu đồng thuận A4 tách riêng** (`PrintableConsentSheet`) và **Zero-PII** tuyệt đối. |
-| **3. Chủ hộ cho thuê, Cư dân Tháp 4 & Khách thuê** | Biết tư cách tham gia khi đang cho thuê, khuyết đại diện Tháp 4, tiến trình hiện tại ở đâu và tránh vô hiệu phiếu ủy quyền. | Không rõ cả quá trình đã đi tới bước nào, hoặc nhiều hộ ủy quyền dồn cho 1 người vượt trần `≤ 03` chủ sở hữu (`D013 Đ6.4c`). | **Tab `#/lo-trinh` Serpentine 8 mốc** (ghim *"Chúng ta đang ở đây"* tại `S6 · 12/2026`), **FAQ7**, và **Việc 5 (`ActionModal`)** khóa 4 trạng thái + kiểm tra trần `≤ 03` từ `site-config.json` + kiểm đếm 2 mẫu số (`/750 căn` & `/95.422 m²`). |
-| **4. Cư dân lớn tuổi / Người chuộng văn bản giấy** | In tóm tắt hoặc Phiếu đồng thuận khổ A4 sạch để đọc, thảo luận tại sảnh tháp và ký trực tiếp. | Bấm In trình duyệt in nhầm cả thanh điều hướng/SVG, thiếu mẫu ký sạch tách riêng Ủy quyền. | **Chế độ In kép (`@media print` A4):** Nút *In A4* in bản tóm tắt gọn sạch; nút trong *Việc 2* kích hoạt `data-print-mode="consent"` chỉ xuất riêng **Phiếu đồng thuận A4 kèm bảng ký 10 hộ Zero-PII**. |
-| **5. Kiểm toán viên & Luật sư** | Đối chiếu trọn bộ `130 mã gốc + 3 mã con`, xem đủ 4 phần chứng cứ, trích xuất CSV và kiểm chứng tính toàn vẹn tệp PDF. | Thiếu cột *Đã ghi nhận*, *Căn cứ pháp lý*, *Quỹ*, *Phân tuyến đơn*; tệp PDF lan truyền dễ bị sửa nội dung. | **Tab `#/kiem-chung` (`VerificationHub`)** với **Hồ sơ 4 phần inline** từng dòng, **Cross-ref `[HN09]`** nhảy trực tiếp, **Xuất CSV 14 cột**, **Danh mục 04 PDF** & **SHA-256 Drag-and-Drop** Web Crypto. |
-| **6. 06 Cơ quan chức năng đúng thẩm quyền** | Nắm rõ vấn đề, kiến nghị, thời hạn và lọc ngay mã thuộc thẩm quyền đơn vị mình theo đúng vai trò (*Chính / Phụ lục / Phối hợp*). | Nhầm lẫn thẩm quyền giữa UBND Phường, SXD, Thuế, PC03, PC07, UBND TP.HCM hoặc lẫn 20 mã Nội bộ HNNCC. | **Thẻ theo dõi 06 Đơn** tại `#/lo-trinh` liên kết sâu vào `#/kiem-chung` + **06 thẻ Kênh đơn bấm lọc trực tiếp** + **Thanh lọc Vai trò 1/2/3** + **20 mã Nội bộ (CR-101)** + **Documentary Fidelity Notice** khi xem bản `EN`. |
+| Nhóm Stakeholder | Nhu cầu cốt lõi (Job-to-be-Done) | Lớp UI & Cơ chế kiến trúc phục vụ |
+| :--- | :--- | :--- |
+| **1. Cư dân đọc nhanh qua Zalo trên di động** | Hiểu bản chất vấn đề trong **30–60 giây**, quy đổi tác động tài chính vào chính căn hộ mình và biết việc làm ngay. | **Trục Editorial 01–04** gọn sạch, **Bộ chuyển 3 Tầng**, **Máy tính quy đổi theo m² & đơn giá** (`21.500` / `22.000 đ/m²`), **05 Chồng thẻ tóm tắt (`TopicStackGrid` + `CardStackLightbox`)**, **Menu di động không cắt chữ** và **Thẻ ảnh Zalo PNG 4:5** chạy cục bộ Canvas. |
+| **2. Cư dân thận trọng / Ngại rủi ro pháp lý** | Biết rõ ký đồng thuận có phải tố cáo cá nhân không, có bị lộ CCCD/SĐT không, và chứng từ nói gì so với giải trình. | **Báo cáo đầy đủ `#/bao-cao/:rightId`** với so sánh 2 cột đặt cạnh nhau, **08 FAQ** render rich-text chuẩn xác, **Khung Guardrails pháp lý/bảo mật**, **Phiếu đồng thuận A4 tách riêng** (`PrintableConsentSheet`) và **Zero-PII** tuyệt đối. |
+| **3. Chủ hộ cho thuê, Cư dân Tháp 4 & Khách thuê** | Biết tư cách tham gia khi đang cho thuê, khuyết đại diện Tháp 4, tiến trình hiện tại ở đâu và tránh vô hiệu phiếu ủy quyền. | **Diễn biến kiến nghị Serpentine 8 mốc** (ghim *"Chúng ta đang ở đây"* phía trên mốc `S6 · 12/2026`), **FAQ7**, và **Việc 5 (`ActionModal`)** khóa 4 trạng thái + kiểm tra trần `≤ 03` từ `site-config.json` + kiểm đếm 2 mẫu số (`/750 căn` & `/95.422 m²`). |
+| **4. Cư dân lớn tuổi / Người chuộng văn bản giấy** | In tóm tắt hoặc Phiếu đồng thuận khổ A4 sạch để đọc, thảo luận tại sảnh tháp và ký trực tiếp. | **Chế độ In kép (`@media print` A4):** Tự động ép bảng màu sáng `#FFFFFF` / chữ đen kể cả khi người dùng đang bật Dark Mode; nút trong *Việc 2* kích hoạt `data-print-mode="consent"` chỉ xuất riêng **Phiếu đồng thuận A4 kèm bảng ký 10 hộ Zero-PII**. |
+| **5. Kiểm toán viên & Luật sư** | Đối chiếu trọn bộ `130 mã gốc + 3 mã con`, xem đủ 4 phần chứng cứ, trích xuất CSV và kiểm chứng tính toàn vẹn tệp PDF. | **Tab `#/kiem-chung` (`VerificationHub`)** mở sẵn không bọc `<details>`, **Thanh chip lọc 06 Đơn + Nội bộ**, **Hồ sơ 4 phần inline** từng dòng, **Cross-ref `[HN09]`** nhảy trực tiếp, **Xuất CSV 14 cột**, **Danh mục 04 PDF** & **SHA-256 Drag-and-Drop** Web Crypto. |
+| **6. 06 Cơ quan chức năng đúng thẩm quyền** | Nắm rõ vấn đề, kiến nghị, thời hạn và lọc ngay mã thuộc thẩm quyền đơn vị mình theo đúng vai trò (*Chính / Phụ lục / Phối hợp*). | **Thẻ theo dõi 06 Đơn** tại `#/lo-trinh` liên kết sâu vào `#/kiem-chung` + **Thanh chip Kênh đơn** + **Thanh lọc Vai trò 1/2/3** + **20 mã Nội bộ (CR-101)** + **Documentary Fidelity Notice** khi xem bản `EN`. |
 
 ---
 
@@ -51,30 +52,37 @@ Thiết kế phân tách rõ nhu cầu, mức độ tin cậy và giới hạn p
 
 ```text
 portal/
-├── ARCHITECTURE.md                 # Tài liệu kiến trúc tổng thể, Stakeholder Matrix & UI/UX Log
+├── AGENTS.md                       # Quy tắc luôn bật: Khóa quyết định đã chốt, DECISIONS.md & Gate 0
+├── DECISIONS.md                    # Nhật ký Quyết định Chính thức (D-001..D-008 & quy trình log 3 bước)
+├── DESIGN.md                       # Design SSOT: Architectural Platinum #E5E5E5 & Heritage Emerald, Obsidian/Gold, Đổ bóng 4–7 lớp & 9 Luật UX
+├── LEARN.md                        # Nhật ký bài học L-001..L-007 & cơ chế phòng ngừa tái diễn
+├── QA_PROCESS.md                   # Quy trình phát hành & kiểm thử tự động 7 cổng (Gate 0 -> Visual Sign-off)
+├── ARCHITECTURE.md                 # Tài liệu kiến trúc tổng thể, Stakeholder Matrix, ADRs & UI/UX Log
 ├── README.md                       # Hướng dẫn chạy cục bộ, Audit, Scope Gate, E2E & CI
 ├── GEMINI.md                       # Router tầng 0 cho repo web (anti-lost-in-the-middle, khóa dòng 1)
 ├── version-lock.json               # Bảng khóa phiên bản + SHA-256 cho GEMINI.md & skills/web_portal.md
 ├── skills/
 │   └── web_portal.md               # Chuẩn kỹ thuật cổng web công khai (đã làm sạch mọi tham chiếu nội bộ)
+├── .agents/skills/thevista-portal/
+│   └── SKILL.md                    # Skill chuyên biệt vận hành cổng thông tin theo Gate 0 -> Gate 6
 ├── docs/
 │   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-011)
 │   └── SAFEGUARDS.md               # Ma trận bảo vệ đa tầng, chống rò rỉ, Scope Gate & Rollback
 ├── index.html                      # CSP khép kín production, no-referrer, SEO meta, ./favicon.svg
 ├── vite.config.js                  # base: './', sourcemap: false, plugin dev-csp-relax (chỉ serve)
 ├── scripts/
-│   ├── validate-data.mjs           # Bộ 04 cổng QA tự động (Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
+│   ├── validate-data.mjs           # Bộ cổng QA tự động (Gate 0-4: Governance+DECISIONS.md+DESIGN.md, Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
 │   ├── audit-integrity.mjs         # Kiểm toán toàn vẹn 7 nhóm (SSOT sync, graph, leak, version-lock, --dist, --standalone)
 │   ├── check-scope-gate.mjs        # Cổng chống vượt quyền sửa public/data/ & public/config/ trên PR/local
 │   ├── build-standalone.mjs        # Đóng gói tệp HTML đơn chạy offline đủ 133/133 mã (npm run build:standalone)
-│   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W14, Desktop/Mobile/file://)
+│   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W13, TC-G01..TC-G06, Desktop/Mobile/file://)
 ├── .github/
 │   ├── CODEOWNERS                  # Bắt buộc chủ sở hữu duyệt thay đổi tại SSOT, governance, scripts & CI
 │   └── workflows/
 │       ├── ci.yml                  # CI Gate trên PR: scope-gate → validate → audit → build → standalone → E2E
-│       └── deploy.yml              # CI/CD trên main: toàn bộ cổng kiểm toán + E2E (TC-W01..14) → GitHub Pages
+│       └── deploy.yml              # CI/CD trên main: toàn bộ cổng kiểm toán + E2E → GitHub Pages
 ├── public/
-│   ├── favicon.svg                 # Biểu tượng nội bộ (Be Vietnam Pro, tránh 404 /favicon.ico, 0 CDN)
+│   ├── favicon.svg                 # Biểu tượng nội bộ Heritage Emerald #244C38 (tránh 404 /favicon.ico, 0 CDN)
 │   ├── config/
 │   │   ├── site-config.json        # Cấu hình động (750 căn, 95.422 m², trần 03 ủy quyền, D013 Đ6.4c)
 │   │   └── community-fund.json     # Cờ bật/tắt quỹ cộng đồng (mặc định enabled: false)
@@ -87,15 +95,19 @@ portal/
 │       ├── community-fund.json     # Cờ dữ liệu quỹ cộng đồng tùy chọn (default enabled: false)
 │       └── documents.json          # Danh mục 04 PDF tóm tắt kèm mã SHA-256 kiểm chứng
 └── src/
-    ├── main.jsx                    # Điểm vào React 18 & nạp @fontsource/be-vietnam-pro cục bộ
-    ├── index.css                   # Hệ thống thiết kế (Ivory/Navy/Teal/Bronze), S-curve, Dark Mode & Print A4 kép
-    ├── App.jsx                     # 4 Hash Routes + 3-Tier Switcher + Máy tính căn hộ + Điều phối in A4 kép
+    ├── main.jsx                    # Điểm vào React 18 & nạp @fontsource/lora + @fontsource/be-vietnam-pro cục bộ
+    ├── index.css                   # Hệ thống thiết kế Architectural Platinum #E5E5E5 Light + Dark Obsidian/Gold + Đổ bóng 4–7 lớp + Gradients + In A4
+    ├── App.jsx                     # 5 Hash Routes, Wordmark Lora, Bottom Bar di động, Tổng quan 09 Luật UX & Điều phối Lightbox/In A4
     ├── components/
-    │   ├── RoadmapTab.jsx          # Tab #/lo-trinh: Serpentine S-Curve 8 bước + Thẻ theo dõi 06 Đơn
+    │   ├── ReportsHub.jsx          # Tab #/bao-cao(/R1..R5): 02 Danh mục chồng thẻ & Báo cáo phân tích đầy đủ
+    │   ├── TopicCardFace.jsx       # Mặt thẻ 4:5 cân đối (Sứ gradient ở Light / Obsidian Gold ở Dark) & 5 trang Lightbox
+    │   ├── CardStackLightbox.jsx   # Modal lật thẻ xem nhanh kèm thanh tiến độ 5 đoạn kiểu story
+    │   ├── RoadmapTab.jsx          # Tab #/lo-trinh: Thanh tiến trình 75% (Goal-Gradient) + SerpentineTimeline + 06 Đơn
     │   ├── ActionModal.jsx         # 05 công cụ tương tác (Zalo, A4 Consent, Vote, Redact, Việc 5)
     │   ├── PrintableConsentSheet.jsx # Mẫu in Phiếu đồng thuận A4 tách riêng (Zero-PII)
-    │   └── VerificationHub.jsx     # Tab #/kiem-chung: 06 thẻ đơn lọc động, hồ sơ 4 phần, CSV 14 cột, SHA-256
+    │   └── VerificationHub.jsx     # Tab #/kiem-chung: 8 Chip lọc kênh gọn (Hick's Law), bảng 133 dòng, CSV 14 cột, SHA-256
     └── utils/
+        ├── reportDeckBuilder.js    # Chuyển đổi SSOT issue-groups.json thành 02 danh mục & bộ thẻ 5 trang cho R1..R5
         ├── renderRichText.jsx      # Bộ dựng rich-text thuần React (0 injection HTML, hỗ trợ [CODE](#id))
         ├── sha256.js               # Tính SHA-256 hoàn toàn trên trình duyệt (Web Crypto API)
         └── zaloCardCanvas.js       # Xuất ảnh thẻ tóm tắt 4:5 (1080×1350 PNG) co chữ & chống đè dòng
@@ -105,44 +117,38 @@ portal/
 
 ## 4. Quyết định Kiến trúc (ADRs) & Phạm vi Loại trừ (Non-Goals)
 
-> Chi tiết bối cảnh, phương án, hệ quả và cơ chế kiểm chứng của từng quyết định được ghi nhận đầy đủ tại [docs/ADR.md](./docs/ADR.md).
+> Chi tiết bối cảnh, phương án, hệ quả và cơ chế kiểm chứng của từng quyết định được ghi nhận đầy đủ tại [docs/ADR.md](./docs/ADR.md) và [DECISIONS.md](./DECISIONS.md).
 
 - **ADR-001 — Static SPA + JSON một chiều + Gói Offline Độc lập (`build-standalone.mjs`):** Giữ Stage 1 không máy chủ để đạt chi phí `0 đ`, miễn nhiễm lỗi server và cho phép cư dân/kiểm toán viên mở trọn `133/133` mã ngay cả khi ngoại tuyến (`connect-src 'none'`).
 - **ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML injection:** JSON nguồn chứa ký hiệu nhấn mạnh (`**...**`, `*(...)*`, `- `) và tham chiếu chéo (`[HN09](#hn09)`). Tokenizer JSX thuần giữ nguyên `0 dangerouslySetInnerHTML` và không sửa tay tệp SSOT.
 - **ADR-003 — Tách CSP Dev và Production tại `vite.config.js` (`devCspRelaxPlugin`):** `index.html` khóa cứng `script-src 'self'; connect-src 'self'`; plugin `apply: 'serve'` chỉ nới cho HMR khi chạy `npm run dev`, và **Gate 4 (`--dist`)** xác minh `dist/index.html` sạch cấu hình dev.
-- **ADR-004 — Nối cấu hình thực tế `site-config.json` & chế độ in kép A4:** Mọi hằng số (`750`, `95.422 m²`, trần `3`, `D013 Điều 6.4(c)`) đọc từ `site-config.json`; nút in trong *Việc 2* kích hoạt `PrintableConsentSheet` khổ A4 thay vì in cả trang web.
+- **ADR-004 — Nối cấu hình thực tế `site-config.json` & chế độ in kép A4:** Mọi hằng số (`750`, `95.422 m²`, trần `3`, `D013 Điều 6.4(c)`) đọc từ `site-config.json`; `@media print` ép bảng màu sáng bất kể người dùng đang chọn Dark/Light Mode; nút in trong *Việc 2* kích hoạt `PrintableConsentSheet` khổ A4.
 - **ADR-005 — Giữ văn bản đối chiếu gốc tiếng Việt trong Explorer 133 dòng khi chuyển `EN`:** Khung UI, Lộ trình, 5 Quyền lợi, 5 Việc và FAQ đều song ngữ `VI/EN`; riêng 133 bản ghi chi tiết giữ nguyên tiếng Việt gốc kèm ghi chú *Documentary Fidelity Notice* để bảo toàn thuật ngữ pháp lý.
-- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Mọi chuỗi cắt `…` từ CSV nguồn được ghi nhận vào **Backlog SSOT** (Mục 8) để xử lý đúng tại nguồn xuất và giám sát hồi quy tự động.
-- **ADR-007 — Bộ font tự chủ chuyên tiếng Việt (`@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` trong CSS, Canvas và `favicon.svg`. Nhập trực tiếp tập con `vietnamese` + `latin` (`.woff2`) vào bundle Vite cục bộ (`dist/assets/*.woff2`) giữ nguyên `0` CDN và `font-src 'self'`; bản offline `build-standalone.mjs` nhúng `.woff2` dạng Base64 (`font-src 'self' data:`).
-- **ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`):** Đối soát đồng bộ `asOf`/config, đồ thị tham chiếu chéo, quy tắc `CR-101`, HTML/Markdown/font hygiene, SHA-256 `public/` ↔ `dist/`, gói offline standalone và xuất báo cáo JSON có checksum.
-- **ADR-009 — Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`):** Chặn mọi PR và lần deploy lên GitHub Pages nếu chưa vượt qua đủ QA Gates, Integrity Audit (`--dist --standalone`), Build Standalone và Chromium E2E (`TC-W01..TC-W14`).
-- **ADR-010 — Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone):** Dò trình duyệt tự động (Chrome/Chromium/Playwright) và kiểm chứng đồng thời bản HTTP preview (Desktop + Mobile) lẫn bản offline standalone `file://`.
-- **ADR-011 — Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate:** Tách ranh giới GitHub public (`GEMINI.md` gọn `<= 120` dòng, `skills/web_portal.md` sạch, khóa `version-lock.json`), quét chặn tài liệu/ID nội bộ (Group 7) và khóa sửa `public/data/` + `public/config/` qua `check-scope-gate.mjs` + `CODEOWNERS`.
-
-**Phạm vi cố ý KHÔNG làm (Anti-Over-Engineering Non-Goals):**
-- Không cài đặt thư viện UI/biểu đồ/Markdown ngoài; không nhúng Google Fonts hay bất kỳ CDN/tracker bên thứ ba nào (`Zero-CDN`).
-- Không mở biểu mẫu thu thập ảnh CCCD hay biên nhận trực tiếp trên cổng tĩnh trước khi kích hoạt Stage 2.
+- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Bộ thẻ 5 trang (`reportDeckBuilder.js`) và toàn bộ giao diện đọc động 100% từ SSOT JSON hiện hữu; mọi chuỗi cắt `…` từ CSV nguồn được giám sát hồi quy tự động.
+- **ADR-007 — Bộ font tự chủ kép chuyên tiếng Việt (`@fontsource/lora` + `@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` trong CSS, Canvas và `favicon.svg`. Nhập trực tiếp `.woff2` cục bộ (`0` CDN, `font-src 'self'`).
+- **ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`) & Lộ trình Serpentine theo hàng CSS Grid:** Đối soát đồng bộ `asOf`/config, đồ thị tham chiếu chéo, `CR-101`, hygiene, SHA-256 `public/` ↔ `dist/` và gói standalone; đồng thời đặt đường nối Serpentine trong rãnh `40px` phía trên chữ với U-turn ngoài lề `36px` (triệt tiêu đường kẻ đè chữ).
+- **ADR-009 — Phân tầng Phản ánh theo Chồng thẻ (`ReportsHub` + `CardStackLightbox`) & Cổng CI đa bước (`ci.yml` + `deploy.yml`):** Chặn PR/deploy nếu chưa qua QA Gates, Integrity Audit, Standalone Build và Playwright E2E; nâng cấp trải nghiệm đọc nhanh 15 giây với chồng thẻ 4:5 trước khi vào báo cáo 2 cột.
+- **ADR-010 — Thẩm mỹ *Architectural Platinum `#E5E5E5` & Heritage Emerald (Light Mặc định)*, *Obsidian & Gold (Dark Tùy chọn)*, Gradients, Bóng 4–7 lớp & 09 Luật UI/UX ([DESIGN.md](./DESIGN.md), [DECISIONS.md](./DECISIONS.md)):** Nền đá kiến trúc `#E5E5E5` + thẻ sứ nổi gradient `#FFFFFF → #F0F1EF` + Emerald-Pine `#244C38` + Đồng thau `#8E743D` cùng wordmark thuần `Lora 500`, bóng 4–7 lớp nhỏ mịn và đủ 09 Luật UX (`Jakob`, `Hick`, `Fitts >= 44px`, `Von Restorff`, `Doherty`, `Miller`, `Goal-Gradient`, `Aesthetic`, `Peak-End`).
+- **ADR-011 — Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Version-Lock & PR Scope Gate:** Tách ranh giới GitHub public (`GEMINI.md`, `skills/web_portal.md`, `version-lock.json`), quét chặn tài liệu/ID nội bộ (`Group 7`) và khóa sửa `public/data/` + `public/config/` qua `check-scope-gate.mjs` + `CODEOWNERS`.
 
 ---
 
-## 5. Nhật ký Đánh giá UI/UX của Principal Engineer (Trước → Sau)
+## 5. Nhật ký Nâng cấp Kiến trúc & UI/UX
 
-| Hạng mục | Phát hiện trên bản gốc | Tối ưu đã triển khai & Kiểm chứng |
+| Hạng mục | Hiện trạng trước đây | Nâng cấp đã triển khai & Kiểm chứng |
 | :--- | :--- | :--- |
-| **1. Rò rỉ cú pháp Markdown thô** | Các câu `FAQ2`, `FAQ3`, `FAQ5–8`, `R4.actionNowVi` hiện nguyên ký tự `**`, `*(i)*`, `- `; mã `HN02` hiện chuỗi thô `[HN09](#hn09)`. | Triển khai `RichText` & `RichInline` thuần React: render `<strong>`, `<em>`, `<ul><li>`, và biến `[HN09](#hn09)` thành nút nhảy trực tiếp tới mã `HN09`. |
-| **2. Lộ trình trực quan & 3 tầng Stakeholder** | Thiếu bức tranh trực quan xem cư dân đang ở đâu trong tiến trình và thiếu công cụ quy đổi riêng theo diện tích căn hộ. | Tích hợp **4 Hash Routes**, **3-Tier Switcher**, **Máy tính căn hộ**, và **Tab `#/lo-trinh` (Serpentine S-Curve 8 mốc + Thẻ theo dõi 06 Đơn)**. |
-| **3. Khuyết 4 cột dữ liệu trong Explorer** | Các trường `verified`, `legalBasis`, `fund`, `agency`, `activePetitions` có sẵn trong JSON nhưng chưa lên UI hay CSV. | Mở rộng từng dòng thành **Hồ sơ chứng từ 4 phần inline** + Quỹ, Cơ quan, Phân tuyến đơn, xuất **CSV 14 cột**, và biến **6 mốc Timeline** trên Tổng quan thành nút nhảy thẳng tới mã gốc. |
-| **4. Thẻ Đơn, Danh mục PDF & SHA-256** | 6 thẻ Đơn tĩnh, thiếu lọc theo Vai trò 1/2/3, chưa hiện 04 PDF trong `documents.json` và chưa hỗ trợ kéo-thả. | Biến **6 thẻ Đơn** + thanh **20 mã Nội bộ** thành bộ lọc nhanh kèm lọc **Vai trò 1/2/3**; hiển thị đủ **Danh mục 04 PDF** và hỗ trợ **Drag-and-Drop SHA-256**. |
-| **5. In Phiếu đồng thuận, Modal & Clipboard** | Nút in Action 2 in cả trang web; Modal chưa đóng bằng `Escape` / chưa khóa cuộn nền; Action 5 thiếu dòng giải thích `+1`/`+0`; copy không có fallback. | Tách **`PrintableConsentSheet` A4**; thêm `Escape` + lock scroll + nút hoàn thành trong Modal; thêm giải thích live ở Bước 3 Action 5; nâng cấp `handleCopy` với fallback trung thực. |
-| **6. Thẻ Zalo PNG 4:5 & Độ tương phản** | Header Zalo luôn tiếng Việt ở mode `EN`; số rộng (`R2`, `R5`) dễ tràn lề; đoạn dài có nguy cơ đè hộp dưới đáy; màu `--bronze` và dấu `✓` Dark Mode hơi nhạt. | Bản địa hóa `VI/EN`, tự động co cỡ chữ (`104px → 56px`), cắt `…` an toàn trước `y=1030`, dùng `asOf` động; nâng `--bronze: #7C5217`, dùng `--navy-ink` cho `✓` Dark Mode, thêm thanh tiến độ & bảo toàn lề ngang `.main-stack`. |
-| **7. Dev HMR & Favicon** | `npm run dev` bị meta CSP chặn HMR; icon chỉ dùng placeholder `data:,`. | Thêm `public/favicon.svg` + `devCspRelaxPlugin` (`apply: 'serve'`) kèm **Gate 4 (`--dist`)** bảo vệ bản build tĩnh. |
-| **8. Lỗi nhảy font tiếng Việt (Georgia)** | `--font-serif` dùng `Georgia` thiếu dấu tiếng Việt mở rộng (`ỹ`, `ệ`, `ộ`, `ử`, `đ`), gây vỡ chữ & nhảy sang font hệ thống trên tiêu đề, số liệu và thẻ Zalo. | Cài đặt self-hosted `@fontsource/be-vietnam-pro` (`vietnamese` + `latin` `.woff2`), xóa sạch `Georgia`/`Times New Roman` khỏi CSS, Canvas và `favicon.svg`, chỉnh line-height/letter-spacing cho dấu tiếng Việt. |
+| **1. Tổng quan & Thẩm mỹ (`#/tong-quan`)** | Nền trắng phẳng, hộp lồng hộp, nút thô 1 màu, logo `VA` vuông, Máy tính căn hộ bị chôn dưới sâu. | Thiết kế lại theo **Architectural Platinum `#E5E5E5` & Heritage Emerald** ([DESIGN.md](./DESIGN.md)): nền kiến trúc gradient, **Wordmark `Lora 500`** thuần túy, **Máy tính hộ sứ nổi** ngay dưới Hero, **Lưới 5 thẻ `01`–`05`** và khối `index-list` bóng đa tầng 5–7 lớp. |
+| **2. Báo cáo phản ánh (`#/bao-cao`)** | Mặt thẻ 4:5 hở khoảng trống giữa và chấm tròn đen góc phải. | Thẻ sứ gradient `#FFFFFF → #EEEFED` + hộp số liệu `#ECEEEA → #E3E6E2`, thẻ `5 trang`, Lightbox bổ sung **thanh story 5 đoạn**, và giới hạn 15 dòng đầu ở Báo cáo chi tiết. |
+| **3. Sửa lỗi đồ họa & Tiến độ Lộ trình (`#/lo-trinh`)** | Thiếu thước đo tiến độ tổng tới HNNCC; SVG cũ từng đè chữ. | Giữ **Serpentine CSS từng hàng** (`TC-G03` đạt chuẩn) + **Thanh tiến độ 75% gradient Emerald→Brass (Goal-Gradient)** ngay đầu lộ trình. |
+| **4. 05 Việc làm ngay & Di động `390px` (`#/hanh-dong`)** | Cả 5 nút đều đặc màu gắt; ô tích `26px` dưới chuẩn Fitts; di động thiếu thanh chạm ngón cái. | Khối danh sách sứ nổi (`Von Restorff`: chỉ `A2` dùng `.btn-primary`; `Fitts`: `.check-box-hit >= 44×44px` + `.mobile-bottom-bar`; `Peak-End`: thẻ ghi nhận hoàn tất `5/5`). |
+| **5. Kho tra cứu 133 mã (`#/kiem-chung`)** | Dropdown kênh đơn bị lặp với 8 chip phía trên; thiếu thẻ xác nhận tin cậy sau SHA-256. | Loại bỏ dropdown trùng (Hick's Law), gom lọc phụ vào nút mở rộng, auto-link mã trần và bổ sung thẻ xác nhận toàn vẹn SHA-256 nổi bật. |
+| **6. Khóa Quyết định & Quy trình Nhật ký** | Thiếu sổ quyết định `D-XXX` riêng biệt tại Gate 0. | Ban hành **[DECISIONS.md](./DECISIONS.md)** (`D-001`..`D-008`), cập nhật **[DESIGN.md](./DESIGN.md)**, **[AGENTS.md](./AGENTS.md)**, **[LEARN.md](./LEARN.md)** (`L-007`), **[SKILL.md](./.agents/skills/thevista-portal/SKILL.md)** và **[QA_PROCESS.md](./QA_PROCESS.md)** (`TC-G01..TC-G06`). |
 
 ---
 
 ## 6. Bảo mật Frontend, Kiểm toán Toàn vẹn & Cổng CI/CD + Chromium E2E
 
-> Ma trận kiểm soát bảo mật và quy trình phát hành chi tiết xem tại [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md).
+> Ma trận kiểm soát bảo mật và quy trình phát hành chi tiết xem tại [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) và [QA_PROCESS.md](./QA_PROCESS.md).
 
 1. **Content Security Policy (CSP) khép kín (`index.html` & `dist/index.html`):**
    - `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';`
@@ -150,9 +156,9 @@ portal/
 2. **Chống XSS & Xử lý cục bộ:** **0 `dangerouslySetInnerHTML`**, **0 `.innerHTML`**, **0 `eval()`**, **0 `new Function(`**, **0 `document.write(`** trong toàn bộ `src/`.
 3. **Chuỗi Kiểm tra Toàn diện (`npm run test:all`) & Cổng CI GitHub Actions (`ci.yml` / `deploy.yml`):**
    - **Scope Gate (`scripts/check-scope-gate.mjs` + `.github/CODEOWNERS`):** Chặn PR chỉnh sửa `public/data/` hoặc `public/config/` khi chưa có nhãn `ssot-sync` hoặc xác nhận `[x] SSOT_SYNC_APPROVED`, đồng thời bắt buộc cập nhật `version-lock.json` khi chỉnh sửa `GEMINI.md`/`skills/*.md`.
-   - **Gates 1–4 (`validate-data.mjs`):** Security/0-CDN, Schema 6 JSON, `130` gốc + `3` con (`NH04A–C`), `0` `PB07–08`, đồng bộ 06 Đơn, `0` từ cấm/PII, và xác thực CSP production trong `dist/index.html`.
-   - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán **7 nhóm**: đồng bộ `asOf`/config cả 8 tệp JSON, đồ thị tham chiếu chéo `timeline.json` & `[CODE](#id)`, đối xứng 1-1 `roles ↔ activePetitions`, tách bạch 20 mã Nội bộ `CR-101`, kiểm chứng PDF SHA-256, 0 HTML/Markdown rò rỉ trong JSON, 0 URL ngoài, 0 `Georgia`, ngưỡng hồi quy SSOT backlog, xác minh `.woff2` Vietnamese+Latin, SHA-256 đồng nhất `public/ ↔ dist/`, bóc tách kiểm tra `window.__PORTAL_BUNDLE__` trong `thevista-portal-standalone.html`, và **Group 7** (chống rò rỉ tài liệu/URL/ID nội bộ lên GitHub public, quy tắc tên duy nhất, giới hạn `GEMINI.md` chống *lost-in-the-middle* & khớp SHA-256 `version-lock.json`).
-   - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W14`):** Kiểm tra 4 route hash, S-curve SVG, máy tính hộ, Action 5, SHA-256, VI/EN, Dark/Light, Mobile `390px` 0 tràn ngang, quét DOM đã render, font `Be Vietnam Pro` & clean rich-text (`TC-W11`), hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ (`TC-W12`), `Escape` lock + bảng ký A4 + tải ảnh Zalo 4:5 PNG (`TC-W13`), và mở trực tiếp bản offline standalone qua `file://` (`TC-W14`).
+   - **Gates 0–4 (`validate-data.mjs`):** Đủ 06 tệp quản trị (`DECISIONS.md`, `DESIGN.md`, `AGENTS.md`, `LEARN.md`, `QA_PROCESS.md`, `SKILL.md`), Security/0-CDN, Schema 6 JSON, `130` gốc + `3` con (`NH04A–C`), `0` `PB07–08`, đồng bộ 06 Đơn, `0` từ cấm/PII/rò rỉ nội bộ, và xác thực CSP production trong `dist/index.html`.
+   - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán **7 nhóm** (SSOT sync, tham chiếu chéo, `CR-101`, hygiene, `.woff2` cục bộ, SHA-256 `public/ ↔ dist/`, gói `window.__PORTAL_BUNDLE__` và chống rò rỉ Group 7).
+   - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W13` + `TC-G01..TC-G06`):** Kiểm tra 5 tuyến hash, Serpentine geometry, máy tính hộ, Action 5, SHA-256, rich-text hygiene, hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ, Modal `Escape` + Zalo PNG, VI/EN, Dark/Light (`#E5E5E5` & `#244C38` + 4–7 layer shadows), Mobile `390px` + bottom bar, dual `Lora` + `Be Vietnam Pro` fonts và bản offline standalone `file://`.
 
 ---
 

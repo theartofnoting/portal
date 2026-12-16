@@ -1,0 +1,526 @@
+import React, { useMemo, useRef, useState } from 'react';
+import TopicCardFace from './TopicCardFace.jsx';
+import { RichInline } from '../utils/renderRichText.jsx';
+import RichText from '../utils/renderRichText.jsx';
+import { buildReportCategories, getRightDeck } from '../utils/reportDeckBuilder.js';
+
+export function TopicStackGrid({
+  categories,
+  lang = 'vi',
+  asOf = '15/12/2026',
+  onOpenDeck,
+  onOpenReport
+}) {
+  const isVi = lang === 'vi';
+
+  return (
+    <div className="stack-categories">
+      {categories.map((cat) => (
+        <div key={cat.id} className="stack-category-block" data-category-id={cat.id}>
+          <div className="stack-category-head">
+            <span className="stack-category-title">
+              {isVi ? cat.labelVi : cat.labelEn}
+            </span>
+            <span className="stack-category-count">
+              {cat.decks.length} {isVi ? 'chủ đề' : 'topics'}
+            </span>
+          </div>
+
+          <div className="stack-grid">
+            {cat.decks.map((deck) => {
+              const r = deck.right;
+              return (
+                <article
+                  key={r.id}
+                  className="topic-stack-item"
+                  data-right-id={r.id}
+                >
+                  <button
+                    type="button"
+                    className="topic-stack-pile"
+                    aria-label={
+                      isVi
+                        ? `Mở chồng thẻ xem nhanh ${deck.slides.length} trang: ${r.shortVi}`
+                        : `Open ${deck.slides.length}-card quick view: ${r.shortEn}`
+                    }
+                    onClick={() => onOpenDeck && onOpenDeck(r.id, 0)}
+                  >
+                    <span className="stack-back stack-back-2" aria-hidden="true" />
+                    <span className="stack-back stack-back-1" aria-hidden="true" />
+                    <span className="stack-front">
+                      <TopicCardFace
+                        deck={deck}
+                        slideIndex={0}
+                        mode="cover"
+                        lang={lang}
+                        asOf={asOf}
+                      />
+                    </span>
+                  </button>
+
+                  <div className="stack-meta">
+                    <h3 className="stack-title">
+                      {isVi ? r.shortVi : r.shortEn}
+                    </h3>
+                    <div className="stack-sub">
+                      {r.rootCount} {isVi ? 'mã gốc' : 'root'}
+                      {r.childCount ? ` + ${r.childCount} ${isVi ? 'con' : 'child'}` : ''}
+                      {' · '}
+                      {isVi ? r.metricVi : r.metricEn}
+                    </div>
+                    <button
+                      type="button"
+                      className="stack-report-link"
+                      onClick={() => onOpenReport && onOpenReport(r.id)}
+                    >
+                      {isVi ? 'Báo cáo đầy đủ →' : 'Full report →'}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function ReportsHub({
+  lang = 'vi',
+  issueGroups,
+  overview,
+  selectedRightId = null,
+  onSelectRight,
+  onOpenDeck,
+  onNavigateTarget,
+  onDownloadZalo
+}) {
+  const isVi = lang === 'vi';
+  const asOf = overview?.asOf || issueGroups?.asOf || '15/12/2026';
+  const [levelFilter, setLevelFilter] = useState('ALL');
+  const [expandedCode, setExpandedCode] = useState(null);
+  const [showAllReportRows, setShowAllReportRows] = useState(false);
+  const stripRef = useRef(null);
+
+  const categories = useMemo(
+    () => buildReportCategories(issueGroups, overview),
+    [issueGroups, overview]
+  );
+
+  const activeDeck = useMemo(() => {
+    if (!selectedRightId) return null;
+    return getRightDeck(issueGroups, selectedRightId, overview);
+  }, [issueGroups, selectedRightId, overview]);
+
+  const filteredItems = useMemo(() => {
+    if (!activeDeck) return [];
+    if (levelFilter === 'ALL') return activeDeck.items;
+    return activeDeck.items.filter((it) => String(it.level) === levelFilter);
+  }, [activeDeck, levelFilter]);
+
+  const visibleReportItems = useMemo(() => {
+    if (levelFilter !== 'ALL' || showAllReportRows || filteredItems.length <= 15) {
+      return filteredItems;
+    }
+    return filteredItems.slice(0, 15);
+  }, [filteredItems, levelFilter, showAllReportRows]);
+
+  function scrollStrip(dir) {
+    if (!stripRef.current) return;
+    stripRef.current.scrollBy({ left: dir * 280, behavior: 'smooth' });
+  }
+
+  // HUB INDEX VIEW (All 5 Topic Card Stacks)
+  if (!activeDeck) {
+    return (
+      <section id="sec-reports" className="section-block" aria-labelledby="reports-heading">
+        <div className="page-hero-bar">
+          <div className="box-kicker tone-muted">
+            {isVi
+              ? `TỔNG HỢP ${issueGroups.rootTotal} MÃ GỐC + ${issueGroups.childTotal} MÃ CON · CẬP NHẬT ${asOf}`
+              : `${issueGroups.rootTotal} ROOT + ${issueGroups.childTotal} CHILD CODES · AS OF ${asOf}`}
+          </div>
+          <h1 id="reports-heading" className="page-hero-title">
+            {isVi ? 'Báo cáo phản ánh theo 05 chủ đề' : 'Resident Issue Reports'}
+          </h1>
+          <p className="page-hero-lead">
+            {isVi
+              ? 'Tổng hợp toàn bộ 133 dòng hồ sơ giám sát quy về 05 chủ đề quyền lợi cốt lõi. Mỗi chủ đề là một chồng thẻ 5 trang: chạm vào chồng thẻ để lật xem nhanh, hoặc mở Báo cáo đầy đủ để đối chiếu hai cột.'
+              : 'All 133 audit entries distilled into 05 core resident rights. Tap any 5-card stack for a quick visual briefing, or open the full report for side-by-side record verification.'}
+          </p>
+        </div>
+
+        <TopicStackGrid
+          categories={categories}
+          lang={lang}
+          asOf={asOf}
+          onOpenDeck={(rid, idx) => onOpenDeck && onOpenDeck(rid, idx)}
+          onOpenReport={(rid) => {
+            setLevelFilter('ALL');
+            setExpandedCode(null);
+            setShowAllReportRows(false);
+            onSelectRight && onSelectRight(rid);
+          }}
+        />
+      </section>
+    );
+  }
+
+  // FULL REPORT DETAIL VIEW (Selected Right R1..R5)
+  const right = activeDeck.right;
+
+  return (
+    <section id="sec-report-detail" className="section-block report-detail-wrap" aria-labelledby="report-detail-heading">
+      <div className="report-topbar">
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          onClick={() => {
+            setLevelFilter('ALL');
+            setExpandedCode(null);
+            onSelectRight && onSelectRight(null);
+          }}
+        >
+          {isVi ? '← Tất cả Báo cáo phản ánh' : '← All Issue Reports'}
+        </button>
+
+        <div className="report-switcher" role="tablist" aria-label={isVi ? 'Chuyển nhanh chủ đề' : 'Switch report topic'}>
+          {(issueGroups.groups || []).map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              aria-selected={g.id === right.id}
+              className={`report-switch-pill ${g.id === right.id ? 'active' : ''}`}
+              onClick={() => {
+                setLevelFilter('ALL');
+                setExpandedCode(null);
+                onSelectRight && onSelectRight(g.id);
+              }}
+            >
+              {isVi ? g.shortVi : g.shortEn}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Report Header */}
+      <header className="report-header">
+        <div className="badges">
+          <span className="badge badge-gold">
+            {isVi ? `Đối chiếu chứng từ · ${asOf}` : `Verified Records · ${asOf}`}
+          </span>
+          <span className="badge badge-teal">
+            {right.rootCount} {isVi ? 'mã gốc' : 'root'}
+            {right.childCount ? ` + ${right.childCount} ${isVi ? 'con' : 'child'}` : ''}
+          </span>
+          <span className="badge badge-neutral">
+            {activeDeck.level1Count} {isVi ? 'mã Mức 1 (Chính)' : 'Level 1 (Primary)'}
+          </span>
+        </div>
+
+        <h1 id="report-detail-heading" className="report-detail-title">
+          {isVi ? right.titleVi : right.titleEn}
+        </h1>
+
+        <p className="report-detail-lead">
+          {isVi ? right.whyCareVi : right.whyCareEn}
+        </p>
+
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onOpenDeck && onOpenDeck(right.id, 0)}
+          >
+            {isVi ? 'Mở chồng thẻ xem nhanh (5 trang)' : 'Open 5-Card Quick View'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => onDownloadZalo && onDownloadZalo(right)}
+          >
+            {isVi ? 'Tải ảnh Zalo 4:5' : 'Download 4:5 Zalo PNG'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-soft btn-sm"
+            onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', rightId: right.id })}
+          >
+            {isVi ? `Lọc ${activeDeck.items.length} mã tại Kho tra cứu →` : `Filter ${activeDeck.items.length} codes in Verifier →`}
+          </button>
+        </div>
+      </header>
+
+      {/* Quick-View 5-Card Horizontal Strip */}
+      <div className="panel report-strip-panel">
+        <div className="badge-row">
+          <div>
+            <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+              {isVi ? `Xem nhanh · ${activeDeck.slides.length} thẻ tóm tắt` : `Quick View · ${activeDeck.slides.length} Cards`}
+            </div>
+            <div className="disclaimer-note" style={{ marginTop: '3px' }}>
+              {isVi ? 'Chạm vào thẻ bất kỳ để phóng to lật từng trang.' : 'Click any card to open fullscreen card view.'}
+            </div>
+          </div>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="strip-arrow-btn"
+              aria-label={isVi ? 'Cuộn trái' : 'Scroll left'}
+              onClick={() => scrollStrip(-1)}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="strip-arrow-btn"
+              aria-label={isVi ? 'Cuộn phải' : 'Scroll right'}
+              onClick={() => scrollStrip(1)}
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div ref={stripRef} className="report-cards-strip">
+          {activeDeck.slides.map((s, idx) => (
+            <button
+              key={s.type}
+              type="button"
+              className="strip-card-btn"
+              onClick={() => onOpenDeck && onOpenDeck(right.id, idx)}
+            >
+              <div className="strip-card-head">
+                <span className="strip-card-num">0{idx + 1}</span>
+                <span className="strip-card-kicker">{isVi ? s.kickerVi : s.kickerEn}</span>
+              </div>
+              <div className="strip-card-title">
+                {idx === 0
+                  ? (isVi ? s.statVi : s.statEn)
+                  : (isVi ? s.titleVi : s.titleEn)}
+              </div>
+              <div className="strip-card-excerpt">
+                {idx === 0
+                  ? (isVi ? s.headlineVi : s.headlineEn)
+                  : idx === 3
+                    ? (isVi ? `${s.anchorItems.length} mã trọng yếu Mức 1 (${s.totalCount} mã)` : `${s.anchorItems.length} primary codes (${s.totalCount} total)`)
+                    : (isVi ? s.bodyVi : s.bodyEn)}
+              </div>
+              <span className="strip-card-cta">{isVi ? 'Xem thẻ →' : 'View card →'}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Key Takeaways & Lawful Action */}
+      <div className="report-takeaways">
+        <div className="box-kicker tone-accent">
+          {isVi ? 'ĐIỀU CƯ DÂN CẦN BIẾT & HƯỚNG XỬ LÝ' : 'KEY TAKEAWAYS & LAWFUL ACTION'}
+        </div>
+        <div className="compare-grid">
+          <div className="report-callout-card report-callout-amber">
+            <div className="box-kicker tone-amber">
+              {isVi ? 'Vì sao chủ căn hộ cần quan tâm?' : 'Why this matters to homeowners'}
+            </div>
+            <p className="report-callout-text">{isVi ? right.whyCareVi : right.whyCareEn}</p>
+          </div>
+
+          <div className="report-callout-card report-callout-teal">
+            <div className="box-kicker tone-teal">
+              {isVi ? 'Đề xuất hành động & Kênh kiến nghị' : 'Recommended Action & Petition Channels'}
+            </div>
+            <RichText text={isVi ? right.actionNowVi : right.actionNowEn} />
+            <div className="disclaimer-note" style={{ marginTop: '10px' }}>
+              <strong>{isVi ? 'Kênh tiếp nhận:' : 'Channels:'}</strong>{' '}
+              {isVi ? right.channelsVi : right.channelsEn}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Two-Sided Evidence Comparison */}
+      <div className="report-comparison">
+        <div className="box-kicker tone-teal">
+          {isVi ? 'ĐỐI CHIẾU HAI CHIỀU (ĐẶT CẠNH NHAU)' : 'SIDE-BY-SIDE RECORD COMPARISON'}
+        </div>
+        <div className="compare-grid">
+          <div className="compare-col compare-col-neutral">
+            <div className="box-kicker tone-muted">
+              {isVi ? right.leftLabelVi : right.leftLabelEn}
+            </div>
+            <div className="compare-text">{isVi ? right.leftTextVi : right.leftTextEn}</div>
+          </div>
+          <div className="compare-col compare-col-verified">
+            <div className="box-kicker tone-teal">
+              {isVi ? right.rightLabelVi : right.rightLabelEn}
+            </div>
+            <div className="compare-text">{isVi ? right.rightTextVi : right.rightTextEn}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Embedded Topic Code Table with Inline 4-Part Dossier */}
+      <div className="report-codes-section">
+        <div className="badge-row">
+          <div>
+            <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+              {isVi
+                ? `DANH SÁCH MÃ HỒ SƠ THUỘC CHỦ ĐỀ NÀY (${filteredItems.length}/${activeDeck.items.length} DÒNG)`
+                : `ISSUE CODES IN THIS REPORT (${filteredItems.length}/${activeDeck.items.length} ROWS)`}
+            </div>
+            <p className="disclaimer-note" style={{ marginTop: '4px' }}>
+              {isVi
+                ? 'Bấm vào từng dòng để mở đủ Hồ sơ chứng từ 4 phần. Dữ liệu trích nguyên văn từ sổ theo dõi đã ẩn danh.'
+                : 'Click any row to inspect the 4-part evidentiary dossier. Individual records preserve Vietnamese legal wording.'}
+            </p>
+          </div>
+
+          <div className="role-pills">
+            {[
+              { id: 'ALL', vi: `Tất cả (${activeDeck.items.length})`, en: `All (${activeDeck.items.length})` },
+              { id: '1', vi: 'Mức 1 · Chính', en: 'Level 1' },
+              { id: '2', vi: 'Mức 2 · Phụ lục', en: 'Level 2' },
+              { id: '3', vi: 'Mức 3 · Nội bộ', en: 'Level 3' }
+            ].map((lvl) => (
+              <button
+                key={lvl.id}
+                type="button"
+                className={`role-pill ${levelFilter === lvl.id ? 'active' : ''}`}
+                onClick={() => setLevelFilter(lvl.id)}
+              >
+                {isVi ? lvl.vi : lvl.en}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{isVi ? 'Mã' : 'Code'}</th>
+                <th>{isVi ? 'Vấn đề & Chương' : 'Issue & Chapter'}</th>
+                <th>{isVi ? 'Mức / PL' : 'Level / PL'}</th>
+                <th>{isVi ? 'Giá trị liên quan' : 'Scope / Amount'}</th>
+                <th>{isVi ? 'Hồ sơ 4 phần' : '4-Part Dossier'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleReportItems.map((it) => {
+                const isOpen = expandedCode === it.code;
+                return (
+                  <React.Fragment key={it.code}>
+                    <tr
+                      className={`issue-row ${isOpen ? 'expanded' : ''}`}
+                      onClick={() => setExpandedCode(isOpen ? null : it.code)}
+                    >
+                      <td>
+                        <code>{it.code}</code>
+                      </td>
+                      <td>
+                        <strong>{it.title}</strong>
+                        <div className="disclaimer-note">{it.chapter}</div>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span className={`badge ${it.level === 1 ? 'badge-gold' : it.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
+                          M{it.level}
+                        </span>
+                        <div style={{ marginTop: '4px', fontSize: '0.72rem' }}><code>{it.pl}</code></div>
+                      </td>
+                      <td>
+                        <RichInline
+                          text={it.amount}
+                          onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
+                        />
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="row-expand-btn"
+                          aria-expanded={isOpen}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedCode(isOpen ? null : it.code);
+                          }}
+                        >
+                          {isOpen ? (isVi ? 'Thu gọn ▲' : 'Hide ▲') : (isVi ? 'Hồ sơ 4 phần ▼' : '4-Part Dossier ▼')}
+                        </button>
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr className="dossier-row">
+                        <td colSpan={5}>
+                          <div className="dossier-panel">
+                            <div className="dossier-meta">
+                              <span><strong>{isVi ? 'Quỹ / Nguồn:' : 'Fund:'}</strong> {it.fund || '—'}</span>
+                              <span><strong>{isVi ? 'Cơ quan chính:' : 'Primary Agency:'}</strong> {it.agency || '—'}</span>
+                            </div>
+                            <div className="dossier-grid">
+                              <div className="dossier-box dossier-teal">
+                                <div className="box-kicker tone-teal">{isVi ? '1 · Đã ghi nhận trên chứng từ' : '1 · Documented'}</div>
+                                <RichInline
+                                  text={it.verified}
+                                  onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
+                                />
+                              </div>
+                              <div className="dossier-box dossier-bronze">
+                                <div className="box-kicker tone-amber">{isVi ? '2 · Ranh giới & Cần làm rõ' : '2 · Clarifications'}</div>
+                                <RichInline
+                                  text={it.verification}
+                                  onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
+                                />
+                              </div>
+                              <div className="dossier-box dossier-navy">
+                                <div className="box-kicker tone-accent">{isVi ? '3 · Kiến nghị xử lý' : '3 · Action'}</div>
+                                <RichInline
+                                  text={it.action}
+                                  onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
+                                />
+                              </div>
+                              <div className="dossier-box dossier-slate">
+                                <div className="box-kicker tone-muted">{isVi ? '4 · Căn cứ pháp lý' : '4 · Legal Basis'}</div>
+                                <RichInline
+                                  text={it.legalBasis}
+                                  onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="btn-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          {levelFilter === 'ALL' && filteredItems.length > 15 ? (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setShowAllReportRows((prev) => !prev)}
+            >
+              {showAllReportRows
+                ? (isVi ? 'Thu gọn về 15 dòng đầu ▲' : 'Show first 15 rows ▲')
+                : (isVi ? `Xem toàn bộ ${filteredItems.length} mã trong chủ đề này ▼` : `Show all ${filteredItems.length} codes in this topic ▼`)}
+            </button>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', rightId: right.id })}
+          >
+            {isVi ? 'Mở trọn bộ trong Kho tra cứu 133 mã →' : 'Open Full 133-Code Verifier →'}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
