@@ -187,15 +187,37 @@ const scanTargets = [
 ];
 
 for (const f of scanTargets) {
-  const lower = fs.readFileSync(f, 'utf8').toLowerCase();
+  const rawTxt = fs.readFileSync(f, 'utf8');
+  const lower = rawTxt.toLowerCase();
+  const relPath = path.relative(ROOT, f);
   for (const phrase of forbiddenPhrases) {
     if (lower.includes(phrase)) {
-      errors.push(`Gate 3 FAIL: Forbidden/PII phrase "${phrase}" found in ${path.relative(ROOT, f)}`);
+      errors.push(`Gate 3 FAIL: Forbidden/PII phrase "${phrase}" found in ${relPath}`);
     }
   }
   // Check raw bank account number pattern (e.g., 001-067834-956 or 118002779948)
   if (/\b001-\d{6}-\d{3}\b/.test(lower) || /\b11800\d{7}\b/.test(lower) || /\b007100\d{7}\b/.test(lower)) {
-    errors.push(`Gate 3 FAIL: Raw bank account number detected in ${path.relative(ROOT, f)}`);
+    errors.push(`Gate 3 FAIL: Raw bank account number detected in ${relPath}`);
+  }
+  // Check internal notes, multi-route prefixes, broken Markdown anchors, and raw IMG/JSON filenames in JSON data (excluding documents.json paths)
+  if (f.endsWith('.json') && path.basename(f) !== 'documents.json') {
+    for (const internalPhrase of ['chốt hướng b', 'chốt hướng a', 'không hạ mức']) {
+      if (lower.includes(internalPhrase)) {
+        errors.push(`Gate 3 FAIL: Internal note "${internalPhrase}" leaked in ${relPath}`);
+      }
+    }
+    if (/(?:"|;\s*|\.\s+|•\s*)0[1-6]\s*·/.test(rawTxt)) {
+      errors.push(`Gate 3 FAIL: Multi-route prefix (01..06 ·) leaked in ${relPath}`);
+    }
+    if (/\[[^\]]+\]\(#[^)]+\)/.test(rawTxt)) {
+      errors.push(`Gate 3 FAIL: Broken Markdown anchor link leaked in ${relPath}`);
+    }
+    if (/\bIMG_\d+\b/i.test(rawTxt)) {
+      errors.push(`Gate 3 FAIL: Raw camera image code (IMG_xxxx) leaked in ${relPath}`);
+    }
+    if (/\bd\d{3}_[a-z0-9_]+\.json\b/i.test(rawTxt)) {
+      errors.push(`Gate 3 FAIL: Raw internal JSON filename leaked in ${relPath}`);
+    }
   }
 }
 

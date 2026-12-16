@@ -31,8 +31,8 @@
       "valueEn": "3.49B+",
       "titleVi": "2. Dòng tiền & khoản đã chi cần đối chiếu chứng từ gốc",
       "titleEn": "2. Cash flows & past disbursements to reconcile",
-      "descVi": "98 GD HSBC (3,49 tỷ), Hồ bơi & Sauna (1,97 tỷ), Camera HĐ 9554 (1,36 tỷ), Bảo hiểm PVI (761,6 tr), 23 khoản MB Bank (575 tr), 04 quý thuế TNCN (16 tr)...",
-      "descEn": "98 HSBC entries (3.49B), Pool & Sauna (1.97B), CCTV Contract 9554 (1.36B), PVI Insurance (761.6M), 23 MB Bank credits (575M), 4 quarters PIT (16M)..."
+      "descVi": "98 GD HSBC (3,49 tỷ), Hồ bơi & Sauna (1,97 tỷ), Camera HĐ 9554 (1,36 tỷ), Bảo hiểm PVI (761,6 tr), 23 khoản MB Bank (575 tr), 04 quý thuế TNCN (16 tr) và các khoản đối chiếu khác.",
+      "descEn": "98 HSBC entries (3.49B), Pool & Sauna (1.97B), CCTV Contract 9554 (1.36B), PVI Insurance (761.6M), 23 MB Bank credits (575M), 4 quarters PIT (16M), and other reconciled items."
     },
     {
       "id": "L3",
@@ -72,7 +72,7 @@
     },
     {
       "id": "FAQ3",
-      "qVi": "3. BQT đã sửa chữa camera, hồ bơi, tiện ích... vậy có nên kiểm tra kỹ Quỹ bảo trì không?",
+      "qVi": "3. BQT đã sửa chữa camera, hồ bơi và các tiện ích chung — vậy có nên kiểm tra kỹ Quỹ bảo trì không?",
       "aVi": "Bảo trì tòa nhà là cần thiết, nhưng **Quỹ bảo trì 2% là cột sống tài chính dài hạn của chung cư**. Theo Luật Nhà ở 2023, nếu Quỹ bảo trì cạn kiệt, **chính các chủ sở hữu căn hộ sẽ có nghĩa vụ đóng góp thêm tiền theo diện tích m²**. Vì vậy mọi khoản chi lớn cần được kiểm chứng chặt chẽ ở 02 điểm: *(1)* đúng kế hoạch kỹ thuật và quy trình chọn thầu minh bạch; *(2)* đúng quyền sở hữu chung–riêng và tỷ lệ phân bổ giữa khối căn hộ với khối thương mại, CHDV, bãi xe.",
       "qEn": "3. The Board repaired cameras and pools — why scrutinize the Maintenance Fund so closely?",
       "aEn": "Maintenance is welcome, but the 2% Maintenance Fund is the building's financial backbone. Under the 2023 Housing Law, if this reserve runs dry, residential owners must contribute additional funds per square meter. Every major expenditure therefore requires verified technical need, open tendering, and clear cost allocation across residential, commercial, serviced-apartment, and parking blocks."
