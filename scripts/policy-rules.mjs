@@ -1,36 +1,82 @@
+// Synchronized with Domain A SSOT banned-terms policy (CI/build-time only; never bundled into public/ or dist/).
 export const FORBIDDEN_PHRASES = [
-  'chưa có xác nhận của ngân hàng',
-  'chưa có xác nhận độc lập từ ngân hàng',
-  'xác nhận khối tm/chdv không đóng',
-  'đấu tranh',
+  'sai phạm chắc chắn',
+  'bác bỏ hoàn toàn',
+  'thừa nhận',
+  'thụ động',
+  'đang hưởng hợp đồng',
   'cố tình giữ',
+  'giảm lãi',
+  'giả dối',
+  'giả mạo',
+  'che giấu',
+  'khai báo sai sự thật',
+  'ngang nhiên',
+  'nhét ẩn',
+  'thao túng',
+  'lập lờ',
+  'gài bẫy',
+  'xóa trắng',
   'chiếm đoạt',
   'trốn thuế',
+  'đấu tranh',
+  'hóa đơn ẩn danh',
+  'tài khoản riêng cbre',
+  'chưa có xác nhận của ngân hàng',
+  'chưa có xác nhận độc lập từ ngân hàng',
+  'chưa có xác nhận độc lập của ngân hàng',
+  'xác nhận khối tm/chdv không đóng',
   'thanh tra sở xây dựng',
+  'thanh tra sxd',
   'chi cục thuế',
   'thanh tra thuế',
-  'khuất tất',
   'lạm quyền',
-  'giả mạo',
+  'khuất tất',
+  'chốt hướng b',
+  'chốt hướng a',
+  'không hạ mức',
+  'nam sài gòn',
   'saigon south',
+  'nhà bè',
   'phú mỹ hưng',
-  'công ty thành công',
-  'tnhh thành công',
-  'bảo vệ thành công',
+  '124.789',
+  '127 tỷ',
+  '1.840',
   '480 tỷ',
   '342 tỷ',
   '148 tỷ',
+  'phú hưng thịnh',
+  'công ty thành công',
+  'tnhh thành công',
+  'bảo vệ thành công',
+  'thành công việt',
+  '1017/qđ-ubnd',
+  '116605084999',
+  'bà võ thái thanh linh',
+  'võ thái thanh linh',
+  'bà linh',
+  'lawrence eze mbanu',
+  'nguyễn vũ hiền',
   'trần xuân phương',
   'nguyễn hoàng minh triết',
   'nguyễn văn triển',
-  'võ thái thanh linh',
   'phạm ngọc trâm',
-  'nguyễn vũ hiền',
   'nguyễn thị thịnh',
   'nguyễn đức bon',
   'lawrence',
-  'llyod'
+  'llyod',
+  'cao đoàn ngọc thủy'
 ];
+
+export const SCAN_EXEMPTIONS = [['nghiêm cấm che giấu', 'nghiêm cấm [nội dung điều 5]']];
+
+export function normalizeForPolicyScan(rawText) {
+  let out = String(rawText || '').toLowerCase();
+  for (const [oldStr, newStr] of SCAN_EXEMPTIONS) {
+    out = out.replaceAll(oldStr, newStr);
+  }
+  return out;
+}
 
 export const BANK_ACCOUNT_PATTERNS = [/\b001-\d{6}-\d{3}\b/, /\b11800\d{7}\b/, /\b007100\d{7}\b/];
 

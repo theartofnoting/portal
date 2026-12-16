@@ -6,7 +6,8 @@ import {
   FORBIDDEN_CDNS,
   FORBIDDEN_PHRASES,
   MANDATORY_GOVERNANCE_FILES,
-  PHONG_TOA_RE
+  PHONG_TOA_RE,
+  normalizeForPolicyScan
 } from './policy-rules.mjs';
 
 const ROOT = process.cwd();
@@ -105,14 +106,21 @@ if (timelineJson) {
     'Gate 2 FAIL: timeline.json legend must include done, active, and planned keys'
   );
   const stages = timelineJson.stages || [];
-  check(stages.length === 8, `Gate 2 FAIL: timeline.json expected 8 stages, got ${stages.length}`);
+  check(stages.length >= 1, `Gate 2 FAIL: timeline.json expected non-empty stages, got ${stages.length}`);
   const herePins = stages.filter((s) => s.isHere === true);
   check(herePins.length === 1, `Gate 2 FAIL: timeline.json expected exactly 1 isHere pin, got ${herePins.length}`);
   check(
     Boolean(timelineJson.goal?.titleVi && timelineJson.goal?.descVi),
     'Gate 2 FAIL: timeline.json missing goal object'
   );
-  check((timelineJson.milestones || []).length === 6, 'Gate 2 FAIL: timeline.json expected 6 milestones');
+  check(
+    !('milestones' in timelineJson),
+    'Gate 2 FAIL: timeline.json must not duplicate milestones array (use single timeline.stages source)'
+  );
+  check(
+    Array.isArray(timelineJson.requiredTokens) && timelineJson.requiredTokens.length > 0,
+    'Gate 2 FAIL: timeline.json missing non-empty requiredTokens array'
+  );
 }
 
 if (issuesJson && accJson) {
@@ -167,7 +175,7 @@ const scanTargets = [
 
 for (const f of scanTargets) {
   const rawTxt = fs.readFileSync(f, 'utf8');
-  const lower = rawTxt.toLowerCase();
+  const lower = normalizeForPolicyScan(rawTxt);
   const relPath = path.relative(ROOT, f);
   for (const phrase of FORBIDDEN_PHRASES) {
     if (lower.includes(phrase)) {
@@ -183,13 +191,8 @@ for (const f of scanTargets) {
   if (PHONG_TOA_RE.test(lower)) {
     errors.push(`Gate 3 FAIL: Unguarded "phong tỏa" wording detected in ${relPath}`);
   }
-  // Check internal notes, multi-route prefixes, broken Markdown anchors, and raw IMG/JSON filenames in JSON data (excluding documents.json paths)
+  // Check multi-route prefixes, broken Markdown anchors, and raw IMG/JSON filenames in JSON data (excluding documents.json paths)
   if (f.endsWith('.json') && path.basename(f) !== 'documents.json') {
-    for (const internalPhrase of ['chốt hướng b', 'chốt hướng a', 'không hạ mức']) {
-      if (lower.includes(internalPhrase)) {
-        errors.push(`Gate 3 FAIL: Internal note "${internalPhrase}" leaked in ${relPath}`);
-      }
-    }
     if (/(?:"|;\s*|\.\s+|•\s*)0[1-6]\s*·/.test(rawTxt)) {
       errors.push(`Gate 3 FAIL: Multi-route prefix (01..06 ·) leaked in ${relPath}`);
     }

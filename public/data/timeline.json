@@ -26,6 +26,14 @@
     "descVi": "Tổ chức HNNCC bất thường hợp lệ trong 30 ngày, thực hiện kiểm toán độc lập do cư dân lựa chọn, xác lập rõ ranh giới nghĩa vụ 5 khối và công khai định kỳ sao kê – bảo hiểm – PCCC cho mọi chủ sở hữu.",
     "descEn": "Convene a lawful extraordinary AGM within 30 days, commission a resident-selected independent audit, clarify 5-block cost boundaries, and publish recurring bank/insurance/fire-safety disclosures."
   },
+  "requiredTokens": [
+    "QĐ 369",
+    "QĐ 210",
+    "15/05/2025",
+    "474",
+    "09/06/2025",
+    "22/11/2026"
+  ],
   "stages": [
     {
       "id": "S1",
@@ -37,8 +45,8 @@
       "dateEn": "Nov 2023",
       "titleVi": "Bầu BQT nhiệm kỳ 2023–2026",
       "titleEn": "Board Term 2023–2026 Recognized",
-      "summaryVi": "QĐ 369 công nhận Ban Quản trị nhiệm kỳ 03 năm đến 22/11/2026.",
-      "summaryEn": "Decision 369 recognized the 3-year Board term ending 22 Nov 2026.",
+      "summaryVi": "QĐ 369/QĐ-UBND ngày 22/11/2023 công nhận Ban Quản trị nhiệm kỳ 03 năm đến 22/11/2026.",
+      "summaryEn": "Decision 369/QD-UBND (22 Nov 2023) recognized the 3-year Board term ending 22 Nov 2026.",
       "bulletsVi": [
         "Khởi đầu nhiệm kỳ quản trị 03 năm",
         "Làm rõ đại diện các khối & tháp dân cư"
@@ -98,8 +106,8 @@
       "dateEn": "Mar 2025",
       "titleVi": "QĐ 210 kiện toàn nhưng khuyết Tháp 4",
       "titleEn": "Dec. 210 Leaves Tower 4 Unrepresented",
-      "summaryVi": "Kiện toàn nhân sự nhưng Tháp 4 bị khuyết đại diện và Điều 2 ghi nhận chưa khớp pháp nhân chủ sở hữu mới.",
-      "summaryEn": "Reconstituted Board left Tower 4 seat vacant and Article 2 misaligned with the updated entity.",
+      "summaryVi": "QĐ 210/QĐ-UBND ngày 28/03/2025 kiện toàn nhân sự nhưng Tháp 4 bị khuyết đại diện và Điều 2 ghi nhận chưa khớp pháp nhân chủ sở hữu mới.",
+      "summaryEn": "Decision 210/QD-UBND (28 Mar 2025) reconstituted the Board leaving Tower 4 vacant and Article 2 misaligned with the updated entity.",
       "bulletsVi": [
         "Cư dân Tháp 4 thiếu tiếng nói trực tiếp",
         "Là cơ sở đề nghị đính chính Điều 2 QĐ 210"
@@ -164,8 +172,8 @@
       "dateEn": "Jun–Nov 2026",
       "titleVi": "HNNCC 2026 & hết nhiệm kỳ 22/11/2026",
       "titleEn": "2026 AGM Gaps & Term End (22 Nov)",
-      "summaryVi": "Biên bản lệch tỷ lệ (32,80% vs 34,02%), 09 mục trùng 2 dự toán; nhiệm kỳ chấm dứt 22/11/2026.",
-      "summaryEn": "Minutes vote ratio discrepancy (32.80% vs 34.02%), 9 dual-budget items; term ended 22 Nov 2026.",
+      "summaryVi": "Biên bản HNNCC 07/06/2026 lệch tỷ lệ (32,80% vs 34,02%), 09 mục trùng 2 dự toán; nhiệm kỳ chấm dứt 22/11/2026 (chính BQT xác nhận tại Thông báo 18/11/2026).",
+      "summaryEn": "07 Jun 2026 AGM minutes vote ratio discrepancy (32.80% vs 34.02%), 9 dual-budget items; term ended 22 Nov 2026 (confirmed by Board Notice 18 Nov 2026).",
       "bulletsVi": [
         "Chính Thông báo 18/11/2026 xác nhận hết nhiệm kỳ",
         "20 mã Nội bộ HNNCC tách bạch để xử lý tại họp"
@@ -291,57 +299,6 @@
         }
       ],
       "issueId": "HN02"
-    }
-  ],
-  "milestones": [
-    {
-      "date": "11/2023",
-      "titleVi": "Bầu BQT 2023–2026",
-      "titleEn": "Board Elected",
-      "descVi": "QĐ 369/QĐ-UBND ngày 22/11/2023 công nhận nhiệm kỳ 03 năm.",
-      "descEn": "Decision 369 dated 22/11/2023 recognized 3-year term.",
-      "issueId": "HN08"
-    },
-    {
-      "date": "04/2024",
-      "titleVi": "Chuyển vốn TM/CHDV",
-      "titleEn": "Equity Transfer Notice",
-      "descVi": "Thông báo chuyển nhượng phần vốn khối TM/CHDV sang Vista Sài Gòn.",
-      "descEn": "Notice transferring commercial/SA equity to Vista Saigon.",
-      "issueId": "QT01"
-    },
-    {
-      "date": "03–06/2025",
-      "titleVi": "QĐ 210, 08 vận đơn 15/05 & CV 474 (09/06)",
-      "titleEn": "Dec. 210, 08 Parcels (15/05) & Dispatch 474 (09/06)",
-      "descVi": "QĐ 210 (28/03/2025) kiện toàn khuyết Tháp 4; gửi 08 vận đơn 15/05/2025 tới 07 cơ quan (02 SMS giao 16/05 & 19/05); UBND P. An Phú cấp phiếu 13/TNHS (20/05), họp 22/05 & 03/06 và trả lời một phần qua CV 474/UBND ngày 09/06/2025 (D018), 06 cơ quan khác chưa phản hồi (CQ02).",
-      "descEn": "Dec. 210 (28 Mar) left Tower 4 vacant; 08 parcels sent 15 May to 07 agencies; An Phu Ward logged 13/TNHS (20 May), met 22 May & 03 Jun, and issued partial reply Dispatch 474/UBND on 09 Jun 2025 (D018); 06 other agencies gave no reply.",
-      "issueId": "CQ02"
-    },
-    {
-      "date": "06/2026",
-      "titleVi": "HNNCC 2026",
-      "titleEn": "2026 Annual Meeting",
-      "descVi": "Biên bản HNNCC 07/06/2026 lệch tỷ lệ (32,80% vs 34,02%).",
-      "descEn": "07/06/2026 AGM minutes ratio gap (32.80% vs 34.02%).",
-      "issueId": "HN02"
-    },
-    {
-      "date": "22/11/2026",
-      "titleVi": "Hết nhiệm kỳ BQT",
-      "titleEn": "Board Term Ended",
-      "descVi": "Chính BQT xác nhận hết nhiệm kỳ tại Thông báo ngày 18/11/2026.",
-      "descEn": "Confirmed in Board Notice dated 18/11/2026.",
-      "issueId": "QT04"
-    },
-    {
-      "date": "12/2026",
-      "titleVi": "Hiện tại · Hành động",
-      "titleEn": "Now · Collective Action",
-      "descVi": "Kiểm chứng hồ sơ, kiến nghị bầu BQT mới trong 30 ngày & kiểm toán độc lập từ cư dân.",
-      "descEn": "Verify records, request 30-day election & independent resident audit.",
-      "issueId": "CQ01",
-      "current": true
     }
   ]
 }
