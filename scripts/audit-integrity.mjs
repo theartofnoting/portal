@@ -609,11 +609,11 @@ const G4 = 'Group 4 · SSOT Backlog Regression Cap';
 
 const truncationBaselines = {
   title: 0,
-  verified: 19,
-  verification: 5,
-  action: 23,
-  legalBasis: 30,
-  amount: 7
+  verified: 0,
+  verification: 0,
+  action: 0,
+  legalBasis: 0,
+  amount: 0
 };
 
 const ssotBacklog = {
@@ -635,7 +635,7 @@ if (issues?.items) {
   }
   recordCheck(
     G4,
-    'Verify upstream CSV ellipsis truncations do not exceed recorded baseline',
+    'Verify upstream CSV ellipsis truncations are locked at zero across all fields',
     regressions.length === 0,
     regressions.length === 0
       ? Object.entries(ssotBacklog.truncations)
@@ -646,9 +646,18 @@ if (issues?.items) {
 
   const qt01 = issues.items.find((it) => it.code === 'QT01');
   ssotBacklog.qt01MaskedTaxOrBizId = Boolean(qt01?.verified?.includes('[TK đã ẩn]'));
-  if (ssotBacklog.qt01MaskedTaxOrBizId) {
-    warnings.push('Tracked SSOT backlog (ADR-006): QT01.verified still holds [TK đã ẩn] for public enterprise ID.');
-  }
+  const qt01Valid =
+    Boolean(qt01) &&
+    String(qt01.verified || '').includes('0317883957') &&
+    !ssotBacklog.qt01MaskedTaxOrBizId;
+  recordCheck(
+    G4,
+    'Verify QT01 retains public enterprise ID 0317883957 (not masked as [TK đã ẩn])',
+    qt01Valid,
+    qt01Valid
+      ? 'QT01.verified retains public enterprise ID 0317883957'
+      : 'QT01.verified missing 0317883957 or masked as [TK đã ẩn]'
+  );
   const activeTruncations = Object.entries(ssotBacklog.truncations)
     .filter(([, v]) => v.count > 0)
     .map(([k, v]) => `${k}:${v.count}`);

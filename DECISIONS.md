@@ -27,6 +27,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-006** | 2026-12-15 | Giao diện Light *Mist-Jade Classy* (`#FFFFFF` / `#1B6452`) | `Superseded by D-007` | Sạch sẽ, nhẹ nhàng nhưng nền trắng phẳng chưa đủ chiều sâu và độ sang trọng điêu khắc. |
 | **D-007** | 2026-12-16 | Giao diện Light Mặc định: **Architectural Platinum (`#E5E5E5`) & Heritage Emerald-Pine (`#244C38`) + Gradients + Shadow Đa tầng 5–7 lớp** | `Active` | Lấy cảm hứng trực tiếp từ ảnh mẫu người dùng gửi: nền đá bạch kim `#E5E5E5` chuyển sắc studio, thẻ sứ nổi `#FFFFFF → #F0F1EF`, nút Emerald-Pine gradient `#33634B → #244C38 → #193627`, đồng bộ vàng đồng `#8E743D`, và đổ bóng tiến cấp 5–7 lớp nhỏ mịn. |
 | **D-008** | 2026-12-16 | Quy trình Nhật ký Quyết định Bắt buộc tại Gate 0 | `Active` | Tạo `DECISIONS.md`, ràng buộc trong `AGENTS.md`, `SKILL.md`, `QA_PROCESS.md` và kiểm tra tự động trong `validate-data.mjs`. |
+| **D-009** | 2026-12-16 | Đồng bộ SSOT khôi phục MST công khai `QT01` (`0317883957`), Khóa hồi quy `0` cắt chuỗi & Đồng bộ tài liệu | `Active` | Đồng bộ `issue-groups.json` qua PR `ssot-sync` (`0317883957`), khóa `truncationBaselines = 0/0/0/0/0/0`, nâng kiểm tra `QT01` thành FAIL cứng và chuẩn hóa tài liệu theo `renderRichText.jsx` (không đổi UI `D-007`). |
 
 ---
 
@@ -67,3 +68,10 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 ### `D-008` — Bắt buộc Ghi Nhật ký Quyết định tại Gate 0 (`Active`)
 - **Bối cảnh:** Người dùng hỏi quy trình ghi log quyết định thiết kế hiện có để tránh sót/mất ngữ cảnh giữa các phiên làm việc.
 - **Quyết định:** Chính thức hóa tệp `DECISIONS.md` làm **bước bắt buộc trong Gate 0**, liệt kê trong [AGENTS.md](./AGENTS.md), [QA_PROCESS.md](./QA_PROCESS.md), [SKILL.md](./.agents/skills/thevista-portal/SKILL.md) và kiểm tra tồn tại tự động trong [scripts/validate-data.mjs](./scripts/validate-data.mjs).
+
+### `D-009` — Đồng bộ SSOT khôi phục MST công khai `QT01` (`0317883957`), Khóa hồi quy `0` cắt chuỗi & Đồng bộ tài liệu (`Active`)
+- **Bối cảnh:** Sau khi giao diện *Architectural Platinum `#E5E5E5` & Heritage Emerald (`D-007`)* ổn định trên `main`, vẫn còn 03 sai lệch tồn đọng từ các đợt trước: (1) `QT01.verified` trong `public/data/issue-groups.json` bị regex số tài khoản che nhầm mã số doanh nghiệp công khai thành `[TK đã ẩn]`; (2) `truncationBaselines` trong `scripts/audit-integrity.mjs` còn mức trần cũ `0 / 19 / 5 / 23 / 30 / 7` dù số dấu cắt `…` trong `issue-groups.json` thực tế đã về `0`; (3) `docs/ADR.md` (`ADR-002`, `ADR-006`), `ARCHITECTURE.md` (Mục 3, 4, 8) và `docs/SAFEGUARDS.md` (Mục 3.1) vẫn mô tả cơ chế cũ `[HN09](#hn09)` và backlog cũ.
+- **Quyết định (giữ nguyên 100% giao diện `D-007`):**
+  1. Tái xuất từ bộ xuất SSOT chuẩn đã miễn trừ MST công khai, mở PR nhánh `ssot-sync/fix-qt01-mst` (kèm nhãn `ssot-sync`, `[x] SSOT_SYNC_APPROVED` và trailer `SSOT-Sync-Approved: true` theo `ADR-006` / `ADR-011`) để khôi phục đúng `mã số doanh nghiệp 0317883957` tại `QT01.verified`.
+  2. Hạ toàn bộ `truncationBaselines` trong Group 4 của [scripts/audit-integrity.mjs](./scripts/audit-integrity.mjs) xuống `0 / 0 / 0 / 0 / 0 / 0`, đồng thời nâng kiểm tra `QT01` giữ `0317883957` thành lỗi chặn cứng (**FAIL** thay vì warning).
+  3. Cập nhật [docs/ADR.md](./docs/ADR.md), [ARCHITECTURE.md](./ARCHITECTURE.md) và [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) phản ánh đúng thực tế hiện hành (`public/data/*.json` thuần văn bản, `validate-data.mjs` chặn `[...](#...)`, `renderRichText.jsx` tự động tạo liên kết mã vấn đề trần, và chỉ còn 02 backlog thực sự là `sha256` 04 PDF + cờ `community-fund.json`).

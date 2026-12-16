@@ -9,11 +9,11 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | Mã ADR | Tên quyết định | Trạng thái | Ngày chốt | Cơ chế kiểm chứng tự động |
 | :--- | :--- | :--- | :--- | :--- |
 | **ADR-001** | Static SPA + JSON một chiều + Gói Offline Độc lập | Accepted | 15/12/2026 | `validate-data.mjs`, `audit-integrity.mjs --standalone`, `TC-W14` |
-| **ADR-002** | Bộ dựng Rich-Text thuần React (`0` HTML injection) | Accepted | 15/12/2026 | `validate-data.mjs` (Gate 1), `audit-integrity.mjs` (Group 3), `TC-W11` |
+| **ADR-002** | Bộ dựng Rich-Text thuần React (`0` HTML injection & auto-link mã trần) | Accepted | 16/12/2026 | `validate-data.mjs` (Gate 1/3), `audit-integrity.mjs` (Group 3), `TC-W11`, `TC-W12` |
 | **ADR-003** | Tách biệt CSP Dev và Production tại `vite.config.js` | Accepted | 15/12/2026 | `validate-data.mjs --dist` (Gate 4), `audit-integrity.mjs --dist` (Group 5) |
 | **ADR-004** | Đọc cấu hình định mức từ `site-config.json` & In kép A4 | Accepted | 15/12/2026 | `audit-integrity.mjs` (Group 1), `TC-W06`, `TC-W13` |
 | **ADR-005** | Giữ nguyên văn tiếng Việt trong 133 dòng khi chuyển `EN` | Accepted | 15/12/2026 | `VerificationHub.jsx` (Documentary Fidelity Notice), `TC-W08` |
-| **ADR-006** | Không sửa tay SSOT (`public/data/*.json`) từ Frontend | Accepted | 15/12/2026 | `audit-integrity.mjs` (Group 4 — SSOT Backlog Regression Cap) |
+| **ADR-006** | Không sửa tay SSOT (`public/data/*.json`) từ Frontend (`0` cắt chuỗi & `QT01`) | Accepted | 16/12/2026 | `audit-integrity.mjs` (Group 4 — Zero Ellipsis & QT01 Guard), `check-scope-gate.mjs` |
 | **ADR-007** | Bộ font tự chủ chuyên tiếng Việt `@fontsource/be-vietnam-pro` | Accepted | 16/12/2026 | `audit-integrity.mjs` (Groups 3, 5, 6), `TC-W11`, `TC-W14` |
 | **ADR-008** | Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`) | Accepted | 16/12/2026 | `npm run audit:integrity` & `npm run audit:integrity:full` |
 | **ADR-009** | Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`) | Accepted | 16/12/2026 | GitHub Actions `ci.yml` (`pull_request`) & `deploy.yml` (`main`) |
@@ -41,11 +41,11 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 ## ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML Injection
 
 - **Status:** Accepted
-- **Date:** 2026-12-15
-- **Context:** Nguồn SSOT JSON chứa định dạng nhấn mạnh (`**...**`, `*(...)*`, `- `) tại FAQ/Action và tham chiếu chéo dạng `[HN09](#hn09)` tại bản ghi `HN02`. Nếu dùng `dangerouslySetInnerHTML` hoặc parser Markdown ngoài sẽ tạo rủi ro XSS và tăng kích thước bundle.
-- **Decision:** Xây dựng tokenizer JSX thuần React (`RichText` và `RichInline` trong `src/utils/renderRichText.jsx`) chỉ hỗ trợ danh sách dấu `- `, đậm `**`, nghiêng `*` và liên kết mã nội bộ `[CODE](#id)` có callback nhảy thẳng tới dòng tương ứng trong Explorer. Cấm tuyệt đối `dangerouslySetInnerHTML`, `.innerHTML`, `eval(`, `new Function(`, `document.write(`.
-- **Consequences:** Loại bỏ bề mặt XSS DOM injection; đồng thời yêu cầu kiểm soát tự động để đảm bảo ký pháp Markdown chỉ xuất hiện trong các trường JSON đi qua `RichText`/`RichInline` và không có thẻ HTML thô trong JSON.
-- **Automated Verification:** `validate-data.mjs` (Gate 1), `audit-integrity.mjs` (Group 3 — raw HTML, unintended Markdown & DOM sink scans), và `TC-W11` + `TC-W12` trong Chromium E2E.
+- **Date:** 2026-12-15 (cập nhật 2026-12-16)
+- **Context:** Nguồn SSOT JSON chỉ lưu **văn bản thuần** kèm định dạng nhấn mạnh (`**...**`, `*(...)*`, `- `) tại FAQ/Action và **mã vấn đề trần** (như `HN09` tại `HN02`); `scripts/validate-data.mjs` hiện cấm nhúng liên kết Markdown `[...](#...)` vào JSON để giữ sạch dữ liệu nguồn. Nếu dùng `dangerouslySetInnerHTML` hoặc parser Markdown ngoài sẽ tạo rủi ro XSS và tăng kích thước bundle.
+- **Decision:** Xây dựng tokenizer JSX thuần React (`RichText` và `RichInline` trong `src/utils/renderRichText.jsx`) chỉ hỗ trợ danh sách dấu `- `, đậm `**`, nghiêng `*`, tự động nhận diện mã vấn đề trần (`ISSUE_CODE_RE`) để tạo nút nhảy tới Explorer khi truyền `onCodeRef` (và vẫn hỗ trợ dự phòng `[CODE](#id)` nếu được truyền ở tầng UI). Cấm tuyệt đối `dangerouslySetInnerHTML`, `.innerHTML`, `eval(`, `new Function(`, `document.write(`.
+- **Consequences:** Loại bỏ hoàn toàn bề mặt XSS DOM injection; giữ `public/data/*.json` thuần văn bản sạch 100%, không lẫn cú pháp anchor `[...](#...)` khi đồng bộ đa kênh.
+- **Automated Verification:** `validate-data.mjs` (Gates 1 & 3 — chặn mọi `[...](#...)` trong JSON), `audit-integrity.mjs` (Group 3 — raw HTML, unintended Markdown & DOM sink scans), và `TC-W11` + `TC-W12` trong Chromium E2E.
 
 ---
 
@@ -88,10 +88,10 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 
 - **Status:** Accepted
 - **Date:** 2026-12-15 (cập nhật 2026-12-16)
-- **Context:** Quá trình trích xuất từ Google Sheet / `audit_issues_master.csv` còn tồn đọng một số trường kết thúc bằng dấu cắt chuỗi `…` (`verified: 19`, `verification: 5`, `action: 23`, `legalBasis: 30`, `amount: 7`) và chuỗi `QT01.verified` đang hiển thị `[TK đã ẩn]` tại vị trí mã số doanh nghiệp công khai.
-- **Decision:** Nghiêm cấm vá tay dữ liệu trong JSON tại tầng Frontend để tránh phân kỳ với tệp nguồn sự thật duy nhất (SSOT). Ghi nhận tồn đọng vào Backlog SSOT và đặt **ngưỡng chặn hồi quy (regression cap)** trong kiểm toán tự động để đảm bảo số chuỗi cắt `…` chỉ có thể giữ nguyên hoặc giảm xuống `0` ở các lần đồng bộ nguồn sau.
-- **Consequences:** Bảo toàn truy xuất nguồn gốc 1-1 với sổ theo dõi gốc; mọi bản đồng bộ mới làm tăng số dòng bị cắt `…` sẽ bị chặn ngay tại CI.
-- **Automated Verification:** `audit-integrity.mjs` (Group 4 — SSOT Backlog Telemetry & Regression Cap).
+- **Context:** Trước đây quá trình trích xuất từ nguồn SSOT còn tồn đọng một số trường kết thúc bằng dấu cắt chuỗi `…` (`19 / 5 / 23 / 30 / 7`) và `QT01.verified` từng bị regex số tài khoản che nhầm mã số doanh nghiệp công khai thành `[TK đã ẩn]`.
+- **Decision:** Nghiêm cấm vá tay dữ liệu trong JSON tại tầng Frontend để tránh phân kỳ với nguồn sự thật duy nhất (SSOT); mọi cập nhật phải đi qua PR có nhãn `ssot-sync` hoặc `SSOT-Sync-Approved: true` (`check-scope-gate.mjs`). Sau khi hoàn tất làm sạch `0` dấu `…` và khôi phục `0317883957` cho `QT01` (`D-009`), khóa cứng `truncationBaselines = 0/0/0/0/0/0` và nâng kiểm tra `QT01` giữ `0317883957` thành lỗi **FAIL** bắt buộc trong Group 4.
+- **Consequences:** Bảo toàn truy xuất nguồn gốc 1-1 với sổ theo dõi gốc; bất kỳ lần đồng bộ nào phát sinh dù chỉ `1` trường cắt `…` hoặc che nhầm `QT01` đều bị chặn ngay tại CI.
+- **Automated Verification:** `audit-integrity.mjs` (Group 4 — Zero Truncation & QT01 Guard) và `check-scope-gate.mjs`.
 
 ---
 

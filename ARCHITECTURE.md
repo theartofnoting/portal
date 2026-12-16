@@ -53,7 +53,7 @@ Thiết kế phân tầng thông tin theo mức độ tiếp nhận (**Lướt n
 ```text
 portal/
 ├── AGENTS.md                       # Quy tắc luôn bật: Khóa quyết định đã chốt, DECISIONS.md & Gate 0
-├── DECISIONS.md                    # Nhật ký Quyết định Chính thức (D-001..D-008 & quy trình log 3 bước)
+├── DECISIONS.md                    # Nhật ký Quyết định Chính thức (D-001..D-009 & quy trình log 3 bước)
 ├── DESIGN.md                       # Design SSOT: Architectural Platinum #E5E5E5 & Heritage Emerald, Obsidian/Gold, Đổ bóng 4–7 lớp & 9 Luật UX
 ├── LEARN.md                        # Nhật ký bài học L-001..L-007 & cơ chế phòng ngừa tái diễn
 ├── QA_PROCESS.md                   # Quy trình phát hành & kiểm thử tự động 7 cổng (Gate 0 -> Visual Sign-off)
@@ -108,7 +108,7 @@ portal/
     │   └── VerificationHub.jsx     # Tab #/kiem-chung: 8 Chip lọc kênh gọn (Hick's Law), bảng 133 dòng, CSV 14 cột, SHA-256
     └── utils/
         ├── reportDeckBuilder.js    # Chuyển đổi SSOT issue-groups.json thành 02 danh mục & bộ thẻ 5 trang cho R1..R5
-        ├── renderRichText.jsx      # Bộ dựng rich-text thuần React (0 injection HTML, hỗ trợ [CODE](#id))
+        ├── renderRichText.jsx      # Bộ dựng rich-text thuần React (0 injection HTML, auto-link mã trần như HN09)
         ├── sha256.js               # Tính SHA-256 hoàn toàn trên trình duyệt (Web Crypto API)
         └── zaloCardCanvas.js       # Xuất ảnh thẻ tóm tắt 4:5 (1080×1350 PNG) co chữ & chống đè dòng
 ```
@@ -120,11 +120,11 @@ portal/
 > Chi tiết bối cảnh, phương án, hệ quả và cơ chế kiểm chứng của từng quyết định được ghi nhận đầy đủ tại [docs/ADR.md](./docs/ADR.md) và [DECISIONS.md](./DECISIONS.md).
 
 - **ADR-001 — Static SPA + JSON một chiều + Gói Offline Độc lập (`build-standalone.mjs`):** Giữ Stage 1 không máy chủ để đạt chi phí `0 đ`, miễn nhiễm lỗi server và cho phép cư dân/kiểm toán viên mở trọn `133/133` mã ngay cả khi ngoại tuyến (`connect-src 'none'`).
-- **ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML injection:** JSON nguồn chứa ký hiệu nhấn mạnh (`**...**`, `*(...)*`, `- `) và tham chiếu chéo (`[HN09](#hn09)`). Tokenizer JSX thuần giữ nguyên `0 dangerouslySetInnerHTML` và không sửa tay tệp SSOT.
+- **ADR-002 — Bộ dựng Rich-Text thuần React (`renderRichText.jsx`) thay vì HTML injection:** JSON nguồn chỉ chứa **văn bản thuần** kèm nhấn mạnh (`**...**`, `*(...)*`, `- `) và mã vấn đề trần (`validate-data.mjs` chặn liên kết `[...](#...)` trong JSON); `RichInline` tự động nhận diện mã trần (như `HN09`) để tạo nút nhảy tới Explorer với `0 dangerouslySetInnerHTML`.
 - **ADR-003 — Tách CSP Dev và Production tại `vite.config.js` (`devCspRelaxPlugin`):** `index.html` khóa cứng `script-src 'self'; connect-src 'self'`; plugin `apply: 'serve'` chỉ nới cho HMR khi chạy `npm run dev`, và **Gate 4 (`--dist`)** xác minh `dist/index.html` sạch cấu hình dev.
 - **ADR-004 — Nối cấu hình thực tế `site-config.json` & chế độ in kép A4:** Mọi hằng số (`750`, `95.422 m²`, trần `3`, `D013 Điều 6.4(c)`) đọc từ `site-config.json`; `@media print` ép bảng màu sáng bất kể người dùng đang chọn Dark/Light Mode; nút in trong *Việc 2* kích hoạt `PrintableConsentSheet` khổ A4.
 - **ADR-005 — Giữ văn bản đối chiếu gốc tiếng Việt trong Explorer 133 dòng khi chuyển `EN`:** Khung UI, Lộ trình, 5 Quyền lợi, 5 Việc và FAQ đều song ngữ `VI/EN`; riêng 133 bản ghi chi tiết giữ nguyên tiếng Việt gốc kèm ghi chú *Documentary Fidelity Notice* để bảo toàn thuật ngữ pháp lý.
-- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Bộ thẻ 5 trang (`reportDeckBuilder.js`) và toàn bộ giao diện đọc động 100% từ SSOT JSON hiện hữu; mọi chuỗi cắt `…` từ CSV nguồn được giám sát hồi quy tự động.
+- **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend (`D-009`):** Bộ thẻ 5 trang (`reportDeckBuilder.js`) và toàn bộ giao diện đọc động 100% từ SSOT JSON hiện hữu; `scripts/audit-integrity.mjs` khóa cứng `truncationBaselines = 0/0/0/0/0/0` và bắt buộc `QT01` giữ mã số doanh nghiệp công khai `0317883957`.
 - **ADR-007 — Bộ font tự chủ kép chuyên tiếng Việt (`@fontsource/lora` + `@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` trong CSS, Canvas và `favicon.svg`. Nhập trực tiếp `.woff2` cục bộ (`0` CDN, `font-src 'self'`).
 - **ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`) & Lộ trình Serpentine theo hàng CSS Grid:** Đối soát đồng bộ `asOf`/config, đồ thị tham chiếu chéo, `CR-101`, hygiene, SHA-256 `public/` ↔ `dist/` và gói standalone; đồng thời đặt đường nối Serpentine trong rãnh `40px` phía trên chữ với U-turn ngoài lề `36px` (triệt tiêu đường kẻ đè chữ).
 - **ADR-009 — Phân tầng Phản ánh theo Chồng thẻ (`ReportsHub` + `CardStackLightbox`) & Cổng CI đa bước (`ci.yml` + `deploy.yml`):** Chặn PR/deploy nếu chưa qua QA Gates, Integrity Audit, Standalone Build và Playwright E2E; nâng cấp trải nghiệm đọc nhanh 15 giây với chồng thẻ 4:5 trước khi vào báo cáo 2 cột.
@@ -176,7 +176,9 @@ Hiện tại **Việc 5** trên cổng tĩnh là **mô phỏng trải nghiệm Z
 
 ## 8. Backlog Xử lý Tại Nguồn SSOT (Upstream Data Pipeline)
 
-1. **Xử lý dấu cắt chuỗi (`…`) khi xuất JSON từ `audit_issues_master.csv`:** Hiện có `19` trường `verified`, `5` `verification`, `23` `action` và `30` `legalBasis` trong `issue-groups.json` đang kết thúc bằng `…` — cần xuất nguyên văn đầy đủ ở lần đồng bộ tiếp theo.
-2. **Rà soát ẩn danh mã số công khai (`QT01`):** Trường `QT01.verified` đang hiển thị `mã số doanh nghiệp [TK đã ẩn]` do regex số tài khoản khớp nhầm mã số doanh nghiệp công khai.
-3. **Chốt phát hành 04 PDF tóm tắt & điền `sha256` thật vào `public/data/documents.json`** để kích hoạt đối chiếu 100% qua Web Crypto.
-4. **Cấu hình `community-fund.json`:** Giữ `enabled: false` cho đến khi cư dân thông qua quy chế công khai quỹ minh bạch.
+> **Đã hoàn tất & khóa tự động (`D-009` — `16/12/2026`):** *(1)* Toàn bộ `6` trường trong `issue-groups.json` đã về `0` dấu cắt chuỗi `…` và được khóa cứng `truncationBaselines = 0/0/0/0/0/0` trong `scripts/audit-integrity.mjs`; *(2)* `QT01.verified` đã khôi phục đúng `mã số doanh nghiệp 0317883957` qua nhánh PR `ssot-sync` kèm cổng chặn FAIL cứng nếu bị che nhầm thành `[TK đã ẩn]`.
+
+**Hai hạng mục còn mở:**
+
+1. **Chốt phát hành 04 PDF tóm tắt & điền `sha256` thật vào `public/data/documents.json`** để kích hoạt đối chiếu 100% qua Web Crypto.
+2. **Cấu hình `community-fund.json`:** Giữ `enabled: false` cho đến khi cư dân thông qua quy chế công khai quỹ minh bạch.
