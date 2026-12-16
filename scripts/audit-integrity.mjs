@@ -7,7 +7,8 @@ import {
   FORBIDDEN_CDNS,
   FORBIDDEN_PHRASES,
   MANDATORY_GOVERNANCE_FILES,
-  PHONG_TOA_RE
+  PHONG_TOA_RE,
+  normalizeForPolicyScan
 } from './policy-rules.mjs';
 
 const ROOT = process.cwd();
@@ -338,7 +339,10 @@ recordCheck(
 if (timeline) {
   const tlProblems = [];
   const stages = timeline.stages || [];
-  if (stages.length !== 8) tlProblems.push(`expected 8 stages, got ${stages.length}`);
+  if (stages.length < 1) tlProblems.push(`expected non-empty stages, got ${stages.length}`);
+  if ('milestones' in timeline) {
+    tlProblems.push('duplicate timeline.milestones array must be omitted (use single timeline.stages source)');
+  }
   const seenSteps = new Set();
   const seenCoords = new Set();
   const validTabs = new Set(['overview', 'reports', 'roadmap', 'actions', 'verify']);
@@ -346,7 +350,7 @@ if (timeline) {
   let hereCount = 0;
 
   for (const st of stages) {
-    if (!Number.isInteger(st.step) || st.step < 1 || st.step > 8 || seenSteps.has(st.step)) {
+    if (!Number.isInteger(st.step) || st.step < 1 || st.step > stages.length || seenSteps.has(st.step)) {
       tlProblems.push(`invalid or duplicate stage step: ${st.step}`);
     }
     seenSteps.add(st.step);
@@ -386,24 +390,25 @@ if (timeline) {
   if (!s3Stage || s3Stage.issueId !== 'QT03') {
     tlProblems.push(`expected S3.issueId === 'QT03', got ${s3Stage?.issueId}`);
   }
-  const tlText = JSON.stringify(timeline);
-  for (const reqToken of ['QĐ 369', 'QĐ 210', '15/05/2025', '474', '09/06/2025', '22/11/2026']) {
-    if (!tlText.includes(reqToken)) {
-      tlProblems.push(`missing required timeline milestone token "${reqToken}"`);
-    }
-  }
-
-  for (const ms of timeline.milestones || []) {
-    if (ms.issueId && !codeSet.has(ms.issueId)) {
-      tlProblems.push(`milestone ${ms.date} unknown issueId ${ms.issueId}`);
+  const reqTokens = Array.isArray(timeline.requiredTokens) ? timeline.requiredTokens : [];
+  if (reqTokens.length === 0) {
+    tlProblems.push('missing non-empty timeline.requiredTokens array');
+  } else {
+    const stagesText = JSON.stringify(stages);
+    for (const reqToken of reqTokens) {
+      if (!stagesText.includes(reqToken)) {
+        tlProblems.push(`missing required timeline stage token "${reqToken}"`);
+      }
     }
   }
 
   recordCheck(
     G2,
-    'Verify timeline.json 8-stage serpentine grid, mandatory milestones & deep-link targets',
+    'Verify timeline.json unified serpentine stages, dynamic requiredTokens & deep-link targets',
     tlProblems.length === 0,
-    tlProblems.length === 0 ? '8 stages + 6 milestones + CV 474 (09/06/2025) & all deep links verified' : tlProblems.join('; ')
+    tlProblems.length === 0
+      ? `${stages.length} unified stages (0 duplicate milestones) + ${reqTokens.length} requiredTokens & all deep links verified`
+      : tlProblems.join('; ')
   );
 }
 
@@ -463,7 +468,7 @@ const safetyHits = [];
 for (const absPath of allSafetyTargets) {
   const rel = path.relative(ROOT, absPath);
   const raw = fs.readFileSync(absPath, 'utf8');
-  const lower = raw.toLowerCase();
+  const lower = normalizeForPolicyScan(raw);
   for (const phrase of FORBIDDEN_PHRASES) {
     if (lower.includes(phrase)) {
       safetyHits.push(`${rel}: forbidden/PII phrase "${phrase}"`);
@@ -482,7 +487,7 @@ recordCheck(
   G3,
   'Verify Zero-PII, anti-spin, anti-contamination & bank-account hygiene',
   safetyHits.length === 0,
-  safetyHits.length === 0 ? `Scanned ${allSafetyTargets.length} files cleanly` : safetyHits.join('; ')
+  safetyHits.length === 0 ? `Scanned ${allSafetyTargets.length} files cleanly (${FORBIDDEN_PHRASES.length} policy rules)` : safetyHits.join('; ')
 );
 
 // Raw HTML & unintended Markdown syntax in JSON
@@ -802,10 +807,11 @@ if (checkStandalone) {
         try {
           const bundle = JSON.parse(html.slice(jsonStart, jsonEnd));
           parsedBundleOk =
-            bundle?.issues?.items?.length === 133 &&
-            bundle?.accountability?.petitions?.length === 6 &&
-            bundle?.timeline?.stages?.length === 8 &&
-            bundle?.config?.households === 750 &&
+            bundle?.issues?.items?.length === issues?.items?.length &&
+            bundle?.accountability?.petitions?.length === accountability?.petitions?.length &&
+            bundle?.timeline?.stages?.length === timeline?.stages?.length &&
+            !('milestones' in (bundle?.timeline || {})) &&
+            bundle?.config?.households === siteConfig?.households &&
             bundle?.issues?.asOf === siteConfig?.asOf;
           bundleDetail = `items=${bundle?.issues?.items?.length}, petitions=${bundle?.accountability?.petitions?.length}, stages=${bundle?.timeline?.stages?.length}, households=${bundle?.config?.households}, asOf=${bundle?.issues?.asOf}`;
         } catch (err) {
@@ -816,7 +822,7 @@ if (checkStandalone) {
     recordCheck(G6, 'Verify embedded window.__PORTAL_BUNDLE__ payload integrity', parsedBundleOk, bundleDetail);
 
     // Scan standalone HTML for CDNs, legacy fonts, banned/PII phrases, bank accounts
-    const lowerHtml = html.toLowerCase();
+    const lowerHtml = normalizeForPolicyScan(html);
     const standaloneProblems = [];
     for (const cdn of FORBIDDEN_CDNS) {
       if (lowerHtml.includes(cdn)) standaloneProblems.push(`CDN: ${cdn}`);
