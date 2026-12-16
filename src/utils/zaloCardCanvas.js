@@ -27,7 +27,7 @@ function fitTextWithEllipsis(ctx, text, maxWidth) {
   return `${out}…`;
 }
 
-export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
+export function downloadZaloCardPng({ right, lang, asOf = '', siteName = '', scope = '' }) {
   const card = right.zaloCard;
   const isVi = lang === 'vi';
   const canvas = document.createElement('canvas');
@@ -39,37 +39,42 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
   const contentWidth = 872;
   const leftX = 104;
 
-  // Calm Architectural Navy background
-  ctx.fillStyle = '#13304A';
+  // D-007 Architectural Platinum outer frame
+  ctx.fillStyle = '#E5E5E5';
   ctx.fillRect(0, 0, 1080, 1350);
 
-  // Subtle ivory editorial frame
-  ctx.fillStyle = '#FAF9F6';
+  // Inner floating porcelain card with subtle hairline border
+  ctx.fillStyle = '#F8F8F7';
   ctx.fillRect(48, 48, 984, 1254);
+  ctx.strokeStyle = 'rgba(28, 33, 30, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(48, 48, 984, 1254);
 
-  // Top botanical teal accent bar
-  ctx.fillStyle = '#1E6B68';
+  // Top Heritage Emerald-Pine accent bar
+  ctx.fillStyle = '#244C38';
   ctx.fillRect(48, 48, 984, 14);
 
   const FONT_STACK = '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
 
-  // Header brand (localized VI / EN)
-  ctx.fillStyle = '#526071';
+  // Header brand (localized VI / EN, driven by siteConfig)
+  const brandUpper = (siteName || 'PORTAL').toUpperCase();
+  const scopeSuffix = scope ? ` (${scope})` : '';
+  ctx.fillStyle = '#4C534F';
   ctx.font = `700 25px ${FONT_STACK}`;
   ctx.fillText(
     isVi
-      ? 'THE VISTA AN PHÚ · BÁO CÁO GIÁM SÁT CƯ DÂN (2023–2026)'
-      : 'THE VISTA AN PHU · RESIDENT OVERSIGHT REPORT (2023–2026)',
+      ? `${brandUpper} · BÁO CÁO GIÁM SÁT CƯ DÂN${scopeSuffix}`
+      : `${brandUpper} · RESIDENT OVERSIGHT REPORT${scopeSuffix}`,
     leftX,
     136
   );
 
   // Kicker
-  ctx.fillStyle = '#1E6B68';
+  ctx.fillStyle = '#244C38';
   ctx.font = `700 29px ${FONT_STACK}`;
   ctx.fillText(isVi ? card.kickerVi : card.kickerEn, leftX, 218);
 
-  // Auto-fit big editorial metric so wide figures (R2, R5) never clip
+  // Auto-fit big editorial metric so wide figures never clip
   const bigText = isVi ? card.bigVi : card.bigEn;
   let bigSize = 104;
   while (bigSize >= 56) {
@@ -77,15 +82,15 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
     if (ctx.measureText(bigText).width <= contentWidth) break;
     bigSize -= 4;
   }
-  ctx.fillStyle = '#13304A';
+  ctx.fillStyle = '#1C211E';
   ctx.fillText(bigText, leftX, 350);
 
-  // Gold divider
-  ctx.fillStyle = '#D8B064';
+  // Muted Brass divider
+  ctx.fillStyle = '#8E743D';
   ctx.fillRect(leftX, 396, 160, 6);
 
   // Headline (max 3 lines with ellipsis safeguard)
-  ctx.fillStyle = '#1C2530';
+  ctx.fillStyle = '#1C211E';
   ctx.font = `700 42px ${FONT_STACK}`;
   const rawHeadlineLines = wrapLines(ctx, isVi ? card.headlineVi : card.headlineEn, contentWidth);
   const hLines = rawHeadlineLines.slice(0, 3);
@@ -99,7 +104,7 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
   }
 
   // Why-care body fitted cleanly above notice box (y = 1030)
-  ctx.fillStyle = '#526071';
+  ctx.fillStyle = '#4C534F';
   ctx.font = `400 29px ${FONT_STACK}`;
   const bodyText = isVi ? right.whyCareVi : right.whyCareEn;
   const rawBodyLines = wrapLines(ctx, bodyText, contentWidth);
@@ -116,14 +121,14 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
   }
 
   // Footer neutral notice box
-  ctx.fillStyle = '#F3F0EA';
+  ctx.fillStyle = '#ECEEEA';
   ctx.fillRect(leftX, 1030, contentWidth, 150);
-  ctx.fillStyle = '#7C5217';
+  ctx.fillStyle = '#8E743D';
   ctx.fillRect(leftX, 1030, 8, 150);
-  ctx.fillStyle = '#1C2530';
+  ctx.fillStyle = '#1C211E';
   ctx.font = `700 26px ${FONT_STACK}`;
   ctx.fillText(isVi ? 'Nguyên tắc đọc trung lập:' : 'Objective Reading Principle:', 136, 1078);
-  ctx.fillStyle = '#526071';
+  ctx.fillStyle = '#4C534F';
   ctx.font = `400 25px ${FONT_STACK}`;
   const fLines = wrapLines(ctx, isVi ? card.footVi : card.footEn, 810).slice(0, 2);
   let fy = 1120;
@@ -132,19 +137,31 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
     fy += 35;
   }
 
-  // Bottom bar with dynamic asOf
-  ctx.fillStyle = '#526071';
-  ctx.font = `600 22px ${FONT_STACK}`;
-  ctx.fillText(
-    isVi
-      ? `Dữ liệu đối chiếu ${asOf} · Chưa có kết luận CQNN · Đã ẩn danh 100% thông tin cá nhân`
-      : `Data as of ${asOf} · No official conclusions yet · 100% PII-anonymized`,
-    leftX,
-    1252
-  );
+  // Bottom bar with dynamic asOf (auto-fit width to avoid clipping)
+  const dateSegment = asOf ? ` ${asOf}` : '';
+  const footerLine = isVi
+    ? `Dữ liệu đối chiếu${dateSegment} · Chưa có kết luận CQNN · Đã ẩn danh 100% thông tin cá nhân`
+    : `Data as of${dateSegment} · No official conclusions yet · 100% PII-anonymized`;
+  ctx.fillStyle = '#6C7470';
+  let footerSize = 21;
+  while (footerSize >= 16) {
+    ctx.font = `600 ${footerSize}px ${FONT_STACK}`;
+    if (ctx.measureText(footerLine).width <= contentWidth) break;
+    footerSize -= 1;
+  }
+  ctx.fillText(footerLine, leftX, 1252);
+
+  const rawSlug = (siteName || 'Portal')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .trim();
+  const slugWords = rawSlug.split(/\s+/).filter(Boolean);
+  const filePrefix = slugWords.length >= 2 ? slugWords.slice(0, 2).join('') : (slugWords[0] || 'Portal');
 
   const link = document.createElement('a');
-  link.download = `TheVista_${right.id}_${lang}.png`;
+  link.download = `${filePrefix}_${right.id}_${lang}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }

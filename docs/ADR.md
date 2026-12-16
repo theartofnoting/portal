@@ -156,3 +156,17 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Consequences:** Không bao giờ lộ tài liệu nội bộ lên GitHub công khai, không thể quên cập nhật `version-lock.json` hay sửa nhầm dữ liệu SSOT trên PR UI, và vẫn giữ `GEMINI.md` gọn nhẹ, tối ưu ngữ cảnh.
 - **Automated Verification:** `npm run audit:integrity` (Group 7), `npm run check:scope`, `.github/CODEOWNERS`, và `.github/workflows/ci.yml`.
 
+---
+
+## ADR-012 — Cẩm nang Kiến trúc Hai Miền (Two-Layer Playbook), Zero-Hardcode 100% (`D-011`) & Thống nhất QA Policy Rules
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** Dù `D-010` đã chuyển hầu hết nội dung sống sang JSON, tầng `src/` vẫn còn một số fallback tĩnh (`95422`, `101.5`, `22000`, `750`, `133`, `05`, `06`, `08`, mã mẫu tìm kiếm, nhãn nhánh `Tháp 4`, bảng màu `D-001` trong `zaloCardCanvas.js`), quy tắc từ cấm & CDN cấm bị lặp lại ở hai file kiểm toán (`scripts/validate-data.mjs` và `scripts/audit-integrity.mjs`), và thiếu một tài liệu Playbook tổng quan bắt buộc tại Gate 0 để mọi agent mới hiểu ngay dòng chảy dữ liệu giữa Kho nguồn riêng tư (Miền A) và Cổng web công khai (Miền B).
+- **Decision:**
+  - Tạo [`docs/ARCHITECTURE_PLAYBOOK.md`](./ARCHITECTURE_PLAYBOOK.md) làm tài liệu Playbook lớp công khai (không chứa liên kết, ID hay marker nội bộ thuộc Miền A), khóa bắt buộc đọc tại Gate 0 trong `AGENTS.md`, `GEMINI.md` và `SKILL.md`, đồng bộ cặp tài liệu Playbook nội bộ phía Miền A.
+  - Xóa 100% fallback/chuỗi nghiệp vụ viết cứng còn sót trong toàn bộ tầng `src/`, nạp `site-config.json` & `community-fund.json` đồng thời qua `Promise.all`, và đồng bộ `src/utils/zaloCardCanvas.js` sang hệ màu `D-007` (*Architectural Platinum `#E5E5E5` & Heritage Emerald `#244C38`*).
+  - Tạo [`scripts/policy-rules.mjs`](./scripts/policy-rules.mjs) làm nguồn chân lý duy nhất cho danh sách từ cấm, regex tài khoản ngân hàng, `FORBIDDEN_CDNS` và `MANDATORY_GOVERNANCE_FILES`; mở rộng kiểm toán `.woff2` của `@fontsource/lora` trong `scripts/audit-integrity.mjs`.
+- **Consequences:** Mọi agent mới vào dự án nắm ngay bản đồ Component ↔ JSON ↔ nguồn biên dịch và quy trình `ssot-sync`; giao diện React không còn phụ thuộc hằng số dự án cứng; và bảo trì quy tắc kiểm toán chỉ cần sửa tại một tệp duy nhất.
+- **Automated Verification:** `npm run check:scope`, `npm run validate`, `npm run audit:integrity:full` (Group 5/6/7 kiểm cả `@fontsource/lora` + `docs/ARCHITECTURE_PLAYBOOK.md` + zero-leak) và `npm run test:e2e` (`20/20`).
+

@@ -1,10 +1,10 @@
 import React from 'react';
 
-export default function PrintableConsentSheet({ lang, config, asOf, consentSheet }) {
+export default function PrintableConsentSheet({ lang, config, asOf = '', consentSheet }) {
   const isVi = lang === 'vi';
   const households = config?.households || '';
   const towers = config?.towers || '';
-  const siteName = config?.siteName || 'The Vista An Phú';
+  const siteName = config?.siteName || '';
   const sheet = consentSheet || {};
   const clauses = (isVi ? sheet.clausesVi : sheet.clausesEn) || [];
   const rowCount = Number(sheet.signRowsCount) || 10;
@@ -51,7 +51,7 @@ export default function PrintableConsentSheet({ lang, config, asOf, consentSheet
             <th style={{ width: '125px' }}>{isVi ? 'Tháp & Mã căn' : 'Tower & Unit'}</th>
             <th style={{ width: '215px' }}>{isVi ? 'Họ tên Chủ sở hữu / Đại diện' : 'Owner / Authorized Name'}</th>
             <th style={{ width: '150px' }}>{isVi ? 'Ký & ghi rõ họ tên' : 'Signature'}</th>
-            <th>{isVi ? 'Ghi chú (Tự điền nếu cho thuê / Tháp 4)' : 'Notes (Optional)'}</th>
+            <th>{isVi ? (sheet.notesHeaderVi || 'Ghi chú (Tự điền nếu cho thuê / bổ sung)') : (sheet.notesHeaderEn || 'Notes (Optional)')}</th>
           </tr>
         </thead>
         <tbody>

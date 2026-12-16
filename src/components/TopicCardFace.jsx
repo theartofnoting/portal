@@ -6,7 +6,8 @@ export default function TopicCardFace({
   slideIndex = 0,
   mode = 'cover',
   lang = 'vi',
-  asOf = '15/12/2026',
+  asOf = '',
+  siteName = '',
   onJumpCode,
   onOpenFullReport,
   onDownloadZalo
@@ -17,7 +18,7 @@ export default function TopicCardFace({
   if (!slide) return null;
 
   const right = deck.right;
-  const totalSlides = deck.slides?.length || 5;
+  const totalSlides = deck.slides?.length || 0;
   const countLabel = isVi
     ? `${right.rootCount} mã${right.childCount ? ` + ${right.childCount}` : ''}`
     : `${right.rootCount} codes${right.childCount ? ` + ${right.childCount}` : ''}`;
@@ -25,6 +26,7 @@ export default function TopicCardFace({
   if (mode === 'cover') {
     const summary = deck.slides[0];
     const facts = isVi ? deck.coverFactsVi : deck.coverFactsEn;
+    const footerBrand = [siteName, asOf].filter(Boolean).join(' · ');
     return (
       <div className={`card-face card-face-cover accent-${deck.accent}`}>
         <div className="cf-top">
@@ -48,7 +50,7 @@ export default function TopicCardFace({
         </div>
 
         <div className="cf-foot">
-          <span className="cf-brand">The Vista An Phú · {asOf}</span>
+          <span className="cf-brand">{footerBrand}</span>
           <span className="cf-count-chip">{countLabel} · →</span>
         </div>
       </div>

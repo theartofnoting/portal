@@ -4,6 +4,7 @@ import { RichInline } from '../utils/renderRichText.jsx';
 
 export default function VerificationHub({
   lang,
+  siteName = '',
   accountability,
   issueData,
   documentsData,
@@ -180,10 +181,22 @@ export default function VerificationHub({
       )
     );
     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const rawPrefix = (siteName || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .replace(/[^a-zA-Z0-9\s]/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+      .join('');
+    const csvPrefix = rawPrefix || 'Portal';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `TheVista_Verification_${filteredItems.length}_items.csv`;
+    a.download = `${csvPrefix}_Verification_${filteredItems.length}_items.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -230,6 +243,13 @@ export default function VerificationHub({
     return full.replace(/\s*\([^)]*\)\s*$/, '').trim();
   };
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const rowTotal = issueData.rowTotal || (issueData.items || []).length;
+  const petitionCount = (accountability.petitions || []).length;
+  const rightsCount = (issueData.groups || []).length;
+  const internalCount = accountability.internalOnlyCodes ?? (issueData.items || []).filter((it) => it.level === 3).length;
+  const sampleCodes = (issueData.items || []).slice(0, 3).map((x) => x.code).filter(Boolean).join(', ');
+
   return (
     <section id="sec-verify" className={standalone ? 'section-block' : 'section-block section-divider'}>
       {/* Editorial Header */}
@@ -240,12 +260,12 @@ export default function VerificationHub({
             : `SSOT VERIFICATION LEDGER · ${issueData.rootTotal} ROOT + ${issueData.childTotal} CHILD CODES`}
         </div>
         <h1 className="page-hero-title">
-          {isVi ? 'Kho tra cứu 133 mã & Kiểm chứng SHA-256' : '133-Code Verification Hub & Local SHA-256'}
+          {isVi ? `Kho tra cứu ${rowTotal} mã & Kiểm chứng SHA-256` : `${rowTotal}-Code Verification Hub & Local SHA-256`}
         </h1>
         <p className="page-hero-lead">
           {isVi
-            ? 'Dành cho Cư dân, Kiểm toán viên, Luật sư & Cơ quan chức năng: lọc nhanh theo 06 kênh đơn, đọc hồ sơ chứng từ 4 phần từng mã và kiểm chứng SHA-256 cục bộ.'
-            : 'For Residents, Auditors, Lawyers & Authorities: filter across 6 petition channels, inspect 4-part evidentiary dossiers, and verify PDF SHA-256 hashes locally.'}
+            ? `Dành cho Cư dân, Kiểm toán viên, Luật sư & Cơ quan chức năng: lọc nhanh theo ${pad2(petitionCount)} kênh đơn, đọc hồ sơ chứng từ 4 phần từng mã và kiểm chứng SHA-256 cục bộ.`
+            : `For Residents, Auditors, Lawyers & Authorities: filter across ${petitionCount} petition channels, inspect 4-part evidentiary dossiers, and verify PDF SHA-256 hashes locally.`}
         </p>
       </div>
 
@@ -356,13 +376,13 @@ export default function VerificationHub({
           <div className="channel-context-banner" data-testid="channel-context">
             <strong>
               {isVi
-                ? '20 mã Nội bộ HNNCC / Dân sự (Mức 3 — KHÔNG gửi cơ quan nhà nước):'
-                : '20 Internal AGM / Civil Codes (Level 3 — Excluded from Government Petitions):'}
+                ? `${internalCount} mã Nội bộ HNNCC / Dân sự (Mức 3 — KHÔNG gửi cơ quan nhà nước):`
+                : `${internalCount} Internal AGM / Civil Codes (Level 3 — Excluded from Government Petitions):`}
             </strong>{' '}
             <span>
               {isVi
-                ? 'Tự động tách khỏi cả 06 bộ đơn hành chính theo quy tắc CR-101 để thảo luận và biểu quyết trực tiếp tại Hội nghị nhà chung cư.'
-                : 'Automatically excluded from all 6 agency petitions per CR-101 for direct discussion and voting at the Condominium Meeting.'}
+                ? `Tự động tách khỏi cả ${pad2(petitionCount)} bộ đơn hành chính theo quy tắc CR-101 để thảo luận và biểu quyết trực tiếp tại Hội nghị nhà chung cư.`
+                : `Automatically excluded from all ${petitionCount} agency petitions per CR-101 for direct discussion and voting at the Condominium Meeting.`}
             </span>
           </div>
         )}
@@ -390,7 +410,7 @@ export default function VerificationHub({
 
         {!isVi && (
           <div className="en-provenance-note">
-            <strong>Documentary Fidelity Notice:</strong> Individual issue descriptions and statutory citations below preserve original Vietnamese wording from the 133-row audit ledger to ensure zero translation drift in legal proceedings.
+            <strong>Documentary Fidelity Notice:</strong> Individual issue descriptions and statutory citations below preserve original Vietnamese wording from the {rowTotal}-row audit ledger to ensure zero translation drift in legal proceedings.
           </div>
         )}
 
@@ -402,7 +422,11 @@ export default function VerificationHub({
               style={{ minHeight: '46px' }}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isVi ? 'Tìm mã (BT04, NH04, CQ01...), chứng từ, luật hoặc từ khóa...' : 'Search code (BT04, NH04, CQ01...), records, law, or keyword...'}
+              placeholder={
+                isVi
+                  ? (sampleCodes ? `Tìm mã (${sampleCodes}...), chứng từ, luật hoặc từ khóa...` : 'Tìm mã, chứng từ, luật hoặc từ khóa...')
+                  : (sampleCodes ? `Search code (${sampleCodes}...), records, law, or keyword...` : 'Search code, records, law, or keyword...')
+              }
             />
           </div>
           <button
@@ -436,7 +460,7 @@ export default function VerificationHub({
             <label className="calc-field">
               <span>{isVi ? 'Nhóm quyền lợi' : 'Resident Right'}</span>
               <select className="input-ctrl" value={rightFilter} onChange={(e) => setRightFilter(e.target.value)}>
-                <option value="ALL">{isVi ? 'Tất cả 05 Quyền lợi' : 'All 5 Rights'}</option>
+                <option value="ALL">{isVi ? `Tất cả ${pad2(rightsCount)} Quyền lợi` : `All ${rightsCount} Rights`}</option>
                 {issueData.groups.map((g) => (
                   <option key={g.id} value={g.id}>{isVi ? g.shortVi : g.shortEn}</option>
                 ))}

@@ -5,14 +5,14 @@
   "updated": "2026-12-16",
   "files": {
     "GEMINI.md": {
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "updated": "2026-12-16",
-      "sha256": "262a4a64bfb50745a5f9506d0fd07ad106dd199e2fd055fbf2e0a3c9ffc7d668"
+      "sha256": "7ee8f8c2306ee556250b37b73540fdf69e3eb83f67bdc9dbac3ab73ae45c1645"
     },
     "skills/web_portal.md": {
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "updated": "2026-12-16",
-      "sha256": "2341c3cc85cbd499c0b4217727d3ce356a85f0cd39b7f4449c9ddb64886733d4"
+      "sha256": "3f8b3a654fb9603bb974ceb480c6c4d90597f8184208233a0269e731377db3c6"
     }
   }
 }

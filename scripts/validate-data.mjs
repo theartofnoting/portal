@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  BANK_ACCOUNT_PATTERNS,
+  FORBIDDEN_CDNS,
+  FORBIDDEN_PHRASES,
+  MANDATORY_GOVERNANCE_FILES,
+  PHONG_TOA_RE
+} from './policy-rules.mjs';
 
 const ROOT = process.cwd();
 const errors = [];
@@ -37,22 +44,13 @@ for (const f of srcFiles) {
   check(!txt.includes('eval('), `Gate 1 FAIL: eval() found in ${f}`);
 }
 
-const forbiddenCdns = [
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
-  'cdn.jsdelivr.net',
-  'unpkg.com',
-  'cdnjs.cloudflare.com',
-  'googletagmanager.com',
-  'google-analytics.com'
-];
 const lowerIndex = indexHtml.toLowerCase();
-for (const cdn of forbiddenCdns) {
+for (const cdn of FORBIDDEN_CDNS) {
   check(!lowerIndex.includes(cdn), `Gate 1 FAIL: External CDN "${cdn}" found in index.html`);
 }
 for (const f of srcFiles) {
   const lowerSrc = fs.readFileSync(f, 'utf8').toLowerCase();
-  for (const cdn of forbiddenCdns) {
+  for (const cdn of FORBIDDEN_CDNS) {
     check(!lowerSrc.includes(cdn), `Gate 1 FAIL: External CDN "${cdn}" found in ${path.relative(ROOT, f)}`);
   }
 }
@@ -60,7 +58,7 @@ for (const f of srcFiles) {
 // -----------------------------------------------------------------------------
 // GATE 0: Locked Baseline & Agent Governance Presence
 // -----------------------------------------------------------------------------
-for (const govFile of ['AGENTS.md', 'DECISIONS.md', 'DESIGN.md', 'LEARN.md', 'QA_PROCESS.md', '.agents/skills/thevista-portal/SKILL.md']) {
+for (const govFile of MANDATORY_GOVERNANCE_FILES) {
   check(fs.existsSync(path.join(ROOT, govFile)), `Gate 0 FAIL: Missing mandatory governance file ${govFile}`);
 }
 const appJsx = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf8');
@@ -162,37 +160,6 @@ if (docsJson) {
 }
 
 // Banned terms, anti-spin, SSR contamination & PII scan across public/data and src
-const forbiddenPhrases = [
-  'chưa có xác nhận của ngân hàng',
-  'chưa có xác nhận độc lập từ ngân hàng',
-  'xác nhận khối tm/chdv không đóng',
-  'đấu tranh',
-  'cố tình giữ',
-  'chiếm đoạt',
-  'trốn thuế',
-  'thanh tra sở xây dựng',
-  'chi cục thuế',
-  'thanh tra thuế',
-  'khuất tất',
-  'lạm quyền',
-  'giả mạo',
-  'saigon south',
-  'phú mỹ hưng',
-  '480 tỷ',
-  '342 tỷ',
-  '148 tỷ',
-  'trần xuân phương',
-  'nguyễn hoàng minh triết',
-  'nguyễn văn triển',
-  'võ thái thanh linh',
-  'phạm ngọc trâm',
-  'nguyễn vũ hiền',
-  'nguyễn thị thịnh',
-  'nguyễn đức bon',
-  'lawrence',
-  'llyod'
-];
-
 const scanTargets = [
   ...requiredFiles.map((fn) => path.join(dataDir, fn)),
   ...srcFiles
@@ -202,14 +169,19 @@ for (const f of scanTargets) {
   const rawTxt = fs.readFileSync(f, 'utf8');
   const lower = rawTxt.toLowerCase();
   const relPath = path.relative(ROOT, f);
-  for (const phrase of forbiddenPhrases) {
+  for (const phrase of FORBIDDEN_PHRASES) {
     if (lower.includes(phrase)) {
       errors.push(`Gate 3 FAIL: Forbidden/PII phrase "${phrase}" found in ${relPath}`);
     }
   }
-  // Check raw bank account number pattern (e.g., 001-067834-956 or 118002779948)
-  if (/\b001-\d{6}-\d{3}\b/.test(lower) || /\b11800\d{7}\b/.test(lower) || /\b007100\d{7}\b/.test(lower)) {
-    errors.push(`Gate 3 FAIL: Raw bank account number detected in ${relPath}`);
+  // Check raw bank account number pattern (e.g., 001-xxxxxx-xxx or 11800xxxxxxx)
+  for (const rx of BANK_ACCOUNT_PATTERNS) {
+    if (rx.test(lower)) {
+      errors.push(`Gate 3 FAIL: Raw bank account number detected in ${relPath}`);
+    }
+  }
+  if (PHONG_TOA_RE.test(lower)) {
+    errors.push(`Gate 3 FAIL: Unguarded "phong tỏa" wording detected in ${relPath}`);
   }
   // Check internal notes, multi-route prefixes, broken Markdown anchors, and raw IMG/JSON filenames in JSON data (excluding documents.json paths)
   if (f.endsWith('.json') && path.basename(f) !== 'documents.json') {

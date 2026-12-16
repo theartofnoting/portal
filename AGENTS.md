@@ -1,12 +1,12 @@
 # AGENTS.md — Quy tắc Bắt buộc cho Mọi Agent trên `theartofnoting/portal`
 
-> **Tệp quy tắc luôn bật (Always-On Workspace Rule).** Mọi agent khi làm việc trong kho mã `portal` bắt buộc đọc và tuân thủ tài liệu này **cùng với [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md)** **trước khi chỉnh sửa bất kỳ tệp nào**.
+> **Tệp quy tắc luôn bật (Always-On Workspace Rule).** Mọi agent khi làm việc trong kho mã `portal` bắt buộc đọc và tuân thủ tài liệu này **cùng với [docs/ARCHITECTURE_PLAYBOOK.md](./docs/ARCHITECTURE_PLAYBOOK.md), [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md)** **trước khi chỉnh sửa bất kỳ tệp nào**.
 
 ---
 
 ## 1. Gate 0 — Khóa Quyết định Đã Chốt & Nhật ký Quyết định (Hỏi & Ghi Log Bắt buộc)
 
-Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-008` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
+Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-011` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
 
 1. **Giao diện mặc định (Default Theme) là *Architectural Platinum & Heritage Emerald (`light`)* (`D-007`):**
    - `localStorage` key `vista_theme`, mặc định `'light'` (trên cả desktop & mobile khi người dùng truy cập lần đầu).

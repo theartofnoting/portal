@@ -2,6 +2,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  BANK_ACCOUNT_PATTERNS,
+  FORBIDDEN_CDNS,
+  FORBIDDEN_PHRASES,
+  MANDATORY_GOVERNANCE_FILES,
+  PHONG_TOA_RE
+} from './policy-rules.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -442,43 +449,6 @@ if (documents) {
 // =============================================================================
 const G3 = 'Group 3 · Safety, Zero-PII, Typography & Markup';
 
-const forbiddenPhrases = [
-  'chưa có xác nhận của ngân hàng',
-  'chưa có xác nhận độc lập từ ngân hàng',
-  'xác nhận khối tm/chdv không đóng',
-  'đấu tranh',
-  'cố tình giữ',
-  'chiếm đoạt',
-  'trốn thuế',
-  'thanh tra sở xây dựng',
-  'chi cục thuế',
-  'thanh tra thuế',
-  'khuất tất',
-  'lạm quyền',
-  'giả mạo',
-  'saigon south',
-  'phú mỹ hưng',
-  'công ty thành công',
-  'tnhh thành công',
-  'bảo vệ thành công',
-  '480 tỷ',
-  '342 tỷ',
-  '148 tỷ',
-  'trần xuân phương',
-  'nguyễn hoàng minh triết',
-  'nguyễn văn triển',
-  'võ thái thanh linh',
-  'phạm ngọc trâm',
-  'nguyễn vũ hiền',
-  'nguyễn thị thịnh',
-  'nguyễn đức bon',
-  'lawrence',
-  'llyod'
-];
-
-const bankAccPatterns = [/\b001-\d{6}-\d{3}\b/, /\b11800\d{7}\b/, /\b007100\d{7}\b/];
-const phongToaRe = /(?<!không dùng từ )(?<!không dùng từ ["'])phong tỏa(?:\s*["'])?\s*(?:tài khoản|quỹ|chi tiêu)/i;
-
 const publicJsonFiles = [
   ...walkFiles(path.join(ROOT, 'public/data'), ['.json']),
   ...walkFiles(path.join(ROOT, 'public/config'), ['.json'])
@@ -494,17 +464,17 @@ for (const absPath of allSafetyTargets) {
   const rel = path.relative(ROOT, absPath);
   const raw = fs.readFileSync(absPath, 'utf8');
   const lower = raw.toLowerCase();
-  for (const phrase of forbiddenPhrases) {
+  for (const phrase of FORBIDDEN_PHRASES) {
     if (lower.includes(phrase)) {
       safetyHits.push(`${rel}: forbidden/PII phrase "${phrase}"`);
     }
   }
-  for (const rx of bankAccPatterns) {
+  for (const rx of BANK_ACCOUNT_PATTERNS) {
     if (rx.test(lower)) {
       safetyHits.push(`${rel}: raw bank account pattern ${rx}`);
     }
   }
-  if (phongToaRe.test(lower)) {
+  if (PHONG_TOA_RE.test(lower)) {
     safetyHits.push(`${rel}: unguarded "phong tỏa" wording`);
   }
 }
@@ -718,30 +688,29 @@ if (checkDist) {
     const mapAssets = assetEntries.filter((f) => f.endsWith('.map'));
     const vnFonts = assetEntries.filter((f) => /^be-vietnam-pro-vietnamese-.*\.woff2$/.test(f));
     const latFonts = assetEntries.filter((f) => /^be-vietnam-pro-latin-.*\.woff2$/.test(f));
+    const loraVnFonts = assetEntries.filter((f) => /^lora-vietnamese-.*\.woff2$/.test(f));
+    const loraLatFonts = assetEntries.filter((f) => /^lora-latin-.*\.woff2$/.test(f));
 
     recordCheck(
       G5,
-      'Verify built JS, CSS, zero sourcemaps & self-hosted Vietnamese+Latin woff2 fonts',
-      jsAssets.length >= 1 && cssAssets.length >= 1 && mapAssets.length === 0 && vnFonts.length >= 6 && latFonts.length >= 6,
-      `js=${jsAssets.length}, css=${cssAssets.length}, maps=${mapAssets.length}, vn_woff2=${vnFonts.length}, latin_woff2=${latFonts.length}`
+      'Verify built JS, CSS, zero sourcemaps & self-hosted Be Vietnam Pro + Lora Vietnamese/Latin woff2 fonts',
+      jsAssets.length >= 1 &&
+        cssAssets.length >= 1 &&
+        mapAssets.length === 0 &&
+        vnFonts.length >= 6 &&
+        latFonts.length >= 6 &&
+        loraVnFonts.length >= 4 &&
+        loraLatFonts.length >= 4,
+      `js=${jsAssets.length}, css=${cssAssets.length}, maps=${mapAssets.length}, vn_woff2=${vnFonts.length}, latin_woff2=${latFonts.length}, lora_vn_woff2=${loraVnFonts.length}, lora_latin_woff2=${loraLatFonts.length}`
     );
 
-    const forbiddenCdns = [
-      'fonts.googleapis.com',
-      'fonts.gstatic.com',
-      'cdn.jsdelivr.net',
-      'unpkg.com',
-      'cdnjs.cloudflare.com',
-      'googletagmanager.com',
-      'google-analytics.com'
-    ];
     const assetProblems = [];
     for (const f of [...jsAssets, ...cssAssets]) {
       const full = path.join(distAssetsDir, f);
       checksums[`dist/assets/${f}`] = sha256File(full);
       const txt = fs.readFileSync(full, 'utf8');
       const lower = txt.toLowerCase();
-      for (const cdn of forbiddenCdns) {
+      for (const cdn of FORBIDDEN_CDNS) {
         if (lower.includes(cdn)) assetProblems.push(`${f}: CDN ${cdn}`);
       }
       if (/\bGeorgia\b/i.test(txt) || /Times New Roman/i.test(txt)) {
@@ -816,8 +785,8 @@ if (checkStandalone) {
     const fontDataMatches = html.match(/data:font\/woff2;base64,/g) || [];
     recordCheck(
       G6,
-      'Verify embedded Base64 Be Vietnam Pro woff2 fonts in standalone HTML',
-      fontDataMatches.length >= 12,
+      'Verify embedded Base64 Be Vietnam Pro + Lora woff2 fonts in standalone HTML',
+      fontDataMatches.length >= 20,
       `Found ${fontDataMatches.length} embedded woff2 Base64 font faces`
     );
 
@@ -849,28 +818,19 @@ if (checkStandalone) {
     // Scan standalone HTML for CDNs, legacy fonts, banned/PII phrases, bank accounts
     const lowerHtml = html.toLowerCase();
     const standaloneProblems = [];
-    const forbiddenCdns = [
-      'fonts.googleapis.com',
-      'fonts.gstatic.com',
-      'cdn.jsdelivr.net',
-      'unpkg.com',
-      'cdnjs.cloudflare.com',
-      'googletagmanager.com',
-      'google-analytics.com'
-    ];
-    for (const cdn of forbiddenCdns) {
+    for (const cdn of FORBIDDEN_CDNS) {
       if (lowerHtml.includes(cdn)) standaloneProblems.push(`CDN: ${cdn}`);
     }
     if (/\bGeorgia\b/i.test(html) || /Times New Roman/i.test(html)) {
       standaloneProblems.push('legacy font reference');
     }
-    for (const phrase of forbiddenPhrases) {
+    for (const phrase of FORBIDDEN_PHRASES) {
       if (lowerHtml.includes(phrase)) standaloneProblems.push(`forbidden/PII phrase: ${phrase}`);
     }
-    for (const rx of bankAccPatterns) {
+    for (const rx of BANK_ACCOUNT_PATTERNS) {
       if (rx.test(lowerHtml)) standaloneProblems.push(`raw bank account: ${rx}`);
     }
-    if (phongToaRe.test(lowerHtml)) {
+    if (PHONG_TOA_RE.test(lowerHtml)) {
       standaloneProblems.push('unguarded "phong tỏa" wording');
     }
     recordCheck(
@@ -1149,6 +1109,17 @@ if (fs.existsSync(geminiAbs) && fs.existsSync(webSkillAbs)) {
 } else {
   recordCheck(G7, 'Verify GEMINI.md and skills/web_portal.md exist', false, 'Missing GEMINI.md or skills/web_portal.md');
 }
+
+// 7.6 Mandatory Gate 0 governance & architecture playbook presence
+const missingGovFiles = MANDATORY_GOVERNANCE_FILES.filter((rel) => !fs.existsSync(path.join(ROOT, rel)));
+recordCheck(
+  G7,
+  'Verify mandatory Gate 0 governance & architecture playbook files exist',
+  missingGovFiles.length === 0,
+  missingGovFiles.length === 0
+    ? `All ${MANDATORY_GOVERNANCE_FILES.length} governance files present`
+    : `Missing: ${missingGovFiles.join(', ')}`
+);
 
 // =============================================================================
 // REPORT OUTPUT & EXIT
