@@ -21,10 +21,10 @@
   "goal": {
     "labelVi": "Mục tiêu cuối cùng",
     "labelEn": "End Goal",
-    "titleVi": "Bầu BQT hợp pháp đủ 5 tháp & minh bạch 100% quỹ 57,58 tỷ đồng",
-    "titleEn": "Elect a Lawful 5-Tower Board & Audit 100% of 57.58B VND Funds",
-    "descVi": "Tổ chức HNNCC bất thường hợp lệ trong 30 ngày, thực hiện kiểm toán độc lập do cư dân lựa chọn, xác lập rõ ranh giới nghĩa vụ 5 khối và công khai định kỳ sao kê – bảo hiểm – PCCC cho mọi chủ sở hữu.",
-    "descEn": "Convene a lawful extraordinary AGM within 30 days, commission a resident-selected independent audit, clarify 5-block cost boundaries, and publish recurring bank/insurance/fire-safety disclosures."
+    "titleVi": "Bầu Ban quản trị nhiệm kỳ mới đủ 05 tháp & công khai đầy đủ quỹ 57,58 tỷ đồng",
+    "titleEn": "Elect a New 5-Tower Management Board & Audit VND 57.58B Listed Deposits",
+    "descVi": "Tổ chức Hội nghị nhà chung cư bất thường đúng quy định trong thời hạn 30 ngày, thực hiện kiểm toán độc lập do Hội nghị lựa chọn, phân định rõ nghĩa vụ 05 khối và công khai định kỳ sao kê, bảo hiểm, hồ sơ PCCC cho các chủ sở hữu.",
+    "descEn": "Convene a lawful extraordinary Condominium Meeting within 30 days, commission an independent audit by a firm selected at the Condominium Meeting, clarify 5-block cost boundaries, and publish recurring bank, insurance, and fire-safety disclosures."
   },
   "requiredTokens": [
     "QĐ 369",
@@ -73,17 +73,17 @@
       "status": "done",
       "dateVi": "04/2024",
       "dateEn": "Apr 2024",
-      "titleVi": "Chuyển vốn TM/CHDV & ranh giới quỹ",
-      "titleEn": "Commercial Transfer & Fund Boundary",
-      "summaryVi": "Khối TM/CHDV đổi chủ sở hữu vốn; thư 26/11/2026 mới nêu phí chia sẻ, chưa nộp chứng từ 2% QBT ban đầu.",
-      "summaryEn": "Commercial equity transferred; 26/11/2026 letter explains shared OPEX only, omitting 2% initial fund proof.",
+      "titleVi": "Chuyển nhượng phần vốn góp TM/CHDV & ranh giới quỹ",
+      "titleEn": "Capital Contribution Transfer & Fund Boundary",
+      "summaryVi": "Thông báo ngày 22/04/2024 ghi nhận chuyển nhượng phần vốn góp tại SVH Investment và Oxygen Retail; thư 26/11/2026 mới nêu phí chia sẻ vận hành, chưa nộp chứng từ 2% Kinh phí bảo trì ban đầu.",
+      "summaryEn": "22/04/2024 notice recorded a transfer of capital contributions in SVH Investment and Oxygen Retail; the 26/11/2026 letter explains shared OPEX only, without initial 2% maintenance fund proof.",
       "bulletsVi": [
-        "Thay đổi pháp nhân khối thương mại / CHDV",
-        "Cần đối chiếu quyết toán 2% ban đầu & phân bổ BT04"
+        "Chuyển nhượng phần vốn góp (chưa có hồ sơ chuyển nhượng dự án)",
+        "Cần đối chiếu quyết toán 2% ban đầu và phân bổ chi phí BT04"
       ],
       "bulletsEn": [
-        "Entity transition on commercial/serviced blocks",
-        "Needs initial 2% & BT04 cost-split settlement"
+        "Transfer of capital contributions (no project transfer record shown)",
+        "Requires initial 2% settlement & BT04 cost-allocation review"
       ],
       "pills": [
         {
@@ -104,17 +104,17 @@
       "status": "done",
       "dateVi": "03/2025",
       "dateEn": "Mar 2025",
-      "titleVi": "QĐ 210 kiện toàn nhưng khuyết Tháp 4",
-      "titleEn": "Dec. 210 Leaves Tower 4 Unrepresented",
-      "summaryVi": "QĐ 210/QĐ-UBND ngày 28/03/2025 kiện toàn nhân sự nhưng Tháp 4 bị khuyết đại diện và Điều 2 ghi nhận chưa khớp pháp nhân chủ sở hữu mới.",
-      "summaryEn": "Decision 210/QD-UBND (28 Mar 2025) reconstituted the Board leaving Tower 4 vacant and Article 2 misaligned with the updated entity.",
+      "titleVi": "QĐ 210 kiện toàn nhưng khuyết đại diện Tháp 4",
+      "titleEn": "Decision 210 Leaves Tower 4 Unrepresented",
+      "summaryVi": "Quyết định 210/QĐ-UBND ngày 28/03/2025 kiện toàn nhân sự (Điều 1 ghi đại diện chủ đầu tư là Công ty CP Thương mại Vista Sài Gòn) nhưng Tháp 4 khuyết đại diện; nội dung mốc nhiệm kỳ tại Điều 2 cần làm rõ riêng.",
+      "summaryEn": "Decision 210/QD-UBND (28 Mar 2025) reconstituted the Management Board (Article 1 listing Vista Saigon Trading JSC as developer representative) leaving Tower 4 vacant; Article 2 term-start wording requires separate clarification.",
       "bulletsVi": [
-        "Cư dân Tháp 4 thiếu tiếng nói trực tiếp",
-        "Là cơ sở đề nghị đính chính Điều 2 QĐ 210"
+        "Cư dân Tháp 4 khuyết đại diện trực tiếp trong Ban quản trị",
+        "Đề nghị đối chiếu hồ sơ đại diện chủ đầu tư tại Điều 1 và làm rõ mốc nhiệm kỳ tại Điều 2 QĐ 210"
       ],
       "bulletsEn": [
-        "Tower 4 owners lack direct Board seat",
-        "Basis to petition Art. 2 Dec. 210 rectification"
+        "Tower 4 apartment owners lack direct Board representation",
+        "Verify Art. 1 developer-representative dossier & clarify Art. 2 term wording"
       ],
       "pills": [
         {
@@ -135,21 +135,21 @@
       "dateVi": "05–06/2025",
       "dateEn": "May–Jun 2025",
       "titleVi": "08 vận đơn 15/05/2025 & CV 474 UBND P. An Phú (09/06/2025)",
-      "titleEn": "08 Slips (15 May 2025) & Ward Reply 474 (09 Jun 2025)",
+      "titleEn": "08 Slips (15 May 2025) & Official Dispatch 474 (09 Jun 2025)",
       "summaryVi": "Ngày 15/05/2025 gửi 08 vận đơn tới 07 cơ quan (02 SMS giao 16/05 & 19/05); UBND P. An Phú cấp phiếu 13/TNHS (20/05), họp 22/05 & 03/06 và trả lời một phần qua CV 474/UBND ngày 09/06/2025 — 06 cơ quan khác chưa phản hồi.",
-      "summaryEn": "08 parcels sent to 07 agencies (02 delivery SMS on 16 & 19 May); An Phu Ward logged 13/TNHS (20 May), met on 22 May & 03 Jun, and issued partial reply Dispatch 474/UBND on 09 Jun 2025 — 06 other agencies gave no written reply.",
+      "summaryEn": "08 parcels sent to 07 authorities (02 delivery SMS on 16 & 19 May); An Phu Ward People's Committee logged 13/TNHS (20 May), met on 22 May & 03 Jun, and issued partial reply Official Dispatch 474/UBND on 09 Jun 2025 — 06 other authorities gave no written reply.",
       "bulletsVi": [
-        "CV 474 (09/06/2025) đề nghị BQT vận động Tháp 4 & báo cáo phường",
-        "Tồn đọng kéo dài qua mốc hết nhiệm kỳ 22/11/2026 — tạo nhánh Đơn 06"
+        "Công văn 474 (09/06/2025) đề nghị Ban quản trị vận động Tháp 4 và báo cáo phường",
+        "Tồn đọng kéo dài qua mốc hết nhiệm kỳ 22/11/2026 — cơ sở bổ sung kiến nghị gửi Chủ tịch UBND TP.HCM (Đơn 06)"
       ],
       "bulletsEn": [
-        "Dispatch 474 (09 Jun 2025) asked the Board to recruit Tower 4 & report compliance",
-        "Unresolved gaps persisted past 22 Nov 2026 term end — anchoring Petition 06"
+        "Official Dispatch 474 (09 Jun 2025) asked the Board to recruit Tower 4 & report compliance",
+        "Unresolved gaps persisted past 22 Nov 2026 term end — basis for Petition 06 to HCMC People's Committee Chairman"
       ],
       "pills": [
         {
           "labelVi": "Đơn 06 (9 mã)",
-          "labelEn": "Pet. 06 (9 codes)",
+          "labelEn": "Petition 06 (9 items)",
           "targetTab": "verify",
           "petId": "Don_06_UBNDTP"
         },
@@ -171,16 +171,16 @@
       "dateVi": "06–11/2026",
       "dateEn": "Jun–Nov 2026",
       "titleVi": "HNNCC 2026 & hết nhiệm kỳ 22/11/2026",
-      "titleEn": "2026 AGM Gaps & Term End (22 Nov)",
+      "titleEn": "2026 Annual Meeting Gaps & Term End (22 Nov)",
       "summaryVi": "Biên bản HNNCC 07/06/2026 lệch tỷ lệ (32,80% vs 34,02%), 09 mục trùng 2 dự toán; nhiệm kỳ chấm dứt 22/11/2026 (chính BQT xác nhận tại Thông báo 18/11/2026).",
-      "summaryEn": "07 Jun 2026 AGM minutes vote ratio discrepancy (32.80% vs 34.02%), 9 dual-budget items; term ended 22 Nov 2026 (confirmed by Board Notice 18 Nov 2026).",
+      "summaryEn": "07 Jun 2026 Annual Condominium Meeting minutes vote ratio discrepancy (32.80% vs 34.02%), 9 dual-budget items; term ended 22 Nov 2026 (confirmed by Management Board Notice 18 Nov 2026).",
       "bulletsVi": [
-        "Chính Thông báo 18/11/2026 xác nhận hết nhiệm kỳ",
-        "20 mã Nội bộ HNNCC tách bạch để xử lý tại họp"
+        "Thông báo ngày 18/11/2026 của Ban quản trị xác nhận ngày kết thúc nhiệm kỳ",
+        "20 nội dung thuộc phạm vi Hội nghị nhà chung cư tách riêng để thảo luận tại cuộc họp"
       ],
       "bulletsEn": [
-        "18 Nov Notice itself confirms term expiry",
-        "20 Internal AGM items separated for voting"
+        "18 Nov Board Notice itself confirms term expiry",
+        "20 Condominium Meeting / civil matters separated for meeting vote"
       ],
       "pills": [
         {
@@ -204,19 +204,19 @@
       "pinEn": "We are here",
       "dateVi": "12/2026 (Hiện tại)",
       "dateEn": "Dec 2026 (Now)",
-      "titleVi": "Khóa 130 mã hồ sơ & Ký đồng thuận",
-      "titleEn": "Lock 130 Codes & Gather Consensus",
-      "summaryVi": "Chuẩn hóa 130 mã gốc + 3 mã con, hoàn tất 06 bộ đơn dự thảo & thu thập Phiếu đồng thuận + Ủy quyền Zero-PII.",
-      "summaryEn": "Verified 130 root + 3 child codes, finalized 06 draft petitions & launched Consensus + Zero-PII Proxy registry.",
+      "titleVi": "Hoàn thành rà soát 130 nội dung & Ký đồng thuận",
+      "titleEn": "Complete 130-Item Review & Gather Support",
+      "summaryVi": "Hoàn thành tổng hợp 130 nội dung chính và 03 tiểu mục chi tiết, hoàn thiện dự thảo 06 nhóm kiến nghị và thu thập Phiếu đồng thuận (tách riêng Giấy ủy quyền, không lưu CCCD/SĐT).",
+      "summaryEn": "Completed review of 130 main issues and 3 sub-items, drafted 06 formal petitions, and launched support collection (separate from Power of Attorney, without storing personal IDs).",
       "bulletsVi": [
-        "Mỗi chủ hộ ký Phiếu đồng thuận tách riêng Ủy quyền",
-        "Gửi bản chụp biên nhận tiền mặt đã che thông tin cá nhân",
-        "Đăng ký trạng thái tham dự / ủy quyền (trần ≤ 3 chủ hộ)"
+        "Chủ sở hữu căn hộ ký Phiếu đồng thuận tách riêng Giấy ủy quyền",
+        "Gửi bản chụp biên nhận tiền mặt đã che thông tin cá nhân nhạy cảm",
+        "Đăng ký trạng thái tham dự / ủy quyền (giới hạn tối đa 03 chủ sở hữu/người đại diện)"
       ],
       "bulletsEn": [
-        "Sign Consensus Sheet separately from any POA form",
+        "Apartment owners sign the Consensus Sheet separately from any Power of Attorney",
         "Share redacted cash receipts matching 98 HSBC entries",
-        "Log attendance / proxy status (cap ≤ 3 owners/proxy)"
+        "Log attendance / proxy status (limit ≤ 3 owners per representative)"
       ],
       "pills": [
         {
@@ -227,7 +227,7 @@
         },
         {
           "labelVi": "Công cụ HNNCC (A5)",
-          "labelEn": "AGM Tool (A5)",
+          "labelEn": "Meeting Tool (A5)",
           "targetTab": "actions",
           "actionId": "A5"
         }
@@ -243,28 +243,28 @@
       "status": "planned",
       "dateVi": "Quý I/2027",
       "dateEn": "Q1 2027",
-      "titleVi": "Nộp 06 bộ đơn theo phân tuyến độc lập",
-      "titleEn": "File 06 Agency-Specific Petitions",
-      "summaryVi": "Nộp Đơn 01 (UBND Phường khóa 2 lớp) & song song 05 kênh SXD, Thuế, PC07, UBND TP, PC03 (chờ duyệt).",
-      "summaryEn": "Submit Pet. 01 (Ward dual lock) plus Dept. of Construction, Tax, PC07, City PC & PC03 (pending approval).",
+      "titleVi": "Nộp 06 nhóm kiến nghị theo thẩm quyền từng cơ quan",
+      "titleEn": "File 06 Petitions Grouped by Authority Remit",
+      "summaryVi": "Nộp Đơn 01 (UBND phường An Khánh theo hai căn cứ pháp lý độc lập) và song song 05 cơ quan: Sở Xây dựng TP.HCM, Cơ quan Thuế, PC07, Chủ tịch UBND TP.HCM, PC03 (chờ duyệt).",
+      "summaryEn": "Submit Petition 01 (An Khanh Ward People's Committee on two independent legal grounds) plus Dept. of Construction, Tax Authority, PC07, HCMC People's Committee Chairman & PC03 (pending approval).",
       "bulletsVi": [
-        "Mỗi cơ quan nhận đúng phần thẩm quyền — không chồng chéo",
-        "Yêu cầu cung cấp sao kê gốc & hợp đồng tiền gửi trong 15 ngày"
+        "Phân định nội dung kiến nghị theo đúng thẩm quyền tiếp nhận của từng cơ quan",
+        "Đề nghị cung cấp sao kê gốc và hợp đồng tiền gửi trong 15 ngày"
       ],
       "bulletsEn": [
-        "Strict single-remit routing across all 6 channels",
-        "15-day priority disclosure request on bank & contract records"
+        "Requests grouped by the responsibilities of each receiving authority",
+        "15-day priority disclosure request on bank statements & deposit contracts"
       ],
       "pills": [
         {
           "labelVi": "Đơn 01 (44 dòng)",
-          "labelEn": "Pet. 01 (44)",
+          "labelEn": "Petition 01 (44)",
           "targetTab": "verify",
           "petId": "Don_01_Phuong"
         },
         {
           "labelVi": "Đơn 02 SXD (93)",
-          "labelEn": "Pet. 02 (93)",
+          "labelEn": "Petition 02 (93)",
           "targetTab": "verify",
           "petId": "Don_02_SXD"
         }
@@ -279,22 +279,22 @@
       "status": "planned",
       "dateVi": "Trong 30 ngày",
       "dateEn": "Within 30 Days",
-      "titleVi": "HNNCC bất thường & Kiểm toán từ cư dân",
-      "titleEn": "Extraordinary AGM & Resident Audit",
-      "summaryVi": "Bầu BQT mới đủ đại diện 5 tháp, biểu quyết kiểm toán độc lập do HNNCC chọn & đối chiếu song song theo Số căn + m².",
-      "summaryEn": "Elect a 5-tower Board, pass resident-selected independent audit & verify tallies by both Units + m².",
+      "titleVi": "HNNCC bất thường & Kiểm toán do Hội nghị lựa chọn",
+      "titleEn": "Extraordinary Meeting & Independent Audit",
+      "summaryVi": "Bầu Ban quản trị nhiệm kỳ mới đủ đại diện 05 tháp, biểu quyết chọn đơn vị kiểm toán độc lập và đối chiếu độc lập kết quả kiểm phiếu theo cả số căn hộ và diện tích m².",
+      "summaryEn": "Elect a new 5-tower Management Board, select an independent audit firm at the Condominium Meeting, and conduct independent vote-count verification by both units and floor area (m²).",
       "bulletsVi": [
-        "Tối thiểu 30% chủ sở hữu tham dự / ủy quyền hợp lệ",
-        "Chọn đơn vị kiểm toán độc lập mới, không xung đột lợi ích"
+        "Đáp ứng tỷ lệ tham dự hợp lệ theo Điều 16 Quy chế kèm Thông tư số 05/2024/TT-BXD",
+        "Hội nghị trực tiếp lựa chọn đơn vị kiểm toán độc lập mới, không xung đột lợi ích"
       ],
       "bulletsEn": [
-        "Ensure ≥ 30% quorum via verified owners & valid proxies",
-        "Appoint conflict-free independent auditor voted by owners"
+        "Meet the applicable attendance threshold under Article 16 of Circular 05/2024/TT-BXD",
+        "Select a conflict-free independent audit firm at the Condominium Meeting"
       ],
       "pills": [
         {
-          "labelVi": "Kiểm chứng 133 dòng",
-          "labelEn": "Audit 133 Rows",
+          "labelVi": "Tra cứu hồ sơ 133 dòng",
+          "labelEn": "Search 133 Rows",
           "targetTab": "verify"
         }
       ],

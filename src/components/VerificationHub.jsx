@@ -133,7 +133,7 @@ export default function VerificationHub({
 
   function formatPetitionsCell(it) {
     if (!it.activePetitions || it.activePetitions.length === 0) {
-      return isVi ? 'Nội bộ HNNCC (Mức 3)' : 'Internal AGM (Level 3)';
+      return isVi ? 'Nội bộ HNNCC / Dân sự' : 'Internal Meeting / Civil';
     }
     return it.activePetitions
       .map((ap) => `${ap.id} (Vai tro ${ap.role})`)
@@ -273,7 +273,7 @@ export default function VerificationHub({
       <div className="channel-bar">
         <div className="badge-row">
           <div className="box-kicker tone-accent" style={{ margin: 0 }}>
-            {isVi ? '1 · Lọc nhanh theo Kênh đơn & Mức Nội bộ' : '1 · Quick Filter by Petition Channel & Internal AGM'}
+            {isVi ? '1 · Lọc nhanh theo Nhóm kiến nghị & Nội bộ Hội nghị' : '1 · Quick Filter by Petition Group & Internal Matters'}
           </div>
           {petFilter !== 'ALL' && (
             <button
@@ -322,7 +322,7 @@ export default function VerificationHub({
             aria-pressed={petFilter === 'INTERNAL'}
             onClick={() => handleSelectPetition('INTERNAL')}
           >
-            <span>{isVi ? 'Nội bộ HNNCC' : 'Internal AGM'}</span>
+            <span>{isVi ? 'Nội bộ HNNCC' : 'Internal Meeting'}</span>
             <span className="chip-count">{accountability.internalOnlyCodes}</span>
           </button>
         </div>
@@ -376,13 +376,13 @@ export default function VerificationHub({
           <div className="channel-context-banner" data-testid="channel-context">
             <strong>
               {isVi
-                ? `${internalCount} mã Nội bộ HNNCC / Dân sự (Mức 3 — KHÔNG gửi cơ quan nhà nước):`
-                : `${internalCount} Internal AGM / Civil Codes (Level 3 — Excluded from Government Petitions):`}
+                ? `${internalCount} nội dung thuộc phạm vi Hội nghị nhà chung cư hoặc quan hệ dân sự (không gửi cơ quan nhà nước):`
+                : `${internalCount} Condominium Meeting or Civil Matters (Excluded from Government Petitions):`}
             </strong>{' '}
             <span>
               {isVi
-                ? `Tự động tách khỏi cả ${pad2(petitionCount)} bộ đơn hành chính theo quy tắc CR-101 để thảo luận và biểu quyết trực tiếp tại Hội nghị nhà chung cư.`
-                : `Automatically excluded from all ${petitionCount} agency petitions per CR-101 for direct discussion and voting at the Condominium Meeting.`}
+                ? `Tách riêng khỏi cả ${pad2(petitionCount)} nhóm kiến nghị hành chính để chủ sở hữu trực tiếp thảo luận và biểu quyết tại Hội nghị nhà chung cư.`
+                : `Separated from all ${petitionCount} formal petitions for direct discussion and voting at the Condominium Meeting.`}
             </span>
           </div>
         )}
@@ -557,7 +557,7 @@ export default function VerificationHub({
                                     </span>
                                   ))
                                 ) : (
-                                  <span className="badge badge-teal">{isVi ? 'Nội bộ HNNCC (Mức 3)' : 'Internal AGM (Level 3)'}</span>
+                                  <span className="badge badge-teal">{isVi ? 'Nội bộ HNNCC / Dân sự' : 'Internal Meeting / Civil'}</span>
                                 )}
                               </div>
                             </div>

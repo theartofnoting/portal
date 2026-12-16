@@ -289,7 +289,7 @@ def run_tests() -> int:
                 and brand_badge_cnt == 0
                 and "57,58 tỷ" in hero_text
                 and "22/11/2026" in hero_text
-                and "Cư dân cần biết & hành động thế nào?" in hero_text
+                and "Chủ sở hữu căn hộ cần biết và có thể thực hiện gì?" in hero_text
                 and "PHẢI MINH BẠCH" not in hero_text
                 and search_vis
                 and cta_actions
@@ -703,7 +703,7 @@ def run_tests() -> int:
                 overflow_locked == "hidden"
                 and overflow_restored != "hidden"
                 and consent_rows == 10
-                and "Zero-PII" in consent_text
+                and "Không thu thập hoặc lưu trữ số CCCD" in consent_text
                 and download.suggested_filename == "TheVista_R1_vi.png"
                 and zalo_size > 10000
             )

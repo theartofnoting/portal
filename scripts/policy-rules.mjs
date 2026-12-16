@@ -65,7 +65,24 @@ export const FORBIDDEN_PHRASES = [
   'nguyễn đức bon',
   'lawrence',
   'llyod',
-  'cao đoàn ngọc thủy'
+  'cao đoàn ngọc thủy',
+  // Terminology & text-hygiene hard guards synchronized with Domain A v2.0.0 (D-013)
+  'chủ hộ',
+  'kéo sao kê',
+  'kéo dữ liệu',
+  'mũi nhọn',
+  'khóa 2 lớp',
+  'chặn kẽ hở',
+  'đất lành chim đậu',
+  'extraordinary agm',
+  'dual-layer lock',
+  'dual lock',
+  'commercial exploitation',
+  'financial charter',
+  'open quotes',
+  'cr-101',
+  'cr-301',
+  '&nbsp;'
 ];
 
 export const SCAN_EXEMPTIONS = [['nghiêm cấm che giấu', 'nghiêm cấm [nội dung điều 5]']];

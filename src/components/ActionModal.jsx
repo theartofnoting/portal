@@ -93,9 +93,9 @@ export default function ActionModal({
   const titles = {
     zalo: isVi ? 'Tin nhắn mẫu gửi nhóm Zalo tầng / tháp' : 'Ready-to-Share Resident Message',
     consent: isVi ? 'Phiếu Đồng thuận Tập thể & Bản in A4' : 'Collective Consensus Sheet (Printable A4)',
-    vote: isVi ? 'Nội dung cư dân cần biểu quyết tại HNNCC' : 'AGM Voting Checklist',
+    vote: isVi ? 'Nội dung đề nghị biểu quyết tại Hội nghị nhà chung cư' : 'Condominium Meeting Voting Checklist',
     receipt: isVi ? 'Hướng dẫn che thông tin nhạy cảm & Gửi biên nhận' : 'Privacy Redaction Guide & Receipt Intake',
-    hnncc: isVi ? 'Mô phỏng Công cụ · Ủy quyền & Kiểm đếm song song HNNCC' : 'Proxy Cap & Dual-Denominator Tally Demo'
+    hnncc: isVi ? 'Mô phỏng Công cụ · Kiểm tra Ủy quyền & Đối chiếu kiểm phiếu' : 'Proxy Limit Checker & Vote Verification Demo'
   };
 
   const repObj = simReps.find((r) => r.id === simRep) || simReps[0];
@@ -253,7 +253,7 @@ export default function ActionModal({
                   {[
                     { id: 'attend', vi: 'Tôi trực tiếp đi họp', en: 'Attending in person' },
                     { id: 'proxy', vi: 'Tôi ủy quyền cho đại diện', en: 'Granting proxy to rep' },
-                    { id: 'noproxy', vi: 'KHÔNG họp & KHÔNG ủy quyền ai', en: 'NOT attending & NO proxy' },
+                    { id: 'noproxy', vi: 'Không dự họp & không ủy quyền', en: 'Not attending & no proxy' },
                     { id: 'pending', vi: 'Chưa xác nhận', en: 'Unconfirmed' }
                   ].map((opt) => (
                     <button
