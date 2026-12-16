@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "validate": "node scripts/validate-data.mjs",
+    "validate:dist": "node scripts/validate-data.mjs --dist",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run validate && npm run build",
+    "check": "npm run validate && npm run build && npm run validate:dist",
+    "build:standalone": "npm run check && node scripts/build-standalone.mjs",
     "test:e2e": "python3 scripts/test-e2e-effectiveness.py",
     "test:all": "npm run check && npm run test:e2e"
   },

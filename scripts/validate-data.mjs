@@ -37,6 +37,26 @@ for (const f of srcFiles) {
   check(!txt.includes('eval('), `Gate 1 FAIL: eval() found in ${f}`);
 }
 
+const forbiddenCdns = [
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'cdnjs.cloudflare.com',
+  'googletagmanager.com',
+  'google-analytics.com'
+];
+const lowerIndex = indexHtml.toLowerCase();
+for (const cdn of forbiddenCdns) {
+  check(!lowerIndex.includes(cdn), `Gate 1 FAIL: External CDN "${cdn}" found in index.html`);
+}
+for (const f of srcFiles) {
+  const lowerSrc = fs.readFileSync(f, 'utf8').toLowerCase();
+  for (const cdn of forbiddenCdns) {
+    check(!lowerSrc.includes(cdn), `Gate 1 FAIL: External CDN "${cdn}" found in ${path.relative(ROOT, f)}`);
+  }
+}
+
 // -----------------------------------------------------------------------------
 // GATE 2 & 3: SSOT JSON Accuracy, 130/130 Coverage, Anti-Spin & Zero-PII
 // -----------------------------------------------------------------------------
@@ -179,9 +199,30 @@ for (const f of scanTargets) {
   }
 }
 
+// -----------------------------------------------------------------------------
+// GATE 4: Production Bundle Check (--dist)
+// -----------------------------------------------------------------------------
+const checkDist = process.argv.includes('--dist');
+if (checkDist) {
+  const distIndexPath = path.join(ROOT, 'dist', 'index.html');
+  check(fs.existsSync(distIndexPath), 'Gate 4 FAIL: Missing dist/index.html — run vite build first');
+  if (fs.existsSync(distIndexPath)) {
+    const distHtml = fs.readFileSync(distIndexPath, 'utf8');
+    check(distHtml.includes('Content-Security-Policy'), 'Gate 4 FAIL: Missing CSP in dist/index.html');
+    check(distHtml.includes('no-referrer'), 'Gate 4 FAIL: Missing no-referrer in dist/index.html');
+    check(distHtml.includes("script-src 'self';"), 'Gate 4 FAIL: dist/index.html script-src is not strict self');
+    check(distHtml.includes("connect-src 'self';"), 'Gate 4 FAIL: dist/index.html connect-src is not strict self');
+    check(!/(src|href)="\/(?!\/)/.test(distHtml), 'Gate 4 FAIL: Root-absolute local asset path (/...) found in dist/index.html');
+  }
+  check(fs.existsSync(path.join(ROOT, 'dist', 'favicon.svg')), 'Gate 4 FAIL: Missing dist/favicon.svg');
+  check(fs.existsSync(path.join(ROOT, 'dist', 'data', 'issue-groups.json')), 'Gate 4 FAIL: Missing dist/data/issue-groups.json');
+}
+
 if (errors.length > 0) {
   console.error('QA VALIDATION FAILED:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
 }
 
-console.log('ALL QA GATES PASSED: Security/CSP OK · 130 root + 3 child codes (100% mapped) · 0 PB07-08 · 0 banned/anti-spin terms · 0 PII · Petition counts synced.');
+console.log(
+  `ALL QA GATES PASSED${checkDist ? ' (incl. Gate 4 dist/)' : ''}: Security/CSP OK · 0 CDNs · 130 root + 3 child codes (100% mapped) · 0 PB07-08 · 0 banned/anti-spin terms · 0 PII · Petition counts synced.`
+);

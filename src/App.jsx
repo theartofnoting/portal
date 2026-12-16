@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ActionModal from './components/ActionModal.jsx';
+import PrintableConsentSheet from './components/PrintableConsentSheet.jsx';
 import RoadmapTab from './components/RoadmapTab.jsx';
 import VerificationHub from './components/VerificationHub.jsx';
+import RichText from './utils/renderRichText.jsx';
 import { downloadZaloCardPng } from './utils/zaloCardCanvas.js';
 
 const TAB_ROUTES = {
@@ -93,6 +95,7 @@ export default function App() {
   const [residentActions, setResidentActions] = useState(null);
   const [documents, setDocuments] = useState(null);
   const [communityFund, setCommunityFund] = useState(null);
+  const [siteConfig, setSiteConfig] = useState(null);
   const [loadError, setLoadError] = useState('');
 
   const isVi = lang === 'vi';
@@ -107,6 +110,16 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const onAfterPrint = () => document.documentElement.removeAttribute('data-print-mode');
+    window.addEventListener('afterprint', onAfterPrint);
+    return () => window.removeEventListener('afterprint', onAfterPrint);
+  }, []);
+
+  useEffect(() => {
     const onHash = () => setActiveTab(parseTabFromHash());
     window.addEventListener('hashchange', onHash);
     if (!window.location.hash) {
@@ -117,6 +130,19 @@ export default function App() {
 
   useEffect(() => {
     let alive = true;
+    if (window.__PORTAL_BUNDLE__) {
+      const b = window.__PORTAL_BUNDLE__;
+      setOverview(b.overview);
+      setTimeline(b.timeline);
+      setIssueGroups(b.issues);
+      setAccountability(b.accountability);
+      setResidentActions(b.actions);
+      setDocuments(b.documents);
+      if (b.communityFund?.enabled === true) setCommunityFund(b.communityFund);
+      if (b.config) setSiteConfig(b.config);
+      return () => { alive = false; };
+    }
+
     async function loadAll() {
       try {
         const files = [
@@ -140,7 +166,7 @@ export default function App() {
         setResidentActions(act);
         setDocuments(docs);
 
-        // Optional community-fund.json (default hidden unless explicitly enabled)
+        // Optional community-fund.json & site-config.json
         try {
           const cfRes = await fetch('./data/community-fund.json');
           if (cfRes.ok) {
@@ -149,6 +175,15 @@ export default function App() {
           }
         } catch {
           // optional file not present by default
+        }
+        try {
+          const cfgRes = await fetch('./config/site-config.json');
+          if (cfgRes.ok) {
+            const cfg = await cfgRes.json();
+            if (alive) setSiteConfig(cfg);
+          }
+        } catch {
+          // optional config
         }
       } catch (err) {
         if (alive) setLoadError(err?.message || 'Failed to load portal datasets.');
@@ -163,11 +198,37 @@ export default function App() {
     setTimeout(() => setToast(''), 2600);
   }
 
-  function handleCopy(text) {
-    navigator.clipboard?.writeText(text).then(
-      () => showToast(isVi ? 'Đã sao chép vào bộ nhớ tạm!' : 'Copied to clipboard!'),
-      () => showToast(isVi ? 'Không thể tự sao chép — hãy chọn và Ctrl+C.' : 'Please select and press Ctrl+C.')
-    );
+  async function handleCopy(text) {
+    const doneMsg = isVi ? 'Đã sao chép vào bộ nhớ tạm!' : 'Copied to clipboard!';
+    const failMsg = isVi ? 'Không thể tự sao chép — hãy chọn và Ctrl+C.' : 'Please select and press Ctrl+C.';
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast(doneMsg);
+        return;
+      }
+    } catch {
+      // Fall through to textarea copy fallback
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(ok ? doneMsg : failMsg);
+    } catch {
+      showToast(failMsg);
+    }
+  }
+
+  function triggerPrint(mode) {
+    document.documentElement.setAttribute('data-print-mode', mode);
+    window.print();
   }
 
   function navigateTab(tabKey) {
@@ -265,8 +326,11 @@ export default function App() {
     { key: 'verify', href: TAB_ROUTES.verify, vi: 'Kiểm chứng 130 mã', en: 'Verify 130 Codes' }
   ];
 
+  const activeModalAction = (residentActions?.actions || []).find((a) => a.modalType === modalType);
+
   return (
     <>
+      <div className="screen-app">
       <header className="site-header">
         <div className="container header-inner">
           <a
@@ -426,11 +490,20 @@ export default function App() {
               </div>
               <div className="timeline-grid">
                 {timeline.milestones.map((m, idx) => (
-                  <div key={idx} className={`tl-card ${m.current ? 'current' : ''}`}>
-                    <div className="tl-date">{m.date}</div>
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`tl-card ${m.current ? 'current' : ''}`}
+                    onClick={() => handleNavigateTarget({ targetTab: 'verify', issueId: m.issueId })}
+                    title={isVi ? `Mở hồ sơ đối chiếu mã ${m.issueId}` : `Inspect code ${m.issueId}`}
+                  >
+                    <div className="tl-top">
+                      <span className="tl-date">{m.date}</span>
+                      {m.issueId && <span className="tl-code-chip">{m.issueId} →</span>}
+                    </div>
                     <div className="tl-title">{isVi ? m.titleVi : m.titleEn}</div>
                     <div className="tl-desc">{isVi ? m.descVi : m.descEn}</div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </section>
@@ -567,7 +640,7 @@ export default function App() {
                       type="button"
                       className="btn btn-outline btn-sm"
                       onClick={() => {
-                        downloadZaloCardPng({ right: activeRight, lang });
+                        downloadZaloCardPng({ right: activeRight, lang, asOf: overview.asOf });
                         showToast(isVi ? 'Đã tạo ảnh 4:5 chia sẻ Zalo!' : 'Downloaded 4:5 share image!');
                       }}
                     >
@@ -587,11 +660,11 @@ export default function App() {
                   </div>
 
                   <div className="compare-grid">
-                    <div className="compare-col">
+                    <div className="compare-col compare-col-neutral">
                       <div className="box-kicker tone-navy">{isVi ? activeRight.leftLabelVi : activeRight.leftLabelEn}</div>
                       <div>{isVi ? activeRight.leftTextVi : activeRight.leftTextEn}</div>
                     </div>
-                    <div className="compare-col">
+                    <div className="compare-col compare-col-verified">
                       <div className="box-kicker tone-rust">{isVi ? activeRight.rightLabelVi : activeRight.rightLabelEn}</div>
                       <div>{isVi ? activeRight.rightTextVi : activeRight.rightTextEn}</div>
                     </div>
@@ -599,7 +672,9 @@ export default function App() {
 
                   <div className="action-callout">
                     <div className="box-kicker tone-navy">{isVi ? 'Đề xuất hành động & Kênh tiếp nhận' : 'Recommended Action & Agency Channels'}</div>
-                    <p style={{ margin: '0 0 8px' }}>{isVi ? activeRight.actionNowVi : activeRight.actionNowEn}</p>
+                    <div style={{ marginBottom: '8px' }}>
+                      <RichText text={isVi ? activeRight.actionNowVi : activeRight.actionNowEn} />
+                    </div>
                     <div className="disclaimer-note">
                       <strong>{isVi ? 'Kênh kiến nghị:' : 'Channels:'}</strong> {isVi ? activeRight.channelsVi : activeRight.channelsEn}
                     </div>
@@ -646,8 +721,16 @@ export default function App() {
                     : 'Track completed steps locally on your device and launch built-in templates and Zero-PII tools.'}
                 </p>
               </div>
-              <div className="badge badge-teal">
-                {doneCount} / {(residentActions.actions || []).length} {isVi ? 'việc đã đánh dấu' : 'completed'}
+              <div className="progress-summary">
+                <div className="badge badge-teal">
+                  {doneCount} / {(residentActions.actions || []).length} {isVi ? 'việc đã đánh dấu' : 'completed'}
+                </div>
+                <div className="progress-track" aria-hidden="true">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${Math.round((doneCount / Math.max(1, (residentActions.actions || []).length)) * 100)}%` }}
+                  />
+                </div>
               </div>
             </div>
 
@@ -705,7 +788,9 @@ export default function App() {
                       <span>{isVi ? faq.qVi : faq.qEn}</span>
                       <span aria-hidden="true">+</span>
                     </summary>
-                    <div className="details-body">{isVi ? faq.aVi : faq.aEn}</div>
+                    <div className="details-body">
+                      <RichText text={isVi ? faq.aVi : faq.aEn} />
+                    </div>
                   </details>
                 ))}
               </div>
@@ -762,6 +847,9 @@ export default function App() {
             <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('verify')}>
               {isVi ? 'Kiểm chứng 133 dòng' : 'Verify 133 Rows'}
             </button>
+            <button type="button" className="btn btn-outline btn-sm no-print" onClick={() => triggerPrint('summary')}>
+              {isVi ? 'In A4' : 'Print A4'}
+            </button>
           </div>
         </div>
       </footer>
@@ -769,11 +857,22 @@ export default function App() {
       <ActionModal
         modalType={modalType}
         lang={lang}
+        config={siteConfig}
+        asOf={overview.asOf}
+        isDone={activeModalAction ? Boolean(doneActions[activeModalAction.id]) : false}
+        onToggleDone={activeModalAction ? () => toggleActionDone(activeModalAction.id) : undefined}
+        onPrintConsent={() => {
+          setModalType(null);
+          window.setTimeout(() => triggerPrint('consent'), 40);
+        }}
         onClose={() => setModalType(null)}
         onCopy={handleCopy}
       />
 
       {toast && <div className="toast" role="status">{toast}</div>}
+      </div>
+
+      <PrintableConsentSheet lang={lang} config={siteConfig} asOf={overview.asOf} />
     </>
   );
 }

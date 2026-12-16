@@ -9,7 +9,7 @@
   --navy: #13304A;
   --navy-ink: #FFFFFF;
   --teal: #1E6B68;
-  --bronze: #8F6224;
+  --bronze: #7C5217;
   --terracotta: #9A4436;
   --soft-navy: rgba(19, 48, 74, 0.08);
   --soft-teal: rgba(30, 107, 104, 0.10);
@@ -72,12 +72,43 @@ button, input, select, textarea {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
 code {
   font-family: var(--font-mono);
   font-size: 0.88em;
   background: var(--surface);
   padding: 0.1rem 0.35rem;
   border-radius: 5px;
+}
+
+.rich-text p { margin: 0; }
+.rich-text p + p,
+.rich-text p + ul,
+.rich-text ul + p { margin-top: 10px; }
+.rich-list { margin: 0; padding-left: 18px; }
+.rich-list li + li { margin-top: 5px; }
+
+.inline-code-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--navy) 35%, transparent);
+  background: var(--soft-navy);
+  color: var(--navy);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.inline-code-link:hover {
+  border-color: var(--navy);
+  background: color-mix(in srgb, var(--navy) 15%, transparent);
 }
 
 /* LAYOUT */
@@ -192,6 +223,7 @@ code {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.15s ease, opacity 0.15s ease;
 }
 
@@ -201,7 +233,8 @@ code {
 
 /* SECTIONS */
 .main-stack {
-  padding: 36px 0 64px;
+  padding-top: 36px;
+  padding-bottom: 64px;
   display: flex;
   flex-direction: column;
   gap: 56px;
@@ -1369,10 +1402,203 @@ code {
   padding-top: 4px;
 }
 
-/* PRINT STYLESHEET (A4 SUMMARY & CONSENSUS) */
+/* INTERACTIVE TIMELINE, COMPARISON, PROGRESS BAR, 4-PART DOSSIER & MANIFEST */
+.tl-card {
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.tl-card:hover {
+  border-color: var(--navy);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.tl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.tl-code-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--navy);
+  opacity: 0.85;
+}
+
+.compare-col-neutral { border-top: 2px solid var(--border-strong); }
+.compare-col-verified { border-top: 2px solid var(--teal); }
+
+.progress-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.progress-track {
+  width: 150px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.2s ease;
+}
+[data-theme="dark"] .action-card.done .check-box { color: var(--navy-ink); }
+.details-body { white-space: normal; }
+
+.pet-card {
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.pet-card:hover { border-color: var(--navy); transform: translateY(-1px); }
+.pet-card.active {
+  background: var(--card);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 1px var(--navy);
+}
+.pet-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.pet-card-cta { font-size: 0.72rem; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.pet-internal-btn {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--navy) 25%, transparent);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+.pet-internal-btn:hover,
+.pet-internal-btn.active {
+  border-color: var(--navy);
+  background: color-mix(in srgb, var(--navy) 13%, transparent);
+}
+.en-provenance-note {
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--soft-bronze);
+  border-left: 3px solid var(--bronze);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.role-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.role-pill {
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.role-pill.active {
+  background: var(--navy);
+  color: var(--navy-ink);
+  border-color: var(--navy);
+}
+
+.issue-row { cursor: pointer; transition: background 0.12s ease; }
+.issue-row:hover { background: var(--surface); }
+.issue-row.expanded { background: var(--soft-navy); }
+.row-expand-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dossier-row td { background: var(--surface); padding: 14px 16px; }
+.dossier-panel { display: flex; flex-direction: column; gap: 12px; }
+.dossier-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.78rem; color: var(--ink); }
+.dossier-petitions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dossier-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dossier-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.dossier-teal { border-left-color: var(--teal); }
+.dossier-bronze { border-left-color: var(--bronze); }
+.dossier-navy { border-left-color: var(--navy); }
+.dossier-slate { border-left-color: var(--muted); }
+
+.doc-manifest { display: flex; flex-direction: column; gap: 8px; }
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.82rem;
+}
+.dropzone.dragging { border-color: var(--teal); background: var(--soft-teal); }
+.modal-foot {
+  padding: 12px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.print-consent-sheet { display: none; }
+
+@media (max-width: 640px) {
+  .container { padding: 0 14px; }
+  .dossier-grid { grid-template-columns: minmax(0, 1fr); }
+  .progress-summary { align-items: flex-start; }
+}
+
+/* PRINT STYLESHEET (A4 SUMMARY & DEDICATED A4 CONSENSUS SHEET) */
+@page { size: A4; margin: 15mm; }
 @media print {
   .no-print, .site-header, .modal-backdrop, .toast, .serpentine-svg, .stage-pills { display: none !important; }
-  body { background: #FFFFFF !important; color: #000000 !important; font-size: 11pt; }
+  body { background: #FFFFFF !important; color: #000000 !important; font-size: 10.5pt; }
   .panel, .action-card, .details-card, .guardrail-box, .stage-card, .tracker-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; break-inside: avoid; }
   .main-stack { padding: 0; gap: 20px; }
+
+  html[data-print-mode="consent"] .screen-app { display: none !important; }
+  html[data-print-mode="consent"] .print-consent-sheet {
+    display: block !important;
+    color: #000000;
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+  .print-sheet-header { border-bottom: 2px solid #13304A; padding-bottom: 10px; margin-bottom: 12px; }
+  .print-sheet-kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.06em; color: #13304A; }
+  .print-sheet-header h1 { font-family: var(--font-serif); font-size: 15pt; margin: 4px 0; color: #13304A; }
+  .print-sheet-subtitle { margin: 0; font-size: 9pt; font-weight: 600; color: #334155; }
+  .print-sheet-box { border: 1px solid #94A3B8; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; }
+  .print-sheet-box h2 { margin: 0 0 6px; font-size: 10pt; color: #13304A; }
+  .print-sheet-box ol { margin: 0; padding-left: 18px; font-size: 9.5pt; }
+  .print-sheet-box li + li { margin-top: 4px; }
+  .print-sheet-guardrail { background: #F8FAFC; border-left: 3px solid #7C5217; padding: 8px 12px; font-size: 8.8pt; margin-bottom: 12px; }
+  .print-sign-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .print-sign-table th, .print-sign-table td { border: 1px solid #64748B; padding: 6px 8px; }
+  .print-sign-table th { background: #F1F5F9; font-weight: 700; text-align: left; }
+  .print-sign-table tbody td { height: 30px; }
+  .print-sheet-footer { margin-top: 10px; display: flex; justify-content: space-between; font-size: 8.5pt; color: #475569; }
 }

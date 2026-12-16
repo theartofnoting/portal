@@ -19,9 +19,9 @@ import time
 import urllib.request
 from playwright.sync_api import sync_playwright
 
-PORTAL_DIR = "/home/antigravity/portal"
+PORTAL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "http://127.0.0.1:4173"
-ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/a6964c03-0696-4199-a3e8-e2c2a851f6f3"
+ARTIFACT_DIR = os.environ.get("E2E_ARTIFACT_DIR", os.path.join(tempfile.gettempdir(), "thevista-portal-e2e"))
 CHROME_PATH = "/usr/bin/google-chrome"
 
 
