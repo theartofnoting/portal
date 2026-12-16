@@ -16,20 +16,26 @@ Tài liệu này mô tả hệ thống **phòng vệ đa tầng (Defense-in-Dept
 | **6. Lỗi font tiếng Việt & Khả năng truy cập / In ấn** | Self-hosted `Be Vietnam Pro` (`vietnamese` + `latin` `.woff2`) trên CSS, Canvas Zalo 4:5 và `favicon.svg`; Modal có `Escape` + khóa cuộn nền + nút đóng chuẩn; Mobile `390px` `0` tràn ngang; `@media print` tách riêng Phiếu đồng thuận A4. | `src/main.jsx`, `src/index.css`, `src/utils/zaloCardCanvas.js`, `src/components/ActionModal.jsx` | `audit-integrity.mjs` (Groups 3, 5, 6), `TC-W09`, `TC-W11`, `TC-W13` |
 | **7. Hỏng gói Offline Standalone & Bản Build `dist/`** | Đối chiếu SHA-256 1-1 từng tệp JSON/asset từ `public/` sang `dist/`; `build.sourcemap: false`; kiểm tra parse `window.__PORTAL_BUNDLE__` và nhúng ≥ 12 font Base64 trong `dist/thevista-portal-standalone.html`; chạy Chromium trực tiếp trên `file://`. | `vite.config.js`, `scripts/build-standalone.mjs`, `src/App.jsx` | `audit-integrity.mjs --dist --standalone`, `TC-W14` |
 | **8. Phát hành lỗi lên GitHub Pages** | Chặn mọi Pull Request qua `.github/workflows/ci.yml` và chặn deploy trong `.github/workflows/deploy.yml` nếu bất kỳ bước `validate`, `audit-integrity`, `build`, `build-standalone` hoặc Chromium E2E (`14/14`) thất bại. | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml` | GitHub Actions `verify` / `build` jobs (`needs: build` trước `deploy`) |
+| **9. Rò rỉ tài liệu nội bộ lên GitHub public (Leak Prevention)** | Chặn tuyệt đối tệp soạn đơn/kiểm toán nội bộ, liên kết/ID kho đám mây riêng, đường dẫn máy nội bộ, mẫu dự án khác, tệp `.docx`/`.xlsx`/`.ipynb`/`.sqlite`/`.csv` nguồn và tệp trùng tên/archive xuất hiện trong repo public `theartofnoting/portal`. | `GEMINI.md`, `skills/web_portal.md`, `scripts/audit-integrity.mjs` | `audit-integrity.mjs` (Group 7 · Checks 7.1–7.3) chạy trong mọi bước CI |
+| **10. Vượt quyền sửa SSOT, `lost-in-the-middle` & trôi phiên bản** | Khóa `public/data/` & `public/config/` trên PR trừ khi có nhãn `ssot-sync` hoặc xác nhận `[x] SSOT_SYNC_APPROVED`; bắt buộc review theo `CODEOWNERS`; giới hạn `GEMINI.md` `<= 120` dòng / `<= 8 KB` (Hard Constraints ở đầu, Checklist ở cuối); khóa SHA-256 & header dòng 1 qua `version-lock.json`. | `GEMINI.md`, `skills/web_portal.md`, `version-lock.json`, `.github/CODEOWNERS`, `scripts/check-scope-gate.mjs` | `audit-integrity.mjs` (Group 7 · Checks 7.4–7.5), `npm run check:scope`, `ci.yml` |
 
 ---
 
 ## 2. Quy trình Kiểm thử Toàn diện (Local & CI Pipeline)
 
-Mọi thay đổi trước khi merge hoặc xuất bản đều chạy theo chuỗi 7 tầng cổng:
+Mọi thay đổi trước khi merge hoặc xuất bản đều chạy theo chuỗi 8 tầng cổng:
 
 ```text
+[0] npm run check:scope (và trên PR: check-scope-gate.mjs --pr + CODEOWNERS)
+     └─ Anti-Overreach Gate: chặn sửa public/data/ & public/config/ khi chưa có nhãn/xác nhận
+        ssot-sync; yêu cầu đồng bộ version-lock.json khi sửa GEMINI.md / skills/*.md
 [1] npm run validate
      └─ Gates 1–3 cơ bản: CSP index.html, 0 DOM sinks, 0 CDNs, schema, 130+3 mã, 6 Đơn, Zero-PII
 [2] npm run audit:integrity
-     └─ Audit nguồn (Groups 1–4): Config/asOf sync (8 JSON), đồ thị tham chiếu chéo, CR-101,
+     └─ Audit nguồn (Groups 1–4 & 7): Config/asOf sync (8 JSON), đồ thị tham chiếu chéo, CR-101,
         0 HTML/Markdown rò rỉ trong JSON, 0 external HTTP URLs, 0 Georgia/Times New Roman,
-        kiểm soát ngưỡng hồi quy Backlog SSOT (… và QT01)
+        kiểm soát ngưỡng hồi quy Backlog SSOT, chống rò rỉ Public Repo, unique name,
+        chống lost-in-the-middle (GEMINI.md <= 120L/8KB) & SHA-256 version-lock.json
 [3] npm run build
      └─ Đóng gói Vite tĩnh (base: './', sourcemap: false, self-hosted .woff2)
 [4] npm run validate:dist
@@ -37,18 +43,34 @@ Mọi thay đổi trước khi merge hoặc xuất bản đều chạy theo chu�
 [5] node scripts/build-standalone.mjs
      └─ Đóng gói 1 tệp offline dist/thevista-portal-standalone.html (connect-src 'none')
 [6] node scripts/audit-integrity.mjs --dist --standalone --json .ci-artifacts/integrity-audit-report.json
-     └─ Audit toàn phần (Groups 1–6): Xác thực dist/assets/*.woff2, SHA-256 sync public/ ↔ dist/,
-        JSON.parse(window.__PORTAL_BUNDLE__) và xuất báo cáo kiểm toán có checksum
+     └─ Audit toàn phần (Groups 1–7): Xác thực dist/assets/*.woff2, SHA-256 sync public/ ↔ dist/,
+        JSON.parse(window.__PORTAL_BUNDLE__), Group 7 leak/version-lock & xuất báo cáo JSON
 [7] npm run test:e2e
      └─ Phát lại Chromium thật qua Playwright (TC-W01..TC-W14): Desktop 1440×900, Mobile 390×844,
         file:// Standalone, 0 console/page/HTTP errors, tải PNG Zalo & Web Crypto SHA-256
 ```
 
-Lệnh chạy một bước toàn bộ chuỗi trên tại máy phát triển:
+Lệnh chạy một bước toàn bộ chuỗi `[1]..[7]` tại máy phát triển (chạy kèm `npm run check:scope` để kiểm tra phạm vi tệp):
 
 ```bash
-npm run test:all
+npm run check:scope && npm run test:all
 ```
+
+---
+
+## 2A. Ranh giới Miền Dữ liệu (Domain-Owned Master) & Chống Rò rỉ lên GitHub Công khai
+
+1. **Tách bạch 2 miền làm chủ (`ADR-011`):**
+   - **GitHub Public Master (`theartofnoting/portal`):** Nắm quyền chuẩn mã nguồn SPA, script kiểm toán/CI, test E2E, `GEMINI.md`, `skills/web_portal.md`, `version-lock.json` và tài liệu kỹ thuật công khai.
+   - **Kho dữ liệu nguồn riêng tư (ngoài GitHub public):** Nắm quyền chuẩn sổ dữ liệu gốc, hồ sơ đối soát chi tiết chưa ẩn danh và bản thảo kiến nghị hành chính. GitHub Actions **không kết nối** API kho riêng tư nhằm tránh rò rỉ token và tránh phụ thuộc chéo.
+2. **Danh mục cấm tuyệt đối xuất hiện trong repo public (chặn cứng bởi Group 7):**
+   - Tài liệu soạn đơn/kiểm toán/phân loại nội bộ, mẫu dự án khác, đường dẫn máy cục bộ cá nhân, liên kết hoặc File ID đám mây riêng tư.
+   - Tệp nguồn/nhị phân ngoài phạm vi web tĩnh (`.docx`, `.doc`, `.xlsx`, `.ipynb`, `.sqlite`, `.db`, `.csv`), cũng như tệp trùng tên, bản sao lưu hoặc bản archive (`*_archive*`, `*_dup*`, `*_old*`, `*_v2.*`).
+3. **Khóa phiên bản tài liệu điều hướng & chống *lost-in-the-middle*:**
+   - `GEMINI.md` bắt buộc giữ gọn `<= 120` dòng / `<= 8 KB` (Hard Constraints ở đầu, bảng định tuyến mỏng ở giữa, Checklist bàn giao ở cuối) và không chứa frontmatter YAML chưa đóng.
+   - Cả `GEMINI.md` và `skills/web_portal.md` bắt buộc mang header phiên bản + ngày cập nhật tại dòng 1, khớp 1-1 với SHA-256 trong `version-lock.json`.
+4. **Cổng chống vượt quyền sửa SSOT (`check-scope-gate.mjs` + `.github/CODEOWNERS`):**
+   - Trên Pull Request, mọi chỉnh sửa dưới `public/data/` hoặc `public/config/` bị từ chối mặc định trừ khi PR có nhãn `ssot-sync`, tích `[x] SSOT_SYNC_APPROVED` trong mô tả PR, hoặc commit mang trailer `SSOT-Sync-Approved: true` kèm phê duyệt của chủ sở hữu theo `.github/CODEOWNERS`.
 
 ---
 

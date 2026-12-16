@@ -11,18 +11,22 @@ Cổng thông tin tĩnh minh bạch cho **750 hộ cư dân The Vista An Phú (2
 
 ```bash
 npm ci
+npm run check:scope      # Cổng chống vượt quyền: kiểm tra thay đổi ở public/data/ hoặc public/config/
 npm run validate         # Gates 1–3: CSP, schema JSON, 130+3 mã, 0 từ cấm & Zero-PII
-npm run audit:integrity  # Kiểm toán 6 nhóm sâu hơn (asOf/config, tham chiếu chéo, CR-101, font, HTML/MD)
+npm run audit:integrity  # Kiểm toán 7 nhóm (SSOT sync, graph, leak prevention, version-lock, lost-in-the-middle)
 npm run check            # Chạy toàn bộ: validate + audit:integrity + build + Gate 4 (validate:dist)
 npm run build:standalone # Đóng gói tệp offline 133/133 mã + audit:integrity:full (--dist --standalone)
 npm run test:e2e         # Kiểm thử Chromium Playwright E2E (TC-W01..TC-W14: Desktop, Mobile & file://)
 npm run test:all         # Quy trình đầy đủ: build:standalone + test:e2e
 ```
 
-## Tài liệu Kiến trúc & Quy trình CI/CD
+## Tài liệu Kiến trúc, Quy trình & Ranh giới Miền
 
+- [GEMINI.md](./GEMINI.md) — Router tầng 0 gọn nhẹ (chống *lost-in-the-middle*), khóa dòng 1 & checklist bàn giao.
+- [skills/web_portal.md](./skills/web_portal.md) — Quy trình kỹ thuật dựng cổng web công khai và hợp đồng dữ liệu JSON.
+- [version-lock.json](./version-lock.json) — Manifest khóa phiên bản + SHA-256 cho tài liệu điều hướng trong repo.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Kiến trúc tổng thể, Stakeholder Matrix, luồng dữ liệu & backlog SSOT.
-- [docs/ADR.md](./docs/ADR.md) — Nhật ký Quyết định Kiến trúc (`ADR-001`..`ADR-010`).
-- [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) — Ma trận phòng vệ đa tầng, quy trình CI Gate & Rollback.
-- **CI/CD tự động:** Mọi Pull Request chạy [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) và mọi push lên `main` chạy [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) — yêu cầu vượt qua toàn bộ QA Gates, Integrity Audit (`--dist --standalone --json`), bản Offline Standalone và Chromium E2E (`14/14`) trước khi xuất bản lên GitHub Pages.
+- [docs/ADR.md](./docs/ADR.md) — Nhật ký Quyết định Kiến trúc (`ADR-001`..`ADR-011`).
+- [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) — Ma trận phòng vệ đa tầng, ranh giới chống rò rỉ tài liệu nội bộ lên repo public, Scope Gate & Rollback.
+- **CI/CD & Chống vượt quyền:** Mọi Pull Request chạy [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (gồm PR Scope Gate + [`.github/CODEOWNERS`](./.github/CODEOWNERS)), và mọi push lên `main` chạy [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) — yêu cầu vượt qua toàn bộ QA Gates, Integrity Audit (`--dist --standalone --json`), bản Offline Standalone và Chromium E2E (`14/14`) trước khi xuất bản lên GitHub Pages.
 

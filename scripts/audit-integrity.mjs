@@ -865,6 +865,272 @@ if (checkStandalone) {
 }
 
 // =============================================================================
+// GROUP 7: Public-Repo Leak Prevention, Unique Naming & Governance Lock
+// =============================================================================
+const G7 = 'Group 7 · Public-Repo Leak & Governance Lock';
+
+function walkRepoRelative(dirRel = '') {
+  const absDir = dirRel ? path.join(ROOT, dirRel) : ROOT;
+  if (!fs.existsSync(absDir)) return [];
+  const skipDirs = new Set(['.git', 'node_modules', 'dist', '.ci-artifacts', 'e2e-artifacts']);
+  let out = [];
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const nextRel = dirRel ? `${dirRel}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      if (!skipDirs.has(entry.name)) out = out.concat(walkRepoRelative(nextRel));
+    } else {
+      out.push(nextRel);
+    }
+  }
+  return out;
+}
+
+const allRepoFiles = walkRepoRelative('');
+
+// 7.1 Forbidden internal ops files & extensions on disk
+const forbiddenBasenames = new Set([
+  ['legal', 'petitions.md'].join('_'),
+  ['forensic', 'audit.md'].join('_'),
+  ['resident', 'writing.md'].join('_'),
+  ['project', 'state.md'].join('_'),
+  ['locked', 'decisions.md'].join('_'),
+  ['classification', 'rules.md'].join('_'),
+  ['banned', 'terms.md'].join('_'),
+  ['document', 'display', 'names.md'].join('_'),
+  ['response', 'register.csv'].join('_'),
+  ['audit', 'registry.csv'].join('_'),
+  ['audit', 'runs.jsonl'].join('_'),
+  ['audit', 'issues', 'master.csv'].join('_'),
+  ['damage', 'model', '2024', '2026.json'].join('_')
+]);
+const forbiddenExts = ['.docx', '.doc', '.xlsx', '.ipynb', '.sqlite', '.db', '.csv'];
+const forbiddenFileHits = [];
+for (const rel of allRepoFiles) {
+  const base = path.basename(rel);
+  const lowerBase = base.toLowerCase();
+  if (forbiddenBasenames.has(lowerBase)) {
+    forbiddenFileHits.push(`${rel} (forbidden internal filename)`);
+  }
+  if (forbiddenExts.some((ext) => lowerBase.endsWith(ext))) {
+    forbiddenFileHits.push(`${rel} (forbidden source/binary extension)`);
+  }
+  if (/ssr/i.test(base)) {
+    forbiddenFileHits.push(`${rel} (forbidden cross-project marker in filename)`);
+  }
+}
+recordCheck(
+  G7,
+  'Verify zero internal ops documents or source binaries on disk',
+  forbiddenFileHits.length === 0,
+  forbiddenFileHits.length === 0 ? `Scanned ${allRepoFiles.length} repo files cleanly` : forbiddenFileHits.join('; ')
+);
+
+// 7.2 Single unique source name & zero archive/duplicate files
+const noiseNameHits = [];
+const governedScopeFiles = allRepoFiles.filter(
+  (rel) =>
+    rel.startsWith('public/data/') ||
+    rel.startsWith('public/config/') ||
+    rel.startsWith('docs/') ||
+    rel.startsWith('skills/') ||
+    (!rel.includes('/') && (rel.endsWith('.md') || rel.endsWith('.json')))
+);
+const basenameMap = new Map();
+for (const rel of allRepoFiles) {
+  const base = path.basename(rel);
+  if (/(?:^|[_-])(archive|backup|dup|duplicate|copy|old|truoc_duyet)(?:[_.-]|$)/i.test(base) || /_v\d+\./i.test(base)) {
+    noiseNameHits.push(`${rel} (archive/duplicate pattern)`);
+  }
+}
+for (const rel of governedScopeFiles) {
+  const base = path.basename(rel);
+  if (!basenameMap.has(base)) basenameMap.set(base, []);
+  basenameMap.get(base).push(rel);
+}
+for (const [base, paths] of basenameMap.entries()) {
+  if (paths.length > 1) {
+    const isIntentionalCommunityPair =
+      base === 'community-fund.json' &&
+      paths.length === 2 &&
+      paths.includes('public/config/community-fund.json') &&
+      paths.includes('public/data/community-fund.json');
+    if (!isIntentionalCommunityPair) {
+      noiseNameHits.push(`duplicate basename "${base}": [${paths.join(', ')}]`);
+    }
+  }
+}
+recordCheck(
+  G7,
+  'Verify unique canonical source filenames and zero archive/duplicate files',
+  noiseNameHits.length === 0,
+  noiseNameHits.length === 0 ? `${governedScopeFiles.length} governed paths uniquely named` : noiseNameHits.join('; ')
+);
+
+// 7.3 Zero private cloud URLs, File IDs & internal strategy markers in repo content
+const leakTextExts = ['.md', '.json', '.js', '.jsx', '.mjs', '.css', '.html', '.svg', '.py', '.yml', '.yaml'];
+const leakScanFiles = allRepoFiles.filter((rel) => {
+  if (rel === 'package-lock.json' || rel === 'scripts/audit-integrity.mjs') return false;
+  const base = path.basename(rel);
+  return base === 'CODEOWNERS' || leakTextExts.some((ext) => rel.toLowerCase().endsWith(ext));
+});
+const forbiddenCloudHosts = [
+  ['drive', 'google', 'com'].join('.'),
+  ['docs', 'google', 'com'].join('.'),
+  ['sheets', 'google', 'com'].join('.'),
+  ['colab', 'research', 'google', 'com'].join('.')
+];
+const forbiddenInternalMarkers = [
+  ['/root', 'thevistaanphu_page'].join('/'),
+  ['TheVista', 'DB', 'Reports'].join('_'),
+  ['exports', 'for', 'web', 'ai'].join('_'),
+  ['MAU', 'SSR'].join('_'),
+  ['Don', 'to', 'giac', 'BQT', 'SSR'].join('_'),
+  ['evidence', 'HSBC_2026'].join('.'),
+  ['locked', 'decisions.md'].join('_'),
+  ['response', 'register.csv'].join('_'),
+  ['audit', 'registry.csv'].join('_'),
+  ['audit', 'runs.jsonl'].join('_'),
+  ['CLASSIFICATION', 'RULES.md'].join('_'),
+  ['legal', 'petitions.md'].join('_'),
+  ['forensic', 'audit.md'].join('_'),
+  ['resident', 'writing.md'].join('_'),
+  ['PROJECT', 'STATE.md'].join('_'),
+  ['build', '06', 'petitions.py'].join('_'),
+  ['build', 'portal', 'and', 'file1.py'].join('_')
+];
+const forbiddenIdPrefixes = [
+  ['1PoGL', 'Kb5uEn0'].join(''),
+  ['15viN', '1ukvEB4'].join(''),
+  ['1rLnP', 'sp97s2x'].join(''),
+  ['1sYY6', 'OY5Pws-'].join(''),
+  ['1Eazh', 'AZDXjSn'].join(''),
+  ['1OqYn', '8oAkD3q'].join(''),
+  ['1orb-', '6Fu5FpL'].join(''),
+  ['1jVf2', 'ACqax0E'].join(''),
+  ['1WdhN', '1fIIQRz'].join(''),
+  ['1-wDz', 'Zx4vs_u'].join(''),
+  ['1BGmU', 'NsPp2SO'].join(''),
+  ['1Lnr9', 'mRaJGUc'].join(''),
+  ['1_a3e', 'XP9hhPy'].join('')
+];
+const contentLeakHits = [];
+for (const rel of leakScanFiles) {
+  const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const lower = txt.toLowerCase();
+  for (const host of forbiddenCloudHosts) {
+    if (lower.includes(host)) contentLeakHits.push(`${rel}: private host "${host}"`);
+  }
+  for (const marker of forbiddenInternalMarkers) {
+    if (lower.includes(marker.toLowerCase())) contentLeakHits.push(`${rel}: internal marker "${marker}"`);
+  }
+  for (const prefix of forbiddenIdPrefixes) {
+    if (txt.includes(prefix)) contentLeakHits.push(`${rel}: private storage ID prefix "${prefix}"`);
+  }
+}
+recordCheck(
+  G7,
+  'Verify zero private cloud URLs, File IDs & internal strategy markers in repo text',
+  contentLeakHits.length === 0,
+  contentLeakHits.length === 0 ? `Scanned ${leakScanFiles.length} repo text files cleanly` : contentLeakHits.join('; ')
+);
+
+// 7.4 Governance version-lock.json & line-1 header parity
+const versionLock = readJsonSafe('version-lock.json', G7, 'Load version-lock.json');
+if (versionLock) {
+  const metaOk =
+    versionLock.schemaVersion === '1.0' &&
+    versionLock.domain === 'web-portal-public' &&
+    versionLock.master === 'github:theartofnoting/portal' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(String(versionLock.updated || ''));
+  recordCheck(
+    G7,
+    'Verify version-lock.json domain-owned metadata',
+    metaOk,
+    `domain=${versionLock.domain}, master=${versionLock.master}, updated=${versionLock.updated}`
+  );
+
+  const actualGoverned = allRepoFiles
+    .filter((rel) => rel === 'GEMINI.md' || (rel.startsWith('skills/') && rel.endsWith('.md')))
+    .sort();
+  const lockedGoverned = Object.keys(versionLock.files || {}).sort();
+  const exactSetMatch = JSON.stringify(actualGoverned) === JSON.stringify(lockedGoverned);
+  recordCheck(
+    G7,
+    'Verify version-lock.json covers exact set of GEMINI.md & skills/*.md',
+    exactSetMatch,
+    exactSetMatch
+      ? `${actualGoverned.length} governed files locked (${actualGoverned.join(', ')})`
+      : `actual=[${actualGoverned.join(', ')}] vs locked=[${lockedGoverned.join(', ')}]`
+  );
+
+  const headerRe =
+    /^<!--\s*version:\s*(v\d+\.\d+\.\d+)\s*\|\s*updated:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*domain:\s*web-portal-public\s*\|\s*master:\s*github:theartofnoting\/portal\s*-->$/;
+  const lockProblems = [];
+  for (const rel of actualGoverned) {
+    const abs = path.join(ROOT, rel);
+    const content = fs.readFileSync(abs, 'utf8');
+    const actualSha = sha256File(abs);
+    checksums[rel] = actualSha;
+    const firstLine = content.split(/\r?\n/, 1)[0] || '';
+    const m = firstLine.match(headerRe);
+    const entry = versionLock.files?.[rel];
+    if (!m) {
+      lockProblems.push(`${rel}: missing/malformed line-1 version header`);
+    } else if (!entry) {
+      lockProblems.push(`${rel}: missing entry in version-lock.json`);
+    } else {
+      if (m[1] !== entry.version || m[2] !== entry.updated) {
+        lockProblems.push(`${rel}: header (${m[1]} @ ${m[2]}) != lock (${entry.version} @ ${entry.updated})`);
+      }
+      if (actualSha !== entry.sha256) {
+        lockProblems.push(`${rel}: sha256 mismatch (actual=${actualSha} vs lock=${entry.sha256})`);
+      }
+    }
+  }
+  recordCheck(
+    G7,
+    'Verify line-1 version headers & SHA-256 parity against version-lock.json',
+    lockProblems.length === 0,
+    lockProblems.length === 0 ? 'All governed headers & SHA-256 digests locked' : lockProblems.join('; ')
+  );
+}
+
+// 7.5 Anti-"lost-in-the-middle" size & structure guard
+const geminiAbs = path.join(ROOT, 'GEMINI.md');
+const webSkillAbs = path.join(ROOT, 'skills/web_portal.md');
+if (fs.existsSync(geminiAbs) && fs.existsSync(webSkillAbs)) {
+  const gRaw = fs.readFileSync(geminiAbs, 'utf8');
+  const gLines = gRaw.split(/\r?\n/);
+  const gBytes = Buffer.byteLength(gRaw, 'utf8');
+  const gStartsYaml = gRaw.trimStart().startsWith('---');
+  const gHasClosedYaml = !gStartsYaml || /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(gRaw.trimStart());
+  const gHasTopGuard = /^##\s+1\.\s+.*Hard Constraints/im.test(gRaw);
+  const gHasBottomChecklist = /^##\s+3\.\s+.*Delivery Checklist/im.test(gRaw);
+
+  const wRaw = fs.readFileSync(webSkillAbs, 'utf8');
+  const wLines = wRaw.split(/\r?\n/);
+  const wBytes = Buffer.byteLength(wRaw, 'utf8');
+
+  const structureOk =
+    gLines.length <= 120 &&
+    gBytes <= 8192 &&
+    gHasClosedYaml &&
+    gHasTopGuard &&
+    gHasBottomChecklist &&
+    wLines.length <= 200 &&
+    wBytes <= 16384;
+
+  recordCheck(
+    G7,
+    'Verify anti-"lost-in-the-middle" size budget & primacy/recency structure',
+    structureOk,
+    `GEMINI.md=${gLines.length}L/${gBytes}B (top=${gHasTopGuard}, bottom=${gHasBottomChecklist}, yamlOk=${gHasClosedYaml}), web_portal.md=${wLines.length}L/${wBytes}B`
+  );
+} else {
+  recordCheck(G7, 'Verify GEMINI.md and skills/web_portal.md exist', false, 'Missing GEMINI.md or skills/web_portal.md');
+}
+
+// =============================================================================
 // REPORT OUTPUT & EXIT
 // =============================================================================
 const modeParts = ['source'];

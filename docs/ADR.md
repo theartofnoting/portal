@@ -18,6 +18,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-008** | Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`) | Accepted | 16/12/2026 | `npm run audit:integrity` & `npm run audit:integrity:full` |
 | **ADR-009** | Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`) | Accepted | 16/12/2026 | GitHub Actions `ci.yml` (`pull_request`) & `deploy.yml` (`main`) |
 | **ADR-010** | Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone) | Accepted | 16/12/2026 | `scripts/test-e2e-effectiveness.py` (`TC-W01..TC-W14`) |
+| **ADR-011** | Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate | Accepted | 16/12/2026 | `audit-integrity.mjs` (Group 7), `check-scope-gate.mjs`, `CODEOWNERS`, `ci.yml` |
 
 ---
 
@@ -138,3 +139,20 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Decision:** Mở rộng `scripts/test-e2e-effectiveness.py` với hàm dò tìm trình duyệt di động (`CHROME_PATH` env → `/usr/bin/google-chrome` → `chromium` → Playwright bundled Chromium) và bổ sung 4 kịch bản `TC-W11..TC-W14` bao phủ toàn bộ luồng tương tác Desktop (`1440x900`), Mobile (`390x844`) và Standalone HTML (`file://`).
 - **Consequences:** Đảm bảo 0 lỗi console, 0 lỗi JS runtime, 0 lỗi HTTP ≥ 400 trên cả bản web phục vụ qua HTTP và bản offline gửi qua Zalo/email.
 - **Automated Verification:** `npm run test:e2e` và `npm run test:all` (yêu cầu `14/14 PASSED`).
+
+---
+
+## ADR-011 — Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Context:** Repo `theartofnoting/portal` là repo **công khai (`public`)** phục vụ GitHub Pages cho 750 hộ cư dân. Nếu đưa nguyên bộ tài liệu điều hướng nội bộ, mẫu khiếu nại, hướng dẫn phân loại nội bộ hay liên kết/ID kho lưu trữ riêng tư lên repo này để khóa phiên bản chung sẽ gây rò rỉ sổ tay tác chiến nội bộ ra công khai và tạo rủi ro đa nguồn sự thật (Dual-SSOT). Đồng thời, các tệp hướng dẫn quá dài (> 20 KB) dễ gây suy giảm chú ý giữa ngữ cảnh (*lost-in-the-middle*), và PR giao diện cần bị chặn nếu vô tình sửa `public/data/` hoặc `public/config/`.
+- **Decision:**
+  - **Miền làm chủ 1 chiều (Domain-Owned Master):** GitHub `theartofnoting/portal` chỉ làm chủ mã nguồn web công khai, cổng kiểm toán tĩnh, kiểm thử E2E và tài liệu kỹ thuật công khai; dữ liệu nguồn và hồ sơ tác chiến nội bộ giữ hoàn toàn trong kho lưu trữ riêng tư.
+  - **`GEMINI.md` chống *lost-in-the-middle* & `skills/web_portal.md` sạch:** Đặt `GEMINI.md` gọn (`<= 120` dòng, `<= 8 KB`), khóa giới hạn cứng ở đầu tệp (*Primacy Zone*), bảng định tuyến mỏng ở giữa và checklist bàn giao ở cuối (*Recency Zone*); tách `skills/web_portal.md` sạch 100% tham chiếu nội bộ.
+  - **Khóa phiên bản & dòng 1 chuẩn (`version-lock.json`):** Bắt buộc dòng 1 của `GEMINI.md` và `skills/*.md` mang comment chuẩn `version` + `updated` + `domain` + `master`, khớp 1-1 với mã SHA-256 trong `version-lock.json`.
+  - **Cổng chống rò rỉ Public Repo (Group 7 trong `scripts/audit-integrity.mjs`):** Quét toàn bộ repo chặn tệp chiến lược nội bộ, tệp `.docx`/`.xlsx`/`.ipynb`/`.sqlite`/`.csv`, tên tệp trùng/archive/bản sao và mọi URL/ID/dấu hiệu kho riêng tư.
+  - **Cổng chống vượt quyền trên PR (`scripts/check-scope-gate.mjs` + `.github/CODEOWNERS` + `ci.yml`):** Chặn PR chỉnh sửa `public/data/` hoặc `public/config/` trừ khi được xác nhận tường minh (`ssot-sync` label, `[x] SSOT_SYNC_APPROVED`, hoặc commit trailer `SSOT-Sync-Approved: true`), và yêu cầu cập nhật `version-lock.json` đồng bộ khi sửa `GEMINI.md`/`skills/*.md`.
+- **Consequences:** Không bao giờ lộ tài liệu nội bộ lên GitHub công khai, không thể quên cập nhật `version-lock.json` hay sửa nhầm dữ liệu SSOT trên PR UI, và vẫn giữ `GEMINI.md` gọn nhẹ, tối ưu ngữ cảnh.
+- **Automated Verification:** `npm run audit:integrity` (Group 7), `npm run check:scope`, `.github/CODEOWNERS`, và `.github/workflows/ci.yml`.
+

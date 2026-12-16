@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -23,6 +25,14 @@ jobs:
 
       - name: Install Node dependencies
         run: npm ci
+
+      - name: Run Anti-Overreach PR Scope Gate
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-scope-gate.mjs --pr
 
       - name: Run QA Validation Gates (Gates 1–3)
         run: npm run validate

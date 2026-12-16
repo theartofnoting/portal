@@ -9,6 +9,7 @@
     "validate:dist": "node scripts/validate-data.mjs --dist",
     "audit:integrity": "node scripts/audit-integrity.mjs",
     "audit:integrity:full": "node scripts/audit-integrity.mjs --dist --standalone",
+    "check:scope": "node scripts/check-scope-gate.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "npm run validate && npm run audit:integrity && npm run build && npm run validate:dist",

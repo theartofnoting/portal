@@ -52,20 +52,27 @@ Thiết kế phân tách rõ nhu cầu, mức độ tin cậy và giới hạn p
 ```text
 portal/
 ├── ARCHITECTURE.md                 # Tài liệu kiến trúc tổng thể, Stakeholder Matrix & UI/UX Log
-├── README.md                       # Hướng dẫn chạy cục bộ, Audit, E2E Chromium & quy trình CI
+├── README.md                       # Hướng dẫn chạy cục bộ, Audit, Scope Gate, E2E & CI
+├── GEMINI.md                       # Router tầng 0 cho repo web (anti-lost-in-the-middle, khóa dòng 1)
+├── version-lock.json               # Bảng khóa phiên bản + SHA-256 cho GEMINI.md & skills/web_portal.md
+├── skills/
+│   └── web_portal.md               # Chuẩn kỹ thuật cổng web công khai (đã làm sạch mọi tham chiếu nội bộ)
 ├── docs/
-│   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-010)
-│   └── SAFEGUARDS.md               # Ma trận bảo vệ đa tầng, quy trình CI Gate & Rollback
+│   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-011)
+│   └── SAFEGUARDS.md               # Ma trận bảo vệ đa tầng, chống rò rỉ, Scope Gate & Rollback
 ├── index.html                      # CSP khép kín production, no-referrer, SEO meta, ./favicon.svg
 ├── vite.config.js                  # base: './', sourcemap: false, plugin dev-csp-relax (chỉ serve)
 ├── scripts/
 │   ├── validate-data.mjs           # Bộ 04 cổng QA tự động (Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
-│   ├── audit-integrity.mjs         # Kiểm toán toàn vẹn 6 nhóm (SSOT sync, graph, markup, --dist, --standalone, --json)
+│   ├── audit-integrity.mjs         # Kiểm toán toàn vẹn 7 nhóm (SSOT sync, graph, leak, version-lock, --dist, --standalone)
+│   ├── check-scope-gate.mjs        # Cổng chống vượt quyền sửa public/data/ & public/config/ trên PR/local
 │   ├── build-standalone.mjs        # Đóng gói tệp HTML đơn chạy offline đủ 133/133 mã (npm run build:standalone)
 │   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W14, Desktop/Mobile/file://)
-├── .github/workflows/
-│   ├── ci.yml                      # CI Gate trên PR: validate → audit → build → standalone → audit --json → E2E
-│   └── deploy.yml                  # CI/CD trên main: toàn bộ cổng kiểm toán + E2E (TC-W01..14) → GitHub Pages
+├── .github/
+│   ├── CODEOWNERS                  # Bắt buộc chủ sở hữu duyệt thay đổi tại SSOT, governance, scripts & CI
+│   └── workflows/
+│       ├── ci.yml                  # CI Gate trên PR: scope-gate → validate → audit → build → standalone → E2E
+│       └── deploy.yml              # CI/CD trên main: toàn bộ cổng kiểm toán + E2E (TC-W01..14) → GitHub Pages
 ├── public/
 │   ├── favicon.svg                 # Biểu tượng nội bộ (Be Vietnam Pro, tránh 404 /favicon.ico, 0 CDN)
 │   ├── config/
@@ -110,6 +117,7 @@ portal/
 - **ADR-008 — Script kiểm toán toàn vẹn đa tầng (`scripts/audit-integrity.mjs`):** Đối soát đồng bộ `asOf`/config, đồ thị tham chiếu chéo, quy tắc `CR-101`, HTML/Markdown/font hygiene, SHA-256 `public/` ↔ `dist/`, gói offline standalone và xuất báo cáo JSON có checksum.
 - **ADR-009 — Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`):** Chặn mọi PR và lần deploy lên GitHub Pages nếu chưa vượt qua đủ QA Gates, Integrity Audit (`--dist --standalone`), Build Standalone và Chromium E2E (`TC-W01..TC-W14`).
 - **ADR-010 — Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone):** Dò trình duyệt tự động (Chrome/Chromium/Playwright) và kiểm chứng đồng thời bản HTTP preview (Desktop + Mobile) lẫn bản offline standalone `file://`.
+- **ADR-011 — Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate:** Tách ranh giới GitHub public (`GEMINI.md` gọn `<= 120` dòng, `skills/web_portal.md` sạch, khóa `version-lock.json`), quét chặn tài liệu/ID nội bộ (Group 7) và khóa sửa `public/data/` + `public/config/` qua `check-scope-gate.mjs` + `CODEOWNERS`.
 
 **Phạm vi cố ý KHÔNG làm (Anti-Over-Engineering Non-Goals):**
 - Không cài đặt thư viện UI/biểu đồ/Markdown ngoài; không nhúng Google Fonts hay bất kỳ CDN/tracker bên thứ ba nào (`Zero-CDN`).
@@ -141,8 +149,9 @@ portal/
    - **0 CDN bên thứ ba**, `referrer-policy: no-referrer`, `X-Content-Type-Options: nosniff`.
 2. **Chống XSS & Xử lý cục bộ:** **0 `dangerouslySetInnerHTML`**, **0 `.innerHTML`**, **0 `eval()`**, **0 `new Function(`**, **0 `document.write(`** trong toàn bộ `src/`.
 3. **Chuỗi Kiểm tra Toàn diện (`npm run test:all`) & Cổng CI GitHub Actions (`ci.yml` / `deploy.yml`):**
+   - **Scope Gate (`scripts/check-scope-gate.mjs` + `.github/CODEOWNERS`):** Chặn PR chỉnh sửa `public/data/` hoặc `public/config/` khi chưa có nhãn `ssot-sync` hoặc xác nhận `[x] SSOT_SYNC_APPROVED`, đồng thời bắt buộc cập nhật `version-lock.json` khi chỉnh sửa `GEMINI.md`/`skills/*.md`.
    - **Gates 1–4 (`validate-data.mjs`):** Security/0-CDN, Schema 6 JSON, `130` gốc + `3` con (`NH04A–C`), `0` `PB07–08`, đồng bộ 06 Đơn, `0` từ cấm/PII, và xác thực CSP production trong `dist/index.html`.
-   - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán 6 nhóm sâu hơn: đồng bộ `asOf`/config cả 8 tệp JSON, đồ thị tham chiếu chéo `timeline.json` & `[CODE](#id)`, đối xứng 1-1 `roles ↔ activePetitions`, tách bạch 20 mã Nội bộ `CR-101`, kiểm chứng PDF SHA-256, 0 HTML/Markdown rò rỉ trong JSON, 0 URL ngoài, 0 `Georgia`, ngưỡng hồi quy SSOT backlog, xác minh `.woff2` Vietnamese+Latin, SHA-256 đồng nhất `public/ ↔ dist/`, và bóc tách kiểm tra `window.__PORTAL_BUNDLE__` trong `thevista-portal-standalone.html`.
+   - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán **7 nhóm**: đồng bộ `asOf`/config cả 8 tệp JSON, đồ thị tham chiếu chéo `timeline.json` & `[CODE](#id)`, đối xứng 1-1 `roles ↔ activePetitions`, tách bạch 20 mã Nội bộ `CR-101`, kiểm chứng PDF SHA-256, 0 HTML/Markdown rò rỉ trong JSON, 0 URL ngoài, 0 `Georgia`, ngưỡng hồi quy SSOT backlog, xác minh `.woff2` Vietnamese+Latin, SHA-256 đồng nhất `public/ ↔ dist/`, bóc tách kiểm tra `window.__PORTAL_BUNDLE__` trong `thevista-portal-standalone.html`, và **Group 7** (chống rò rỉ tài liệu/URL/ID nội bộ lên GitHub public, quy tắc tên duy nhất, giới hạn `GEMINI.md` chống *lost-in-the-middle* & khớp SHA-256 `version-lock.json`).
    - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W14`):** Kiểm tra 4 route hash, S-curve SVG, máy tính hộ, Action 5, SHA-256, VI/EN, Dark/Light, Mobile `390px` 0 tràn ngang, quét DOM đã render, font `Be Vietnam Pro` & clean rich-text (`TC-W11`), hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ (`TC-W12`), `Escape` lock + bảng ký A4 + tải ảnh Zalo 4:5 PNG (`TC-W13`), và mở trực tiếp bản offline standalone qua `file://` (`TC-W14`).
 
 ---
