@@ -7,7 +7,8 @@ import { buildReportCategories, getRightDeck } from '../utils/reportDeckBuilder.
 export function TopicStackGrid({
   categories,
   lang = 'vi',
-  asOf = '15/12/2026',
+  asOf = '',
+  siteName = '',
   onOpenDeck,
   onOpenReport
 }) {
@@ -54,6 +55,7 @@ export function TopicStackGrid({
                         mode="cover"
                         lang={lang}
                         asOf={asOf}
+                        siteName={siteName}
                       />
                     </span>
                   </button>
@@ -91,13 +93,16 @@ export default function ReportsHub({
   issueGroups,
   overview,
   selectedRightId = null,
+  siteName = '',
   onSelectRight,
   onOpenDeck,
   onNavigateTarget,
   onDownloadZalo
 }) {
   const isVi = lang === 'vi';
-  const asOf = overview?.asOf || issueGroups?.asOf || '15/12/2026';
+  const asOf = overview?.asOf || issueGroups?.asOf || '';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const rowTotal = issueGroups?.rowTotal || 0;
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [expandedCode, setExpandedCode] = useState(null);
   const [showAllReportRows, setShowAllReportRows] = useState(false);
@@ -112,6 +117,9 @@ export default function ReportsHub({
     if (!selectedRightId) return null;
     return getRightDeck(issueGroups, selectedRightId, overview);
   }, [issueGroups, selectedRightId, overview]);
+
+  const totalRights = (issueGroups?.groups || []).length || categories.reduce((acc, c) => acc + c.decks.length, 0);
+  const slidesPerDeck = activeDeck?.slides?.length || categories[0]?.decks?.[0]?.slides?.length || 0;
 
   const filteredItems = useMemo(() => {
     if (!activeDeck) return [];
@@ -131,7 +139,7 @@ export default function ReportsHub({
     stripRef.current.scrollBy({ left: dir * 280, behavior: 'smooth' });
   }
 
-  // HUB INDEX VIEW (All 5 Topic Card Stacks)
+  // HUB INDEX VIEW (All Topic Card Stacks)
   if (!activeDeck) {
     return (
       <section id="sec-reports" className="section-block" aria-labelledby="reports-heading">
@@ -142,12 +150,12 @@ export default function ReportsHub({
               : `${issueGroups.rootTotal} ROOT + ${issueGroups.childTotal} CHILD CODES · AS OF ${asOf}`}
           </div>
           <h1 id="reports-heading" className="page-hero-title">
-            {isVi ? 'Báo cáo phản ánh theo 05 chủ đề' : 'Resident Issue Reports'}
+            {isVi ? `Báo cáo phản ánh theo ${pad2(totalRights)} chủ đề` : 'Resident Issue Reports'}
           </h1>
           <p className="page-hero-lead">
             {isVi
-              ? 'Tổng hợp toàn bộ 133 dòng hồ sơ giám sát quy về 05 chủ đề quyền lợi cốt lõi. Mỗi chủ đề là một chồng thẻ 5 trang: chạm vào chồng thẻ để lật xem nhanh, hoặc mở Báo cáo đầy đủ để đối chiếu hai cột.'
-              : 'All 133 audit entries distilled into 05 core resident rights. Tap any 5-card stack for a quick visual briefing, or open the full report for side-by-side record verification.'}
+              ? `Tổng hợp toàn bộ ${rowTotal} dòng hồ sơ giám sát quy về ${pad2(totalRights)} chủ đề quyền lợi cốt lõi. Mỗi chủ đề là một chồng thẻ ${slidesPerDeck} trang: chạm vào chồng thẻ để lật xem nhanh, hoặc mở Báo cáo đầy đủ để đối chiếu hai cột.`
+              : `All ${rowTotal} audit entries distilled into ${pad2(totalRights)} core resident rights. Tap any ${slidesPerDeck}-card stack for a quick visual briefing, or open the full report for side-by-side record verification.`}
           </p>
         </div>
 
@@ -155,6 +163,7 @@ export default function ReportsHub({
           categories={categories}
           lang={lang}
           asOf={asOf}
+          siteName={siteName}
           onOpenDeck={(rid, idx) => onOpenDeck && onOpenDeck(rid, idx)}
           onOpenReport={(rid) => {
             setLevelFilter('ALL');
@@ -234,7 +243,7 @@ export default function ReportsHub({
             className="btn btn-primary btn-sm"
             onClick={() => onOpenDeck && onOpenDeck(right.id, 0)}
           >
-            {isVi ? 'Mở chồng thẻ xem nhanh (5 trang)' : 'Open 5-Card Quick View'}
+            {isVi ? `Mở chồng thẻ xem nhanh (${activeDeck.slides.length} trang)` : `Open ${activeDeck.slides.length}-Card Quick View`}
           </button>
           <button
             type="button"
@@ -517,7 +526,7 @@ export default function ReportsHub({
             className="btn btn-primary btn-sm"
             onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', rightId: right.id })}
           >
-            {isVi ? 'Mở trọn bộ trong Kho tra cứu 133 mã →' : 'Open Full 133-Code Verifier →'}
+            {isVi ? `Mở trọn bộ trong Kho tra cứu ${rowTotal} mã →` : `Open Full ${rowTotal}-Code Verifier →`}
           </button>
         </div>
       </div>

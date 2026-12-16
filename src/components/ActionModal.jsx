@@ -40,41 +40,45 @@ export default function ActionModal({
   if (!modalType) return null;
   const isVi = lang === 'vi';
 
-  const totalHouseholds = config?.households || 750;
-  const votingBaseSqm = config?.votingBaseSqm || 95422;
-  const proxyCap = config?.proxyCapPerRep || 3;
-  const bylawClause = config?.bylawProxyClause || 'D013 Điều 6.4(c)';
+  const totalHouseholds = Number(config?.households) || 0;
+  const votingBaseSqm = Number(config?.votingBaseSqm) || 0;
+  const proxyCap = Number(config?.proxyCapPerRep) || 1;
+  const bylawClause = config?.bylawProxyClause || '';
 
   const modalCfg = modals || {};
   const consentCfg = modalCfg.consentSheet || {};
   const receiptCfg = modalCfg.receiptGuide || {};
   const simCfg = modalCfg.hnnccSim || {};
 
-  const sampleUnitCode = simCfg.sampleUnitCode || 'T4-8F2A';
-  const sampleAreaSqm = Number(simCfg.sampleAreaSqm) || 101.5;
-  const baseUnits = Number(simCfg.baseUnits) || 246;
-  const baseAreaSqm = Number(simCfg.baseAreaSqm) || 28940;
+  const sampleUnitCode = simCfg.sampleUnitCode || '';
+  const sampleAreaSqm = Number(simCfg.sampleAreaSqm) || 0;
+  const baseUnits = Number(simCfg.baseUnits) || 0;
+  const baseAreaSqm = Number(simCfg.baseAreaSqm) || 0;
+  const repPrefixVi = simCfg.repLabelPrefixVi || 'Đại diện cư dân';
+  const repPrefixEn = simCfg.repLabelPrefixEn || 'Resident Rep';
 
-  const simReps = [
-    {
-      id: 'REP_A',
-      vi: `Đại diện Tháp 4 · Nhóm A (1/${proxyCap} suất — Hợp lệ)`,
-      en: `Tower 4 Rep A (1/${proxyCap} slots — Valid)`,
-      used: 1
-    },
-    {
-      id: 'REP_B',
-      vi: `Đại diện Tháp 4 · Nhóm B (2/${proxyCap} suất — Hợp lệ)`,
-      en: `Tower 4 Rep B (2/${proxyCap} slots — Valid)`,
-      used: 2
-    },
-    {
-      id: 'REP_C',
-      vi: `Đại diện Tháp 4 · Nhóm C (${proxyCap}/${proxyCap} suất — ĐÃ ĐẦY TRẦN)`,
-      en: `Tower 4 Rep C (${proxyCap}/${proxyCap} slots — CAP REACHED)`,
-      used: proxyCap
-    }
-  ];
+  const simReps = Array.isArray(simCfg.reps) && simCfg.reps.length > 0
+    ? simCfg.reps
+    : [
+        {
+          id: 'REP_A',
+          vi: `${repPrefixVi} · Nhóm A (1/${proxyCap} suất — Hợp lệ)`,
+          en: `${repPrefixEn} A (1/${proxyCap} slots — Valid)`,
+          used: 1
+        },
+        {
+          id: 'REP_B',
+          vi: `${repPrefixVi} · Nhóm B (2/${proxyCap} suất — Hợp lệ)`,
+          en: `${repPrefixEn} B (2/${proxyCap} slots — Valid)`,
+          used: 2
+        },
+        {
+          id: 'REP_C',
+          vi: `${repPrefixVi} · Nhóm C (${proxyCap}/${proxyCap} suất — ĐÃ ĐẦY TRẦN)`,
+          en: `${repPrefixEn} C (${proxyCap}/${proxyCap} slots — CAP REACHED)`,
+          used: proxyCap
+        }
+      ];
 
   const shareBaseUrl = window.location.href.split('#')[0];
   const formatTemplate = (tpl) =>
@@ -89,9 +93,9 @@ export default function ActionModal({
   const titles = {
     zalo: isVi ? 'Tin nhắn mẫu gửi nhóm Zalo tầng / tháp' : 'Ready-to-Share Resident Message',
     consent: isVi ? 'Phiếu Đồng thuận Tập thể & Bản in A4' : 'Collective Consensus Sheet (Printable A4)',
-    vote: isVi ? '03 nội dung cư dân cần biểu quyết tại HNNCC' : '3-Point AGM Voting Checklist',
+    vote: isVi ? 'Nội dung cư dân cần biểu quyết tại HNNCC' : 'AGM Voting Checklist',
     receipt: isVi ? 'Hướng dẫn che thông tin nhạy cảm & Gửi biên nhận' : 'Privacy Redaction Guide & Receipt Intake',
-    hnncc: isVi ? 'Mô phỏng Công cụ Việc 5 · Ủy quyền & Kiểm đếm song song HNNCC' : 'Action 5 Tool Demo · Proxy Cap & Dual-Denominator Tally'
+    hnncc: isVi ? 'Mô phỏng Công cụ · Ủy quyền & Kiểm đếm song song HNNCC' : 'Proxy Cap & Dual-Denominator Tally Demo'
   };
 
   const repObj = simReps.find((r) => r.id === simRep) || simReps[0];
@@ -100,6 +104,8 @@ export default function ActionModal({
   const addUnit = eligibleToCount && simVote === 'yes' ? 1 : 0;
   const totalUnits = baseUnits + addUnit;
   const totalArea = baseAreaSqm + (addUnit ? sampleAreaSqm : 0);
+  const unitPct = totalHouseholds > 0 ? ((totalUnits / totalHouseholds) * 100).toFixed(2) : '0.00';
+  const areaPct = votingBaseSqm > 0 ? ((totalArea / votingBaseSqm) * 100).toFixed(2) : '0.00';
 
   let liveReasonVi = '';
   let liveReasonEn = '';
@@ -274,8 +280,8 @@ export default function ActionModal({
                 <div className="compare-col">
                   <div className="box-kicker tone-navy">
                     {isVi
-                      ? `Bước 2 · Kiểm tra trần ủy quyền (≤ 0${proxyCap} chủ sở hữu/người theo ${bylawClause})`
-                      : `Step 2 · Proxy Cap Check (≤ ${proxyCap} owners/rep per ${bylawClause})`}
+                      ? `Bước 2 · Kiểm tra trần ủy quyền (≤ ${String(proxyCap).padStart(2, '0')} chủ sở hữu/người${bylawClause ? ` theo ${bylawClause}` : ''})`
+                      : `Step 2 · Proxy Cap Check (≤ ${proxyCap} owners/rep${bylawClause ? ` per ${bylawClause}` : ''})`}
                   </div>
                   <select className="input-ctrl" value={simRep} onChange={(e) => setSimRep(e.target.value)} style={{ marginTop: '6px' }}>
                     {simReps.map((r) => (
@@ -285,7 +291,7 @@ export default function ActionModal({
                   <p style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700 }} className={capExceeded ? 'tone-rust' : 'tone-teal'}>
                     {capExceeded
                       ? (isVi
-                          ? `CẢNH BÁO VƯỢT TRẦN (${proxyCap}/${proxyCap}): Đại diện này đã đủ hạn mức 0${proxyCap} chủ sở hữu — hãy chọn đại diện khác để tránh bị loại phiếu!`
+                          ? `CẢNH BÁO VƯỢT TRẦN (${proxyCap}/${proxyCap}): Đại diện này đã đủ hạn mức ${String(proxyCap).padStart(2, '0')} chủ sở hữu — hãy chọn đại diện khác để tránh bị loại phiếu!`
                           : `CAP EXCEEDED (${proxyCap}/${proxyCap}): Select another tower rep so your proxy vote is not invalidated!`)
                       : (isVi
                           ? `Hợp lệ (${repObj.used + 1}/${proxyCap} suất kể cả căn của bạn) — nằm trong giới hạn Nội quy.`
@@ -316,7 +322,7 @@ export default function ActionModal({
                       {isVi ? `Mẫu số 1 · Số căn (/${totalHouseholds})` : `Denominator 1 · Units (/${totalHouseholds})`}
                     </div>
                     <div className="exposure-val tone-navy" style={{ fontSize: '1.05rem', marginTop: '2px' }}>
-                      {totalUnits} / {totalHouseholds} ({((totalUnits / totalHouseholds) * 100).toFixed(2)}%)
+                      {totalUnits} / {totalHouseholds} ({unitPct}%)
                     </div>
                   </div>
                   <div className="panel" style={{ padding: '10px', textAlign: 'center' }}>
@@ -326,7 +332,7 @@ export default function ActionModal({
                         : `Denominator 2 · Area (/${votingBaseSqm.toLocaleString('en-US')} m²)`}
                     </div>
                     <div className="exposure-val tone-navy" style={{ fontSize: '1.05rem', marginTop: '2px' }}>
-                      {totalArea.toLocaleString(isVi ? 'vi-VN' : 'en-US')} m² ({((totalArea / votingBaseSqm) * 100).toFixed(2)}%)
+                      {totalArea.toLocaleString(isVi ? 'vi-VN' : 'en-US')} m² ({areaPct}%)
                     </div>
                   </div>
                 </div>

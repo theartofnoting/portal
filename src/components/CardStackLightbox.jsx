@@ -5,7 +5,8 @@ export default function CardStackLightbox({
   deck,
   slideIndex = 0,
   lang = 'vi',
-  asOf = '15/12/2026',
+  asOf = '',
+  siteName = '',
   onChangeSlide,
   onClose,
   onOpenFullReport,
@@ -100,7 +101,7 @@ export default function CardStackLightbox({
           </div>
         </div>
 
-        <div className="lightbox-story-bar" aria-label={isVi ? 'Tiến độ đọc 5 trang' : '5-slide briefing progress'}>
+        <div className="lightbox-story-bar" aria-label={isVi ? `Tiến độ đọc ${totalSlides} trang` : `${totalSlides}-slide briefing progress`}>
           {deck.slides.map((s, idx) => (
             <div
               key={s.type}
@@ -139,6 +140,7 @@ export default function CardStackLightbox({
                 mode="slide"
                 lang={lang}
                 asOf={asOf}
+                siteName={siteName}
                 onJumpCode={onJumpCode}
                 onOpenFullReport={onOpenFullReport}
                 onDownloadZalo={onDownloadZalo}
@@ -158,6 +160,7 @@ export default function CardStackLightbox({
                   mode="slide"
                   lang={lang}
                   asOf={asOf}
+                  siteName={siteName}
                 />
               </button>
             )}

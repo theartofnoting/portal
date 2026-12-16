@@ -74,11 +74,12 @@ function renderStageNode(st, isVi, onNavigateTarget) {
   );
 }
 
-export function SerpentineTimeline({ lang = 'vi', timeline, onNavigateTarget }) {
+export function SerpentineTimeline({ lang = 'vi', timeline, totalActions = 0, onNavigateTarget }) {
   const isVi = lang === 'vi';
   const stages = timeline?.stages || [];
   const legend = timeline?.legend || [];
   const goal = timeline?.goal;
+  const actionCountLabel = String(totalActions).padStart(2, '0');
 
   const row1 = stages.filter((s) => s.row === 1);
   const row2 = stages.filter((s) => s.row === 2);
@@ -131,7 +132,7 @@ export function SerpentineTimeline({ lang = 'vi', timeline, onNavigateTarget }) 
                     className="btn btn-primary btn-sm"
                     onClick={() => onNavigateTarget && onNavigateTarget({ targetTab: 'actions', actionId: 'A2' })}
                   >
-                    {isVi ? 'Tham gia 05 Việc làm ngay →' : 'Join 5 Resident Actions →'}
+                    {isVi ? `Tham gia ${actionCountLabel} Việc làm ngay →` : `Join ${totalActions} Resident Actions →`}
                   </button>
                 </div>
               </div>
@@ -143,7 +144,7 @@ export function SerpentineTimeline({ lang = 'vi', timeline, onNavigateTarget }) 
   );
 }
 
-export default function RoadmapTab({ lang, timeline, accountability, config, onNavigateTarget }) {
+export default function RoadmapTab({ lang, timeline, accountability, config, totalActions = 0, rowTotal = 0, onNavigateTarget }) {
   const isVi = lang === 'vi';
   const petitions = accountability?.petitions || [];
   const stages = timeline?.stages || [];
@@ -156,6 +157,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, onN
   const horizon = timeline?.horizon || '';
   const households = config?.households || '';
   const petitionCountLabel = String(petitions.length).padStart(2, '0');
+  const effectiveRowTotal = rowTotal || accountability?.totalRows || 0;
 
   return (
     <section id="sec-roadmap" className="section-block" aria-labelledby="roadmap-heading">
@@ -197,6 +199,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, onN
       <SerpentineTimeline
         lang={lang}
         timeline={timeline}
+        totalActions={totalActions}
         onNavigateTarget={onNavigateTarget}
       />
 
@@ -211,7 +214,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, onN
           </h2>
           <p className="section-sub">
             {isVi
-              ? 'Bấm vào từng thẻ để lọc đúng danh sách mã hồ sơ đã ẩn danh trong Kho tra cứu 133 mã.'
+              ? `Bấm vào từng thẻ để lọc đúng danh sách mã hồ sơ đã ẩn danh trong Kho tra cứu ${effectiveRowTotal} mã.`
               : 'Select any channel card to jump straight to its anonymized code breakdown in the Verification Hub.'}
           </p>
         </div>
@@ -219,7 +222,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, onN
         <div className="tracker-grid">
           {petitions.map((pet) => {
             const totalRows = (pet.role1 || 0) + (pet.role2 || 0) + (pet.role3 || 0);
-            const isPending = pet.id === 'Don_04_PC03';
+            const isPending = Boolean(pet.pendingApproval) || /chờ duyệt|chờ cư dân|pending/i.test(`${pet.statusVi || ''} ${pet.statusEn || ''}`);
             return (
               <article key={pet.id} className="tracker-card panel" data-petition-id={pet.id}>
                 <div className="tracker-top">

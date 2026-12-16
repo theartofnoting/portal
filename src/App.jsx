@@ -162,7 +162,15 @@ export default function App() {
           './data/resident-actions.json',
           './data/documents.json'
         ];
-        const responses = await Promise.all(files.map((u) => fetch(u)));
+        const [responses, cf, cfg] = await Promise.all([
+          Promise.all(files.map((u) => fetch(u))),
+          fetch('./data/community-fund.json')
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+          fetch('./config/site-config.json')
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        ]);
         for (const r of responses) {
           if (!r.ok) throw new Error(`HTTP ${r.status} loading ${r.url}`);
         }
@@ -174,25 +182,8 @@ export default function App() {
         setAccountability(acc);
         setResidentActions(act);
         setDocuments(docs);
-
-        try {
-          const cfRes = await fetch('./data/community-fund.json');
-          if (cfRes.ok) {
-            const cf = await cfRes.json();
-            if (alive && cf?.enabled === true) setCommunityFund(cf);
-          }
-        } catch {
-          // optional file not present by default
-        }
-        try {
-          const cfgRes = await fetch('./config/site-config.json');
-          if (cfgRes.ok) {
-            const cfg = await cfgRes.json();
-            if (alive) setSiteConfig(cfg);
-          }
-        } catch {
-          // optional config
-        }
+        if (cf?.enabled === true) setCommunityFund(cf);
+        if (cfg) setSiteConfig(cfg);
       } catch (err) {
         if (alive) setLoadError(err?.message || 'Failed to load portal datasets.');
       }
@@ -309,9 +300,16 @@ export default function App() {
     });
   }
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const siteName = siteConfig?.siteName || '';
+  const siteNameEn =
+    siteConfig?.siteNameEn ||
+    siteName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  const scopeLabel = siteConfig?.scope || overview?.scope || '';
+
   function handleDownloadZalo(rightObj) {
     if (!rightObj || !overview) return;
-    downloadZaloCardPng({ right: rightObj, lang, asOf: overview.asOf });
+    downloadZaloCardPng({ right: rightObj, lang, asOf: overview.asOf, siteName, scope: scopeLabel });
     showToast(isVi ? 'Đã tạo ảnh 4:5 chia sẻ Zalo!' : 'Downloaded 4:5 share image!');
   }
 
@@ -341,10 +339,12 @@ export default function App() {
   const calcFeeRates = calcCfg.feeRates || [];
   const commonFundTotalM = Number(calcCfg.commonFundTotalM) || 0;
   const commonFundLabel = isVi ? (calcCfg.commonFundLabelVi || '') : (calcCfg.commonFundLabelEn || '');
-  const effectiveArea = areaM2 === '' ? (calcCfg.defaultAreaM2 || 101.5) : areaM2;
-  const effectiveFeeRate = feeRate === null ? Number(calcCfg.defaultFeeRate || 22000) : Number(feeRate);
-  const numericArea = Math.max(20, Math.min(600, Number(effectiveArea) || Number(calcCfg.defaultAreaM2) || 101.5));
-  const votingSqmBase = siteConfig?.votingBaseSqm || 95422;
+  const defaultArea = Number(calcCfg.defaultAreaM2) || Number(calcPresets[0]) || 0;
+  const defaultFeeRate = Number(calcCfg.defaultFeeRate) || Number(calcFeeRates[0]?.value) || 0;
+  const effectiveArea = areaM2 === '' ? defaultArea : areaM2;
+  const effectiveFeeRate = feeRate === null ? defaultFeeRate : Number(feeRate);
+  const numericArea = Math.max(20, Math.min(600, Number(effectiveArea) || defaultArea));
+  const votingSqmBase = Number(siteConfig?.votingBaseSqm) || 0;
   const monthlyFeeM = (numericArea * effectiveFeeRate) / 1e6;
   const yearlyFeeM = monthlyFeeM * 12;
   const threeYearFeeM = yearlyFeeM * 3;
@@ -371,7 +371,7 @@ export default function App() {
       <div className="container main-stack" aria-busy="true">
         <div className="skeleton-card" />
         <div className="skeleton-card" style={{ height: '240px' }} />
-        <p className="disclaimer-note">{isVi ? 'Đang nạp dữ liệu giám sát đã ẩn danh (133 dòng)...' : 'Loading anonymized audit portal data...'}</p>
+        <p className="disclaimer-note">{isVi ? 'Đang nạp dữ liệu giám sát đã ẩn danh...' : 'Loading anonymized audit portal data...'}</p>
       </div>
     );
   }
@@ -393,6 +393,16 @@ export default function App() {
 
   const totalActions = (residentActions.actions || []).length;
   const endowedActionPct = doneCount === 0 ? 12 : Math.round((doneCount / Math.max(1, totalActions)) * 100);
+  const towersCount = Number(siteConfig?.towers) || 0;
+  const totalRights = allReportDecks.length;
+  const slidesPerDeck = allReportDecks[0]?.slides?.length || 0;
+  const totalFaqs = (overview.faqs || []).length;
+  const sampleHeroCodes = (issueGroups.items || [])
+    .filter((x) => x.level === 1)
+    .slice(0, 3)
+    .map((x) => x.code)
+    .filter(Boolean)
+    .join(', ');
 
   const navItems = [
     { key: 'overview', href: TAB_ROUTES.overview, vi: 'Tổng quan', en: 'Overview' },
@@ -419,7 +429,7 @@ export default function App() {
               className="brand"
               onClick={(e) => { e.preventDefault(); navigateTab('overview'); }}
             >
-              The Vista An Phú
+              {siteName}
             </a>
 
             <nav className="header-nav" aria-label={isVi ? 'Điều hướng chính' : 'Primary navigation'}>
@@ -563,7 +573,11 @@ export default function App() {
                           value={heroQuery}
                           onChange={(e) => setHeroQuery(e.target.value)}
                           aria-label={isVi ? `Tìm kiếm nhanh trong ${issueGroups.rowTotal} mã hồ sơ` : `Search ${issueGroups.rowTotal} audit codes`}
-                          placeholder={isVi ? 'Tìm mã BT01, NH04, CQ01 hoặc nội dung...' : 'Search BT01, NH04, CQ01 or keywords...'}
+                          placeholder={
+                            isVi
+                              ? (sampleHeroCodes ? `Tìm mã ${sampleHeroCodes} hoặc nội dung...` : 'Tìm mã hồ sơ hoặc nội dung...')
+                              : (sampleHeroCodes ? `Search ${sampleHeroCodes} or keywords...` : 'Search audit codes or keywords...')
+                          }
                         />
                         <button type="submit" className="btn btn-primary hero-search-cta">
                           {isVi ? 'Tra cứu hồ sơ' : 'Search Records'}
@@ -575,7 +589,7 @@ export default function App() {
                           <circle cx="12" cy="12" r="10" />
                           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                         </svg>
-                        <span>{isVi ? `0${totalActions} Việc làm ngay` : `0${totalActions} Resident Actions`}</span>
+                        <span>{isVi ? `${pad2(totalActions)} Việc làm ngay` : `${pad2(totalActions)} Resident Actions`}</span>
                       </button>
                     </div>
 
@@ -663,12 +677,12 @@ export default function App() {
                   <div className="band-head">
                     <div>
                       <h2 id="dir-heading" className="section-title">
-                        {isVi ? 'Khám phá 05 Quyền lợi Cốt lõi' : 'Explore the 05 Core Resident Rights'}
+                        {isVi ? `Khám phá ${pad2(totalRights)} Quyền lợi Cốt lõi` : `Explore the ${pad2(totalRights)} Core Resident Rights`}
                       </h2>
                       <p className="section-sub">
                         {isVi
-                          ? `Toàn bộ ${issueGroups.rootTotal} mã gốc + ${issueGroups.childTotal} mã con được sắp xếp thành 05 chủ đề. Chạm để lật xem nhanh 5 trang hoặc mở Báo cáo đầy đủ.`
-                          : `All ${issueGroups.rootTotal} root + ${issueGroups.childTotal} child codes organized into 05 themes. Tap any card to flip through its 5-slide briefing or view the full report.`}
+                          ? `Toàn bộ ${issueGroups.rootTotal} mã gốc + ${issueGroups.childTotal} mã con được sắp xếp thành ${pad2(totalRights)} chủ đề. Chạm để lật xem nhanh ${slidesPerDeck} trang hoặc mở Báo cáo đầy đủ.`
+                          : `All ${issueGroups.rootTotal} root + ${issueGroups.childTotal} child codes organized into ${pad2(totalRights)} themes. Tap any card to flip through its ${slidesPerDeck}-slide briefing or view the full report.`}
                       </p>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>
@@ -687,7 +701,7 @@ export default function App() {
                           onClick={() => setLightboxState({ rightId: r.id, slideIndex: 0 })}
                         >
                           <div>
-                            <span className="dir-idx">0{idx + 1}</span>
+                            <span className="dir-idx">{pad2(idx + 1)}</span>
                             <h3 className="dir-title">{isVi ? r.shortVi : r.shortEn}</h3>
                             <div className="dir-stat">{isVi ? r.metricVi : r.metricEn}</div>
                             <p className="dir-desc">{isVi ? r.titleVi : r.titleEn}</p>
@@ -801,6 +815,7 @@ export default function App() {
               issueGroups={issueGroups}
               overview={overview}
               selectedRightId={reportRightId}
+              siteName={siteName}
               onSelectRight={(rid) => navigateTab('reports', rid)}
               onOpenDeck={(rid, idx) => setLightboxState({ rightId: rid, slideIndex: idx })}
               onNavigateTarget={handleNavigateTarget}
@@ -814,6 +829,8 @@ export default function App() {
               timeline={timeline}
               accountability={accountability}
               config={siteConfig}
+              totalActions={totalActions}
+              rowTotal={issueGroups.rowTotal}
               onNavigateTarget={handleNavigateTarget}
             />
           )}
@@ -823,7 +840,9 @@ export default function App() {
               <div className="actions-header-row">
                 <div className="page-hero-bar">
                   <div className="box-kicker tone-muted">
-                    {isVi ? '05 VIỆC CỤ THỂ CHO 750 CHỦ SỞ HỮU & KHÁCH THUÊ HỢP LỆ' : '05 CONCRETE ACTIONS FOR OWNERS & VALID TENANTS'}
+                    {isVi
+                      ? `${pad2(totalActions)} VIỆC CỤ THỂ CHO ${householdsCount} CHỦ SỞ HỮU & KHÁCH THUÊ HỢP LỆ`
+                      : `${pad2(totalActions)} CONCRETE ACTIONS FOR OWNERS & VALID TENANTS`}
                   </div>
                   <h1 className="page-hero-title">
                     {isVi ? 'Cư dân làm gì ngay hôm nay?' : 'What can residents do today?'}
@@ -847,7 +866,7 @@ export default function App() {
                           ? (isVi ? 'Bạn đã hoàn thành bước 0 (Xem số liệu căn hộ) · Hãy bắt đầu ngay Bước A2.' : 'Step 0 complete · Start with priority Action A2.')
                           : doneCount < totalActions
                             ? (isVi ? `Còn ${totalActions - doneCount} bước nữa để hoàn tất trọn bộ đóng góp của chủ hộ.` : `${totalActions - doneCount} steps remaining to complete your homeowner checklist.`)
-                            : (isVi ? 'Bạn đã đánh dấu đầy đủ cả 05 bước hành động cho chủ sở hữu.' : 'You have completed all 05 resident actions.')}
+                            : (isVi ? `Bạn đã đánh dấu đầy đủ cả ${pad2(totalActions)} bước hành động cho chủ sở hữu.` : `You have completed all ${pad2(totalActions)} resident actions.`)}
                       </div>
                     </div>
                   </div>
@@ -857,7 +876,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Peak-End Completion Appreciation Banner (Shown at 5/5) */}
+              {/* Peak-End Completion Appreciation Banner (Shown at N/N) */}
               {doneCount === totalActions && totalActions > 0 && (
                 <div className="peak-end-banner" data-testid="actions-peak-end">
                   <span className="badge badge-teal" style={{ width: 'fit-content' }}>
@@ -865,13 +884,13 @@ export default function App() {
                   </span>
                   <h2 className="peak-end-title">
                     {isVi
-                      ? 'Cảm ơn bạn đã chung tay bảo vệ minh bạch cho 750 hộ dân The Vista An Phú'
-                      : 'Thank you for helping protect transparency across 750 households'}
+                      ? `Cảm ơn bạn đã chung tay bảo vệ minh bạch cho ${householdsCount} hộ dân ${siteName}`
+                      : `Thank you for helping protect transparency across ${householdsCount} households`}
                   </h2>
                   <p className="action-desc">
                     {isVi
-                      ? 'Mỗi lá phiếu đồng thuận và kiểm đếm minh bạch giúp rút ngắn thời gian tổ chức HNNCC bất thường bầu đủ 05 tháp. Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.'
-                      : 'Every consensus signature and verified tally accelerates the lawful 5-tower AGM. Consider sharing the 5-right summary with neighbors in your tower.'}
+                      ? `Mỗi lá phiếu đồng thuận và kiểm đếm minh bạch giúp rút ngắn thời gian tổ chức HNNCC bất thường bầu đủ ${pad2(towersCount)} tháp. Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.`
+                      : `Every consensus signature and verified tally accelerates the lawful ${towersCount}-tower AGM. Consider sharing the ${totalRights}-right summary with neighbors in your tower.`}
                   </p>
                   <div className="btn-row">
                     <button
@@ -886,7 +905,7 @@ export default function App() {
                       className="btn btn-outline btn-sm"
                       onClick={() => navigateTab('verify')}
                     >
-                      {isVi ? 'Tự kiểm chứng 133 mã & SHA-256' : 'Verify 133 Codes & SHA-256'}
+                      {isVi ? `Tự kiểm chứng ${issueGroups.rowTotal} mã & SHA-256` : `Verify ${issueGroups.rowTotal} Codes & SHA-256`}
                     </button>
                   </div>
                 </div>
@@ -941,10 +960,10 @@ export default function App() {
                 })}
               </div>
 
-              {/* 8 Quick FAQs */}
+              {/* Dynamic Quick FAQs */}
               <div className="section-block section-divider">
                 <div>
-                  <div className="kicker">{isVi ? 'GIẢI ĐÁP NHANH 08 BĂN KHOĂN PHỔ BIẾN' : '8 QUICK RESIDENT FAQS'}</div>
+                  <div className="kicker">{isVi ? `GIẢI ĐÁP NHANH ${pad2(totalFaqs)} BĂN KHOĂN PHỔ BIẾN` : `${totalFaqs} QUICK RESIDENT FAQS`}</div>
                   <h2 className="section-title">{isVi ? 'Hiểu đúng quyền hạn trước khi ký đồng thuận' : 'Clear Answers Before You Sign'}</h2>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -989,6 +1008,7 @@ export default function App() {
           {activeTab === 'verify' && (
             <VerificationHub
               lang={lang}
+              siteName={siteName}
               accountability={accountability}
               issueData={issueGroups}
               documentsData={documents}
@@ -1005,8 +1025,8 @@ export default function App() {
             <div className="footer-copy">
               <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{isVi ? 'Miễn trừ trách nhiệm:' : 'Disclaimer:'}</strong>{' '}
               {isVi
-                ? `Cổng Giám sát Cư dân The Vista An Phú (phiên bản ${overview.asOf}, tĩnh 100% Zero-PII) tổng hợp dữ liệu khách quan từ chứng từ 2023–2026 đã ẩn danh thông tin cá nhân và không thay thế kết luận chính thức của cơ quan nhà nước.`
-                : `The Vista An Phu Resident Oversight Portal (release ${overview.asOf}, 100% static Zero-PII) compiles anonymized 2023–2026 records objectively and does not replace official government conclusions.`}
+                ? `Cổng Giám sát Cư dân ${siteName} (phiên bản ${overview.asOf}, tĩnh 100% Zero-PII) tổng hợp dữ liệu khách quan từ chứng từ ${scopeLabel} đã ẩn danh thông tin cá nhân và không thay thế kết luận chính thức của cơ quan nhà nước.`
+                : `${siteNameEn} Resident Oversight Portal (release ${overview.asOf}, 100% static Zero-PII) compiles anonymized ${scopeLabel} records objectively and does not replace official government conclusions.`}
             </div>
             <div className="btn-row">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>
@@ -1063,6 +1083,7 @@ export default function App() {
           slideIndex={lightboxState?.slideIndex || 0}
           lang={lang}
           asOf={overview.asOf}
+          siteName={siteName}
           onChangeSlide={(idx) => setLightboxState((prev) => (prev ? { ...prev, slideIndex: idx } : prev))}
           onClose={() => setLightboxState(null)}
           onOpenFullReport={(rid) => {
