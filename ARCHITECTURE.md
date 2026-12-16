@@ -99,6 +99,7 @@ portal/
 - **ADR-004 — Nối cấu hình thực tế `site-config.json` & chế độ in kép A4:** Mọi hằng số (`750`, `95.422 m²`, trần `3`, `D013 Điều 6.4(c)`) đọc từ `site-config.json`; nút in trong *Việc 2* kích hoạt `PrintableConsentSheet` khổ A4 thay vì in cả trang web.
 - **ADR-005 — Giữ văn bản đối chiếu gốc tiếng Việt trong Explorer 133 dòng khi chuyển `EN`:** Khung UI, Lộ trình, 5 Quyền lợi, 5 Việc và FAQ đều song ngữ `VI/EN`; riêng 133 bản ghi chi tiết giữ nguyên tiếng Việt gốc kèm ghi chú *Documentary Fidelity Notice* để bảo toàn thuật ngữ pháp lý.
 - **ADR-006 — Không sửa tay dữ liệu SSOT (`public/data/*.json`) từ tầng Frontend:** Mọi chuỗi cắt `…` từ CSV nguồn được ghi nhận vào **Backlog SSOT** (Mục 8) để xử lý đúng tại nguồn xuất.
+- **ADR-007 — Bộ font tự chủ chuyên tiếng Việt (`@fontsource/be-vietnam-pro`):** Thay thế hoàn toàn `Georgia` / `Times New Roman` (vốn thiếu dấu tiếng Việt mở rộng nên trình duyệt tự fallback giữa từ, gây lệch chữ). Nhập trực tiếp tập con `vietnamese` + `latin` (`.woff2`) vào bundle Vite cục bộ (`dist/assets/*.woff2`) giữ nguyên `0` CDN và `font-src 'self'`; bản offline `build-standalone.mjs` nhúng `.woff2` dạng Base64 (`font-src 'self' data:`).
 
 **Phạm vi cố ý KHÔNG làm (Anti-Over-Engineering Non-Goals):**
 - Không cài đặt thư viện UI/biểu đồ/Markdown ngoài; không nhúng Google Fonts hay bất kỳ CDN/tracker bên thứ ba nào (`Zero-CDN`).
@@ -117,6 +118,7 @@ portal/
 | **5. In Phiếu đồng thuận, Modal & Clipboard** | Nút in Action 2 in cả trang web; Modal chưa đóng bằng `Escape` / chưa khóa cuộn nền; Action 5 thiếu dòng giải thích `+1`/`+0`; copy không có fallback. | Tách **`PrintableConsentSheet` A4**; thêm `Escape` + lock scroll + nút hoàn thành trong Modal; thêm giải thích live ở Bước 3 Action 5; nâng cấp `handleCopy` với fallback trung thực. |
 | **6. Thẻ Zalo PNG 4:5 & Độ tương phản** | Header Zalo luôn tiếng Việt ở mode `EN`; số rộng (`R2`, `R5`) dễ tràn lề; đoạn dài có nguy cơ đè hộp dưới đáy; màu `--bronze` và dấu `✓` Dark Mode hơi nhạt. | Bản địa hóa `VI/EN`, tự động co cỡ chữ (`104px → 56px`), cắt `…` an toàn trước `y=1030`, dùng `asOf` động; nâng `--bronze: #7C5217`, dùng `--navy-ink` cho `✓` Dark Mode, thêm thanh tiến độ & bảo toàn lề ngang `.main-stack`. |
 | **7. Dev HMR & Favicon** | `npm run dev` bị meta CSP chặn HMR; icon chỉ dùng placeholder `data:,`. | Thêm `public/favicon.svg` + `devCspRelaxPlugin` (`apply: 'serve'`) kèm **Gate 4 (`--dist`)** bảo vệ bản build tĩnh. |
+| **8. Lỗi nhảy font tiếng Việt (Georgia)** | `--font-serif` dùng `Georgia` thiếu dấu tiếng Việt mở rộng (`ỹ`, `ệ`, `ộ`, `ử`, `đ`), gây vỡ chữ & nhảy sang font hệ thống trên tiêu đề, số liệu và thẻ Zalo. | Cài đặt self-hosted `@fontsource/be-vietnam-pro` (`vietnamese` + `latin` `.woff2`), xóa sạch `Georgia`/`Times New Roman` khỏi CSS và Canvas, chỉnh line-height/letter-spacing cho dấu tiếng Việt. |
 
 ---
 

@@ -16,7 +16,17 @@ if (!cssFile || !jsFile) {
   process.exit(1);
 }
 
-const css = fs.readFileSync(path.join(assetsDir, cssFile), 'utf8').replace(/<\/style/gi, '<\\/style');
+let css = fs.readFileSync(path.join(assetsDir, cssFile), 'utf8').replace(/<\/style/gi, '<\\/style');
+css = css
+  .replace(/,\s*url\([^)]+\.woff\)\s*format\(["']woff["']\)/gi, '')
+  .replace(/url\(["']?(?:\.\/)?([^)"']+\.woff2)["']?\)/gi, (full, fileName) => {
+    const cleanName = path.basename(fileName);
+    const fontPath = path.join(assetsDir, cleanName);
+    if (!fs.existsSync(fontPath)) return full;
+    const b64 = fs.readFileSync(fontPath).toString('base64');
+    return `url(data:font/woff2;base64,${b64})`;
+  });
+
 const js = fs.readFileSync(path.join(assetsDir, jsFile), 'utf8').replace(/<\/(script)/gi, '<\\/$1');
 const faviconB64 = fs.readFileSync(path.join(ROOT, 'public/favicon.svg')).toString('base64');
 
@@ -35,6 +45,7 @@ const bundleJson = JSON.stringify(bundle).replace(/<\/(script)/gi, '<\\/$1');
 
 let standalone = htmlIn
   .replace("script-src 'self';", "script-src 'self' 'unsafe-inline';")
+  .replace("font-src 'self';", "font-src 'self' data:;")
   .replace("connect-src 'self';", "connect-src 'none';")
   .replace(
     /<link[^>]*rel="icon"[^>]*>/i,

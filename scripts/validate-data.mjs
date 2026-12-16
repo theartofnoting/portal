@@ -211,6 +211,7 @@ if (checkDist) {
     check(distHtml.includes('Content-Security-Policy'), 'Gate 4 FAIL: Missing CSP in dist/index.html');
     check(distHtml.includes('no-referrer'), 'Gate 4 FAIL: Missing no-referrer in dist/index.html');
     check(distHtml.includes("script-src 'self';"), 'Gate 4 FAIL: dist/index.html script-src is not strict self');
+    check(distHtml.includes("font-src 'self';"), 'Gate 4 FAIL: dist/index.html font-src is not strict self');
     check(distHtml.includes("connect-src 'self';"), 'Gate 4 FAIL: dist/index.html connect-src is not strict self');
     check(!/(src|href)="\/(?!\/)/.test(distHtml), 'Gate 4 FAIL: Root-absolute local asset path (/...) found in dist/index.html');
   }

@@ -51,9 +51,11 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
   ctx.fillStyle = '#1E6B68';
   ctx.fillRect(48, 48, 984, 14);
 
+  const FONT_STACK = '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+
   // Header brand (localized VI / EN)
   ctx.fillStyle = '#526071';
-  ctx.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `700 25px ${FONT_STACK}`;
   ctx.fillText(
     isVi
       ? 'THE VISTA AN PHÚ · BÁO CÁO GIÁM SÁT CƯ DÂN (2023–2026)'
@@ -64,14 +66,14 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
 
   // Kicker
   ctx.fillStyle = '#1E6B68';
-  ctx.font = '700 29px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `700 29px ${FONT_STACK}`;
   ctx.fillText(isVi ? card.kickerVi : card.kickerEn, leftX, 218);
 
   // Auto-fit big editorial metric so wide figures (R2, R5) never clip
   const bigText = isVi ? card.bigVi : card.bigEn;
   let bigSize = 104;
   while (bigSize >= 56) {
-    ctx.font = `700 ${bigSize}px Georgia, "Times New Roman", serif`;
+    ctx.font = `800 ${bigSize}px ${FONT_STACK}`;
     if (ctx.measureText(bigText).width <= contentWidth) break;
     bigSize -= 4;
   }
@@ -84,7 +86,7 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
 
   // Headline (max 3 lines with ellipsis safeguard)
   ctx.fillStyle = '#1C2530';
-  ctx.font = '700 42px Georgia, "Times New Roman", serif';
+  ctx.font = `700 42px ${FONT_STACK}`;
   const rawHeadlineLines = wrapLines(ctx, isVi ? card.headlineVi : card.headlineEn, contentWidth);
   const hLines = rawHeadlineLines.slice(0, 3);
   if (rawHeadlineLines.length > 3) {
@@ -98,7 +100,7 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
 
   // Why-care body fitted cleanly above notice box (y = 1030)
   ctx.fillStyle = '#526071';
-  ctx.font = '400 29px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `400 29px ${FONT_STACK}`;
   const bodyText = isVi ? right.whyCareVi : right.whyCareEn;
   const rawBodyLines = wrapLines(ctx, bodyText, contentWidth);
   y += 20;
@@ -119,10 +121,10 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
   ctx.fillStyle = '#7C5217';
   ctx.fillRect(leftX, 1030, 8, 150);
   ctx.fillStyle = '#1C2530';
-  ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `700 26px ${FONT_STACK}`;
   ctx.fillText(isVi ? 'Nguyên tắc đọc trung lập:' : 'Objective Reading Principle:', 136, 1078);
   ctx.fillStyle = '#526071';
-  ctx.font = '400 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `400 25px ${FONT_STACK}`;
   const fLines = wrapLines(ctx, isVi ? card.footVi : card.footEn, 810).slice(0, 2);
   let fy = 1120;
   for (const line of fLines) {
@@ -132,7 +134,7 @@ export function downloadZaloCardPng({ right, lang, asOf = '15/12/2026' }) {
 
   // Bottom bar with dynamic asOf
   ctx.fillStyle = '#526071';
-  ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = `600 22px ${FONT_STACK}`;
   ctx.fillText(
     isVi
       ? `Dữ liệu đối chiếu ${asOf} · Chưa có kết luận CQNN · Đã ẩn danh 100% thông tin cá nhân`
