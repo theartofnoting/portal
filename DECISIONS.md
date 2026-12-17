@@ -126,3 +126,9 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 - **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
   1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2b-expand-18-short-codes` (`SSOT-Sync-Approved: true`), mở rộng toàn bộ `18/18` mã trên đạt độ dài `verified >= 249` ký tự (`0/18` còn ngắn `< 120` ký tự; toàn bộ `133` mã giữ `0` lỗi thuật ngữ `v2.0.1`, chỉ còn `8` tóm tắt ngắn `BT05`, `BT10–BT16` `52–113` ký tự từ Đợt 1).
   2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
+
+### `D-017` — Cuốn chiếu Đợt 2C: Hoàn tất 8 Mã BT Ngắn Cuối cùng & Toàn bộ 9 Mã Còn lại của `Don_03_Thue` (17 Mã) (`Active`)
+- **Bối cảnh:** Sau khi hợp nhất Đợt 2B (`D-016`, PR `#8`), danh mục `133` mã còn `8` mã `BT` tóm tắt ngắn `< 120` ký tự từ Đợt 1 (`BT05`, `BT10–BT16`) và `9` mã dạng điện tín/cần hoàn thiện của nhóm `Don_03_Thue` (`TH04`, `DT09`, `NH06`, `NH14`, `TH07`, `TH08`, `VH01`, `VH08`, `VH10`).
+- **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
+  1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2c-don03-and-bt8` (`SSOT-Sync-Approved: true`), mở rộng trọn vẹn `17/17` mã trên: toàn bộ `133/133` mã đạt `verified >= 120` ký tự (`0/133` còn ngắn), toàn bộ `21/21` mã thuộc `Don_03_Thue` sạch thuật ngữ `v2.0.1` và đầy đủ câu chữ hoàn chỉnh, sẵn sàng soạn thảo `Đơn 03`.
+  2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
