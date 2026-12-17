@@ -326,7 +326,7 @@ export default function VerificationHub({
             aria-pressed={petFilter === 'INTERNAL'}
             onClick={() => handleSelectPetition('INTERNAL')}
           >
-            <span>{isVi ? 'Nội bộ HNNCC' : 'Internal Meeting'}</span>
+            <span>{isVi ? 'Nội bộ Hội nghị nhà chung cư' : 'Internal Meeting'}</span>
             <span className="chip-count">{accountability.internalOnlyCodes}</span>
           </button>
         </div>
@@ -403,7 +403,7 @@ export default function VerificationHub({
             </div>
             <p className="disclaimer-note" style={{ marginTop: '4px' }}>
               {isVi
-                ? 'Bấm vào từng dòng để mở đủ Hồ sơ chứng từ 4 phần + phân tuyến đơn.'
+                ? 'Bấm vào từng dòng để mở đủ Hồ sơ chứng từ 4 phần và nhóm kiến nghị.'
                 : 'Click any row to open its full 4-part evidentiary dossier and petition routing.'}
             </p>
           </div>
@@ -439,7 +439,7 @@ export default function VerificationHub({
             aria-expanded={advFiltersOpen || rightFilter !== 'ALL' || levelFilter !== 'ALL'}
             onClick={() => setAdvFiltersOpen((prev) => !prev)}
           >
-            {isVi ? 'Bộ lọc nâng cao (Quyền / Mức)' : 'Advanced Filters'}
+            {isVi ? 'Bộ lọc nâng cao (Quyền lợi / Phân loại)' : 'Advanced Filters'}
             {(advFiltersOpen || rightFilter !== 'ALL' || levelFilter !== 'ALL') ? ' ▲' : ' ▾'}
           </button>
           {isFiltered && (
@@ -473,10 +473,10 @@ export default function VerificationHub({
             <label className="calc-field">
               <span>{isVi ? 'Phân loại nội dung' : 'Item Classification'}</span>
               <select className="input-ctrl" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
-                <option value="ALL">{isVi ? 'Tất cả phân loại (1–3)' : 'All Classifications (1–3)'}</option>
-                <option value="1">{isVi ? 'Mức 1 · Nội dung kiến nghị chính' : 'Level 1 · Primary petition items'}</option>
-                <option value="2">{isVi ? 'Mức 2 · Chứng cứ và thông tin bổ sung' : 'Level 2 · Supporting evidence & details'}</option>
-                <option value="3">{isVi ? 'Mức 3 · Nội bộ Hội nghị nhà chung cư' : 'Level 3 · Condominium Meeting Only'}</option>
+                <option value="ALL">{isVi ? 'Tất cả phân loại' : 'All Classifications'}</option>
+                <option value="1">{isVi ? 'Nội dung kiến nghị chính' : 'Primary petition items'}</option>
+                <option value="2">{isVi ? 'Chứng cứ và thông tin bổ sung' : 'Supporting evidence & details'}</option>
+                <option value="3">{isVi ? 'Nội bộ Hội nghị nhà chung cư' : 'Condominium Meeting Only'}</option>
               </select>
             </label>
           </div>

@@ -319,8 +319,10 @@ export default function App() {
   }, [issueGroups, overview]);
 
   const allReportDecks = useMemo(() => {
-    return reportCategories.flatMap((c) => c.decks);
-  }, [reportCategories]);
+    const deckById = new Map(reportCategories.flatMap((c) => c.decks).map((d) => [d.right?.id, d]));
+    const ordered = (issueGroups?.groups || []).map((g) => deckById.get(g.id)).filter(Boolean);
+    return ordered.length > 0 ? ordered : reportCategories.flatMap((c) => c.decks);
+  }, [reportCategories, issueGroups]);
 
   const activeLightboxDeck = useMemo(() => {
     if (!lightboxState || !issueGroups || !overview) return null;
@@ -604,7 +606,7 @@ export default function App() {
                       <div>
                         <div className="kicker">{isVi ? 'Quy đổi về chính căn hộ của tôi' : 'Estimate for my own apartment'}</div>
                         <h2 className="unit-strip-title">
-                          {isVi ? 'Ước tính tỷ trọng quỹ & phí quản lý theo m²' : 'Estimate fund share & service fees by floor area'}
+                          {isVi ? 'Ước tính tỷ trọng quỹ và phí quản lý theo m²' : 'Estimate fund share & service fees by floor area'}
                         </h2>
                       </div>
 
@@ -635,7 +637,7 @@ export default function App() {
                           />
                         </label>
                         <label className="calc-field">
-                          <span>{isVi ? 'Đơn giá phí QLVH (đ/m²/tháng)' : 'Service fee rate (VND/m²/mo)'}</span>
+                          <span>{isVi ? 'Đơn giá phí quản lý vận hành (đ/m²/tháng)' : 'Service fee rate (VND/m²/mo)'}</span>
                           <select
                             className="input-ctrl"
                             value={effectiveFeeRate}
@@ -744,7 +746,7 @@ export default function App() {
                   <div className="index-list">
                     {overview.exposureTiers.map((tier, idx) => (
                       <div key={tier.id} className="index-row">
-                        <span className="index-row-code">LỚP 0{idx + 1}</span>
+                        <span className="index-row-code">{isVi ? `NHÓM 0${idx + 1}` : `GROUP 0${idx + 1}`}</span>
                         <div>
                           <h3 className="index-row-title">{isVi ? tier.titleVi : tier.titleEn}</h3>
                           <p className="index-row-desc">{isVi ? tier.descVi : tier.descEn}</p>
@@ -841,7 +843,7 @@ export default function App() {
                 <div className="page-hero-bar">
                   <div className="box-kicker tone-muted">
                     {isVi
-                      ? `${pad2(totalActions)} VIỆC CỤ THỂ CHO ${householdsCount} CHỦ SỞ HỮU & KHÁCH THUÊ HỢP LỆ`
+                      ? `${pad2(totalActions)} VIỆC CỤ THỂ CHO ${householdsCount} CHỦ SỞ HỮU VÀ KHÁCH THUÊ HỢP LỆ`
                       : `${pad2(totalActions)} CONCRETE ACTIONS FOR OWNERS & VALID TENANTS`}
                   </div>
                   <h1 className="page-hero-title">
@@ -905,7 +907,7 @@ export default function App() {
                       className="btn btn-outline btn-sm"
                       onClick={() => navigateTab('verify')}
                     >
-                      {isVi ? `Tự kiểm chứng ${issueGroups.rowTotal} mã & SHA-256` : `Verify ${issueGroups.rowTotal} Codes & SHA-256`}
+                      {isVi ? `Tự kiểm chứng ${issueGroups.rowTotal} mã và SHA-256` : `Verify ${issueGroups.rowTotal} Codes & SHA-256`}
                     </button>
                   </div>
                 </div>
@@ -1025,8 +1027,8 @@ export default function App() {
             <div className="footer-copy">
               <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{isVi ? 'Miễn trừ trách nhiệm:' : 'Disclaimer:'}</strong>{' '}
               {isVi
-                ? `Cổng Thông tin Cư dân ${siteName} (phiên bản ${overview.asOf}, trang tĩnh không thu thập dữ liệu cá nhân) tổng hợp khách quan từ chứng từ ${scopeLabel} đã loại bỏ thông tin cá nhân nhạy cảm và không thay thế kết luận chính thức của cơ quan nhà nước.`
-                : `${siteNameEn} Resident Information Portal (release ${overview.asOf}, static site collecting no personal data) compiles anonymized ${scopeLabel} records objectively and does not replace official government conclusions.`}
+                ? `Cổng Thông tin Cư dân ${siteName} (dữ liệu chốt chứng từ ${overview.asOf}, trang tĩnh không thu thập dữ liệu cá nhân) tổng hợp khách quan từ chứng từ ${scopeLabel} đã loại bỏ thông tin cá nhân nhạy cảm và không thay thế kết luận chính thức của cơ quan nhà nước.`
+                : `${siteNameEn} Resident Information Portal (records as of ${overview.asOf}, static site collecting no personal data) compiles anonymized ${scopeLabel} records objectively and does not replace official government conclusions.`}
             </div>
             <div className="btn-row">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>

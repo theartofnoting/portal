@@ -11,10 +11,12 @@
  *   8. Contradictory `allowPublish: true` on `pending_editorial_migration` item (`AT01`) -> CONTRADICTORY_ALLOW_PUBLISH_TRUE & BLOCKS `--release`
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  auditAgainstBaseline,
   evaluateDatasetPublishGate,
   evaluateItemPublishGate
 } from './publish-gate.mjs';
@@ -103,8 +105,33 @@ assert.ok(rReg8Item.errors.some((e) => e.includes('CONTRADICTORY_ALLOW_PUBLISH_T
 const rReg8Rel = evaluateDatasetPublishGate(dsReg8, { release: true });
 assert.equal(rReg8Rel.ok, false, 'Contradictory allowPublish=true on legacy item MUST block --release');
 
+// 9. Real baseline audit against e8b7165 (when git history is available)
+let rawBase = '';
+try {
+  rawBase = execFileSync('git', ['-C', ROOT, 'show', 'e8b7165:public/data/issue-groups.json'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore']
+  });
+} catch {
+  rawBase = '';
+}
+let baselineTested = false;
+if (rawBase) {
+  const baseAudit = auditAgainstBaseline(issueData, JSON.parse(rawBase));
+  assert.equal(baseAudit.nonPilotTotal, 127);
+  assert.equal(baseAudit.substantivePreservedCount, 123);
+  assert.equal(baseAudit.substantiveChangedCount, 4);
+  assert.deepEqual(
+    baseAudit.substantiveChanged.map((x) => x.code).sort(),
+    ['NH04A', 'NH04B', 'NH04C', 'NH05']
+  );
+  baselineTested = true;
+}
+
 console.log(
-  'PUBLISH GATE REGRESSION TESTS PASSED: 8/8 scenarios verified ' +
+  `PUBLISH GATE REGRESSION TESTS PASSED: ${baselineTested ? '9/9' : '8/8'} scenarios verified ` +
     '(preview 6+127 OK, --release 6+127 OK, demote PB02 BLOCKS, Reg1 delete titleEn BLOCKS, ' +
-    'Reg2 null actionEn BLOCKS, Reg3 post-approval mutation BLOCKS, legacyRetainedHash tamper BLOCKS, contradictory flag BLOCKS).'
+    'Reg2 null actionEn BLOCKS, Reg3 post-approval mutation BLOCKS, legacyRetainedHash tamper BLOCKS, contradictory flag BLOCKS' +
+    (baselineTested ? ', e8b7165 baseline diff verified' : '') +
+    ').'
 );

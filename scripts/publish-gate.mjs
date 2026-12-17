@@ -8,6 +8,7 @@
  *   - Default mode (CI / preview): validates gate integrity & verifies unapproved items keep `allowPublish === false`
  *   - `--release` mode (production deploy gate): hard-blocks (exit 1) unless all 133 items are release-approved (`allowPublish: true`)
  */
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -358,9 +359,58 @@ export function evaluateDatasetPublishGate(issueGroupsJson, { release = false } 
   };
 }
 
+export function auditAgainstBaseline(currentJson, baselineJson) {
+  const currentItems = Array.isArray(currentJson?.items) ? currentJson.items : [];
+  const baseMap = new Map(
+    (Array.isArray(baselineJson?.items) ? baselineJson.items : []).map((it) => [it.code, it])
+  );
+  const pilotSet = new Set(
+    Array.isArray(currentJson?.publishGateSummary?.pilotCopyCodes)
+      ? currentJson.publishGateSummary.pilotCopyCodes
+      : ['PB02', 'BT08', 'NH04', 'TH01', 'TH03', 'TH05']
+  );
+  const substantiveFields = ['title', 'amount', 'verified', 'verification', 'legalBasis'];
+  const labelFields = ['levelLabel', 'action'];
+
+  const substantivePreserved = [];
+  const substantiveChanged = [];
+  const labelChanged = [];
+  const missingInBaseline = [];
+
+  for (const item of currentItems) {
+    if (pilotSet.has(item.code)) continue;
+    const base = baseMap.get(item.code);
+    if (!base) {
+      missingInBaseline.push(item.code);
+      continue;
+    }
+    const diffSub = substantiveFields.filter((f) => (item[f] ?? null) !== (base[f] ?? null));
+    const diffLbl = labelFields.filter((f) => (item[f] ?? null) !== (base[f] ?? null));
+    if (diffSub.length > 0) {
+      substantiveChanged.push({ code: item.code, fields: diffSub });
+    } else {
+      substantivePreserved.push(item.code);
+    }
+    if (diffLbl.length > 0) {
+      labelChanged.push({ code: item.code, fields: diffLbl });
+    }
+  }
+
+  return {
+    nonPilotTotal: currentItems.filter((it) => !pilotSet.has(it.code)).length,
+    substantivePreservedCount: substantivePreserved.length,
+    substantiveChangedCount: substantiveChanged.length,
+    substantiveChanged,
+    labelChangedCount: labelChanged.length,
+    missingInBaseline
+  };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   const releaseMode = process.argv.includes('--release');
+  const baseIdx = process.argv.indexOf('--baseline-ref');
+  const baselineRef = baseIdx !== -1 ? process.argv[baseIdx + 1] : '';
   const issuePath = path.join(ROOT, 'public', 'data', 'issue-groups.json');
   if (!fs.existsSync(issuePath)) {
     console.error(`PUBLISH GATE ERROR: Missing ${issuePath}`);
@@ -379,10 +429,21 @@ if (isMain) {
     process.exit(1);
   }
 
+  let baselineMsg = '';
+  if (baselineRef) {
+    const rawBase = execFileSync('git', ['-C', ROOT, 'show', `${baselineRef}:public/data/issue-groups.json`], {
+      encoding: 'utf8'
+    });
+    const baseAudit = auditAgainstBaseline(data, JSON.parse(rawBase));
+    baselineMsg =
+      ` · baseline(${baselineRef}): substantivePreserved=${baseAudit.substantivePreservedCount}, ` +
+      `substantiveChanged=${baseAudit.substantiveChangedCount} (${baseAudit.substantiveChanged.map((x) => x.code).join(',')})`;
+  }
+
   console.log(
     `PUBLISH GATE PASSED (${releaseMode ? 'RELEASE' : 'PREVIEW'} MODE): ` +
       `${report.totalItems} items verified · approved=${report.approvedCount} · ` +
       `legacyRetained=${report.legacyRetainedCount} · unapprovedDraft=${report.unapprovedDraftCount} · ` +
-      `sendApproved=${report.sendApprovedCount}.`
+      `sendApproved=${report.sendApprovedCount}${baselineMsg}.`
   );
 }
