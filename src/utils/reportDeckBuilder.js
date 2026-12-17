@@ -82,7 +82,7 @@ function buildDeckForRight(right, allItems, overview) {
       channelsVi: right.channelsVi,
       channelsEn: right.channelsEn,
       footVi: zalo.footVi || 'Không tự quy kết trách nhiệm trước kết luận của cơ quan nhà nước.',
-      footEn: zalo.footEn || 'Zero premature accusations prior to statutory findings.'
+      footEn: zalo.footEn || 'Zero premature accusations prior to official authority findings.'
     }
   ];
 

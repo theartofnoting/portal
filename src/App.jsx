@@ -726,12 +726,12 @@ export default function App() {
                   <div className="band-head">
                     <div>
                       <h2 id="ledger-heading" className="section-title">
-                        {isVi ? 'Bốn tầng số liệu độc lập' : 'Four Independent Exposure Layers'}
+                        {isVi ? 'Bốn nhóm thông tin tài chính độc lập' : 'Four Independent Financial Information Groups'}
                       </h2>
                       <p className="section-sub">
                         {isVi
-                          ? 'Các lớp tiền dưới đây có bản chất pháp lý khác nhau nên tuyệt đối không cộng gộp thành một con số.'
-                          : 'These four financial layers represent distinct legal categories and are never summed together.'}
+                          ? 'Các nhóm số liệu dưới đây có bản chất pháp lý khác nhau nên không cộng gộp thành một con số.'
+                          : 'These four financial groups represent distinct legal categories and are never summed together.'}
                       </p>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('roadmap')}>
@@ -865,8 +865,8 @@ export default function App() {
                         {doneCount === 0
                           ? (isVi ? 'Bạn đã hoàn thành bước 0 (Xem số liệu căn hộ) · Hãy bắt đầu ngay Bước A2.' : 'Step 0 complete · Start with priority Action A2.')
                           : doneCount < totalActions
-                            ? (isVi ? `Còn ${totalActions - doneCount} bước nữa để hoàn tất trọn bộ đóng góp của chủ hộ.` : `${totalActions - doneCount} steps remaining to complete your homeowner checklist.`)
-                            : (isVi ? `Bạn đã đánh dấu đầy đủ cả ${pad2(totalActions)} bước hành động cho chủ sở hữu.` : `You have completed all ${pad2(totalActions)} resident actions.`)}
+                            ? (isVi ? `Còn ${totalActions - doneCount} bước nữa để hoàn tất bộ nội dung dành cho chủ sở hữu căn hộ.` : `${totalActions - doneCount} steps remaining to complete your apartment owner checklist.`)
+                            : (isVi ? `Bạn đã đánh dấu đầy đủ cả ${pad2(totalActions)} nội dung thực hiện cho chủ sở hữu căn hộ.` : `You have completed all ${pad2(totalActions)} owner actions.`)}
                       </div>
                     </div>
                   </div>
@@ -884,13 +884,13 @@ export default function App() {
                   </span>
                   <h2 className="peak-end-title">
                     {isVi
-                      ? `Cảm ơn bạn đã chung tay bảo vệ minh bạch cho ${householdsCount} hộ dân ${siteName}`
-                      : `Thank you for helping protect transparency across ${householdsCount} households`}
+                      ? `Cảm ơn bạn đã chung tay bảo vệ minh bạch cho ${householdsCount} căn hộ ${siteName}`
+                      : `Thank you for helping protect transparency across ${householdsCount} apartment units`}
                   </h2>
                   <p className="action-desc">
                     {isVi
-                      ? `Mỗi lá phiếu đồng thuận và kiểm đếm minh bạch giúp rút ngắn thời gian tổ chức HNNCC bất thường bầu đủ ${pad2(towersCount)} tháp. Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.`
-                      : `Every consensus signature and verified tally accelerates the lawful ${towersCount}-tower AGM. Consider sharing the ${totalRights}-right summary with neighbors in your tower.`}
+                      ? `Mỗi chữ ký đồng thuận và bảng đối chiếu minh bạch giúp đẩy nhanh tiến độ tổ chức Hội nghị nhà chung cư bất thường bầu đủ ${pad2(towersCount)} tháp. Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.`
+                      : `Every consensus signature and verified tally supports the extraordinary ${towersCount}-tower Condominium Meeting. Consider sharing the ${totalRights}-right summary with neighbors in your tower.`}
                   </p>
                   <div className="btn-row">
                     <button
@@ -985,19 +985,19 @@ export default function App() {
               <div className="section-block section-divider">
                 <div className="guardrail-grid">
                   <div className="guardrail-box">
-                    <div className="box-kicker tone-accent">{isVi ? 'Bảo vệ dữ liệu cá nhân (Zero-PII)' : 'Zero-PII Architecture'}</div>
+                    <div className="box-kicker tone-accent">{isVi ? 'Bảo vệ thông tin cá nhân' : 'Privacy-First Static Architecture'}</div>
                     <p style={{ margin: 0, color: 'var(--secondary)' }}>
                       {isVi
-                        ? 'Cổng web hoàn toàn tĩnh, không máy chủ lưu CCCD/Sổ hồng/số điện thoại, kiểm tra SHA-256 chạy 100% trên trình duyệt.'
-                        : 'Static architecture storing zero IDs, titles, or phone numbers; SHA-256 verification runs 100% locally in your browser.'}
+                        ? 'Cổng thông tin hoàn toàn tĩnh, không máy chủ lưu số CCCD, Sổ hồng hay số điện thoại; kiểm tra mã băm SHA-256 chạy trực tiếp trên trình duyệt.'
+                        : 'Static architecture storing no personal IDs, ownership certificates, or phone numbers; SHA-256 verification runs locally in your browser.'}
                     </p>
                   </div>
                   <div className="guardrail-box">
-                    <div className="box-kicker tone-amber">{isVi ? 'Ranh giới chứng cứ & Chống bắt bẻ' : 'Evidentiary Guardrails'}</div>
+                    <div className="box-kicker tone-amber">{isVi ? 'Ranh giới chứng cứ' : 'Evidentiary Guardrails'}</div>
                     <p style={{ margin: 0, color: 'var(--secondary)' }}>
                       {isVi
                         ? 'Chỉ nêu dữ kiện có chứng từ đối chiếu 2 cột; không tự quy kết tội danh hình sự và không thay thế kết luận của cơ quan nhà nước.'
-                        : 'Presents documented side-by-side records only; strictly avoids criminal allegations or pre-judging statutory findings.'}
+                        : 'Presents documented side-by-side records only; strictly avoids criminal allegations or pre-judging official authority findings.'}
                     </p>
                   </div>
                 </div>
@@ -1025,8 +1025,8 @@ export default function App() {
             <div className="footer-copy">
               <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{isVi ? 'Miễn trừ trách nhiệm:' : 'Disclaimer:'}</strong>{' '}
               {isVi
-                ? `Cổng Giám sát Cư dân ${siteName} (phiên bản ${overview.asOf}, tĩnh 100% Zero-PII) tổng hợp dữ liệu khách quan từ chứng từ ${scopeLabel} đã ẩn danh thông tin cá nhân và không thay thế kết luận chính thức của cơ quan nhà nước.`
-                : `${siteNameEn} Resident Oversight Portal (release ${overview.asOf}, 100% static Zero-PII) compiles anonymized ${scopeLabel} records objectively and does not replace official government conclusions.`}
+                ? `Cổng Thông tin Cư dân ${siteName} (phiên bản ${overview.asOf}, trang tĩnh không thu thập dữ liệu cá nhân) tổng hợp khách quan từ chứng từ ${scopeLabel} đã loại bỏ thông tin cá nhân nhạy cảm và không thay thế kết luận chính thức của cơ quan nhà nước.`
+                : `${siteNameEn} Resident Information Portal (release ${overview.asOf}, static site collecting no personal data) compiles anonymized ${scopeLabel} records objectively and does not replace official government conclusions.`}
             </div>
             <div className="btn-row">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>

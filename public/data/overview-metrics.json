@@ -2,19 +2,19 @@
   "asOf": "15/12/2026",
   "scope": "130 mã gốc + 3 mã con (NH04A–C) = 133 dòng",
   "hero": {
-    "titleLine1Vi": "Quỹ chung 57,58 tỷ · BQT hết nhiệm kỳ 22/11/2026",
-    "titleLine2Vi": "Cư dân cần biết & hành động thế nào?",
-    "titleLine1En": "57.58B VND common funds · Board term ended 22 Nov 2026",
-    "titleLine2En": "What residents need to know & do next",
-    "leadVi": "Tổng hợp trung lập từ {rootTotal} mã gốc + {childTotal} mã con đã ẩn danh 100% thông tin cá nhân: tra cứu tác động tới từng căn hộ, xem 05 chủ đề phản ánh và theo dõi 06 kênh kiến nghị.",
-    "leadEn": "Neutral, 100% PII-anonymized synthesis across {rootTotal} root + {childTotal} child codes: see unit-level financial impact, browse 5 visual briefing decks, and track all 6 statutory petitions.",
-    "metaVi": "{scope} · 57,58 tỷ quỹ chung · {households} căn hộ · Cập nhật {asOf}",
-    "metaEn": "{rootTotal} root + {childTotal} child codes · 57.58B common fund · {households} units · Updated {asOf}"
+    "titleLine1Vi": "Tiền gửi 02 quỹ liệt kê 57,58 tỷ · BQT hết nhiệm kỳ 22/11/2026",
+    "titleLine2Vi": "Chủ sở hữu căn hộ cần biết và có thể thực hiện gì?",
+    "titleLine1En": "VND 57.58B listed deposits · Board term ended 22 Nov 2026",
+    "titleLine2En": "What apartment owners need to know and do next",
+    "leadVi": "Tổng hợp khách quan từ {rootTotal} nội dung chính và {childTotal} tiểu mục chi tiết (không hiển thị họ tên cá nhân, số CCCD, số điện thoại hay số tài khoản cá nhân): tra cứu tác động tới từng căn hộ, xem 05 chủ đề quyền lợi và theo dõi 06 nhóm kiến nghị theo thẩm quyền.",
+    "leadEn": "Objective synthesis across {rootTotal} main issues and {childTotal} related sub-items (excluding personal IDs, phone numbers, and personal bank accounts): estimate unit-level financial impact, browse 5 visual briefing decks, and track all 6 formal petitions.",
+    "metaVi": "{scope} · 57,58 tỷ đồng tiền gửi liệt kê · {households} căn hộ · Cập nhật {asOf}",
+    "metaEn": "{rootTotal} main issues + {childTotal} sub-items · VND 57.58B listed deposits · {households} units · Updated {asOf}"
   },
   "calculator": {
     "commonFundTotalM": 57584.179,
     "commonFundLabelVi": "57,58 tỷ",
-    "commonFundLabelEn": "57.58B",
+    "commonFundLabelEn": "VND 57.58B",
     "defaultAreaM2": 101.5,
     "presets": [
       71,
@@ -39,151 +39,151 @@
   "stakeholderTiers": [
     {
       "id": "resident",
-      "badgeVi": "Tầng 1 · Cư dân / Chủ hộ",
-      "badgeEn": "Tier 1 · Homeowners & Tenants",
-      "titleVi": "Ảnh hưởng gì tới nhà mình & làm gì ngay?",
-      "titleEn": "How does this affect my unit & what do I do?",
-      "bodyVi": "Quỹ 57,58 tỷ chưa có kiểm toán độc lập do cư dân chọn, Tháp 4 khuyết đại diện và nhiệm kỳ BQT đã kết thúc ngày 22/11/2026. Mỗi chủ hộ chỉ cần ký Phiếu đồng thuận & xác nhận trạng thái dự họp.",
-      "bodyEn": "The 57.58B common fund awaits a resident-selected audit, Tower 4 has no Board seat, and the Board term ended on 22 Nov 2026. Sign the Consensus Sheet and confirm attendance.",
-      "ctaVi": "Xem 05 Việc làm ngay →",
-      "ctaEn": "Go to 5 Resident Actions →",
+      "badgeVi": "Tầng 1 · Chủ sở hữu & Cư dân",
+      "badgeEn": "Tier 1 · Apartment Owners & Residents",
+      "titleVi": "Tác động tới căn hộ và nội dung có thể thực hiện",
+      "titleEn": "How this affects your unit & what you can do",
+      "bodyVi": "Danh sách ngày 03/12/2026 ghi nhận 57,58 tỷ đồng tiền gửi 02 quỹ cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn, Tháp 4 hiện khuyết đại diện và nhiệm kỳ Ban quản trị đã kết thúc ngày 22/11/2026. Chủ sở hữu căn hộ có thể ký Phiếu đồng thuận và xác nhận trạng thái tham dự họp.",
+      "bodyEn": "Combined listed deposits of VND 57.58 billion across the two funds await an independent audit by a firm selected at the Condominium Meeting, Tower 4 has no Management Board seat, and the Board term ended on 22 Nov 2026. Apartment owners may sign the Consensus Sheet and confirm attendance.",
+      "ctaVi": "Xem 05 Nội dung thực hiện →",
+      "ctaEn": "Go to 5 Owner Actions →",
       "tab": "actions"
     },
     {
       "id": "working_group",
       "badgeVi": "Tầng 2 · Tổ Tháp / Kiểm toán",
-      "badgeEn": "Tier 2 · Tower Leads & Auditors",
-      "titleVi": "Đối chiếu 130 mã gốc + 3 mã con theo chứng từ 1 chiều",
-      "titleEn": "Trace all 130 root + 3 child codes cleanly",
-      "bodyVi": "Toàn bộ 133 dòng đã ẩn danh 100% PII, tách bạch 20 mã Nội bộ HNNCC, kiểm soát ngôn từ trung lập và đi kèm bộ công cụ HNNCC chống ủy quyền vượt trần.",
-      "bodyEn": "All 133 rows are PII-anonymized, separated from 20 internal AGM items, checked for neutral language, and paired with a Zero-PII proxy cap tool.",
-      "ctaVi": "Mở Kho tra cứu 133 mã →",
-      "ctaEn": "Open 133-Code Verifier →",
+      "badgeEn": "Tier 2 · Tower Coordinators & Auditors",
+      "titleVi": "Đối chiếu 130 nội dung chính và 03 tiểu mục từ chứng từ nguồn",
+      "titleEn": "Trace all 130 main issues & 3 sub-items from source records",
+      "bodyVi": "Toàn bộ 133 dòng đã loại bỏ thông tin cá nhân nhạy cảm, tách bạch 20 nội dung thuộc phạm vi Hội nghị nhà chung cư hoặc quan hệ dân sự, chuẩn hóa ngôn từ trung tính và đi kèm công cụ kiểm tra giới hạn đại diện ủy quyền.",
+      "bodyEn": "All 133 rows remove sensitive personal data, separate 20 Condominium Meeting or civil matters, follow neutral language standards, and include a proxy representation limit checker.",
+      "ctaVi": "Tra cứu hồ sơ 133 dòng →",
+      "ctaEn": "Open Evidence Search (133 Rows) →",
       "tab": "verify"
     },
     {
       "id": "authority",
-      "badgeVi": "Tầng 3 · 06 Cơ quan chức năng",
-      "badgeEn": "Tier 3 · 06 Statutory Agencies",
-      "titleVi": "Phân tuyến đơn nhất — 0% trùng lặp thẩm quyền",
-      "titleEn": "Single-remit routing — zero duplicate requests",
-      "bodyVi": "UBND Phường giải quyết hết nhiệm kỳ & bầu mới 30 ngày; SXD kiểm tra QBT & 5 khối; Thuế đối ứng MST; PC07 kiểm tra PCCC; UBND TP giám sát 08 vận đơn 15/05/2025 & CV 474 (09/06/2025).",
-      "bodyEn": "Ward oversees 30-day AGM election; Construction audits fund/5 blocks; Tax reviews filings; Fire Police checks PCCC; City Chairman tracks 15 May 2025 parcels & Dispatch 474 (09 Jun 2025).",
-      "ctaVi": "Xem Lộ trình & 06 Đơn →",
+      "badgeVi": "Tầng 3 · 06 Cơ quan có thẩm quyền",
+      "badgeEn": "Tier 3 · 06 Competent Authorities",
+      "titleVi": "Phân định nội dung kiến nghị theo thẩm quyền từng cơ quan",
+      "titleEn": "Requests grouped by the responsibilities of each authority",
+      "bodyVi": "UBND Phường An Khánh tổ chức Hội nghị nhà chung cư bất thường trong 30 ngày; Sở Xây dựng TP.HCM kiểm tra Kinh phí bảo trì và 05 khối; Cơ quan Thuế đối chiếu mã số thuế; Công an PCCC (PC07) kiểm tra an toàn PCCC; Chủ tịch UBND TP.HCM giám sát 08 vận đơn 15/05/2025 và Công văn 474 (09/06/2025).",
+      "bodyEn": "An Khanh Ward People's Committee handles the 30-day extraordinary Condominium Meeting; Dept. of Construction conducts specialized inspections; Tax Authority conducts tax inspections; PC07 conducts fire-safety inspections; HCMC People's Committee Chairman reviews 15 May 2025 parcels & Official Dispatch 474 (09 Jun 2025).",
+      "ctaVi": "Xem Lộ trình & 06 Nhóm kiến nghị →",
       "ctaEn": "View Roadmap & 06 Petitions →",
       "tab": "roadmap"
     }
   ],
   "notice": {
-    "vi": "Tổng hợp khách quan từ chứng từ 2023–2026, tách bạch dữ kiện đã ghi nhận với nội dung cần làm rõ, ẩn danh 100% thông tin cá nhân và chưa phải kết luận của cơ quan nhà nước.",
-    "en": "Objective compilation from 2023–2026 records separating verified documents from open clarifications; 100% PII-anonymized and not an official government or audit firm conclusion."
+    "vi": "Tổng hợp khách quan từ chứng từ 2023–2026, tách bạch dữ kiện đã ghi nhận với nội dung cần làm rõ, không hiển thị thông tin cá nhân nhạy cảm (họ tên cá nhân liên quan, số CCCD, số điện thoại, số tài khoản cá nhân) và chưa phải kết luận của cơ quan nhà nước.",
+    "en": "Objective compilation from 2023–2026 records separating documented facts from items requiring clarification; excludes sensitive personal data and is not an official government or audit firm conclusion."
   },
   "avgPerUnit": {
     "households": 750,
     "commonFundPerUnitM": 76.8,
     "annualFeePerUnitM": 33.1,
     "threeYearFeePerUnitM": 99.4,
-    "viLine": "Tính bình quân cho 750 căn hộ, mỗi gia đình đang gắn với khoảng 76,8 triệu đồng trong tổng quỹ chung liệt kê và đóng khoảng 33,1 triệu đồng/năm (gần 100 triệu đồng cho một nhiệm kỳ BQT 3 năm) tiền phí quản lý.",
-    "enLine": "Averaged across 750 households, each home corresponds to roughly 76.8M VND in listed common funds and contributes about 33.1M VND/year (nearly 100M VND over a 3-year Board term) in service fees."
+    "viLine": "Tính bình quân cho 750 căn hộ, mỗi căn hộ gắn với khoảng 76,8 triệu đồng trong tổng số dư tiền gửi hai quỹ liệt kê và đóng góp khoảng 33,1 triệu đồng/năm (gần 100 triệu đồng cho một nhiệm kỳ Ban quản trị 03 năm) theo dự toán kinh phí quản lý vận hành (phí quản lý).",
+    "enLine": "Averaged across 750 apartment units, each unit corresponds to roughly VND 76.8 million in combined listed deposits and contributes about VND 33.1 million/year (nearly VND 100 million over a 3-year Management Board term) in budgeted operating service fees."
   },
   "exposureTiers": [
     {
       "id": "L1",
       "tone": "navy",
       "valueVi": "57,58 tỷ",
-      "valueEn": "57.58B",
-      "titleVi": "1. Tiền quỹ cần bảo toàn & kiểm toán độc lập từ cư dân",
-      "titleEn": "1. Common funds to safeguard & independently audit",
-      "descVi": "50,80 tỷ QBT + 6,79 tỷ QVH liệt kê ngày 03/12/2026 (cần kiểm toán độc lập do cư dân trực tiếp lựa chọn đối chiếu số dư & hợp đồng tiền gửi gốc) và 24,84 tỷ/năm phí quản lý.",
-      "descEn": "50.80B Maintenance + 6.79B Operating listed on 03/12/2026 (requiring a resident-selected independent audit against original term deposits) plus 24.84B/yr service fees."
+      "valueEn": "VND 57.58B",
+      "titleVi": "1. Số dư tiền gửi liệt kê cần bảo toàn và kiểm toán độc lập",
+      "titleEn": "1. Listed fund deposits to safeguard & independently audit",
+      "descVi": "Danh sách ngày 03/12/2026 ghi nhận 50,80 tỷ đồng Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì) và 6,79 tỷ đồng Quỹ vận hành (cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn đối chiếu số dư và hợp đồng tiền gửi gốc), cùng dự toán thu kinh phí quản lý vận hành 24,84 tỷ đồng/năm.",
+      "descEn": "Combined listed deposits of VND 50.80B (Maintenance Fund) + VND 6.79B (Operating Fund) as of 03/12/2026 requiring an independent audit selected by the Condominium Meeting against original deposit contracts, plus VND 24.84B/yr budgeted operating fees."
     },
     {
       "id": "L2",
       "tone": "amber",
       "valueVi": "3,49 tỷ+",
-      "valueEn": "3.49B+",
-      "titleVi": "2. Dòng tiền & khoản đã chi cần đối chiếu chứng từ gốc",
+      "valueEn": "VND 3.49B+",
+      "titleVi": "2. Dòng tiền và khoản đã chi cần đối chiếu chứng từ gốc",
       "titleEn": "2. Cash flows & past disbursements to reconcile",
-      "descVi": "98 GD HSBC (3,49 tỷ), Hồ bơi & Sauna (1,97 tỷ), Camera HĐ 9554 (1,36 tỷ), Bảo hiểm PVI (761,6 tr), 23 khoản MB Bank (575 tr), 04 quý thuế TNCN (16 tr) và các khoản đối chiếu khác.",
-      "descEn": "98 HSBC entries (3.49B), Pool & Sauna (1.97B), CCTV Contract 9554 (1.36B), PVI Insurance (761.6M), 23 MB Bank credits (575M), 4 quarters PIT (16M), and other reconciled items."
+      "descVi": "98 giao dịch HSBC (3,49 tỷ đồng), Hồ bơi & Sauna (1,97 tỷ đồng), Camera Hợp đồng 9554 (1,36 tỷ đồng), Bảo hiểm PVI (761,6 triệu đồng), 11 giao dịch ghi Có dẫn chiếu 14 số hóa đơn trên sao kê Vietcombank (575 triệu đồng), 04 quý thuế TNCN (16 triệu đồng) và các khoản đối chiếu khác.",
+      "descEn": "98 HSBC entries (VND 3.49B), Pool & Sauna (VND 1.97B), CCTV Contract 9554 (VND 1.36B), PVI Insurance (VND 761.6M), 11 Vietcombank credit entries referencing 14 invoices (VND 575M), 4 PIT quarters (VND 16M), and other items requiring reconciliation."
     },
     {
       "id": "L3",
       "tone": "rust",
       "valueVi": "09 mục",
       "valueEn": "09 items",
-      "titleVi": "3. Nguy cơ giải ngân tiếp / chi trùng sắp tới",
-      "titleEn": "3. Upcoming disbursement & dual-budget overlap risks",
-      "descVi": "09 hạng mục xuất hiện ở cả hai bảng dự toán (NS01–NS09); các gói chào giá lớn (Intercom ~4,6 tỷ, 903 bình PCCC 702 tr) chưa mở thầu công khai.",
-      "descEn": "09 items appearing in both budgets (NS01–NS09); major quotes (Intercom ~4.6B, 903 fire extinguishers 702M) lacking open public tendering."
+      "titleVi": "3. Hạng mục xuất hiện ở hai dự toán và hồ sơ mở thầu theo Quy chế",
+      "titleEn": "3. Dual-budget items & Financial Regulations bid-opening compliance",
+      "descVi": "09 hạng mục cùng xuất hiện trên dự toán của cả hai quỹ (NS01–NS09); các gói chào giá lớn (Intercom ~4,6 tỷ đồng, 903 bình chữa cháy 702 triệu đồng) chưa có đủ hồ sơ đối chiếu việc mở thầu công khai theo Mục IX.5 Quy chế tài chính năm 2024.",
+      "descEn": "09 items appearing in both budgets (NS01–NS09); major quotes (Intercom ~VND 4.6B, 903 fire extinguishers VND 702M) lacking complete records to verify public bid opening under Section IX.5 of the 2024 Financial Regulations."
     },
     {
       "id": "L4",
       "tone": "teal",
       "valueVi": "493,2 tr",
-      "valueEn": "493.2M",
-      "titleVi": "4. Công nợ khai thác quá hạn cần đối chiếu thu hồi",
-      "titleEn": "4. Overdue commercial-exploitation receivables",
-      "descVi": "Công nợ khai thác diện tích chung quá hạn tại 30/06/2026 (SVH Investment, Oxygen Retail) chưa khớp thuyết minh báo cáo tài chính.",
-      "descEn": "Overdue common-area exploitation receivables as of 30/06/2026 (SVH Investment, Oxygen Retail) unreconciled with financial notes."
+      "valueEn": "VND 493.2M",
+      "titleVi": "4. Công nợ khai thác quá hạn tại 30/06/2026 cần cập nhật thu hồi",
+      "titleEn": "4. Overdue common-area commercial-use receivables (as of 30/06/2026)",
+      "descVi": "Công nợ khai thác diện tích chung quá hạn được báo cáo tại ngày 30/06/2026 (SVH Investment, Oxygen Retail) chưa khớp thuyết minh báo cáo tài chính và cần cập nhật tình hình thu hồi đến hiện tại.",
+      "descEn": "Overdue amounts receivable from the commercial use of common areas reported as of 30/06/2026 (SVH Investment, Oxygen Retail) unreconciled with financial notes and requiring collection status updates."
     }
   ],
   "faqs": [
     {
       "id": "FAQ1",
       "qVi": "1. Vì sao cư dân cần kiến nghị cơ quan chức năng thay vì chỉ tiếp tục trao đổi nội bộ với BQT?",
-      "aVi": "Trong suốt nhiệm kỳ 2023–2026, cư dân đã nhiều lần gửi văn bản, làm việc trực tiếp và từ 15/05/2025 đã gửi 08 vận đơn Viettel Post tới 07 cơ quan 3 cấp/3 ngành (trong đó 02 mã có SMS giao thành công ngày 16/05 và 19/05/2025; lưu ý vận đơn xác nhận việc gửi/giao bưu gửi theo đúng ranh giới chứng cứ). Riêng UBND P. An Phú đã tiếp nhận (phiếu 13/TNHS ngày 20/05/2025), làm việc (22/05 và 03/06/2025) và trả lời một phần qua Công văn 474/UBND ngày 09/06/2025 (D018), còn 06 cơ quan khác chưa ghi nhận văn bản phản hồi. Tiếp nối bằng chuỗi yêu cầu cuối tháng 11 – đầu tháng 12/2026, tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận được vẫn thiếu nhiều chứng từ gốc quan trọng (bản gốc BCKT QVH 2025, trang cuối HĐ thang máy, bảng đối ứng 98 giao dịch HSBC, giấy nộp NSNN 04 quý thuế TNCN) trong khi BQT đã hết nhiệm kỳ ngày 22/11/2026. Kiến nghị cơ quan nhà nước kiểm tra đột xuất và tổ chức bầu BQT mới là bước đi đúng luật để bảo toàn hồ sơ và chấm dứt vòng lặp bế tắc kéo dài.",
+      "aVi": "Trong suốt nhiệm kỳ 2023–2026, cư dân đã nhiều lần gửi văn bản, làm việc trực tiếp và từ 15/05/2025 đã gửi 08 vận đơn Viettel Post tới 07 cơ quan 03 cấp/03 ngành (trong đó 02 mã có SMS giao thành công ngày 16/05 và 19/05/2025; lưu ý vận đơn xác nhận việc gửi/giao bưu gửi theo đúng ranh giới chứng cứ). Riêng UBND phường An Phú đã tiếp nhận (phiếu 13/TNHS ngày 20/05/2025), làm việc (22/05 và 03/06/2025) và trả lời một phần qua Công văn số 474/UBND ngày 09/06/2025, còn 06 cơ quan khác chưa ghi nhận văn bản phản hồi. Tiếp nối bằng chuỗi yêu cầu cuối tháng 11 – đầu tháng 12/2026, tính đến 15/12/2026 bộ hồ sơ cư dân tiếp cận vẫn thiếu một số chứng từ gốc quan trọng (bản gốc Báo cáo kiểm toán Quỹ vận hành năm 2025, trang cuối Hợp đồng thang máy, bảng đối ứng 98 giao dịch HSBC, chứng từ nộp ngân sách 04 quý thuế TNCN) trong khi Ban quản trị đã hết nhiệm kỳ ngày 22/11/2026. Kiến nghị cơ quan có thẩm quyền kiểm tra đột xuất và tổ chức bầu Ban quản trị nhiệm kỳ mới là bước đi đúng quy định để bảo toàn hồ sơ và giải quyết các tồn đọng kéo dài.",
       "qEn": "1. Why petition authorities instead of continuing internal talks with the Board?",
-      "aEn": "Residents submitted repeated written requests throughout 2023–2026 — including 08 Viettel Post parcels sent on 15/05/2025 to 07 agencies across 3 levels (with 02 verified delivery SMS on 16/05 & 19/05/2025; keeping exact evidentiary bounds that slips confirm dispatch/delivery). An Phu Ward logged receipt 13/TNHS (20/05/2025), held sessions on 22/05 and 03/06/2025, and issued partial reply Dispatch 474/UBND on 09/06/2025 (D018), while 06 other agencies gave no written reply. Following Nov–Dec 2026 demands, as of 15/12/2026 received files still miss key originals (2025 Operating Fund Audit Report, final elevator contract page, 98-entry HSBC receipt match, 4 quarters PIT Treasury slips), while the Board term expired on 22/11/2026. Requesting lawful elections and unscheduled inspections breaks the deadlock."
+      "aEn": "Residents submitted repeated written requests throughout 2023–2026 — including 08 Viettel Post parcels sent on 15/05/2025 to 07 authorities across 3 levels (with 02 verified delivery SMS on 16/05 & 19/05/2025; keeping exact evidentiary bounds that slips confirm dispatch/delivery). An Phu Ward People's Committee logged receipt 13/TNHS (20/05/2025), held sessions on 22/05 and 03/06/2025, and issued partial reply Official Dispatch 474/UBND on 09/06/2025, while 06 other authorities gave no written reply. Following Nov–Dec 2026 requests, as of 15/12/2026 files received still miss key originals (2025 Operating Fund Audit Report, final elevator contract page, 98-entry HSBC receipt match, 4 quarters PIT Treasury slips), while the Management Board term ended on 22/11/2026. Requesting lawful elections and unscheduled inspections helps preserve records and resolve prolonged gaps."
     },
     {
       "id": "FAQ2",
-      "qVi": "2. Đã có báo cáo kiểm toán của AASCS rồi, sao vẫn cần kiểm toán độc lập từ cư dân?",
-      "aVi": "Có 03 lý do pháp lý và thực tế: *(i)* Về nguyên tắc độc lập, việc đơn vị trực tiếp giải chi quỹ tự lựa chọn công ty kiểm toán và tự xác định phạm vi kiểm toán (không qua chào thầu công khai do HNNCC chọn) không bảo đảm tính độc lập tuyệt đối; *(ii)* Theo Luật Kiểm toán độc lập 67/2011/QH12 (sửa bởi Luật 56/2024/QH15) và Chuẩn mực VSA 200/250, kiểm toán báo cáo tài chính định kỳ không phải kiểm toán tuân thủ pháp luật, không kiểm tra 100% giao dịch rủi ro và không thay thế kiểm tra của cơ quan nhà nước; *(iii)* Tính đến 15/12/2026, trong bộ hồ sơ cư dân nhận được vẫn thiếu bản gốc BCKT Quỹ vận hành cả năm 2025.",
-      "qEn": "2. AASCS already issued audit reports — why do we need a resident-selected independent audit?",
-      "aEn": "Three reasons: (i) Independence — an outgoing board selecting the auditor and scope without open AGM tendering cannot guarantee full independence; (ii) Scope — under Independent Audit Law 67/2011 (amended by Law 56/2024) and VSA 200/250, financial-statement audits are not legal compliance audits and do not test 100% of high-risk transactions; (iii) Completeness — as of 15/12/2026 the original 2025 Operating Fund Audit Report is still missing from received files."
+      "qVi": "2. Đã có báo cáo kiểm toán của AASCS rồi, vì sao vẫn cần đơn vị kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn?",
+      "aVi": "Có 03 lý do pháp lý và thực tế: *(i)* Về nguyên tắc độc lập, việc đơn vị trực tiếp điều hành thu chi tự lựa chọn công ty kiểm toán và xác định phạm vi kiểm toán (chưa qua công khai thông tin mời thầu, so sánh báo giá để Hội nghị nhà chung cư quyết định) không bảo đảm tính độc lập cao nhất; *(ii)* Theo Luật Kiểm toán độc lập số 67/2011/QH12 (được sửa đổi, bổ sung bởi Luật số 56/2024/QH15) và Chuẩn mực VSA 200/250, kiểm toán báo cáo tài chính định kỳ không phải kiểm toán tuân thủ pháp luật, không kiểm tra toàn bộ các giao dịch thuộc phạm vi rủi ro trọng yếu và không thay thế kiểm tra của cơ quan nhà nước; *(iii)* Tính đến 15/12/2026, trong bộ hồ sơ cư dân tiếp cận vẫn chưa có bản gốc Báo cáo kiểm toán Quỹ vận hành cả năm 2025.",
+      "qEn": "2. AASCS already issued audit reports — why do we need an independent audit firm selected at the Condominium Meeting?",
+      "aEn": "Three reasons: (i) Independence — an outgoing Management Board selecting the auditor and scope without transparent competitive quotations voted on at the Condominium Meeting cannot guarantee full independence; (ii) Scope — under the Law on Independent Audit No. 67/2011/QH12 (as amended by Law No. 56/2024/QH15) and VSA 200/250, periodic financial-statement audits are not legal compliance audits, do not cover all high-risk transactions, and do not replace state inspections; (iii) Completeness — as of 15/12/2026 the original 2025 Operating Fund Audit Report is still missing from files received."
     },
     {
       "id": "FAQ3",
       "qVi": "3. BQT đã sửa chữa camera, hồ bơi và các tiện ích chung — vậy có nên kiểm tra kỹ Quỹ bảo trì không?",
-      "aVi": "Bảo trì tòa nhà là cần thiết, nhưng **Quỹ bảo trì 2% là cột sống tài chính dài hạn của chung cư**. Theo Luật Nhà ở 2023, nếu Quỹ bảo trì cạn kiệt, **chính các chủ sở hữu căn hộ sẽ có nghĩa vụ đóng góp thêm tiền theo diện tích m²**. Vì vậy mọi khoản chi lớn cần được kiểm chứng chặt chẽ ở 02 điểm: *(1)* đúng kế hoạch kỹ thuật và quy trình chọn thầu minh bạch; *(2)* đúng quyền sở hữu chung–riêng và tỷ lệ phân bổ giữa khối căn hộ với khối thương mại, CHDV, bãi xe.",
+      "aVi": "Bảo trì tòa nhà là cần thiết, nhưng **Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì 2%) là nguồn kinh phí phục vụ bảo trì phần sở hữu chung dài hạn của chung cư**. Theo Luật Nhà ở năm 2023, nếu nguồn kinh phí này cạn kiệt, **chính các chủ sở hữu căn hộ sẽ có nghĩa vụ đóng góp thêm theo diện tích m²**. Vì vậy mọi khoản chi lớn cần được đối chiếu chặt chẽ ở 02 điểm: *(1)* đúng kế hoạch kỹ thuật và quy trình mở thầu công khai, lựa chọn nhà cung cấp minh bạch theo Mục IX.5 Quy chế tài chính năm 2024 (kèm căn cứ ngoại lệ Mục IX.6 nếu có); *(2)* đúng quyền sở hữu chung–riêng và tỷ lệ phân bổ giữa khối căn hộ với khối thương mại, căn hộ dịch vụ, bãi xe.",
       "qEn": "3. The Board repaired cameras and pools — why scrutinize the Maintenance Fund so closely?",
-      "aEn": "Maintenance is welcome, but the 2% Maintenance Fund is the building's financial backbone. Under the 2023 Housing Law, if this reserve runs dry, residential owners must contribute additional funds per square meter. Every major expenditure therefore requires verified technical need, open tendering, and clear cost allocation across residential, commercial, serviced-apartment, and parking blocks."
+      "aEn": "Maintenance is essential, and the 2% Maintenance Fund is the building's long-term common-area maintenance reserve. Under the 2023 Housing Law, if this reserve runs dry, apartment owners must contribute additional funds per square meter. Major expenditures therefore require verified technical plans, public bid opening under Section IX.5 of the 2024 Financial Regulations (or Section IX.6 exception grounds), and clear cost allocation across residential, commercial, serviced-apartment, and parking blocks."
     },
     {
       "id": "FAQ4",
       "qVi": "4. Quỹ bảo trì có được dùng cho mục đích khác nếu Hội nghị nhà chung cư biểu quyết thông qua không?",
-      "aVi": "Pháp luật là trên hết. Theo Luật Nhà ở 2023 và hướng dẫn của Sở Xây dựng TP.HCM, Quỹ bảo trì chỉ được sử dụng đúng mục đích bảo trì phần sở hữu chung. Các kết quả biểu quyết tại HNNCC (như Tờ trình 05 hay khảo sát dịch vụ) không miễn trừ nghĩa vụ tuân thủ pháp luật và không hợp thức hóa các khoản chi vượt phạm vi quy định nếu thông tin trình biểu quyết chưa đầy đủ.",
+      "aVi": "Pháp luật là trên hết. Theo Luật Nhà ở năm 2023 và hướng dẫn của Sở Xây dựng TP.HCM, Kinh phí bảo trì phần sở hữu chung chỉ được sử dụng đúng mục đích bảo trì phần sở hữu chung. Các kết quả biểu quyết tại Hội nghị nhà chung cư (như Tờ trình 05 hay khảo sát dịch vụ) không miễn trừ nghĩa vụ tuân thủ pháp luật và không hợp thức hóa các khoản chi vượt phạm vi quy định nếu thông tin trình biểu quyết chưa đầy đủ.",
       "qEn": "4. Can the Maintenance Fund be spent on other purposes if approved by a Condominium Meeting vote?",
-      "aEn": "Statutory law takes precedence. Under the 2023 Housing Law and HCMC Department of Construction guidance, the Maintenance Fund may only be spent on common-area maintenance. AGM votes based on incomplete disclosures do not waive statutory compliance."
+      "aEn": "Statutory law takes precedence. Under the 2023 Housing Law and HCMC Department of Construction guidance, the Maintenance Fund may only be spent on common-area maintenance. Condominium Meeting votes based on incomplete disclosures do not waive legal compliance."
     },
     {
       "id": "FAQ5",
-      "qVi": "5. Công khai báo cáo và kiến nghị cơ quan chức năng có làm giảm giá căn hộ hay gián đoạn điện, nước, thang máy không?",
-      "aVi": "Hoàn toàn **KHÔNG**. Điện, nước, bảo vệ, vệ sinh và bảo trì thang máy vẫn vận hành liên tục theo hợp đồng dịch vụ và nghĩa vụ pháp luật. Về giá trị tài sản, thực tế tại nhiều chung cư lớn ở TP.HCM cho thấy: chỉ khi cư dân thiết lập được cơ chế quản trị minh bạch, kiểm toán độc lập và BQT mới đúng luật thì chất lượng sống và giá trị căn hộ mới tăng bền vững (*\"đất lành chim đậu\"*).",
-      "qEn": "5. Will publishing this report or petitioning authorities hurt property values or disrupt utilities?",
-      "aEn": "No. Water, power, security, cleaning, and elevator maintenance continue uninterrupted under existing contracts and legal duties. Across major HCMC condominiums, transparent governance and independent audits protect and strengthen long-term home values."
+      "qVi": "5. Việc ký kiến nghị có ảnh hưởng đến hoạt động của chung cư và giá trị căn hộ không?",
+      "aVi": "Việc ký kiến nghị nhằm đề nghị làm rõ công tác quản lý, sử dụng kinh phí và tổ chức bầu Ban quản trị nhiệm kỳ mới theo quy định. Nội dung kiến nghị **không** yêu cầu ngừng cung cấp điện, nước, bảo vệ, vệ sinh hoặc bảo trì thang máy. Cư dân đề nghị các bên liên quan duy trì đầy đủ dịch vụ thiết yếu trong thời gian chuyển tiếp. Việc công khai thông tin tài chính và giám sát hoạt động quản lý nhằm bảo vệ quyền lợi chung của các chủ sở hữu.",
+      "qEn": "5. Does signing the petition affect building operations or apartment values?",
+      "aEn": "Signing the petition requests clarification of financial management and a lawful election for a new Management Board term. It does **not** request suspending electricity, water, security, cleaning, or elevator maintenance. Residents request all relevant parties to maintain uninterrupted essential services during the transition period. Financial disclosure and management oversight serve to protect the shared interests of apartment owners."
     },
     {
       "id": "FAQ6",
       "qVi": "6. Ký Phiếu Đồng thuận có phải là tố cáo cá nhân hay quy kết tội phạm hình sự không?",
-      "aVi": "**Không.** Ký Phiếu Đồng thuận là thực hiện quyền giám sát hợp pháp của chủ sở hữu để đề nghị: *(a)* UBND Phường tổ chức bầu BQT mới trong 30 ngày do hết nhiệm kỳ 22/11/2026; *(b)* bảo toàn tài sản, hồ sơ; *(c)* HNNCC trực tiếp chọn kiểm toán độc lập; và *(d)* cơ quan chức năng kiểm tra khách quan theo thẩm quyền. Người ký **không tự quy kết trách nhiệm hình sự hay dân sự**. Nếu có ủy quyền đại diện nộp đơn sẽ lập **Giấy ủy quyền riêng** ghi rõ phạm vi và thời hạn.",
+      "aVi": "**Không.** Ký Phiếu đồng thuận là thực hiện quyền giám sát hợp pháp của chủ sở hữu căn hộ để đề nghị: *(a)* UBND phường An Khánh thực hiện trách nhiệm tổ chức bầu Ban quản trị nhiệm kỳ mới trong thời hạn 30 ngày do nhiệm kỳ 2023–2026 kết thúc ngày 22/11/2026; *(b)* bảo toàn nguyên trạng hồ sơ, chứng từ, tài khoản trong thời gian chuyển tiếp; *(c)* Hội nghị nhà chung cư trực tiếp lựa chọn đơn vị kiểm toán độc lập; và *(d)* các cơ quan có thẩm quyền kiểm tra khách quan theo đúng chức năng quản lý nhà nước. Người ký **không tự quy kết trách nhiệm hình sự hay dân sự**. Nếu có ủy quyền đại diện nộp đơn sẽ lập **Giấy ủy quyền riêng** ghi rõ phạm vi và thời hạn.",
       "qEn": "6. Is signing the Consensus Sheet a personal criminal accusation?",
-      "aEn": "No. Signing lawfully requests: (a) An Khanh Ward to convene a new election within 30 days due to the 22/11/2026 term expiry; (b) preservation of accounts and records; (c) an AGM-selected independent audit; and (d) objective authority verification. Signatories make zero criminal accusations. Any Power of Attorney for filing petitions is executed as a separate document."
+      "aEn": "No. Signing lawfully requests: (a) An Khanh Ward People's Committee to convene a new election within 30 days due to the 22/11/2026 term expiry; (b) preservation of accounts and records during transition; (c) an independent audit firm selected at the Condominium Meeting; and (d) objective authority inspections within their legal mandates. Signatories make zero criminal accusations. Any Power of Attorney for filing petitions is executed as a separate document."
     },
     {
       "id": "FAQ7",
       "qVi": "7. Chủ sở hữu đang cho thuê căn hộ, khách thuê hoặc cư dân Tháp 4 tham gia thế nào?",
-      "aVi": "- **Chủ sở hữu đang cho thuê căn hộ:** Vẫn giữ đầy đủ 100% quyền ký đồng thuận, tiếp cận thông tin và trực tiếp dự họp (hoặc lập giấy ủy quyền hợp lệ) tại HNNCC.\n- **Khách thuê có hợp đồng hợp lệ:** Có quyền phản ánh về chất lượng dịch vụ vận hành và có thể thay mặt chủ sở hữu dự họp/biểu quyết khi có giấy ủy quyền hợp lệ.\n- **Cư dân Tháp 4:** Sự tham gia của Tháp 4 đặc biệt quan trọng vì Tháp 4 hiện khuyết đại diện trong BQT kể từ QĐ 210 — cần ứng viên và lá phiếu của Tháp 4 để khôi phục đủ cơ cấu 05 tháp.",
-      "qEn": "7. How can landlords, tenants, or Tower 4 owners participate?",
-      "aEn": "Landlords leasing out units retain full legal rights to sign consensus sheets and vote or grant proxies at the AGM. Tenants with valid leases may report service issues and attend/vote when holding a valid owner proxy. Tower 4 owners are especially encouraged to participate and nominate a representative to fill the vacant Tower 4 seat."
+      "aVi": "- **Chủ sở hữu đang cho thuê căn hộ:** Vẫn có quyền ký đồng thuận, tiếp cận thông tin và trực tiếp dự họp (hoặc lập giấy ủy quyền hợp lệ theo quy định) tại Hội nghị nhà chung cư.\n- **Khách thuê có hợp đồng hợp lệ:** Có quyền phản ánh về chất lượng dịch vụ vận hành và có thể thay mặt chủ sở hữu dự họp, biểu quyết khi có giấy ủy quyền hợp lệ.\n- **Chủ sở hữu và cư dân Tháp 4:** Sự tham gia của Tháp 4 đặc biệt quan trọng vì Tháp 4 hiện khuyết đại diện trong Ban quản trị kể từ Quyết định 210 — cần ứng viên và sự tham gia của Tháp 4 để khôi phục đủ cơ cấu 05 tháp.",
+      "qEn": "7. How can owners leasing out units, tenants, or Tower 4 owners participate?",
+      "aEn": "Owners leasing out units retain legal rights to sign consensus sheets, access disclosures, and attend/vote or grant valid proxies at the Condominium Meeting. Tenants with valid leases may report service issues and attend/vote when holding a valid owner proxy. Tower 4 apartment owners are especially encouraged to participate and nominate a representative to fill the vacant Tower 4 seat."
     },
     {
       "id": "FAQ8",
       "qVi": "8. Tôi muốn tự kiểm tra chứng từ, đối chiếu số liệu trước khi ký thì xem ở đâu?",
-      "aVi": "Bạn có thể xem ngay bảng **Đặt cạnh nhau 2 cột** trong từng nhóm quyền lợi, đối chiếu toàn bộ **130 mã gốc + 3 mã con** tại Phụ lục cuối báo cáo (hoặc mục Tra cứu trên Cổng thông tin cư dân), và kiểm chứng tính toàn vẹn (SHA-256) đối với bộ PDF tóm tắt đã ẩn danh thông tin cá nhân trước khi quyết định đồng thuận.",
+      "aVi": "Bạn có thể xem ngay bảng **Đặt cạnh nhau 2 cột** trong từng nhóm quyền lợi, đối chiếu toàn bộ **130 nội dung chính và 03 tiểu mục chi tiết** tại Phụ lục cuối báo cáo (hoặc mục Tra cứu hồ sơ trên Cổng thông tin cư dân), và kiểm tra mã băm tính toàn vẹn (SHA-256) đối với bộ PDF tóm tắt đã loại bỏ thông tin cá nhân nhạy cảm trước khi quyết định đồng thuận.",
       "qEn": "8. Where can I verify the underlying records myself before signing?",
-      "aEn": "Review the side-by-side comparisons under each of the 5 rights, browse all 130 root codes + 3 child codes in the Verification Explorer below, and check browser-computed SHA-256 hashes of anonymized summary PDFs."
+      "aEn": "Review the side-by-side comparisons under each of the 5 rights, browse all 130 main issues and 3 related sub-items in the Document and Evidence Search below, and check browser-computed SHA-256 hashes of anonymized summary PDFs."
     }
   ]
 }

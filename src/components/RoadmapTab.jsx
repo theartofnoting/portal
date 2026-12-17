@@ -170,8 +170,8 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
         </h1>
         <p className="page-hero-lead">
           {isVi
-            ? `Toàn cảnh các mốc sự kiện đã xảy ra, vị trí hiện tại của ${households} hộ cư dân, và ${petitionCountLabel} kênh cơ quan chức năng đang phân tuyến xử lý không chồng chéo.`
-            : `Key governance milestones to date, where ${households} households stand today, and the ${petitionCountLabel} non-overlapping statutory petition channels.`}
+            ? `Toàn cảnh các mốc sự kiện đã xảy ra, vị trí hiện tại của ${households} căn hộ và ${petitionCountLabel} nhóm kiến nghị được phân định theo đúng thẩm quyền từng cơ quan.`
+            : `Key governance milestones to date, where ${households} apartment units stand today, and the ${petitionCountLabel} formal petitions grouped by the responsibilities of each authority.`}
         </p>
       </div>
 
