@@ -39,7 +39,7 @@
   "stakeholderTiers": [
     {
       "id": "resident",
-      "badgeVi": "Tầng 1 · Chủ sở hữu & Cư dân",
+      "badgeVi": "Nhóm 1 · Chủ sở hữu & Cư dân",
       "badgeEn": "Tier 1 · Apartment Owners & Residents",
       "titleVi": "Tác động tới căn hộ và nội dung có thể thực hiện",
       "titleEn": "How this affects your unit & what you can do",
@@ -51,7 +51,7 @@
     },
     {
       "id": "working_group",
-      "badgeVi": "Tầng 2 · Tổ Tháp / Kiểm toán",
+      "badgeVi": "Nhóm 2 · Tổ Tháp / Kiểm toán",
       "badgeEn": "Tier 2 · Tower Coordinators & Auditors",
       "titleVi": "Đối chiếu 130 nội dung chính và 03 tiểu mục từ chứng từ nguồn",
       "titleEn": "Trace all 130 main issues & 3 sub-items from source records",
@@ -63,7 +63,7 @@
     },
     {
       "id": "authority",
-      "badgeVi": "Tầng 3 · 06 Cơ quan có thẩm quyền",
+      "badgeVi": "Nhóm 3 · 06 Cơ quan có thẩm quyền",
       "badgeEn": "Tier 3 · 06 Competent Authorities",
       "titleVi": "Phân định nội dung kiến nghị theo thẩm quyền từng cơ quan",
       "titleEn": "Requests grouped by the responsibilities of each authority",

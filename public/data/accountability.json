@@ -12,11 +12,11 @@
       "role1": 11,
       "role2": 17,
       "role3": 16,
-      "viDesc": "Trình bày song song hai căn cứ pháp lý độc lập đề nghị tổ chức Hội nghị nhà chung cư bất thường trong thời hạn 30 ngày (CQ01 hết nhiệm kỳ 22/11/2026 + CQ06 xem xét miễn nhiệm / bãi nhiệm toàn ban), đối chiếu Điều 1 và làm rõ Điều 2 Quyết định 210/QĐ-UBND, kiểm tra khai thác diện tích chung (NH05, PB01, TH03), đôn đốc Ban quản trị hết nhiệm kỳ tuân thủ Quy chế tài chính năm 2024 trong thời gian chuyển tiếp (không dùng từ phong tỏa) và công khai hồ sơ ưu tiên trong 15 ngày.",
-      "enDesc": "Two parallel independent legal grounds requesting an extraordinary Condominium Meeting within 30 days (CQ01 term expiry + CQ06 dismissal / removal of the entire Board), verifying Art. 1 & clarifying Art. 2 of Decision 210/QD-UBND, reviewing commercial use of common areas (NH05, PB01, TH03), urging compliance with the 2024 Financial Regulations during transition & publishing priority records within 15 days.",
+      "viDesc": "Trình bày song song hai căn cứ pháp lý độc lập đề nghị tổ chức Hội nghị nhà chung cư bất thường trong thời hạn 30 ngày (hết nhiệm kỳ 22/11/2026 và xem xét miễn nhiệm, bãi nhiệm toàn ban), đối chiếu Điều 1 và làm rõ Điều 2 Quyết định 210/QĐ-UBND, kiểm tra khai thác diện tích chung, đôn đốc Ban quản trị hết nhiệm kỳ tuân thủ Quy chế tài chính năm 2024 trong thời gian chuyển tiếp (không dùng từ phong tỏa) và công khai hồ sơ ưu tiên trong 15 ngày.",
+      "enDesc": "Two parallel independent legal grounds requesting an extraordinary Condominium Meeting within 30 days (Board term expiry + dismissal / removal of the entire Board), verifying Art. 1 & clarifying Art. 2 of Decision 210/QD-UBND, reviewing commercial use of common areas, urging compliance with the 2024 Financial Regulations during transition & publishing priority records within 15 days.",
       "problemVi": "Hết nhiệm kỳ 22/11/2026, khuyết đại diện Tháp 4 và chưa công khai đầy đủ sao kê tài khoản, hợp đồng khai thác diện tích chung.",
       "problemEn": "Board term ended 22 Nov 2026; Tower 4 unrepresented; account statements & common-area commercial-use contracts not fully disclosed.",
-      "askVi": "Thực hiện trách nhiệm tổ chức Hội nghị nhà chung cư bất thường trong 30 ngày (hai căn cứ độc lập CQ01 + CQ06), đối chiếu Điều 1 và làm rõ Điều 2 QĐ 210, công khai hồ sơ trong 15 ngày.",
+      "askVi": "Thực hiện trách nhiệm tổ chức Hội nghị nhà chung cư bất thường trong 30 ngày (hai căn cứ độc lập: hết nhiệm kỳ và xem xét miễn nhiệm, bãi nhiệm), đối chiếu Điều 1 và làm rõ Điều 2 QĐ 210, công khai hồ sơ trong 15 ngày.",
       "askEn": "Convene extraordinary Condominium Meeting within 30 days (two independent grounds), verify Art. 1 & clarify Art. 2 of Decision 210, disclose core records in 15 days.",
       "deadlineVi": "15 ngày công khai · 30 ngày HNNCC",
       "deadlineEn": "15d disclosure · 30d Meeting",
@@ -58,8 +58,8 @@
       "deadlineEn": "Tax compliance inspection",
       "statusVi": "Dự thảo hoàn thiện (10 kiến nghị chính · 9 bổ trợ)",
       "statusEn": "Draft pending approval (10 primary · 9 supporting)",
-      "role1NoteVi": "7 nội dung chính + 3 tiểu mục NH04A–C",
-      "role1NoteEn": "7 main issues + 3 sub-items NH04A–C"
+      "role1NoteVi": "7 nội dung chính và 3 tiểu mục giao dịch HSBC",
+      "role1NoteEn": "7 primary items + 3 HSBC sub-items"
     },
     {
       "id": "Don_04_PC03",
@@ -78,8 +78,8 @@
       "deadlineEn": "Separate sign-off before filing",
       "statusVi": "Dự thảo chờ cư dân họp thông qua",
       "statusEn": "Draft pending resident approval",
-      "role1NoteVi": "3 nội dung chính (NH01, NH02, NH04) + 1 tiểu mục (NH04A); NH04B–C là phụ lục chứng cứ bắt buộc Vai trò 2 của NH04",
-      "role1NoteEn": "3 main issues (NH01, NH02, NH04) + 1 sub-item (NH04A); NH04B–C are mandatory supporting annexes to NH04"
+      "role1NoteVi": "3 nội dung chính và 1 tiểu mục theo thông tin bên chuyển tiền; 18 NONREF Transfer và 06 NONREF Deposit là chứng cứ bổ sung",
+      "role1NoteEn": "3 primary items + 1 sub-item by payer string; 18 NONREF Transfer & 6 NONREF Deposit serve as supporting evidence"
     },
     {
       "id": "Don_05_PC07",

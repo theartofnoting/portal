@@ -235,11 +235,11 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
                 <h3 className="tracker-title">{isVi ? pet.viName : pet.enName}</h3>
 
                 <div className="tracker-counts">
-                  <span><strong>{pet.role1}</strong> {isVi ? 'chính' : 'core'}</span>
+                  <span><strong>{pet.role1}</strong> {isVi ? 'nội dung kiến nghị chính' : 'primary items'}</span>
                   <span>·</span>
-                  <span><strong>{pet.role2}</strong> {isVi ? 'phụ lục' : 'annex'}</span>
+                  <span><strong>{pet.role2}</strong> {isVi ? 'chứng cứ bổ sung' : 'supporting'}</span>
                   <span>·</span>
-                  <span><strong>{pet.role3}</strong> {isVi ? 'phối hợp' : 'coord.'}</span>
+                  <span><strong>{pet.role3}</strong> {isVi ? 'phối hợp xác minh' : 'coordinated'}</span>
                 </div>
 
                 <div className="tracker-field">

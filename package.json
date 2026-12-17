@@ -15,7 +15,9 @@
     "check": "npm run validate && npm run audit:integrity && npm run build && npm run validate:dist",
     "build:standalone": "npm run check && node scripts/build-standalone.mjs && npm run audit:integrity:full",
     "test:e2e": "python3 scripts/test-e2e-effectiveness.py",
-    "test:all": "npm run build:standalone && npm run test:e2e"
+    "test:all": "npm run check:publish-gate && npm run test:publish-gate && npm run build:standalone && npm run test:e2e",
+    "check:publish-gate": "node scripts/publish-gate.mjs",
+    "test:publish-gate": "node scripts/test-publish-gate.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

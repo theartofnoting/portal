@@ -87,13 +87,17 @@ export default function VerificationHub({
       return (
         it.code.toLowerCase().includes(q) ||
         it.title.toLowerCase().includes(q) ||
+        (it.titleEn && it.titleEn.toLowerCase().includes(q)) ||
         it.chapter.toLowerCase().includes(q) ||
         it.pl.toLowerCase().includes(q) ||
         it.amount.toLowerCase().includes(q) ||
+        (it.amountEn && it.amountEn.toLowerCase().includes(q)) ||
         (it.fund && it.fund.toLowerCase().includes(q)) ||
         (it.agency && it.agency.toLowerCase().includes(q)) ||
         (it.verified && it.verified.toLowerCase().includes(q)) ||
-        (it.legalBasis && it.legalBasis.toLowerCase().includes(q))
+        (it.verifiedEn && it.verifiedEn.toLowerCase().includes(q)) ||
+        (it.legalBasis && it.legalBasis.toLowerCase().includes(q)) ||
+        (it.legalBasisEn && it.legalBasisEn.toLowerCase().includes(q))
       );
     });
   }, [issueData.items, query, rightFilter, petFilter, roleFilter, levelFilter]);
@@ -131,12 +135,18 @@ export default function VerificationHub({
     }, 100);
   }
 
+  const roleBadgeLabel = (roleNum) => {
+    if (roleNum === 1) return isVi ? 'Nội dung kiến nghị chính' : 'Primary petition items';
+    if (roleNum === 2) return isVi ? 'Chứng cứ và thông tin bổ sung' : 'Supporting evidence & details';
+    return isVi ? 'Nội dung cần phối hợp xác minh' : 'Coordinated verification';
+  };
+
   function formatPetitionsCell(it) {
     if (!it.activePetitions || it.activePetitions.length === 0) {
-      return isVi ? 'Nội bộ HNNCC / Dân sự' : 'Internal Meeting / Civil';
+      return isVi ? 'Nội bộ Hội nghị nhà chung cư / Dân sự' : 'Condominium Meeting / Civil';
     }
     return it.activePetitions
-      .map((ap) => `${ap.id} (Vai tro ${ap.role})`)
+      .map((ap) => `${petitionLabelMap[ap.id] || ap.id} (${roleBadgeLabel(ap.role)})`)
       .join('; ');
   }
 
@@ -155,7 +165,7 @@ export default function VerificationHub({
       'Can_lam_ro',
       'Yeu_cau_xu_ly',
       'Can_cu_phap_ly',
-      'Phan_tuyen_Don'
+      'Phan_loai_theo_co_quan'
     ];
     const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
     const lines = [headers.join(',')].concat(
@@ -164,16 +174,16 @@ export default function VerificationHub({
           it.code,
           it.rightId,
           it.chapter,
-          it.title,
+          (!isVi && it.titleEn) ? it.titleEn : it.title,
           it.fund,
           it.agency,
           it.pl,
           it.levelLabel,
-          it.amount,
-          it.verified,
-          it.verification,
-          it.action,
-          it.legalBasis,
+          (!isVi && it.amountEn) ? it.amountEn : it.amount,
+          (!isVi && it.verifiedEn) ? it.verifiedEn : it.verified,
+          (!isVi && it.verificationEn) ? it.verificationEn : it.verification,
+          (!isVi && it.actionEn) ? it.actionEn : it.action,
+          (!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis,
           formatPetitionsCell(it)
         ]
           .map(esc)
@@ -231,12 +241,6 @@ export default function VerificationHub({
     const file = e.target.files?.[0];
     if (file) processFile(file);
   }
-
-  const roleBadgeLabel = (roleNum) => {
-    if (roleNum === 1) return isVi ? 'Chính' : 'Primary';
-    if (roleNum === 2) return isVi ? 'Phụ lục' : 'Annex';
-    return isVi ? 'Phối hợp' : 'Coord.';
-  };
 
   const getShortChannelLabel = (p) => {
     const full = isVi ? p.viName : p.enName;
@@ -333,9 +337,9 @@ export default function VerificationHub({
             <div className="badge-row">
               <div className="badges">
                 <span className="badge badge-gold">{isVi ? activePetitionObj.statusVi : activePetitionObj.statusEn}</span>
-                <span className="badge badge-teal">{isVi ? `Chính: ${activePetitionObj.role1}` : `Primary: ${activePetitionObj.role1}`}</span>
-                <span className="badge badge-bronze">{isVi ? `Phụ lục: ${activePetitionObj.role2}` : `Annex: ${activePetitionObj.role2}`}</span>
-                <span className="badge badge-neutral">{isVi ? `Phối hợp: ${activePetitionObj.role3}` : `Coord.: ${activePetitionObj.role3}`}</span>
+                <span className="badge badge-teal">{isVi ? `Kiến nghị chính: ${activePetitionObj.role1}` : `Primary items: ${activePetitionObj.role1}`}</span>
+                <span className="badge badge-bronze">{isVi ? `Chứng cứ bổ sung: ${activePetitionObj.role2}` : `Supporting: ${activePetitionObj.role2}`}</span>
+                <span className="badge badge-neutral">{isVi ? `Phối hợp xác minh: ${activePetitionObj.role3}` : `Coordinated: ${activePetitionObj.role3}`}</span>
               </div>
               <span className="disclaimer-note" style={{ fontWeight: 700 }}>
                 {isVi ? activePetitionObj.deadlineVi : activePetitionObj.deadlineEn}
@@ -349,15 +353,15 @@ export default function VerificationHub({
                 * {isVi ? activePetitionObj.role1NoteVi : activePetitionObj.role1NoteEn}
               </div>
             )}
-            <div className="role-pills no-print" role="group" aria-label={isVi ? 'Lọc theo vai trò trong đơn' : 'Filter by petition role'}>
+            <div className="role-pills no-print" role="group" aria-label={isVi ? 'Lọc theo nhóm nội dung trong đơn' : 'Filter by petition item classification'}>
               <span className="disclaimer-note" style={{ fontWeight: 700 }}>
-                {isVi ? `Vai trò trong ${petitionLabelMap[petFilter] || petFilter}:` : `Role in ${petitionLabelMap[petFilter] || petFilter}:`}
+                {isVi ? `Phân loại trong ${petitionLabelMap[petFilter] || petFilter}:` : `Classification in ${petitionLabelMap[petFilter] || petFilter}:`}
               </span>
               {[
-                { id: 'ALL', vi: 'Tất cả vai trò', en: 'All roles' },
-                { id: '1', vi: 'Vai trò 1 · Chính', en: 'Role 1 · Primary' },
-                { id: '2', vi: 'Vai trò 2 · Phụ lục', en: 'Role 2 · Annex' },
-                { id: '3', vi: 'Vai trò 3 · Phối hợp', en: 'Role 3 · Coord.' }
+                { id: 'ALL', vi: 'Tất cả nhóm nội dung', en: 'All categories' },
+                { id: '1', vi: 'Nội dung kiến nghị chính', en: 'Primary petition items' },
+                { id: '2', vi: 'Chứng cứ và thông tin bổ sung', en: 'Supporting evidence & details' },
+                { id: '3', vi: 'Nội dung cần phối hợp xác minh', en: 'Coordinated verification' }
               ].map((r) => (
                 <button
                   key={r.id}
@@ -467,12 +471,12 @@ export default function VerificationHub({
               </select>
             </label>
             <label className="calc-field">
-              <span>{isVi ? 'Mức độ chứng cứ' : 'Evidence Level'}</span>
+              <span>{isVi ? 'Phân loại nội dung' : 'Item Classification'}</span>
               <select className="input-ctrl" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
-                <option value="ALL">{isVi ? 'Tất cả Mức (1–3)' : 'All Levels (1–3)'}</option>
-                <option value="1">{isVi ? 'Mức 1 · Chính' : 'Level 1 · Primary'}</option>
-                <option value="2">{isVi ? 'Mức 2 · Phụ lục' : 'Level 2 · Annex'}</option>
-                <option value="3">{isVi ? 'Mức 3 · Nội bộ' : 'Level 3 · Internal'}</option>
+                <option value="ALL">{isVi ? 'Tất cả phân loại (1–3)' : 'All Classifications (1–3)'}</option>
+                <option value="1">{isVi ? 'Mức 1 · Nội dung kiến nghị chính' : 'Level 1 · Primary petition items'}</option>
+                <option value="2">{isVi ? 'Mức 2 · Chứng cứ và thông tin bổ sung' : 'Level 2 · Supporting evidence & details'}</option>
+                <option value="3">{isVi ? 'Mức 3 · Nội bộ Hội nghị nhà chung cư' : 'Level 3 · Condominium Meeting Only'}</option>
               </select>
             </label>
           </div>
@@ -484,7 +488,7 @@ export default function VerificationHub({
               <tr>
                 <th>{isVi ? 'Mã' : 'Code'}</th>
                 <th>{isVi ? 'Vấn đề & Chương gốc' : 'Issue & Chapter'}</th>
-                <th>{isVi ? 'Mức / PL' : 'Level / PL'}</th>
+                <th>{isVi ? 'Phân loại / PL' : 'Class / PL'}</th>
                 <th>{isVi ? 'Giá trị liên quan' : 'Amount / Scope'}</th>
                 <th>{isVi ? 'Cần làm rõ & Hồ sơ' : 'Clarification & Dossier'}</th>
               </tr>
@@ -504,7 +508,7 @@ export default function VerificationHub({
                         <div className="disclaimer-note" style={{ marginTop: '3px' }}>{it.rightId}</div>
                       </td>
                       <td>
-                        <strong>{it.title}</strong>
+                        <strong>{(!isVi && it.titleEn) ? it.titleEn : it.title}</strong>
                         <div className="disclaimer-note">{it.chapter}</div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -514,10 +518,10 @@ export default function VerificationHub({
                         <div style={{ fontSize: '0.72rem', marginTop: '4px' }}><code>{it.pl}</code></div>
                       </td>
                       <td>
-                        <RichInline text={it.amount} onCodeRef={handleJumpToCodeRef} />
+                        <RichInline text={(!isVi && it.amountEn) ? it.amountEn : it.amount} onCodeRef={handleJumpToCodeRef} />
                       </td>
                       <td>
-                        <div><RichInline text={it.action} onCodeRef={handleJumpToCodeRef} /></div>
+                        <div><RichInline text={(!isVi && it.actionEn) ? it.actionEn : it.action} onCodeRef={handleJumpToCodeRef} /></div>
                         <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                           <span className="disclaimer-note">{it.fund}</span>
                           <button
@@ -549,7 +553,7 @@ export default function VerificationHub({
                                 <strong>{isVi ? 'Cơ quan chính:' : 'Primary Agency:'}</strong> {it.agency || '—'}
                               </span>
                               <div className="dossier-petitions">
-                                <strong>{isVi ? 'Phân tuyến:' : 'Routing:'}</strong>
+                                <strong>{isVi ? 'Phân loại theo cơ quan:' : 'Classification:'}</strong>
                                 {it.activePetitions && it.activePetitions.length > 0 ? (
                                   it.activePetitions.map((ap) => (
                                     <span key={ap.id} className={`badge ${ap.role === 1 ? 'badge-gold' : ap.role === 2 ? 'badge-teal' : 'badge-bronze'}`}>
@@ -557,7 +561,7 @@ export default function VerificationHub({
                                     </span>
                                   ))
                                 ) : (
-                                  <span className="badge badge-teal">{isVi ? 'Nội bộ HNNCC / Dân sự' : 'Internal Meeting / Civil'}</span>
+                                  <span className="badge badge-teal">{isVi ? 'Nội bộ Hội nghị nhà chung cư / Dân sự' : 'Condominium Meeting / Civil'}</span>
                                 )}
                               </div>
                             </div>
@@ -567,28 +571,28 @@ export default function VerificationHub({
                                 <div className="box-kicker tone-teal">
                                   {isVi ? '1 · Đã ghi nhận trên chứng từ' : '1 · Documented in Records'}
                                 </div>
-                                <div><RichInline text={it.verified} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={(!isVi && it.verifiedEn) ? it.verifiedEn : it.verified} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-bronze">
                                 <div className="box-kicker tone-amber">
                                   {isVi ? '2 · Ranh giới chứng cứ & Cần làm rõ' : '2 · Evidentiary Limits & Clarifications'}
                                 </div>
-                                <div><RichInline text={it.verification} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-navy">
                                 <div className="box-kicker tone-accent">
                                   {isVi ? '3 · Kiến nghị xử lý' : '3 · Recommended Action'}
                                 </div>
-                                <div><RichInline text={it.action} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={(!isVi && it.actionEn) ? it.actionEn : it.action} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-slate">
                                 <div className="box-kicker tone-muted">
                                   {isVi ? '4 · Căn cứ pháp lý đối chiếu' : '4 · Statutory Reference'}
                                 </div>
-                                <div><RichInline text={it.legalBasis} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={(!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
                             </div>
                           </div>

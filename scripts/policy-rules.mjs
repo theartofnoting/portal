@@ -1,4 +1,19 @@
 // Synchronized with Domain A SSOT banned-terms policy (CI/build-time only; never bundled into public/ or dist/).
+export const BANNED_INTERNAL_RUBRIC_LABELS = [
+  'chuỗi nhân quả và 03 tầng tác động',
+  '03 tầng tác động',
+  'tầng 1 (thiệt hại thực tế)',
+  'tầng 2 (nguy cơ thiệt hại tài chính)',
+  'tầng 3 (ảnh hưởng quyền lợi',
+  '04 trụ cột chứng minh',
+  'công thức 06 bước khép kín',
+  '04 lớp số liệu độc lập',
+  'định tuyến xử lý:',
+  'đầu mối liên quan:',
+  'con số 23 trước đây chỉ là đơn vị quy đổi',
+  'emergency repair'
+];
+
 export const FORBIDDEN_PHRASES = [
   'sai phạm chắc chắn',
   'bác bỏ hoàn toàn',
@@ -91,7 +106,8 @@ export const FORBIDDEN_PHRASES = [
   '.; đơn',
   'chốt ranh giới',
   'trần ủy quyền',
-  'kiểm đếm song song'
+  'kiểm đếm song song',
+  ...BANNED_INTERNAL_RUBRIC_LABELS
 ];
 
 export const SCAN_EXEMPTIONS = [['nghiêm cấm che giấu', 'nghiêm cấm [nội dung điều 5]']];

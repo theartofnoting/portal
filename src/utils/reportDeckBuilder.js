@@ -12,7 +12,9 @@ function buildDeckForRight(right, allItems, overview) {
     .map((it) => ({
       code: it.code,
       title: it.title,
+      titleEn: it.titleEn || it.title,
       amount: it.amount,
+      amountEn: it.amountEn || it.amount,
       pl: it.pl
     }));
 
@@ -60,10 +62,10 @@ function buildDeckForRight(right, allItems, overview) {
     {
       index: 3,
       type: 'anchors',
-      kickerVi: 'MÃ HỒ SƠ TRỌNG YẾU',
-      kickerEn: 'ANCHOR AUDIT CODES',
-      titleVi: 'Các mã tiêu biểu Mức 1 cần kiểm chứng',
-      titleEn: 'Key Primary-Level Codes',
+      kickerVi: 'NỘI DUNG TRỌNG YẾU',
+      kickerEn: 'PRIMARY PETITION ITEMS',
+      titleVi: 'Các nội dung kiến nghị chính cần kiểm chứng',
+      titleEn: 'Key Primary Petition Items',
       anchorItems,
       totalCount: items.length,
       level1Count: level1Items.length,

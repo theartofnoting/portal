@@ -9,6 +9,7 @@ import {
   PHONG_TOA_RE,
   normalizeForPolicyScan
 } from './policy-rules.mjs';
+import { evaluateDatasetPublishGate } from './publish-gate.mjs';
 
 const ROOT = process.cwd();
 const errors = [];
@@ -204,6 +205,15 @@ for (const f of scanTargets) {
     }
     if (/\bd\d{3}_[a-z0-9_]+\.json\b/i.test(rawTxt)) {
       errors.push(`Gate 3 FAIL: Raw internal JSON filename leaked in ${relPath}`);
+    }
+  }
+}
+
+if (issuesJson) {
+  const gateReport = evaluateDatasetPublishGate(issuesJson, { release: false });
+  if (!gateReport.ok) {
+    for (const err of gateReport.failures) {
+      errors.push(`Gate 3.5 PublishGate FAIL: ${err}`);
     }
   }
 }

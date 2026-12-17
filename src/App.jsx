@@ -1070,8 +1070,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="btn btn-primary btn-sm"
-            style={{ padding: '6px 14px' }}
+            className="btn btn-primary btn-sm mobile-bottom-cta"
             onClick={() => navigateTab('actions')}
           >
             {isVi ? `Làm ngay (${doneCount}/${totalActions})` : `Actions (${doneCount}/${totalActions})`}

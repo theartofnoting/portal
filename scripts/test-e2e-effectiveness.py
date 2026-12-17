@@ -12,6 +12,7 @@ Bao gồm:
 """
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -651,7 +652,7 @@ def run_tests() -> int:
             v_search.fill("")
             page.locator("#sec-verify [data-petition-chip='Don_01_Phuong']").click()
             page.locator("#sec-verify .role-pills").wait_for(state="visible", timeout=5000)
-            page.locator("#sec-verify .role-pills button.role-pill", has_text="Vai trò 1 · Chính").click()
+            page.locator("#sec-verify .role-pills button.role-pill", has_text="Nội dung kiến nghị chính").click()
             don1_role1_cnt = page.locator("#sec-verify table tbody tr.issue-row").count()
 
             page.locator("#sec-verify [data-petition-chip='INTERNAL']").click()
@@ -690,28 +691,80 @@ def run_tests() -> int:
             consent_rows = page.locator(".print-consent-sheet .print-sign-table tbody tr").count()
             consent_text = page.evaluate("document.querySelector('.print-consent-sheet')?.textContent || ''")
 
-            page.goto(f"{BASE_URL}/#/bao-cao/R1", wait_until="networkidle")
-            page.wait_for_selector("#sec-report-detail", timeout=8000)
-            with page.expect_download(timeout=8000) as dl_info:
-                page.get_by_role("button", name="Tải ảnh Zalo 4:5").click()
-            download = dl_info.value
-            zalo_dl_path = os.path.join(ARTIFACT_DIR, download.suggested_filename)
-            download.save_as(zalo_dl_path)
-            zalo_size = os.path.getsize(zalo_dl_path) if os.path.isfile(zalo_dl_path) else 0
+            # Verify all 10 Zalo 4:5 PNG cards (R1..R5 x VI/EN)
+            zalo_checked = 0
+            zalo_failures = []
+            keep_zalo_names = {"TheVista_R1_vi.png", "TheVista_R1_en.png", "TheVista_R2_vi.png"}
+            issue_groups_path = os.path.join(PORTAL_DIR, "public", "data", "issue-groups.json")
+            with open(issue_groups_path, "r", encoding="utf-8") as igf:
+                ig_data = json.load(igf)
+            rights_by_id = {g["id"]: g for g in ig_data.get("groups", [])}
+
+            for z_lang in ("vi", "en"):
+                page.locator(f"header .lang-seg-btn[data-lang='{z_lang}']").click()
+                page.wait_for_function("l => document.documentElement.lang === l", arg=z_lang, timeout=5000)
+                for rid in ("R1", "R2", "R3", "R4", "R5"):
+                    page.goto(f"{BASE_URL}/#/bao-cao/{rid}", wait_until="networkidle")
+                    page.wait_for_selector("#sec-report-detail .report-header", timeout=8000)
+                    hdr_text = page.locator("#sec-report-detail .report-header").inner_text()
+                    card_obj = rights_by_id.get(rid, {})
+                    card_check_blob = " ".join(
+                        str(card_obj.get(k, "") or "")
+                        for k in (
+                            "titleVi", "titleEn", "zaloHighlightVi", "zaloHighlightEn",
+                            "summaryVi", "summaryEn", "calloutVi", "calloutEn",
+                            "impactVi", "impactEn"
+                        )
+                    ) + " " + json.dumps(card_obj.get("zaloCard") or {}, ensure_ascii=False) + " " + hdr_text
+                    for leak in ("CQ01", "CQ06", "D146", "Vai trò", "Định tuyến"):
+                        if leak.lower() in card_check_blob.lower():
+                            zalo_failures.append(f"{rid}_{z_lang}:leak={leak}")
+
+                    page.evaluate("window.__vistaZaloCardRenderMeta = null")
+                    with page.expect_download(timeout=8000) as dl_info:
+                        page.locator("#sec-report-detail button", has_text="Zalo").first.click()
+                    dl = dl_info.value
+                    expected_fn = f"TheVista_{rid}_{z_lang}.png"
+                    if dl.suggested_filename != expected_fn:
+                        zalo_failures.append(f"{rid}_{z_lang}:filename={dl.suggested_filename}")
+                    save_target = (
+                        os.path.join(ARTIFACT_DIR, expected_fn)
+                        if expected_fn in keep_zalo_names
+                        else os.path.join(tempfile.gettempdir(), f"e2e_{expected_fn}")
+                    )
+                    dl.save_as(save_target)
+                    sz = os.path.getsize(save_target) if os.path.isfile(save_target) else 0
+                    if sz <= 10000:
+                        zalo_failures.append(f"{rid}_{z_lang}:size={sz}")
+                    if expected_fn not in keep_zalo_names and os.path.isfile(save_target):
+                        os.unlink(save_target)
+
+                    rmeta = page.evaluate("window.__vistaZaloCardRenderMeta")
+                    if (
+                        not isinstance(rmeta, dict)
+                        or rmeta.get("rightId") != rid
+                        or rmeta.get("lang") != z_lang
+                        or rmeta.get("truncated") is not False
+                    ):
+                        zalo_failures.append(f"{rid}_{z_lang}:meta={rmeta}")
+                    zalo_checked += 1
+
+            page.locator("header .lang-seg-btn[data-lang='vi']").click()
+            page.wait_for_function("l => document.documentElement.lang === l", arg="vi", timeout=5000)
 
             w13_ok = (
                 overflow_locked == "hidden"
                 and overflow_restored != "hidden"
                 and consent_rows == 10
                 and "Không thu thập hoặc lưu trữ số CCCD" in consent_text
-                and download.suggested_filename == "TheVista_R1_vi.png"
-                and zalo_size > 10000
+                and zalo_checked == 10
+                and len(zalo_failures) == 0
             )
             record_case(
                 results,
                 "TC-W13",
                 w13_ok,
-                f"Modal Esc/scroll-lock ok, A4 rows={consent_rows}, Zalo PNG={download.suggested_filename} ({zalo_size} B)",
+                f"Modal Esc/scroll-lock ok, A4 rows={consent_rows}, Zalo 10/10 VI+EN checked (failures={zalo_failures})",
             )
 
             # TC-W09: Bilingual VI/EN & Light <-> Dark Mode Toggles + Dark Mode Captures
@@ -812,42 +865,137 @@ def run_tests() -> int:
             ctx_desktop.close()
 
             # ------------------------------------------------------------------
-            # 3. MOBILE VIEWPORT (390x844) - LIGHT MODE DEFAULT
+            # 3. RESPONSIVE VIEWPORTS (320/360/390/430/768px, VI & EN)
             # ------------------------------------------------------------------
-            ctx_mobile = browser.new_context(viewport={"width": 390, "height": 844})
-            mpage = ctx_mobile.new_page()
-            attach_listeners(mpage)
+            bottom_bar_issues = []
+            dossier_issues = []
+            pilot_codes = ("PB02", "BT08", "NH04", "TH01", "TH03", "TH05")
+            mob_bottom_bar_vis = False
+            mob_320_bar_vis = False
+            hmob_ok, hmob_msg = False, "not run"
+            drawer_links, drawer_prefs = 0, 0
+            geom_mob_ok, geom_mob_msg = False, "not run"
 
-            for route in ["#/tong-quan", "#/bao-cao", "#/bao-cao/R1", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
-                mpage.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
-                mpage.wait_for_timeout(150)
-                dims = mpage.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
-                if dims["sw"] > dims["iw"] + 1:
-                    overflow_issues.append(f"390:{route} {dims['sw']}>{dims['iw']}")
+            def switch_vp_lang(vp_page, target_lang):
+                cur = vp_page.evaluate("document.documentElement.lang")
+                if cur == target_lang:
+                    return
+                seg = vp_page.locator(f"header .lang-seg-btn[data-lang='{target_lang}']")
+                if seg.is_visible():
+                    seg.click()
+                else:
+                    vp_page.locator(".mobile-menu-btn").click()
+                    vp_page.wait_for_selector("#mobile-nav-drawer", timeout=5000)
+                    vp_page.locator("#mobile-nav-drawer button.ctrl-pill").first.click()
+                    vp_page.wait_for_function("l => document.documentElement.lang === l", arg=target_lang, timeout=5000)
+                    if vp_page.locator("#mobile-nav-drawer").is_visible():
+                        vp_page.locator(".mobile-menu-btn").click()
+                        vp_page.wait_for_timeout(100)
+                vp_page.wait_for_function("l => document.documentElement.lang === l", arg=target_lang, timeout=5000)
 
-            hmob_ok, hmob_msg = check_header_integrity(mpage, "390px")
-            header_checks.append((hmob_ok, hmob_msg))
+            for vw in (320, 360, 390, 430, 768):
+                vh = 844 if vw < 768 else 1024
+                ctx_vp = browser.new_context(viewport={"width": vw, "height": vh})
+                mpage = ctx_vp.new_page()
+                attach_listeners(mpage)
 
-            # Mobile drawer & bottom bar check + screenshots
-            mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
-            mpage.wait_for_selector(".hero-title", timeout=8000)
-            mob_bottom_bar_vis = mpage.locator(".mobile-bottom-bar").is_visible()
-            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_overview.png"), full_page=True)
+                for rlang in ("vi", "en"):
+                    mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+                    mpage.wait_for_selector(".hero-title", timeout=8000)
+                    switch_vp_lang(mpage, rlang)
 
-            mpage.locator(".mobile-menu-btn").click()
-            mpage.wait_for_selector("#mobile-nav-drawer", timeout=5000)
-            drawer_links = mpage.locator("#mobile-nav-drawer .mobile-drawer-link").count()
-            drawer_prefs = mpage.locator("#mobile-nav-drawer .ctrl-pill").count()
-            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_menu.png"))
-            mpage.locator("#mobile-nav-drawer a[href='#/bao-cao']").click()
-            mpage.wait_for_selector("#sec-reports", timeout=8000)
-            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_reports.png"), full_page=True)
+                    for route in ["#/tong-quan", "#/bao-cao", "#/bao-cao/R1", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
+                        mpage.goto(f"{BASE_URL}/{route}", wait_until="networkidle")
+                        mpage.wait_for_timeout(140)
+                        dims = mpage.evaluate("({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+                        if dims["sw"] > dims["iw"] + 1:
+                            overflow_issues.append(f"{vw}:{rlang}:{route} {dims['sw']}>{dims['iw']}")
 
-            mpage.goto(f"{BASE_URL}/#/lo-trinh", wait_until="networkidle")
-            mpage.wait_for_selector("#sec-roadmap", timeout=8000)
-            geom_mob_ok, geom_mob_msg = check_serpentine_geometry(mpage, is_desktop=False)
-            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_roadmap.png"), full_page=True)
-            ctx_mobile.close()
+                        bar_bad = mpage.evaluate("""() => {
+                            const bar = document.querySelector('.mobile-bottom-bar');
+                            if (!bar) return [];
+                            const st = getComputedStyle(bar);
+                            if (st.display === 'none' || st.visibility === 'hidden') return [];
+                            const winW = window.innerWidth;
+                            const probs = [];
+                            for (const el of bar.querySelectorAll('button, a')) {
+                                const r = el.getBoundingClientRect();
+                                if (r.width <= 0 || r.height < 43 || r.right > winW + 1 || r.left < -1) {
+                                    probs.push(`${el.innerText.trim()}[w=${Math.round(r.width)},h=${Math.round(r.height)},r=${Math.round(r.right)}/${winW}]`);
+                                }
+                            }
+                            return probs;
+                        }""")
+                        if bar_bad:
+                            bottom_bar_issues.append(f"{vw}:{rlang}:{route}:{bar_bad}")
+
+                        if vw == 320 and rlang == "vi" and route == "#/hanh-dong":
+                            mob_320_bar_vis = mpage.locator(".mobile-bottom-bar").is_visible()
+                            mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_320_vi_actions.png"), full_page=True)
+
+                    if vw in (320, 390):
+                        for pcode in pilot_codes:
+                            mpage.goto(f"{BASE_URL}/#/kiem-chung", wait_until="networkidle")
+                            mpage.wait_for_selector("#sec-verify .filter-bar input", timeout=8000)
+                            mpage.locator("#sec-verify .filter-bar input").first.fill(pcode)
+                            mpage.wait_for_timeout(120)
+                            row_btn = mpage.locator("#sec-verify .row-expand-btn").first
+                            row_btn.click()
+                            mpage.wait_for_selector("#sec-verify .dossier-panel", timeout=5000)
+                            mpage.wait_for_timeout(80)
+
+                            row_text = mpage.locator("#sec-verify table tbody tr.issue-row").first.inner_text()
+                            if "D146" in row_text or "Vai trò" in row_text or "Định tuyến" in row_text:
+                                dossier_issues.append(f"{vw}:{rlang}:{pcode}:row_leak")
+                            if rlang == "en" and pcode == "PB02":
+                                low_row = row_text.lower()
+                                if ("commercial" not in low_row and "2%" not in low_row) or "khối thương mại" in low_row:
+                                    dossier_issues.append(f"{vw}:{rlang}:PB02:en_title_missing:{row_text[:60]}")
+
+                            box_bad = mpage.evaluate("""() => {
+                                const winW = window.innerWidth;
+                                const probs = [];
+                                for (const el of document.querySelectorAll('#sec-verify .dossier-panel, #sec-verify .dossier-box')) {
+                                    const r = el.getBoundingClientRect();
+                                    if (r.right > winW + 1 || r.left < -1) {
+                                        probs.push(`rect(${Math.round(r.left)}..${Math.round(r.right)})>${winW}`);
+                                    }
+                                    if (el.scrollWidth > el.clientWidth + 2) {
+                                        probs.push(`scrollW(${el.scrollWidth})>clientW(${el.clientWidth})`);
+                                    }
+                                }
+                                return probs;
+                            }""")
+                            if box_bad:
+                                dossier_issues.append(f"{vw}:{rlang}:{pcode}:{box_bad}")
+
+                            if vw == 320 and rlang == "en" and pcode == "PB02":
+                                mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_320_en_dossier.png"), full_page=True)
+
+                if vw == 390:
+                    switch_vp_lang(mpage, "vi")
+                    mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+                    mpage.wait_for_selector(".hero-title", timeout=8000)
+                    hmob_ok, hmob_msg = check_header_integrity(mpage, "390px")
+                    header_checks.append((hmob_ok, hmob_msg))
+                    mob_bottom_bar_vis = mpage.locator(".mobile-bottom-bar").is_visible()
+                    mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_overview.png"), full_page=True)
+
+                    mpage.locator(".mobile-menu-btn").click()
+                    mpage.wait_for_selector("#mobile-nav-drawer", timeout=5000)
+                    drawer_links = mpage.locator("#mobile-nav-drawer .mobile-drawer-link").count()
+                    drawer_prefs = mpage.locator("#mobile-nav-drawer .ctrl-pill").count()
+                    mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_menu.png"))
+                    mpage.locator("#mobile-nav-drawer a[href='#/bao-cao']").click()
+                    mpage.wait_for_selector("#sec-reports", timeout=8000)
+                    mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_reports.png"), full_page=True)
+
+                    mpage.goto(f"{BASE_URL}/#/lo-trinh", wait_until="networkidle")
+                    mpage.wait_for_selector("#sec-roadmap", timeout=8000)
+                    geom_mob_ok, geom_mob_msg = check_serpentine_geometry(mpage, is_desktop=False)
+                    mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_roadmap.png"), full_page=True)
+
+                ctx_vp.close()
 
             # TC-W10: Rendered DOM Banned-Term, Zero-PII & Anti-Contamination Sweep
             combined_dom = "\n".join(all_tab_texts).lower()
@@ -891,6 +1039,19 @@ def run_tests() -> int:
                 "chốt ranh giới",
                 "trần ủy quyền",
                 "kiểm đếm song song",
+                "vai trò 1 · chính",
+                "vai trò 2 ·",
+                "vai trò 3 ·",
+                "định tuyến xử lý",
+                "đầu mối liên quan",
+                "chuỗi nhân quả",
+                "03 tầng tác động",
+                "tầng 1 (",
+                "tầng 2 (",
+                "tầng 3 (",
+                "04 trụ cột",
+                "06 bước phân tích",
+                "cơ chế phân vai 03 tầng",
             ]
             hits = [p for p in forbidden_substrings if p in combined_dom]
             raw_bank_hits = bool(
@@ -911,20 +1072,27 @@ def run_tests() -> int:
             )
 
             # Record TC-G01..TC-G04
-            g01_ok = len(overflow_issues) == 0
+            g01_ok = len(overflow_issues) == 0 and len(dossier_issues) == 0
             record_case(
                 results,
                 "TC-G01",
                 g01_ok,
-                f"Zero horizontal overflow across 1440px, 1280px, 390px on all routes (issues={overflow_issues})",
+                f"Zero overflow & dossier clipping across 1440/1280/768/430/390/360/320 VI+EN (overflow={overflow_issues}, dossier={dossier_issues})",
             )
 
-            g02_ok = all(ok for ok, _ in header_checks) and drawer_links == 5 and drawer_prefs == 2 and mob_bottom_bar_vis
+            g02_ok = (
+                all(ok for ok, _ in header_checks)
+                and len(bottom_bar_issues) == 0
+                and mob_320_bar_vis
+                and drawer_links == 5
+                and drawer_prefs == 2
+                and mob_bottom_bar_vis
+            )
             record_case(
                 results,
                 "TC-G02",
                 g02_ok,
-                f"Header, drawer & mobile bottom bar integrity: {[msg for _, msg in header_checks]}, drawer={drawer_links} links/{drawer_prefs} prefs, bottom_bar={mob_bottom_bar_vis}",
+                f"Header, drawer & bottom bar integrity across 320-1440px: {[msg for _, msg in header_checks]}, bottom_bar_320={mob_320_bar_vis}, bar_issues={bottom_bar_issues}, drawer={drawer_links} links/{drawer_prefs} prefs",
             )
 
             g03_ok = geom_1440_ok and geom_1280_ok and geom_mob_ok
