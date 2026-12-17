@@ -120,3 +120,9 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 - **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
   1. Đồng bộ bộ JSON tái biên dịch từ Miền A cho **Đợt 2A** trên nhánh PR `ssot-sync/wave2a-terminology-cleanup` (`SSOT-Sync-Approved: true`), đưa toàn bộ `133/133` mã về **`0` lỗi thuật ngữ `v2.0.1`**.
   2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md`, `version-lock.json` và chuyển tiếp `18` mã có ô `verified < 120` ký tự sang **Đợt 2B** sau khi người dùng rà soát mẫu Đợt 2A.
+
+### `D-016` — Cuốn chiếu Đợt 2B: Viết Mở rộng Đầy đủ 18 Mã có Ô `verified` Ngắn (`< 120` ký tự) (`Active`)
+- **Bối cảnh:** Sau khi hợp nhất Đợt 2A (`D-015`, PR `#7`), danh mục `100` mã ngoài Đợt 1 còn `18` mã có trường `verified` dưới `120` ký tự (`HN03`, `HN05`, `HN07`, `HS02`, `HS04`, `DT02`, `DT03`, `DT07`, `VH02–05`, `VH15`, `TH01`, `TH02`, `TH05`, `TH06`, `AT03`).
+- **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
+  1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2b-expand-18-short-codes` (`SSOT-Sync-Approved: true`), mở rộng toàn bộ `18/18` mã trên đạt độ dài `verified >= 249` ký tự (`0/18` còn ngắn `< 120` ký tự; toàn bộ `133` mã giữ `0` lỗi thuật ngữ `v2.0.1`, chỉ còn `8` tóm tắt ngắn `BT05`, `BT10–BT16` `52–113` ký tự từ Đợt 1).
+  2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
