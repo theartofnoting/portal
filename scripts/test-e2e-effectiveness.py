@@ -515,7 +515,7 @@ def run_tests() -> int:
                 and badge_before.startswith("2 / 5")
                 and badge_after.startswith("2 / 5")
                 and peak_end_vis
-                and "CẢNH BÁO VƯỢT TRẦN (3/3)" in cap_warn
+                and "Cần rà soát giới hạn đại diện (3/3)" in cap_warn
                 and "247 / 750" in vote_yes
                 and "246 / 750" in vote_no
             )
@@ -883,6 +883,14 @@ def run_tests() -> int:
                 "nguyễn đức bon",
                 "lawrence",
                 "llyod",
+                "kiểm toán độc lập từ cư dân",
+                "đối chiếu kiểm toán độc lập từ cư dân",
+                "14 số hóa đơn",
+                "referencing 14 invoices",
+                ".; đơn",
+                "chốt ranh giới",
+                "trần ủy quyền",
+                "kiểm đếm song song",
             ]
             hits = [p for p in forbidden_substrings if p in combined_dom]
             raw_bank_hits = bool(

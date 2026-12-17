@@ -256,8 +256,8 @@ export default function VerificationHub({
       <div className="page-hero-bar">
         <div className="box-kicker tone-muted">
           {isVi
-            ? `KHO DỮ LIỆU ĐỐI CHIẾU · ${issueData.rootTotal} MÃ GỐC + ${issueData.childTotal} MÃ CON`
-            : `SSOT VERIFICATION LEDGER · ${issueData.rootTotal} ROOT + ${issueData.childTotal} CHILD CODES`}
+            ? `KHO DỮ LIỆU ĐỐI CHIẾU · ${issueData.rootTotal} NỘI DUNG CHÍNH + ${issueData.childTotal} TIỂU MỤC CHI TIẾT`
+            : `VERIFICATION ARCHIVE · ${issueData.rootTotal} MAIN ITEMS & ${issueData.childTotal} SUB-ITEMS`}
         </div>
         <h1 className="page-hero-title">
           {isVi ? `Kho tra cứu ${rowTotal} mã & Kiểm chứng SHA-256` : `${rowTotal}-Code Verification Hub & Local SHA-256`}
@@ -394,8 +394,8 @@ export default function VerificationHub({
           <div>
             <div className="box-kicker tone-accent" style={{ margin: 0 }}>
               {isVi
-                ? `2 · Bảng tra cứu ${issueData.rootTotal} mã gốc + ${issueData.childTotal} mã con (đang khớp ${filteredItems.length}/${issueData.rowTotal} dòng)`
-                : `2 · Full ${issueData.rootTotal} Root + ${issueData.childTotal} Child Explorer (${filteredItems.length}/${issueData.rowTotal} matching)`}
+                ? `2 · Bảng tra cứu ${issueData.rootTotal} nội dung chính + ${issueData.childTotal} tiểu mục chi tiết (đang khớp ${filteredItems.length}/${issueData.rowTotal} dòng)`
+                : `2 · Full ${issueData.rootTotal} Main Items & ${issueData.childTotal} Sub-Items Explorer (${filteredItems.length}/${issueData.rowTotal} matching)`}
             </div>
             <p className="disclaimer-note" style={{ marginTop: '4px' }}>
               {isVi

@@ -74,8 +74,8 @@ export default function ActionModal({
         },
         {
           id: 'REP_C',
-          vi: `${repPrefixVi} · Nhóm C (${proxyCap}/${proxyCap} suất — ĐÃ ĐẦY TRẦN)`,
-          en: `${repPrefixEn} C (${proxyCap}/${proxyCap} slots — CAP REACHED)`,
+          vi: `${repPrefixVi} · Nhóm C (${proxyCap}/${proxyCap} chủ sở hữu — cần rà soát Đ.6.4(c))`,
+          en: `${repPrefixEn} C (${proxyCap}/${proxyCap} owners — review Sec. 6.4(c))`,
           used: proxyCap
         }
       ];
@@ -119,8 +119,8 @@ export default function ActionModal({
     liveReasonVi = 'Không cộng (+0): Trạng thái căn hộ đang là "Chưa xác nhận".';
     liveReasonEn = 'Not counted (+0): Unit status is currently "Unconfirmed".';
   } else if (capExceeded) {
-    liveReasonVi = `Không cộng (+0): Đại diện đã đủ trần ${proxyCap}/${proxyCap} chủ sở hữu nên phiếu bị chặn để tránh vô hiệu.`;
-    liveReasonEn = `Not counted (+0): Representative hit the ${proxyCap}/${proxyCap} owner cap and is blocked to avoid invalidation.`;
+    liveReasonVi = `Cần rà soát (+0 tạm tính mô phỏng): Đại diện đã ghi nhận ${proxyCap}/${proxyCap} chủ sở hữu; theo Điều 6.4(c) Nội quy cần đối chiếu quyền tự dự, số căn và văn bản ủy quyền trước khi kết luận hợp lệ.`;
+    liveReasonEn = `Flagged for review (+0 in preview): Representative already shows ${proxyCap}/${proxyCap} owners; review attendance vs. proxies under Bylaw Sec. 6.4(c) rather than auto-concluding invalidity.`;
   } else {
     liveReasonVi = 'Không cộng vào phiếu Đồng ý (+0): Căn mô phỏng đang chọn "Không đồng ý".';
     liveReasonEn = 'Not added to Approve tally (+0): Simulated unit selected "Reject".';
@@ -236,7 +236,7 @@ export default function ActionModal({
             <>
               <div className="why-box">
                 <div className="box-kicker tone-amber">
-                  {isVi ? 'Mô phỏng cơ chế Zero-PII (không lưu CCCD / Sổ hồng)' : 'Zero-PII Architecture Demo (No IDs / Title Scans Stored)'}
+                  {isVi ? 'Mô phỏng kiểm tra giới hạn đại diện (không lưu số CCCD, Sổ hồng)' : 'Proxy Representation Limit Checker (No IDs / Title Scans Stored)'}
                 </div>
                 <div style={{ fontSize: '0.82rem' }}>
                   {isVi
@@ -280,8 +280,8 @@ export default function ActionModal({
                 <div className="compare-col">
                   <div className="box-kicker tone-navy">
                     {isVi
-                      ? `Bước 2 · Kiểm tra trần ủy quyền (≤ ${String(proxyCap).padStart(2, '0')} chủ sở hữu/người${bylawClause ? ` theo ${bylawClause}` : ''})`
-                      : `Step 2 · Proxy Cap Check (≤ ${proxyCap} owners/rep${bylawClause ? ` per ${bylawClause}` : ''})`}
+                      ? `Bước 2 · Đối chiếu giới hạn đại diện (tối đa ${String(proxyCap).padStart(2, '0')} chủ sở hữu/đại diện${bylawClause ? ` theo ${bylawClause}` : ''})`
+                      : `Step 2 · Representation Limit Check (up to ${proxyCap} owners/rep${bylawClause ? ` per ${bylawClause}` : ''})`}
                   </div>
                   <select className="input-ctrl" value={simRep} onChange={(e) => setSimRep(e.target.value)} style={{ marginTop: '6px' }}>
                     {simReps.map((r) => (
@@ -291,11 +291,11 @@ export default function ActionModal({
                   <p style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700 }} className={capExceeded ? 'tone-rust' : 'tone-teal'}>
                     {capExceeded
                       ? (isVi
-                          ? `CẢNH BÁO VƯỢT TRẦN (${proxyCap}/${proxyCap}): Đại diện này đã đủ hạn mức ${String(proxyCap).padStart(2, '0')} chủ sở hữu — hãy chọn đại diện khác để tránh bị loại phiếu!`
-                          : `CAP EXCEEDED (${proxyCap}/${proxyCap}): Select another tower rep so your proxy vote is not invalidated!`)
+                          ? `Cần rà soát giới hạn đại diện (${proxyCap}/${proxyCap}): Đại diện này đã ghi nhận ${String(proxyCap).padStart(2, '0')} chủ sở hữu theo Điều 6.4(c) Nội quy — hãy đối chiếu quyền tự dự, số căn và văn bản ủy quyền trước khi Ban kiểm phiếu xác minh!`
+                          : `Representation limit review (${proxyCap}/${proxyCap}): Representative shows ${proxyCap} owners under Bylaw Sec. 6.4(c) — review self-attendance vs. proxies without auto-concluding invalidity!`)
                       : (isVi
-                          ? `Hợp lệ (${repObj.used + 1}/${proxyCap} suất kể cả căn của bạn) — nằm trong giới hạn Nội quy.`
-                          : `Valid (${repObj.used + 1}/${proxyCap} slots including your unit) — within bylaw cap.`)}
+                          ? `Ghi nhận mô phỏng (${repObj.used + 1}/${proxyCap} chủ sở hữu) — vẫn cần Ban kiểm phiếu đối chiếu giấy ủy quyền và cách tính theo Điều 6.4(c) Nội quy.`
+                          : `Simulated preview (${repObj.used + 1}/${proxyCap} owners) — subject to vote-counting review of proxy letters under Bylaw Sec. 6.4(c).`)}
                   </p>
                 </div>
               )}
@@ -303,7 +303,7 @@ export default function ActionModal({
               <div className="compare-col">
                 <div className="badge-row">
                   <span className="box-kicker tone-navy" style={{ margin: 0 }}>
-                    {isVi ? 'Bước 3 · Kiểm đếm song song ẩn danh (02 mẫu số)' : 'Step 3 · Anonymous Dual-Denominator Parallel Tally'}
+                    {isVi ? 'Bước 3 · Cư dân đối chiếu độc lập kết quả kiểm phiếu (số căn hộ & diện tích biểu quyết)' : 'Step 3 · Independent Vote-Count Comparison (Units & Voting Area)'}
                   </span>
                   <code>{sampleUnitCode}</code>
                 </div>
@@ -319,7 +319,7 @@ export default function ActionModal({
                 <div className="compare-grid" style={{ marginTop: '10px' }}>
                   <div className="panel" style={{ padding: '10px', textAlign: 'center' }}>
                     <div className="disclaimer-note">
-                      {isVi ? `Mẫu số 1 · Số căn (/${totalHouseholds})` : `Denominator 1 · Units (/${totalHouseholds})`}
+                      {isVi ? `Số căn hộ được đại diện (/${totalHouseholds})` : `Represented Units (/${totalHouseholds})`}
                     </div>
                     <div className="exposure-val tone-navy" style={{ fontSize: '1.05rem', marginTop: '2px' }}>
                       {totalUnits} / {totalHouseholds} ({unitPct}%)
@@ -328,8 +328,8 @@ export default function ActionModal({
                   <div className="panel" style={{ padding: '10px', textAlign: 'center' }}>
                     <div className="disclaimer-note">
                       {isVi
-                        ? `Mẫu số 2 · Diện tích (/${votingBaseSqm.toLocaleString('vi-VN')} m²)`
-                        : `Denominator 2 · Area (/${votingBaseSqm.toLocaleString('en-US')} m²)`}
+                        ? `Diện tích sở hữu riêng biểu quyết (/${votingBaseSqm.toLocaleString('vi-VN')} m²)`
+                        : `Private Area Voting Rights (/${votingBaseSqm.toLocaleString('en-US')} m²)`}
                     </div>
                     <div className="exposure-val tone-navy" style={{ fontSize: '1.05rem', marginTop: '2px' }}>
                       {totalArea.toLocaleString(isVi ? 'vi-VN' : 'en-US')} m² ({areaPct}%)
