@@ -40,13 +40,13 @@ Mọi chữ số, danh sách, cấu hình, mẫu văn bản và mốc sự kiệ
 
 ---
 
-## 3. Quy tắc Chống Viết Cứng (`D-010`, `D-011`, `D-012` & `D-015`) & Cổng Kiểm soát Phát hành
+## 3. Quy tắc Chống Viết Cứng (`D-010`, `D-011`, `D-012` & `D-021`) & Cổng Kiểm soát Phát hành
 
 1. **Zero-Hardcode 100% ở tầng `src/` (`D-010` & `D-011`):**
    - Mọi thành phần React và module Canvas (`App.jsx`, `ReportsHub.jsx`, `TopicCardFace.jsx`, `CardStackLightbox.jsx`, `RoadmapTab.jsx`, `ActionModal.jsx`, `PrintableConsentSheet.jsx`, `VerificationHub.jsx`, `zaloCardCanvas.js`) **chỉ chứa khung trình bày và logic thuần**, đồng thời hiển thị **03 nhãn phân loại công khai mới** (*Nội dung kiến nghị chính*, *Chứng cứ và thông tin bổ sung*, *Nội dung cần phối hợp xác minh*) thay cho nhãn nội bộ (`Vai trò 1/2/3`, `Mức 1/2/3` phân tuyến) và ghim `.dossier-panel` theo độ rộng khung nhìn di động (`320–430 px`) trong khi giữ cuộn ngang cho bảng dữ liệu nhiều cột.
    - **Cấm** đặt giá trị mặc định nghiệp vụ cứng (ví dụ tên khu căn hộ, niên hạn, số căn `750`, số tháp `5`, tổng m² `95422`, diện tích mặc định `101.5`, đơn giá `22000`, `133` dòng, `06` kênh, `08` FAQ, `BT01`/`NH04`/`D013`/`Tháp 4`, hay tiền tố tên tệp PNG/CSV). Mọi giá trị động đều được tính từ dữ liệu JSON nạp song song qua `Promise.all` (hoặc `window.__PORTAL_BUNDLE__` ở bản standalone).
    - Ảnh Zalo PNG (`src/utils/zaloCardCanvas.js`) đọc đồng bộ `siteName`, `scope`, `asOf`, tự động co cỡ chữ thân/chân thẻ để tránh cắt chữ ở cả VI và EN, và dùng bảng màu chuẩn **`D-007` Architectural Platinum (`#E5E5E5`) & Heritage Emerald (`#244C38`)**.
-2. **Hợp nhất Dòng thời gian, Thư viện Quy tắc `scripts/policy-rules.mjs` & Cổng Khóa Phát hành `scripts/publish-gate.mjs` (`D-012` & `D-015`):**
+2. **Hợp nhất Dòng thời gian, Thư viện Quy tắc `scripts/policy-rules.mjs` & Cổng Khóa Phát hành `scripts/publish-gate.mjs` (`D-012` & `D-021`):**
    - `public/data/timeline.json` sử dụng **duy nhất mảng `stages[]`** cùng danh sách mốc bắt buộc `requiredTokens[]` (cấm nhân đôi mảng `milestones[]` hay khóa cứng số lượng `=== 6` / `=== 8` trong validator).
    - `scripts/policy-rules.mjs` đồng bộ cả danh sách từ cấm, Anti-Spin, PII và nhóm `BANNED_INTERNAL_RUBRIC_LABELS` (chặn *Tầng 1/2/3*, *04 trụ cột*, *06 bước*, *Định tuyến xử lý:*, *Đầu mối liên quan:*, *Emergency Repair*).
    - `scripts/publish-gate.mjs` khóa phát hành ngay tại Miền B theo cơ chế fail-closed: kiểm tra schema 4 kênh (`webVi`, `webEn`, `file1`, `shareCard`), kiểm tra `sourceHash` & khớp mật mã SHA-256 `approvedContentHash` đồng bộ 1-1 với cổng kiểm duyệt xuất bản tại Miền A, bắt buộc `allowPublish: false` khi chưa được chủ sở hữu duyệt, và cờ `--release` trên `deploy.yml` chặn cứng mọi deploy production nếu còn mục chưa đạt duyệt.

@@ -97,6 +97,49 @@ export function computePublicContentHash(blocks) {
   return crypto.createHash('sha256').update(serialized, 'utf8').digest('hex');
 }
 
+export function computeLegacyRetainedHash(item) {
+  const canonical = {
+    action: item?.action ?? null,
+    amount: item?.amount ?? null,
+    legalBasis: item?.legalBasis ?? null,
+    title: item?.title ?? null,
+    verification: item?.verification ?? null,
+    verified: item?.verified ?? null
+  };
+  return crypto.createHash('sha256').update(pythonJsonDumpsSorted(canonical), 'utf8').digest('hex');
+}
+
+function scanTextField(errors, code, fieldLabel, val, { allowEmpty = false } = {}) {
+  if (val === null || val === undefined) {
+    errors.push(`${code}: ${fieldLabel} is ${val}`);
+    return;
+  }
+  if (typeof val !== 'string') {
+    errors.push(`${code}: ${fieldLabel} must be string (got ${typeof val})`);
+    return;
+  }
+  if (!allowEmpty && !val.trim()) {
+    errors.push(`${code}: ${fieldLabel} is empty`);
+    return;
+  }
+  const low = normalizeForPolicyScan(val);
+  for (const lbl of [...GATE_FORBIDDEN_INTERNAL_LABELS, ...BANNED_INTERNAL_RUBRIC_LABELS]) {
+    if (low.includes(lbl)) {
+      errors.push(`${code}: ${fieldLabel} contains forbidden internal label '${lbl}'`);
+    }
+  }
+  for (const fp of FORBIDDEN_PHRASES) {
+    if (low.includes(fp)) {
+      errors.push(`${code}: ${fieldLabel} contains forbidden/PII term '${fp}'`);
+    }
+  }
+  for (const rx of BANK_ACCOUNT_PATTERNS) {
+    if (rx.test(low)) {
+      errors.push(`${code}: ${fieldLabel} exposes raw bank account pattern`);
+    }
+  }
+}
+
 export function evaluateItemPublishGate(item, { expectedPilot = false } = {}) {
   const code = item?.code || 'UNKNOWN';
   const gate = item?.editorialGate;
@@ -108,6 +151,9 @@ export function evaluateItemPublishGate(item, { expectedPilot = false } = {}) {
       status: 'BLOCKED_MISSING_GATE',
       allowPreview: false,
       allowPublish: false,
+      legacyRetained: false,
+      unapprovedDraft: true,
+      sendApproved: false,
       errors: [`${code}: missing editorialGate metadata`]
     };
   }
@@ -127,98 +173,126 @@ export function evaluateItemPublishGate(item, { expectedPilot = false } = {}) {
   }
 
   const blocks = extractPublicBlocksFromItem(item);
-  if (expectedPilot && !blocks) {
-    errors.push(`${code}: pilot item missing publicCopy structure`);
-  }
+  const isEditorialItem = Boolean(blocks) || expectedPilot;
 
-  let computedContentHash = '';
-  if (blocks) {
-    for (const [blockName, fields] of Object.entries(SCHEMA_FIELDS)) {
-      const bObj = blocks[blockName];
-      if (!bObj || typeof bObj !== 'object') {
-        errors.push(`${code}: publicCopy/${blockName} missing or not an object`);
-        continue;
-      }
-      for (const fld of fields) {
-        const v = bObj[fld];
-        if (v === null || v === undefined) {
-          errors.push(`${code}: ${blockName}.${fld} is ${v}`);
-        } else if (typeof v !== 'string') {
-          errors.push(`${code}: ${blockName}.${fld} must be string (got ${typeof v})`);
-        } else if (!v.trim()) {
-          errors.push(`${code}: ${blockName}.${fld} is empty`);
-        } else {
-          const low = normalizeForPolicyScan(v);
-          for (const lbl of [...GATE_FORBIDDEN_INTERNAL_LABELS, ...BANNED_INTERNAL_RUBRIC_LABELS]) {
-            if (low.includes(lbl)) {
-              errors.push(`${code}: ${blockName}.${fld} contains forbidden internal label '${lbl}'`);
-            }
-          }
-          for (const fp of FORBIDDEN_PHRASES) {
-            if (low.includes(fp)) {
-              errors.push(`${code}: ${blockName}.${fld} contains forbidden/PII term '${fp}'`);
-            }
-          }
-          for (const rx of BANK_ACCOUNT_PATTERNS) {
-            if (rx.test(low)) {
-              errors.push(`${code}: ${blockName}.${fld} exposes raw bank account pattern`);
-            }
-          }
+  if (isEditorialItem) {
+    if (!blocks) {
+      errors.push(`${code}: pilot/editorial item missing publicCopy structure`);
+    }
+    let computedContentHash = '';
+    if (blocks) {
+      for (const [blockName, fields] of Object.entries(SCHEMA_FIELDS)) {
+        const bObj = blocks[blockName];
+        if (!bObj || typeof bObj !== 'object') {
+          errors.push(`${code}: publicCopy/${blockName} missing or not an object`);
+          continue;
+        }
+        for (const fld of fields) {
+          scanTextField(errors, code, `${blockName}.${fld}`, bObj[fld]);
         }
       }
-    }
-    // Enforce clean resident headlines (no Dxxx, CQ01, CQ06, HNNCC in pilot public headlines)
-    for (const [label, txt] of [
-      ['webVi.title', blocks.webVi?.title],
-      ['webEn.title', blocks.webEn?.title],
-      ['file1.title', blocks.file1?.title],
-      ['shareCard.headlineVi', blocks.shareCard?.headlineVi],
-      ['shareCard.headlineEn', blocks.shareCard?.headlineEn]
-    ]) {
-      if (typeof txt === 'string' && INTERNAL_DOC_OR_CODE_LEAK_RE.test(txt)) {
-        errors.push(`${code}: ${label} exposes internal reference token (${txt})`);
+      for (const [label, txt] of [
+        ['webVi.title', blocks.webVi?.title],
+        ['webEn.title', blocks.webEn?.title],
+        ['file1.title', blocks.file1?.title],
+        ['shareCard.headlineVi', blocks.shareCard?.headlineVi],
+        ['shareCard.headlineEn', blocks.shareCard?.headlineEn]
+      ]) {
+        if (typeof txt === 'string' && INTERNAL_DOC_OR_CODE_LEAK_RE.test(txt)) {
+          errors.push(`${code}: ${label} exposes internal reference token (${txt})`);
+        }
+      }
+
+      computedContentHash = computePublicContentHash(blocks);
+      const recordedHash = typeof gate.approvedContentHash === 'string' ? gate.approvedContentHash.trim() : '';
+      if (recordedHash && recordedHash !== computedContentHash) {
+        errors.push(`${code}: approvedContentHash mismatch (post-approval edit invalidated gate)`);
+      }
+      if (edStatus === 'approved' && !recordedHash) {
+        errors.push(`${code}: approved item missing approvedContentHash`);
       }
     }
 
-    computedContentHash = computePublicContentHash(blocks);
-    const recordedHash = typeof gate.approvedContentHash === 'string' ? gate.approvedContentHash.trim() : '';
-    if (recordedHash && recordedHash !== computedContentHash) {
-      errors.push(`${code}: approvedContentHash mismatch (post-approval edit invalidated gate)`);
+    const eligibleForPublish =
+      errors.length === 0 &&
+      edStatus === 'approved' &&
+      gate.publishApproved === true &&
+      Boolean(gate.approvedContentHash) &&
+      gate.approvedContentHash === computedContentHash;
+
+    if (gate.allowPublish === true && !eligibleForPublish) {
+      errors.push(`${code}: CONTRADICTORY_ALLOW_PUBLISH_TRUE (editorialStatus='${edStatus}', publishApproved=${gate.publishApproved})`);
     }
-    if (edStatus === 'approved' && !recordedHash) {
-      errors.push(`${code}: approved item missing approvedContentHash`);
+
+    const effectiveAllowPublish = errors.length === 0 && eligibleForPublish && gate.allowPublish === true;
+    let status = 'READY_FOR_REVIEW';
+    if (errors.some((e) => e.includes('approvedContentHash mismatch'))) {
+      status = 'BLOCKED_APPROVED_CONTENT_HASH_MISMATCH';
+    } else if (errors.length > 0) {
+      status = 'BLOCKED_SCHEMA_OR_GATE_INVALID';
+    } else if (effectiveAllowPublish) {
+      status = 'APPROVED_FOR_PUBLISH';
     }
+
+    return {
+      code,
+      status,
+      editorialStatus: edStatus,
+      sourceHash: srcHash,
+      computedContentHash,
+      allowPreview: errors.length === 0 && Boolean(gate.allowPreview),
+      allowPublish: effectiveAllowPublish,
+      legacyRetained: false,
+      unapprovedDraft: !effectiveAllowPublish,
+      sendApproved: Boolean(gate.sendApproved),
+      errors
+    };
   }
 
-  const eligibleForPublish =
-    errors.length === 0 &&
-    edStatus === 'approved' &&
-    gate.publishApproved === true &&
-    Boolean(gate.approvedContentHash) &&
-    gate.approvedContentHash === computedContentHash;
+  // Non-pilot item: must truthfully carry legacy-retained integrity OR fail-closed as unapproved draft
+  if (gate.allowPublish === true || gate.publishApproved === true) {
+    errors.push(`${code}: CONTRADICTORY_ALLOW_PUBLISH_TRUE (non-editorial item cannot set allowPublish/publishApproved without publicCopy)`);
+  }
+  const isLegacyRetained =
+    edStatus === 'pending_editorial_migration' &&
+    gate.releaseDisposition === 'legacy_production_retained';
 
-  if (gate.allowPublish === true && !eligibleForPublish) {
-    errors.push(`${code}: CONTRADICTORY_ALLOW_PUBLISH_TRUE (editorialStatus='${edStatus}', publishApproved=${gate.publishApproved})`);
+  if (!isLegacyRetained) {
+    errors.push(`${code}: unapproved migration status '${edStatus}' without valid legacy_production_retained lock`);
+  }
+  if (typeof gate.legacyBaselineCommit !== 'string' || !gate.legacyBaselineCommit.trim()) {
+    errors.push(`${code}: legacy_production_retained item missing legacyBaselineCommit`);
+  }
+  const recordedLegacyHash = typeof gate.legacyRetainedHash === 'string' ? gate.legacyRetainedHash.trim() : '';
+  const computedLegacyHash = computeLegacyRetainedHash(item);
+  if (!/^[a-f0-9]{64}$/i.test(recordedLegacyHash)) {
+    errors.push(`${code}: invalid or missing 64-hex editorialGate.legacyRetainedHash`);
+  } else if (recordedLegacyHash !== computedLegacyHash) {
+    errors.push(`${code}: legacyRetainedHash mismatch (unapproved mutation detected on retained code)`);
   }
 
-  const effectiveAllowPublish = errors.length === 0 && eligibleForPublish && gate.allowPublish === true;
-  let status = 'READY_FOR_REVIEW';
-  if (errors.some((e) => e.includes('approvedContentHash mismatch'))) {
-    status = 'BLOCKED_APPROVED_CONTENT_HASH_MISMATCH';
-  } else if (errors.length > 0) {
-    status = 'BLOCKED_SCHEMA_OR_GATE_INVALID';
-  } else if (effectiveAllowPublish) {
-    status = 'APPROVED_FOR_PUBLISH';
+  scanTextField(errors, code, 'title', item.title);
+  scanTextField(errors, code, 'amount', item.amount, { allowEmpty: true });
+  scanTextField(errors, code, 'verified', item.verified);
+  scanTextField(errors, code, 'verification', item.verification, { allowEmpty: true });
+  scanTextField(errors, code, 'action', item.action);
+  scanTextField(errors, code, 'legalBasis', item.legalBasis, { allowEmpty: true });
+  if (typeof item.title === 'string' && INTERNAL_DOC_OR_CODE_LEAK_RE.test(item.title)) {
+    errors.push(`${code}: title exposes internal reference token (${item.title})`);
   }
 
+  const validLegacy = errors.length === 0 && isLegacyRetained;
   return {
     code,
-    status,
+    status: validLegacy ? 'LEGACY_PRODUCTION_RETAINED' : 'BLOCKED_LEGACY_INTEGRITY_INVALID',
     editorialStatus: edStatus,
     sourceHash: srcHash,
-    computedContentHash,
+    computedLegacyHash,
     allowPreview: errors.length === 0 && Boolean(gate.allowPreview),
-    allowPublish: effectiveAllowPublish,
+    allowPublish: false,
+    legacyRetained: validLegacy,
+    unapprovedDraft: !validLegacy,
+    sendApproved: Boolean(gate.sendApproved),
     errors
   };
 }
@@ -235,7 +309,10 @@ export function evaluateDatasetPublishGate(issueGroupsJson, { release = false } 
 
   const itemResults = [];
   let approvedCount = 0;
+  let legacyRetainedCount = 0;
+  let unapprovedDraftCount = 0;
   let blockedPublishCount = 0;
+  let sendApprovedCount = 0;
 
   for (const it of items) {
     const res = evaluateItemPublishGate(it, { expectedPilot: pilotSet.has(it.code) });
@@ -248,12 +325,23 @@ export function evaluateDatasetPublishGate(issueGroupsJson, { release = false } 
     } else {
       blockedPublishCount += 1;
     }
+    if (res.legacyRetained) legacyRetainedCount += 1;
+    if (res.unapprovedDraft) unapprovedDraftCount += 1;
+    if (res.sendApproved) sendApprovedCount += 1;
   }
 
-  if (release && (blockedPublishCount > 0 || approvedCount !== items.length || items.length === 0)) {
-    failures.push(
-      `RELEASE BLOCKED: ${blockedPublishCount}/${items.length} items are not approved for production release (allowPublish=false).`
-    );
+  if (release) {
+    if (
+      items.length === 0 ||
+      unapprovedDraftCount > 0 ||
+      approvedCount < pilotSet.size ||
+      approvedCount + legacyRetainedCount !== items.length ||
+      sendApprovedCount > 0
+    ) {
+      failures.push(
+        `RELEASE BLOCKED: scoped release invariant failed (approved=${approvedCount}, legacyRetained=${legacyRetainedCount}, unapprovedDraft=${unapprovedDraftCount}, sendApproved=${sendApprovedCount}, total=${items.length}).`
+      );
+    }
   }
 
   return {
@@ -261,7 +349,10 @@ export function evaluateDatasetPublishGate(issueGroupsJson, { release = false } 
     release,
     totalItems: items.length,
     approvedCount,
+    legacyRetainedCount,
+    unapprovedDraftCount,
     blockedPublishCount,
+    sendApprovedCount,
     failures,
     itemResults
   };
@@ -281,7 +372,8 @@ if (isMain) {
   if (!report.ok) {
     console.error(
       `PUBLISH GATE FAILED (${releaseMode ? 'RELEASE' : 'PREVIEW'} MODE) — ` +
-        `total=${report.totalItems}, approved=${report.approvedCount}, blocked=${report.blockedPublishCount}:\n` +
+        `total=${report.totalItems}, approved=${report.approvedCount}, legacyRetained=${report.legacyRetainedCount}, ` +
+        `unapprovedDraft=${report.unapprovedDraftCount}:\n` +
         report.failures.slice(0, 15).map((e) => ` - ${e}`).join('\n')
     );
     process.exit(1);
@@ -289,7 +381,8 @@ if (isMain) {
 
   console.log(
     `PUBLISH GATE PASSED (${releaseMode ? 'RELEASE' : 'PREVIEW'} MODE): ` +
-      `${report.totalItems} items schema/hash verified · ` +
-      `releaseApproved=${report.approvedCount} · failClosedBlocked=${report.blockedPublishCount}.`
+      `${report.totalItems} items verified · approved=${report.approvedCount} · ` +
+      `legacyRetained=${report.legacyRetainedCount} · unapprovedDraft=${report.unapprovedDraftCount} · ` +
+      `sendApproved=${report.sendApprovedCount}.`
   );
 }

@@ -1,80 +1,110 @@
 #!/usr/bin/env node
 /**
  * Regression test suite for `scripts/publish-gate.mjs`:
- *   1. Real dataset preview gate PASS (all 133 items valid, all allowPublish === false)
- *   2. Real dataset `--release` gate BLOCKED (fail-closed until all items approved)
- *   3. Regression 1 (ChatGPT): Delete `titleEn` after approval -> allowPublish: false
- *   4. Regression 2 (ChatGPT): Set `actionEn = null` after approval -> allowPublish: false
- *   5. Regression 3 (ChatGPT): Mutate `title` (`webVi.title`) post-approval while `sourceHash` unchanged -> allowPublish: false
- *   6. Corrupted contradictory `allowPublish: true` on pending item -> caught & blocked
+ *   1. Real dataset preview gate PASS (6 approved + 127 legacyRetained + 0 blocked)
+ *   2. Real dataset `--release` gate PASS (6 approved + 127 legacyRetained + 0 unapprovedDraft)
+ *   3. Demote approved pilot item (`PB02`) to `pilot_approved_g1_1_pending_publish` -> BLOCKS `--release`
+ *   4. ChatGPT Regression 1: Delete `webEn.title` (`titleEn`) on `PB02` -> allowPublish: false & BLOCKS `--release`
+ *   5. ChatGPT Regression 2: Set `webEn.action` (`actionEn`) = null on `PB02` -> allowPublish: false & BLOCKS `--release`
+ *   6. ChatGPT Regression 3: Mutate `webVi.title` (`title`) post-approval while `sourceHash` unchanged -> BLOCKED & BLOCKS `--release`
+ *   7. Mutate legacy-retained item (`AT01.verified`) -> `legacyRetainedHash` mismatch & BLOCKS `--release`
+ *   8. Contradictory `allowPublish: true` on `pending_editorial_migration` item (`AT01`) -> CONTRADICTORY_ALLOW_PUBLISH_TRUE & BLOCKS `--release`
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  computePublicContentHash,
   evaluateDatasetPublishGate,
-  evaluateItemPublishGate,
-  extractPublicBlocksFromItem
+  evaluateItemPublishGate
 } from './publish-gate.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const issueData = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', 'issue-groups.json'), 'utf8'));
 
-// 1. Live dataset preview mode MUST pass with 0/133 allowPublish
+// 1. Live dataset preview mode MUST pass (6 approved pilot + 127 legacy retained)
 const previewRes = evaluateDatasetPublishGate(issueData, { release: false });
 assert.equal(previewRes.ok, true, `Preview gate failed: ${previewRes.failures.join('; ')}`);
 assert.equal(previewRes.totalItems, 133);
-assert.equal(previewRes.approvedCount, 0);
-assert.equal(previewRes.blockedPublishCount, 133);
+assert.equal(previewRes.approvedCount, 6);
+assert.equal(previewRes.legacyRetainedCount, 127);
+assert.equal(previewRes.unapprovedDraftCount, 0);
+assert.equal(previewRes.sendApprovedCount, 0);
 
-// 2. Live dataset `--release` mode MUST FAIL closed
+// 2. Live dataset `--release` mode MUST PASS under scoped invariant (6 approved + 127 legacy retained)
 const releaseRes = evaluateDatasetPublishGate(issueData, { release: true });
-assert.equal(releaseRes.ok, false, 'Release gate MUST fail while unapproved items exist');
+assert.equal(releaseRes.ok, true, `Scoped release gate failed: ${releaseRes.failures.join('; ')}`);
+assert.equal(releaseRes.approvedCount, 6);
+assert.equal(releaseRes.legacyRetainedCount, 127);
+assert.equal(releaseRes.unapprovedDraftCount, 0);
+assert.equal(releaseRes.sendApprovedCount, 0);
 
-// Prepare synthetic fully approved baseline item from PB02 to verify tamper detection
-const pb02Base = structuredClone(issueData.items.find((x) => x.code === 'PB02'));
-assert.ok(pb02Base, 'PB02 must exist in issue-groups.json');
-pb02Base.editorialGate.editorialStatus = 'approved';
-pb02Base.editorialGate.publishApproved = true;
-pb02Base.editorialGate.allowPublish = true;
-pb02Base.editorialGate.approvedContentHash = computePublicContentHash(extractPublicBlocksFromItem(pb02Base));
+// 3. Demote PB02 back to pending review -> `--release` MUST BLOCK
+const demotedDs = structuredClone(issueData);
+const pb02Demoted = demotedDs.items.find((x) => x.code === 'PB02');
+pb02Demoted.editorialGate.editorialStatus = 'pilot_approved_g1_1_pending_publish';
+pb02Demoted.editorialGate.publishApproved = false;
+pb02Demoted.editorialGate.allowPublish = false;
+const rDemoteItem = evaluateItemPublishGate(pb02Demoted, { expectedPilot: true });
+assert.equal(rDemoteItem.allowPublish, false);
+const rDemoteRelease = evaluateDatasetPublishGate(demotedDs, { release: true });
+assert.equal(rDemoteRelease.ok, false, 'Demoted PB02 MUST block --release');
 
-const approvedEval = evaluateItemPublishGate(pb02Base, { expectedPilot: true });
-assert.equal(approvedEval.allowPublish, true, `Approved PB02 baseline failed: ${approvedEval.errors.join('; ')}`);
-assert.equal(approvedEval.errors.length, 0);
+// 4. ChatGPT Regression 1: Delete webEn.title (`titleEn`) on approved PB02
+const dsReg1 = structuredClone(issueData);
+const pb02Reg1 = dsReg1.items.find((x) => x.code === 'PB02');
+delete pb02Reg1.titleEn;
+const rReg1Item = evaluateItemPublishGate(pb02Reg1, { expectedPilot: true });
+assert.equal(rReg1Item.allowPublish, false, 'Reg1: deleted titleEn must force allowPublish=false');
+assert.ok(rReg1Item.errors.some((e) => e.includes('webEn.title')));
+const rReg1Rel = evaluateDatasetPublishGate(dsReg1, { release: true });
+assert.equal(rReg1Rel.ok, false, 'Reg1 MUST block --release');
 
-// 3. ChatGPT Regression 1: Delete webEn.title (`titleEn`)
-const reg1 = structuredClone(pb02Base);
-delete reg1.titleEn;
-const r1 = evaluateItemPublishGate(reg1, { expectedPilot: true });
-assert.equal(r1.allowPublish, false, 'Regression 1 FAILED: deleted titleEn must force allowPublish=false');
-assert.ok(r1.errors.some((e) => e.includes('webEn.title')), `Unexpected error msg: ${r1.errors}`);
+// 5. ChatGPT Regression 2: Set webEn.action (`actionEn`) = null on approved PB02
+const dsReg2 = structuredClone(issueData);
+const pb02Reg2 = dsReg2.items.find((x) => x.code === 'PB02');
+pb02Reg2.actionEn = null;
+const rReg2Item = evaluateItemPublishGate(pb02Reg2, { expectedPilot: true });
+assert.equal(rReg2Item.allowPublish, false, 'Reg2: actionEn=null must force allowPublish=false');
+assert.ok(rReg2Item.errors.some((e) => e.includes('webEn.action')));
+const rReg2Rel = evaluateDatasetPublishGate(dsReg2, { release: true });
+assert.equal(rReg2Rel.ok, false, 'Reg2 MUST block --release');
 
-// 4. ChatGPT Regression 2: Set webEn.action (`actionEn`) = null
-const reg2 = structuredClone(pb02Base);
-reg2.actionEn = null;
-const r2 = evaluateItemPublishGate(reg2, { expectedPilot: true });
-assert.equal(r2.allowPublish, false, 'Regression 2 FAILED: actionEn=null must force allowPublish=false');
-assert.ok(r2.errors.some((e) => e.includes('webEn.action')), `Unexpected error msg: ${r2.errors}`);
+// 6. ChatGPT Regression 3: Mutate webVi.title (`title`) post-approval with unchanged CSV/sourceHash
+const dsReg3 = structuredClone(issueData);
+const pb02Reg3 = dsReg3.items.find((x) => x.code === 'PB02');
+pb02Reg3.title = 'Tiêu đề đã sửa lén sau khi chủ sở hữu phê duyệt';
+const rReg3Item = evaluateItemPublishGate(pb02Reg3, { expectedPilot: true });
+assert.equal(rReg3Item.allowPublish, false, 'Reg3: post-approval mutation must invalidate hash & force allowPublish=false');
+assert.equal(rReg3Item.status, 'BLOCKED_APPROVED_CONTENT_HASH_MISMATCH');
+const rReg3Rel = evaluateDatasetPublishGate(dsReg3, { release: true });
+assert.equal(rReg3Rel.ok, false, 'Reg3 MUST block --release');
 
-// 5. ChatGPT Regression 3: Mutate webVi.title (`title`) post-approval with unchanged CSV/sourceHash
-const reg3 = structuredClone(pb02Base);
-reg3.title = 'Tiêu đề đã sửa lén sau khi chủ sở hữu phê duyệt';
-const r3 = evaluateItemPublishGate(reg3, { expectedPilot: true });
-assert.equal(r3.allowPublish, false, 'Regression 3 FAILED: mutated title post-approval must invalidate hash & force allowPublish=false');
-assert.equal(r3.status, 'BLOCKED_APPROVED_CONTENT_HASH_MISMATCH');
+// 7. Mutate legacy-retained item (`AT01.verified`) -> legacyRetainedHash mismatch & BLOCKS `--release`
+const dsReg7 = structuredClone(issueData);
+const at01Reg7 = dsReg7.items.find((x) => x.code === 'AT01');
+assert.ok(at01Reg7, 'AT01 must exist');
+at01Reg7.verified = `${at01Reg7.verified} (Sửa lén)`;
+const rReg7Item = evaluateItemPublishGate(at01Reg7, { expectedPilot: false });
+assert.equal(rReg7Item.allowPublish, false);
+assert.equal(rReg7Item.legacyRetained, false);
+assert.ok(rReg7Item.errors.some((e) => e.includes('legacyRetainedHash mismatch')));
+const rReg7Rel = evaluateDatasetPublishGate(dsReg7, { release: true });
+assert.equal(rReg7Rel.ok, false, 'Mutated legacy item MUST block --release');
 
-// 6. Contradictory allowPublish: true on unapproved editorialStatus
-const reg4 = structuredClone(issueData.items.find((x) => x.code === 'PB02'));
-reg4.editorialGate.allowPublish = true;
-const r4 = evaluateItemPublishGate(reg4, { expectedPilot: true });
-assert.equal(r4.allowPublish, false, 'Contradictory allowPublish:true must fail');
-assert.ok(r4.errors.some((e) => e.includes('CONTRADICTORY_ALLOW_PUBLISH_TRUE')));
+// 8. Contradictory allowPublish: true on pending_editorial_migration item (`AT01`)
+const dsReg8 = structuredClone(issueData);
+const at01Reg8 = dsReg8.items.find((x) => x.code === 'AT01');
+at01Reg8.editorialGate.allowPublish = true;
+const rReg8Item = evaluateItemPublishGate(at01Reg8, { expectedPilot: false });
+assert.equal(rReg8Item.allowPublish, false);
+assert.ok(rReg8Item.errors.some((e) => e.includes('CONTRADICTORY_ALLOW_PUBLISH_TRUE')));
+const rReg8Rel = evaluateDatasetPublishGate(dsReg8, { release: true });
+assert.equal(rReg8Rel.ok, false, 'Contradictory allowPublish=true on legacy item MUST block --release');
 
 console.log(
-  'PUBLISH GATE REGRESSION TESTS PASSED: 6/6 scenarios verified ' +
-    '(preview OK, release BLOCKED, Reg1 delete titleEn, Reg2 null actionEn, Reg3 post-approval mutation, contradictory flag trap).'
+  'PUBLISH GATE REGRESSION TESTS PASSED: 8/8 scenarios verified ' +
+    '(preview 6+127 OK, --release 6+127 OK, demote PB02 BLOCKS, Reg1 delete titleEn BLOCKS, ' +
+    'Reg2 null actionEn BLOCKS, Reg3 post-approval mutation BLOCKS, legacyRetainedHash tamper BLOCKS, contradictory flag BLOCKS).'
 );
