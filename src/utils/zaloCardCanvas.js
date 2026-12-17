@@ -103,38 +103,98 @@ export function downloadZaloCardPng({ right, lang, asOf = '', siteName = '', sco
     y += 56;
   }
 
-  // Why-care body fitted cleanly above notice box (y = 1030)
+  // Why-care body fitted cleanly above notice box (y = 1030) via adaptive font sizing (29px -> 19px)
   ctx.fillStyle = '#4C534F';
-  ctx.font = `400 29px ${FONT_STACK}`;
   const bodyText = isVi ? right.whyCareVi : right.whyCareEn;
-  const rawBodyLines = wrapLines(ctx, bodyText, contentWidth);
-  y += 20;
-  const lineHeight = 43;
-  const maxBodyLines = Math.max(1, Math.floor((995 - y) / lineHeight));
-  const bLines = rawBodyLines.slice(0, maxBodyLines);
-  if (rawBodyLines.length > maxBodyLines && bLines.length > 0) {
-    bLines[bLines.length - 1] = fitTextWithEllipsis(ctx, bLines[bLines.length - 1], contentWidth);
+  const bodyStartY = y + 20;
+  let bodyFontSize = 29;
+  let bodyLineHeight = 42;
+  let bLines = [];
+  let bodyClipped = false;
+  while (bodyFontSize >= 19) {
+    ctx.font = `400 ${bodyFontSize}px ${FONT_STACK}`;
+    bodyLineHeight = Math.round(bodyFontSize * 1.44);
+    const wrapped = wrapLines(ctx, bodyText, contentWidth);
+    const maxBodyLines = Math.max(1, Math.floor((1012 - bodyStartY) / bodyLineHeight));
+    if (wrapped.length <= maxBodyLines) {
+      bLines = wrapped;
+      bodyClipped = false;
+      break;
+    }
+    bLines = wrapped;
+    bodyClipped = true;
+    bodyFontSize -= 2;
   }
+  if (bodyClipped) {
+    ctx.font = `400 ${bodyFontSize}px ${FONT_STACK}`;
+    bodyLineHeight = Math.round(bodyFontSize * 1.44);
+    const maxBodyLines = Math.max(1, Math.floor((1012 - bodyStartY) / bodyLineHeight));
+    if (bLines.length > maxBodyLines) {
+      bLines = bLines.slice(0, maxBodyLines);
+      bLines[bLines.length - 1] = fitTextWithEllipsis(ctx, bLines[bLines.length - 1], contentWidth);
+    } else {
+      bodyClipped = false;
+    }
+  }
+  y = bodyStartY;
   for (const line of bLines) {
     ctx.fillText(line, leftX, y);
-    y += lineHeight;
+    y += bodyLineHeight;
   }
 
-  // Footer neutral notice box
+  // Footer neutral notice box (adaptive 25px -> 17px so 0 text clips)
   ctx.fillStyle = '#ECEEEA';
-  ctx.fillRect(leftX, 1030, contentWidth, 150);
+  ctx.fillRect(leftX, 1030, contentWidth, 168);
   ctx.fillStyle = '#8E743D';
-  ctx.fillRect(leftX, 1030, 8, 150);
+  ctx.fillRect(leftX, 1030, 8, 168);
   ctx.fillStyle = '#1C211E';
-  ctx.font = `700 26px ${FONT_STACK}`;
-  ctx.fillText(isVi ? 'Nguyên tắc đọc trung lập:' : 'Objective Reading Principle:', 136, 1078);
+  ctx.font = `700 25px ${FONT_STACK}`;
+  ctx.fillText(isVi ? 'Nguyên tắc đọc trung lập:' : 'Objective Reading Principle:', 136, 1072);
   ctx.fillStyle = '#4C534F';
-  ctx.font = `400 25px ${FONT_STACK}`;
-  const fLines = wrapLines(ctx, isVi ? card.footVi : card.footEn, 810).slice(0, 2);
-  let fy = 1120;
+  const footText = isVi ? card.footVi : card.footEn;
+  let footerFontSize = 25;
+  let footLineHeight = 33;
+  let fLines = [];
+  let footClipped = false;
+  while (footerFontSize >= 17) {
+    ctx.font = `400 ${footerFontSize}px ${FONT_STACK}`;
+    footLineHeight = Math.round(footerFontSize * 1.34);
+    const wrappedFoot = wrapLines(ctx, footText, 810);
+    const maxFootLines = Math.max(1, Math.floor(96 / footLineHeight));
+    if (wrappedFoot.length <= maxFootLines) {
+      fLines = wrappedFoot;
+      footClipped = false;
+      break;
+    }
+    fLines = wrappedFoot;
+    footClipped = true;
+    footerFontSize -= 1;
+  }
+  if (footClipped) {
+    ctx.font = `400 ${footerFontSize}px ${FONT_STACK}`;
+    footLineHeight = Math.round(footerFontSize * 1.34);
+    const maxFootLines = Math.max(1, Math.floor(96 / footLineHeight));
+    if (fLines.length > maxFootLines) {
+      fLines = fLines.slice(0, maxFootLines);
+      fLines[fLines.length - 1] = fitTextWithEllipsis(ctx, fLines[fLines.length - 1], 810);
+    } else {
+      footClipped = false;
+    }
+  }
+  let fy = 1112;
   for (const line of fLines) {
     ctx.fillText(line, 136, fy);
-    fy += 35;
+    fy += footLineHeight;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__vistaZaloCardRenderMeta = {
+      rightId: right.id,
+      lang,
+      truncated: bodyClipped || footClipped,
+      bodyFontSize,
+      footerFontSize
+    };
   }
 
   // Bottom bar with dynamic asOf (auto-fit width to avoid clipping)

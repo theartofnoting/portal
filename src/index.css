@@ -581,11 +581,43 @@ code {
   white-space: nowrap;
 }
 
+.mobile-bottom-bar .mobile-bottom-cta {
+  padding: 6px 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .mobile-bottom-btn.active {
   background-color: var(--accent-soft);
   background-image: var(--accent-soft-bg);
   border-color: var(--accent-border);
   color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .mobile-bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px;
+    gap: 4px;
+  }
+  .mobile-bottom-btn,
+  .mobile-bottom-cta {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 3px;
+    font-size: 0.69rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ============================================================================
@@ -739,6 +771,8 @@ code {
 
 .hero-search-pill {
   flex: 1 1 380px;
+  min-width: 0;
+  max-width: 100%;
   min-height: 50px;
   padding: 4px;
   border-radius: 12px;
@@ -759,6 +793,7 @@ code {
 
 .hero-search-pill input {
   flex: 1;
+  width: 0;
   min-width: 0;
   min-height: 40px;
   border: 0;
@@ -805,6 +840,24 @@ code {
   }
   .hero-search-pill {
     flex-basis: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 359px) {
+  .hero-search-pill {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+  }
+  .hero-search-pill input {
+    min-width: 120px;
+    width: auto;
+  }
+  .hero-search-cta {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -2985,6 +3038,43 @@ code {
 .footer-copy { max-width: 680px; line-height: 1.6; }
 
 /* RESPONSIVE ADJUSTMENTS */
+@media (max-width: 768px) {
+  .table-wrap {
+    container-type: inline-size;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dossier-row td {
+    padding: 10px 8px;
+  }
+  .dossier-panel {
+    position: sticky;
+    left: 0;
+    width: min(100cqi, calc(100vw - 24px));
+    max-width: calc(100cqi - 16px);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .dossier-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .dossier-box,
+  .dossier-meta,
+  .dossier-petitions,
+  .dossier-panel * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .dossier-petitions .badge {
+    white-space: normal;
+    text-align: left;
+    height: auto;
+    line-height: 1.3;
+  }
+}
+
 @media (max-width: 640px) {
   .hide-xs { display: none; }
   .compare-grid,

@@ -225,7 +225,7 @@ export default function ReportsHub({
             {right.childCount ? ` + ${right.childCount} ${isVi ? 'tiểu mục' : 'sub'}` : ''}
           </span>
           <span className="badge badge-neutral">
-            {activeDeck.level1Count} {isVi ? 'mã Mức 1 (Chính)' : 'Level 1 (Primary)'}
+            {activeDeck.level1Count} {isVi ? 'nội dung kiến nghị chính' : 'primary petition items'}
           </span>
         </div>
 
@@ -314,7 +314,7 @@ export default function ReportsHub({
                 {idx === 0
                   ? (isVi ? s.headlineVi : s.headlineEn)
                   : idx === 3
-                    ? (isVi ? `${s.anchorItems.length} mã trọng yếu Mức 1 (${s.totalCount} mã)` : `${s.anchorItems.length} primary codes (${s.totalCount} total)`)
+                    ? (isVi ? `${s.anchorItems.length} nội dung kiến nghị chính (${s.totalCount} mã)` : `${s.anchorItems.length} primary petition items (${s.totalCount} total)`)
                     : (isVi ? s.bodyVi : s.bodyEn)}
               </div>
               <span className="strip-card-cta">{isVi ? 'Xem thẻ →' : 'View card →'}</span>
@@ -389,9 +389,9 @@ export default function ReportsHub({
           <div className="role-pills">
             {[
               { id: 'ALL', vi: `Tất cả (${activeDeck.items.length})`, en: `All (${activeDeck.items.length})` },
-              { id: '1', vi: 'Mức 1 · Chính', en: 'Level 1' },
-              { id: '2', vi: 'Mức 2 · Phụ lục', en: 'Level 2' },
-              { id: '3', vi: 'Mức 3 · Nội bộ', en: 'Level 3' }
+              { id: '1', vi: 'Nội dung kiến nghị chính', en: 'Primary items' },
+              { id: '2', vi: 'Chứng cứ và thông tin bổ sung', en: 'Supporting details' },
+              { id: '3', vi: 'Nội bộ Hội nghị nhà chung cư', en: 'Internal Meeting' }
             ].map((lvl) => (
               <button
                 key={lvl.id}
@@ -411,7 +411,7 @@ export default function ReportsHub({
               <tr>
                 <th>{isVi ? 'Mã' : 'Code'}</th>
                 <th>{isVi ? 'Vấn đề & Chương' : 'Issue & Chapter'}</th>
-                <th>{isVi ? 'Mức / PL' : 'Level / PL'}</th>
+                <th>{isVi ? 'Phân loại / PL' : 'Class / PL'}</th>
                 <th>{isVi ? 'Giá trị liên quan' : 'Scope / Amount'}</th>
                 <th>{isVi ? 'Hồ sơ 4 phần' : '4-Part Dossier'}</th>
               </tr>
@@ -429,7 +429,7 @@ export default function ReportsHub({
                         <code>{it.code}</code>
                       </td>
                       <td>
-                        <strong>{it.title}</strong>
+                        <strong>{(!isVi && it.titleEn) ? it.titleEn : it.title}</strong>
                         <div className="disclaimer-note">{it.chapter}</div>
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>
@@ -440,7 +440,7 @@ export default function ReportsHub({
                       </td>
                       <td>
                         <RichInline
-                          text={it.amount}
+                          text={(!isVi && it.amountEn) ? it.amountEn : it.amount}
                           onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                         />
                       </td>
@@ -470,28 +470,28 @@ export default function ReportsHub({
                               <div className="dossier-box dossier-teal">
                                 <div className="box-kicker tone-teal">{isVi ? '1 · Đã ghi nhận trên chứng từ' : '1 · Documented'}</div>
                                 <RichInline
-                                  text={it.verified}
+                                  text={(!isVi && it.verifiedEn) ? it.verifiedEn : it.verified}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-bronze">
                                 <div className="box-kicker tone-amber">{isVi ? '2 · Ranh giới & Cần làm rõ' : '2 · Clarifications'}</div>
                                 <RichInline
-                                  text={it.verification}
+                                  text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-navy">
                                 <div className="box-kicker tone-accent">{isVi ? '3 · Kiến nghị xử lý' : '3 · Action'}</div>
                                 <RichInline
-                                  text={it.action}
+                                  text={(!isVi && it.actionEn) ? it.actionEn : it.action}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-slate">
                                 <div className="box-kicker tone-muted">{isVi ? '4 · Căn cứ pháp lý' : '4 · Legal Basis'}</div>
                                 <RichInline
-                                  text={it.legalBasis}
+                                  text={(!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>

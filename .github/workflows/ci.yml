@@ -37,6 +37,9 @@ jobs:
       - name: Run QA Validation Gates (Gates 1–3)
         run: npm run validate
 
+      - name: Run Fail-Closed Publish Gate & ChatGPT Regressions
+        run: npm run check:publish-gate && npm run test:publish-gate
+
       - name: Run Source Integrity Audit
         run: npm run audit:integrity
 

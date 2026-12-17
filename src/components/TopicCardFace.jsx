@@ -111,8 +111,8 @@ export default function TopicCardFace({
                   <code className="cf-anchor-code">{item.code}</code>
                   <span className="cf-anchor-pl">{item.pl}</span>
                 </div>
-                <div className="cf-anchor-title">{item.title}</div>
-                <div className="cf-anchor-amt">{item.amount}</div>
+                <div className="cf-anchor-title">{(!isVi && item.titleEn) ? item.titleEn : item.title}</div>
+                <div className="cf-anchor-amt">{(!isVi && item.amountEn) ? item.amountEn : item.amount}</div>
               </button>
             ))}
           </div>
