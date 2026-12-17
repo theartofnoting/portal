@@ -138,3 +138,15 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 - **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
   1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2d-ca-phuong-sxd` (`SSOT-Sync-Approved: true`), mở rộng trọn vẹn `18` mã (`NH01`, `NH03`, `VH07`, `AT01`, `AT02`, `NS05`, `HN02`, `HN13`, `CQ01`, `CQ03`, `HS06`, `DT01`, `DT11`, `NH07`, `NH08`, `NH09`, `BT06`, `BT07`). Đưa **`Don_04_PC03` (`11/11`)**, **`Don_05_PC07` (`5/5`)**, **Mức `1` của `Don_01_Phuong` (`11/11`)** lên trạng thái sạch `100%` & văn phong đầy đủ, đồng thời đạt `0/133` mã còn `col F < 100` ký tự và `0/133` mã `verified < 120` ký tự.
   2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
+
+### `D-019` — Cuốn chiếu Đợt 2E–2F: Hoàn tất 100% Toàn bộ 06 Bộ Đơn (`113/113` Mã Kiến nghị / `183/183` Lượt Định tuyến — `31` Mã) (`Active`)
+- **Bối cảnh:** Sau khi hợp nhất Đợt 2D (`D-018`, PR `#10`), còn lại `31` mã nằm trong nhóm đơn gửi cơ quan (`Don_01_Phuong` Mức 2, `Don_02_SXD` nhóm `NS`/hợp đồng/bảo trì còn lại, `Don_06_UBNDTP` `CQ05`) ở dạng câu chữ tóm tắt ngắn/điện tín.
+- **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
+  1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2ef-all-6-petitions` (`SSOT-Sync-Approved: true`), hoàn tất trọn vẹn `31` mã (`QT06`, `QT07`, `HN04`, `HN06`, `HN08`, `HN11`, `HN12`, `HN15`, `CQ05`, `CQ06`, `BT17–19`, `BT23`, `DT04–06`, `DT10`, `DT14`, `VH06`, `NH11`, `NH12`, `AT05`, `NS01–04`, `NS06–09`). Đưa toàn bộ **`06/06` bộ đơn chính thức (`113/113` mã kiến nghị / `183/183` lượt định tuyến: `Don_01_Phuong` `44/44`, `Don_02_SXD` `93/93`, `Don_03_Thue` `21/21`, `Don_04_PC03` `11/11`, `Don_05_PC07` `5/5`, `Don_06_UBNDTP` `9/9`)** đạt **`100%` sạch thuật ngữ `v2.0.1` & toàn văn đầy đủ**; toàn kho `133` mã chỉ còn `17` mã Nội bộ HNNCC Mức `3` (chờ Đợt 2G tùy chọn).
+  2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
+
+### `D-020` — Cuốn chiếu Đợt 2G (Đợt Cuối): Hoàn tất 17 Mã Nội bộ HNNCC Mức 3 — Đạt 100% Toàn kho `133/133` Mã Sạch & Toàn văn (`Active`)
+- **Bối cảnh:** Sau khi hoàn tất `113/113` mã thuộc `06/06` bộ đơn ở Đợt 2E–2F (`D-019`), trong kho `133` mã chỉ còn `17` mã Nội bộ HNNCC Mức `3` cuối cùng chưa chuyển sang toàn văn đầy đủ (`HN09`, `HN10`, `HN14`, `BT20`, `BT21`, `BT22`, `DT08`, `DT12`, `DT13`, `VH09`, `VH11`, `VH12`, `VH13`, `VH14`, `VH16`, `NH10`, `AT04`).
+- **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
+  1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên cùng nhánh PR `ssot-sync/wave2ef-all-6-petitions` (PR `#11`, gộp trọn Đợt `2E–2G` = `48` mã, `SSOT-Sync-Approved: true`), mở rộng trọn vẹn `17` mã Nội bộ cuối cùng này. Toàn kho **`133/133` mã (`130` gốc + `3` con; gồm `113/113` mã `06` đơn + `20/20` mã Nội bộ)** đạt **`100%` sạch thuật ngữ `v2.0.1` (`0` lỗi), `0/133` mã cột F `< 170` ký tự và `0/133` mã `verified < 171` ký tự**.
+  2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
