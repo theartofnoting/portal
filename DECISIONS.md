@@ -132,3 +132,9 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 - **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
   1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2c-don03-and-bt8` (`SSOT-Sync-Approved: true`), mở rộng trọn vẹn `17/17` mã trên: toàn bộ `133/133` mã đạt `verified >= 120` ký tự (`0/133` còn ngắn), toàn bộ `21/21` mã thuộc `Don_03_Thue` sạch thuật ngữ `v2.0.1` và đầy đủ câu chữ hoàn chỉnh, sẵn sàng soạn thảo `Đơn 03`.
   2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
+
+### `D-018` — Cuốn chiếu Đợt 2D: Hoàn tất 100% Đơn Công an (`PC03`, `PC07`), 100% Mức 1 Đơn Phường & Quét sạch Mã `col F < 100` ký tự (`18` Mã) (`Active`)
+- **Bối cảnh:** Sau khi hợp nhất Đợt 2C (`D-017`, PR `#9`), nhóm `Don_03_Thue` đã hoàn thiện `21/21`, còn lại một số mã thuộc `Don_04_PC03`, `Don_05_PC07`, Mức `1` của `Don_01_Phuong` và `02` mã `col F < 100` ký tự trên `Don_02_SXD` (`BT06`, `BT07`).
+- **Quyết định (giữ nguyên 100% giao diện & hành vi `D-007`):**
+  1. Đồng bộ [`public/data/issue-groups.json`](./public/data/issue-groups.json) từ Miền A trên nhánh PR `ssot-sync/wave2d-ca-phuong-sxd` (`SSOT-Sync-Approved: true`), mở rộng trọn vẹn `18` mã (`NH01`, `NH03`, `VH07`, `AT01`, `AT02`, `NS05`, `HN02`, `HN13`, `CQ01`, `CQ03`, `HS06`, `DT01`, `DT11`, `NH07`, `NH08`, `NH09`, `BT06`, `BT07`). Đưa **`Don_04_PC03` (`11/11`)**, **`Don_05_PC07` (`5/5`)**, **Mức `1` của `Don_01_Phuong` (`11/11`)** lên trạng thái sạch `100%` & văn phong đầy đủ, đồng thời đạt `0/133` mã còn `col F < 100` ký tự và `0/133` mã `verified < 120` ký tự.
+  2. Giữ nguyên `GEMINI.md`, `skills/web_portal.md` và `version-lock.json`.
