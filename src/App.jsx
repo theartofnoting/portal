@@ -555,7 +555,7 @@ export default function App() {
               <section className="hero-band">
                 <div className="container">
                   <div className="hero-center">
-                    <h1 className="hero-title">
+                    <h1 className="hero-title" data-testid="hero-heading">
                       <span>{isVi ? heroCfg.titleLine1Vi : heroCfg.titleLine1En}</span>
                       <span>{isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}</span>
                     </h1>
@@ -843,7 +843,7 @@ export default function App() {
                 <div className="page-hero-bar">
                   <div className="box-kicker tone-muted">
                     {isVi
-                      ? `${pad2(totalActions)} VIỆC CỤ THỂ CHO ${householdsCount} CHỦ SỞ HỮU VÀ KHÁCH THUÊ HỢP LỆ`
+                      ? `${pad2(totalActions)} việc cụ thể cho ${householdsCount} chủ sở hữu và khách thuê hợp lệ`
                       : `${pad2(totalActions)} CONCRETE ACTIONS FOR OWNERS & VALID TENANTS`}
                   </div>
                   <h1 className="page-hero-title">
@@ -995,7 +995,7 @@ export default function App() {
                     </p>
                   </div>
                   <div className="guardrail-box">
-                    <div className="box-kicker tone-amber">{isVi ? 'Ranh giới chứng cứ' : 'Evidentiary Guardrails'}</div>
+                    <div className="box-kicker tone-amber">{isVi ? 'Phạm vi chứng từ và nội dung cần làm rõ' : 'Evidentiary Scope & Clarifications'}</div>
                     <p style={{ margin: 0, color: 'var(--secondary)' }}>
                       {isVi
                         ? 'Chỉ nêu dữ kiện có chứng từ đối chiếu 2 cột; không tự quy kết tội danh hình sự và không thay thế kết luận của cơ quan nhà nước.'

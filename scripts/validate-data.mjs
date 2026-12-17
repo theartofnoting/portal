@@ -3,15 +3,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BANK_ACCOUNT_PATTERNS,
+  EDITORIAL_V3_BANNED_PHRASES,
   FORBIDDEN_CDNS,
   FORBIDDEN_PHRASES,
+  GATE_FORBIDDEN_INTERNAL_LABELS,
   MANDATORY_GOVERNANCE_FILES,
-  PHONG_TOA_RE,
+  PHONG_TOA_DEMAND_ONLY_RE,
+  checkPhongToaStrict,
   normalizeForPolicyScan
 } from './policy-rules.mjs';
-import { evaluateDatasetPublishGate } from './publish-gate.mjs';
+import { evaluateDatasetPublishGate, evaluateStrictV3Surface } from './publish-gate.mjs';
 
 const ROOT = process.cwd();
+const args = process.argv.slice(2);
+const strictV3 = args.includes('--strict-v3');
+const checkDist = args.includes('--dist');
+const dataDirArgIdx = args.indexOf('--data-dir');
+const dataDir =
+  dataDirArgIdx !== -1 && args[dataDirArgIdx + 1]
+    ? path.resolve(ROOT, args[dataDirArgIdx + 1])
+    : path.join(ROOT, 'public/data');
+
 const errors = [];
 
 function check(cond, msg) {
@@ -38,12 +50,36 @@ function walkFiles(dir, exts) {
   return out;
 }
 
+const VIETNAMESE_CHAR_RE = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i;
+const QUOTED_LITERAL_RE = /(['"`])((?:\\.|(?!\1).)*)\1/g;
+
 const srcFiles = walkFiles(path.join(ROOT, 'src'), ['.js', '.jsx', '.css']);
 for (const f of srcFiles) {
   const txt = fs.readFileSync(f, 'utf8');
-  check(!txt.includes('dangerouslySetInnerHTML'), `Gate 1 FAIL: dangerouslySetInnerHTML found in ${f}`);
-  check(!txt.includes('.innerHTML'), `Gate 1 FAIL: innerHTML found in ${f}`);
-  check(!txt.includes('eval('), `Gate 1 FAIL: eval() found in ${f}`);
+  const relSrc = path.relative(ROOT, f);
+  check(!txt.includes('dangerouslySetInnerHTML'), `Gate 1 FAIL: dangerouslySetInnerHTML found in ${relSrc}`);
+  check(!txt.includes('.innerHTML'), `Gate 1 FAIL: innerHTML found in ${relSrc}`);
+  check(!txt.includes('eval('), `Gate 1 FAIL: eval() found in ${relSrc}`);
+
+  // Enforce v3.0.0 terminology & Vietnamese '&' hygiene strictly on ALL src/ UI files
+  if (!f.endsWith('.css')) {
+    const lowerSrc = normalizeForPolicyScan(txt);
+    const ptSrc = checkPhongToaStrict(txt);
+    if (!ptSrc.ok) {
+      errors.push(`Gate 3 FAIL (src v3): Strict phong tỏa/self-reminder hit in ${relSrc}: ${ptSrc.reasons.join('; ')}`);
+    }
+    for (const phrase of [...EDITORIAL_V3_BANNED_PHRASES, ...GATE_FORBIDDEN_INTERNAL_LABELS]) {
+      if (lowerSrc.includes(phrase)) {
+        errors.push(`Gate 3 FAIL (src v3): Prohibited UI term '${phrase}' found in ${relSrc}`);
+      }
+    }
+    for (const m of txt.matchAll(QUOTED_LITERAL_RE)) {
+      const lit = m[2];
+      if (/\s&\s/.test(lit) && VIETNAMESE_CHAR_RE.test(lit)) {
+        errors.push(`Gate 3 FAIL (src v3): Vietnamese literal uses ' & ' instead of ' và ' in ${relSrc}: "${lit.slice(0, 80)}"`);
+      }
+    }
+  }
 }
 
 const lowerIndex = indexHtml.toLowerCase();
@@ -72,7 +108,6 @@ check(
 // -----------------------------------------------------------------------------
 // GATE 2 & 3: SSOT JSON Accuracy, 130/130 Coverage, Anti-Spin & Zero-PII
 // -----------------------------------------------------------------------------
-const dataDir = path.join(ROOT, 'public/data');
 const requiredFiles = [
   'overview-metrics.json',
   'timeline.json',
@@ -85,7 +120,7 @@ const requiredFiles = [
 const parsed = {};
 for (const fn of requiredFiles) {
   const full = path.join(dataDir, fn);
-  check(fs.existsSync(full), `Gate 2 FAIL: Missing ${fn}`);
+  check(fs.existsSync(full), `Gate 2 FAIL: Missing ${fn} in ${path.relative(ROOT, dataDir)}`);
   if (fs.existsSync(full)) {
     try {
       parsed[fn] = JSON.parse(fs.readFileSync(full, 'utf8'));
@@ -137,11 +172,9 @@ if (issuesJson && accJson) {
   check(uniqueCodes.size === 133, `Gate 3 FAIL: Duplicate codes detected (${uniqueCodes.size}/133)`);
   check(!uniqueCodes.has('PB07') && !uniqueCodes.has('PB08'), 'Gate 3 FAIL: Historical codes PB07/PB08 leaked into public data');
 
-  // Verify 5 Rights coverage sums cleanly to 130 roots
   const sumGroupRoots = (issuesJson.groups || []).reduce((acc, g) => acc + g.rootCount, 0);
   check(sumGroupRoots === 130, `Gate 3 FAIL: 5-Rights root sum = ${sumGroupRoots} (expected 130)`);
 
-  // Cross-verify dynamic petition role counts and tracker fields against issue-groups items
   check((accJson.petitions || []).length === 6, `Gate 3 FAIL: Expected 6 petitions, got ${(accJson.petitions || []).length}`);
   for (const pet of accJson.petitions || []) {
     const r1 = items.filter((x) => x.roles?.[pet.id] === 1).length;
@@ -168,7 +201,7 @@ if (docsJson) {
   }
 }
 
-// Banned terms, anti-spin, SSR contamination & PII scan across public/data and src
+// Banned terms, anti-spin, SSR contamination & PII scan across dataDir JSONs and src (ALWAYS HARD FAIL)
 const scanTargets = [
   ...requiredFiles.map((fn) => path.join(dataDir, fn)),
   ...srcFiles
@@ -183,16 +216,14 @@ for (const f of scanTargets) {
       errors.push(`Gate 3 FAIL: Forbidden/PII phrase "${phrase}" found in ${relPath}`);
     }
   }
-  // Check raw bank account number pattern (e.g., 001-xxxxxx-xxx or 11800xxxxxxx)
   for (const rx of BANK_ACCOUNT_PATTERNS) {
     if (rx.test(lower)) {
       errors.push(`Gate 3 FAIL: Raw bank account number detected in ${relPath}`);
     }
   }
-  if (PHONG_TOA_RE.test(lower)) {
-    errors.push(`Gate 3 FAIL: Unguarded "phong tỏa" wording detected in ${relPath}`);
+  if (PHONG_TOA_DEMAND_ONLY_RE.test(lower)) {
+    errors.push(`Gate 3 FAIL: Prohibited "phong tỏa" demand wording detected in ${relPath}`);
   }
-  // Check multi-route prefixes, broken Markdown anchors, and raw IMG/JSON filenames in JSON data (excluding documents.json paths)
   if (f.endsWith('.json') && path.basename(f) !== 'documents.json') {
     if (/(?:"|;\s*|\.\s+|•\s*)0[1-6]\s*·/.test(rawTxt)) {
       errors.push(`Gate 3 FAIL: Multi-route prefix (01..06 ·) leaked in ${relPath}`);
@@ -216,12 +247,22 @@ if (issuesJson) {
       errors.push(`Gate 3.5 PublishGate FAIL: ${err}`);
     }
   }
+  const v3Surface = evaluateStrictV3Surface({ issueGroupsJson: issuesJson, accountabilityJson: accJson });
+  if (strictV3) {
+    for (const err of v3Surface.errors) {
+      errors.push(`Gate 3.6 Strict-V3 FAIL: ${err}`);
+    }
+  } else if (v3Surface.errors.length > 0 || v3Surface.legacyWarnings.length > 0) {
+    console.log(
+      `[EDITORIAL-V3-PENDING-G0.4] Frozen/baseline data notice: ` +
+        `inScopeEditorialFindings=${v3Surface.errors.length}, legacy125Findings=${v3Surface.legacyWarnings.length} (run --strict-v3 to enforce FAIL).`
+    );
+  }
 }
 
 // -----------------------------------------------------------------------------
 // GATE 4: Production Bundle Check (--dist)
 // -----------------------------------------------------------------------------
-const checkDist = process.argv.includes('--dist');
 if (checkDist) {
   const distIndexPath = path.join(ROOT, 'dist', 'index.html');
   check(fs.existsSync(distIndexPath), 'Gate 4 FAIL: Missing dist/index.html — run vite build first');
@@ -244,5 +285,6 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `ALL QA GATES PASSED${checkDist ? ' (incl. Gate 4 dist/)' : ''}: Security/CSP OK · 0 CDNs · 130 root + 3 child codes (100% mapped) · 0 PB07-08 · 0 banned/anti-spin terms · 0 PII · Petition counts synced.`
+  `ALL QA GATES PASSED${checkDist ? ' (incl. Gate 4 dist/)' : ''}${strictV3 ? ' (STRICT-V3)' : ''}: ` +
+    'Security/CSP OK · 0 CDNs · 130 root + 3 child codes (100% mapped) · 0 PB07-08 · 0 banned/anti-spin terms · 0 PII · Petition counts synced.'
 );

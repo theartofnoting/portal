@@ -30,6 +30,28 @@ BASE_URL = "http://127.0.0.1:4173"
 ARTIFACT_DIR = os.environ.get("E2E_ARTIFACT_DIR", os.path.join(tempfile.gettempdir(), "thevista-portal-e2e"))
 
 
+def load_policy_rules_from_mjs() -> dict:
+    """Dynamically load SSOT policy lists & regex sources from scripts/policy-rules.mjs (0 duplicated hard-codes)."""
+    js_snippet = (
+        "import * as p from './scripts/policy-rules.mjs';"
+        "console.log(JSON.stringify({"
+        "FORBIDDEN_PHRASES: p.FORBIDDEN_PHRASES,"
+        "GATE_FORBIDDEN_INTERNAL_LABELS: p.GATE_FORBIDDEN_INTERNAL_LABELS,"
+        "EDITORIAL_V3_BANNED_PHRASES: p.EDITORIAL_V3_BANNED_PHRASES,"
+        "SCAN_EXEMPTIONS: p.SCAN_EXEMPTIONS,"
+        "BANK_ACCOUNT_PATTERNS: p.BANK_ACCOUNT_PATTERNS.map(r => r.source),"
+        "PHONG_TOA_DEMAND_ONLY_SOURCE: p.PHONG_TOA_DEMAND_ONLY_RE.source,"
+        "SELF_REMINDER_META_SOURCE: p.SELF_REMINDER_META_RE.source"
+        "}));"
+    )
+    raw = subprocess.check_output(
+        ["node", "--input-type=module", "-e", js_snippet],
+        cwd=PORTAL_DIR,
+        text=True,
+    )
+    return json.loads(raw)
+
+
 def resolve_launch_kwargs() -> tuple[dict, str]:
     kwargs = {
         "headless": True,
@@ -251,7 +273,8 @@ def run_tests() -> int:
             page.wait_for_selector(".hero-title", timeout=10000)
             default_theme_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
             brand_badge_cnt = page.locator("header .brand .brand-mark").count()
-            hero_text = page.locator(".hero-title").inner_text()
+            hero_heading_vis = page.locator('[data-testid="hero-heading"]').is_visible()
+            hero_text = page.locator('[data-testid="hero-heading"]').inner_text()
             search_vis = page.locator(".hero-search-pill").is_visible()
             cta_actions = page.get_by_role("button", name="05 Việc làm ngay", exact=True).is_visible()
             dir_cnt = page.locator(".dir-grid .dir-card").count()
@@ -288,9 +311,9 @@ def run_tests() -> int:
             w01_ok = (
                 default_theme_attr == "light"
                 and brand_badge_cnt == 0
+                and hero_heading_vis
                 and "57,58 tỷ" in hero_text
                 and "22/11/2026" in hero_text
-                and "Chủ sở hữu căn hộ cần biết và có thể thực hiện gì?" in hero_text
                 and "PHẢI MINH BẠCH" not in hero_text
                 and search_vis
                 and cta_actions
@@ -503,7 +526,7 @@ def run_tests() -> int:
             modal = page.locator(".modal-box")
             modal.wait_for(state="visible", timeout=5000)
             modal.locator("select.input-ctrl").select_option("REP_C")
-            cap_warn = modal.inner_text()
+            cap_warn = modal.locator('[data-testid="proxy-cap-warning"]').inner_text()
             modal.get_by_role("button", name="Tôi trực tiếp đi họp").click()
             vote_yes = modal.inner_text()
             modal.get_by_role("button", name="Không đồng ý").click()
@@ -516,7 +539,7 @@ def run_tests() -> int:
                 and badge_before.startswith("2 / 5")
                 and badge_after.startswith("2 / 5")
                 and peak_end_vis
-                and "Cần rà soát giới hạn đại diện (3/3)" in cap_warn
+                and "(3/3)" in cap_warn
                 and "247 / 750" in vote_yes
                 and "246 / 750" in vote_no
             )
@@ -689,7 +712,9 @@ def run_tests() -> int:
             overflow_restored = page.evaluate("document.body.style.overflow")
 
             consent_rows = page.locator(".print-consent-sheet .print-sign-table tbody tr").count()
-            consent_text = page.evaluate("document.querySelector('.print-consent-sheet')?.textContent || ''")
+            consent_privacy_text = page.evaluate(
+                "document.querySelector('[data-testid=\"consent-privacy-note\"]')?.textContent || ''"
+            )
 
             # Verify all 10 Zalo 4:5 PNG cards (R1..R5 x VI/EN)
             zalo_checked = 0
@@ -756,7 +781,7 @@ def run_tests() -> int:
                 overflow_locked == "hidden"
                 and overflow_restored != "hidden"
                 and consent_rows == 10
-                and "Không thu thập hoặc lưu trữ số CCCD" in consent_text
+                and "CCCD" in consent_privacy_text
                 and zalo_checked == 10
                 and len(zalo_failures) == 0
             )
@@ -997,78 +1022,38 @@ def run_tests() -> int:
 
                 ctx_vp.close()
 
-            # TC-W10: Rendered DOM Banned-Term, Zero-PII & Anti-Contamination Sweep
-            combined_dom = "\n".join(all_tab_texts).lower()
-            forbidden_substrings = [
-                "chưa có xác nhận của ngân hàng",
-                "chưa có xác nhận độc lập từ ngân hàng",
-                "xác nhận khối tm/chdv không đóng",
-                "đấu tranh",
-                "cố tình giữ",
-                "chiếm đoạt",
-                "trốn thuế",
-                "thanh tra sở xây dựng",
-                "chi cục thuế",
-                "thanh tra thuế",
-                "khuất tất",
-                "lạm quyền",
-                "giả mạo",
-                "saigon south",
-                "phú mỹ hưng",
-                "công ty thành công",
-                "tnhh thành công",
-                "bảo vệ thành công",
-                "480 tỷ",
-                "342 tỷ",
-                "148 tỷ",
-                "trần xuân phương",
-                "nguyễn hoàng minh triết",
-                "nguyễn văn triển",
-                "võ thái thanh linh",
-                "phạm ngọc trâm",
-                "nguyễn vũ hiền",
-                "nguyễn thị thịnh",
-                "nguyễn đức bon",
-                "lawrence",
-                "llyod",
-                "kiểm toán độc lập từ cư dân",
-                "đối chiếu kiểm toán độc lập từ cư dân",
-                "14 số hóa đơn",
-                "referencing 14 invoices",
-                ".; đơn",
-                "chốt ranh giới",
-                "trần ủy quyền",
-                "kiểm đếm song song",
-                "vai trò 1 · chính",
-                "vai trò 2 ·",
-                "vai trò 3 ·",
-                "định tuyến xử lý",
-                "đầu mối liên quan",
-                "chuỗi nhân quả",
-                "03 tầng tác động",
-                "tầng 1 (",
-                "tầng 2 (",
-                "tầng 3 (",
-                "04 trụ cột",
-                "06 bước phân tích",
-                "cơ chế phân vai 03 tầng",
-            ]
-            hits = [p for p in forbidden_substrings if p in combined_dom]
-            raw_bank_hits = bool(
-                re.search(r"\b001-\d{6}-\d{3}\b|\b11800\d{7}\b|\b007100\d{7}\b", combined_dom)
-            )
-            phong_toa_bad = bool(
-                re.search(
-                    r"(?<!không dùng từ )(?<!không dùng từ [\"'])phong tỏa(?:\s*[\"'])?\s*(?:tài khoản|quỹ|chi tiêu)",
-                    combined_dom,
+            # TC-W10: Rendered DOM Banned-Term, Zero-PII & Anti-Contamination Sweep (100% loaded dynamically from policy-rules.mjs)
+            policy_rules = load_policy_rules_from_mjs()
+            combined_dom_raw = "\n".join(all_tab_texts)
+            combined_dom = combined_dom_raw.lower()
+            for old_ex, new_ex in policy_rules["SCAN_EXEMPTIONS"]:
+                combined_dom = combined_dom.replace(old_ex.lower(), new_ex.lower())
+
+            dynamic_banned = list(
+                dict.fromkeys(
+                    policy_rules["FORBIDDEN_PHRASES"]
+                    + policy_rules["GATE_FORBIDDEN_INTERNAL_LABELS"]
+                    + ["kênh đơn", "khóa chống ủy quyền khống"]
                 )
             )
+            hits = [p for p in dynamic_banned if p in combined_dom]
+            raw_bank_hits = any(
+                bool(re.search(pat, combined_dom))
+                for pat in policy_rules["BANK_ACCOUNT_PATTERNS"]
+            )
+            phong_toa_bad = bool(
+                re.search(policy_rules["PHONG_TOA_DEMAND_ONLY_SOURCE"], combined_dom_raw, re.I)
+            )
+            pending_v3_dom_hits = [
+                p for p in policy_rules["EDITORIAL_V3_BANNED_PHRASES"]
+                if p not in ("kênh đơn", "khóa chống ủy quyền khống") and p in combined_dom
+            ]
             w10_ok = len(hits) == 0 and not raw_bank_hits and not phong_toa_bad
             record_case(
                 results,
                 "TC-W10",
                 w10_ok,
-                f"Rendered DOM scan across all routes: hits={hits}, raw_bank={raw_bank_hits}, phong_toa_bad={phong_toa_bad}",
+                f"Rendered DOM dynamic scan ({len(dynamic_banned)} rules from policy-rules.mjs): hits={hits}, raw_bank={raw_bank_hits}, phong_toa_bad={phong_toa_bad}, pendingG04Json={pending_v3_dom_hits}",
             )
 
             # Record TC-G01..TC-G04

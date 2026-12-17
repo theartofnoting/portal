@@ -260,16 +260,16 @@ export default function VerificationHub({
       <div className="page-hero-bar">
         <div className="box-kicker tone-muted">
           {isVi
-            ? `KHO DỮ LIỆU ĐỐI CHIẾU · ${issueData.rootTotal} NỘI DUNG CHÍNH + ${issueData.childTotal} TIỂU MỤC CHI TIẾT`
+            ? `Kho dữ liệu đối chiếu · ${issueData.rootTotal} nội dung chính và ${issueData.childTotal} tiểu mục chi tiết`
             : `VERIFICATION ARCHIVE · ${issueData.rootTotal} MAIN ITEMS & ${issueData.childTotal} SUB-ITEMS`}
         </div>
         <h1 className="page-hero-title">
-          {isVi ? `Kho tra cứu ${rowTotal} mã & Kiểm chứng SHA-256` : `${rowTotal}-Code Verification Hub & Local SHA-256`}
+          {isVi ? `Kho tra cứu ${rowTotal} mã và Kiểm chứng SHA-256` : `${rowTotal}-Code Verification Archive & Local SHA-256`}
         </h1>
         <p className="page-hero-lead">
           {isVi
-            ? `Dành cho Cư dân, Kiểm toán viên, Luật sư & Cơ quan chức năng: lọc nhanh theo ${pad2(petitionCount)} kênh đơn, đọc hồ sơ chứng từ 4 phần từng mã và kiểm chứng SHA-256 cục bộ.`
-            : `For Residents, Auditors, Lawyers & Authorities: filter across ${petitionCount} petition channels, inspect 4-part evidentiary dossiers, and verify PDF SHA-256 hashes locally.`}
+            ? `Dành cho Cư dân, Kiểm toán viên, Luật sư và Cơ quan chức năng: lọc nhanh theo ${pad2(petitionCount)} nhóm kiến nghị, đọc hồ sơ chứng từ 4 phần từng mã và kiểm chứng SHA-256 cục bộ.`
+            : `For Residents, Auditors, Lawyers & Authorities: filter across ${petitionCount} petition groups, inspect 4-part evidentiary dossiers, and verify PDF SHA-256 hashes locally.`}
         </p>
       </div>
 
@@ -277,7 +277,7 @@ export default function VerificationHub({
       <div className="channel-bar">
         <div className="badge-row">
           <div className="box-kicker tone-accent" style={{ margin: 0 }}>
-            {isVi ? '1 · Lọc nhanh theo Nhóm kiến nghị & Nội bộ Hội nghị' : '1 · Quick Filter by Petition Group & Internal Matters'}
+            {isVi ? '1 · Lọc nhanh theo Nhóm kiến nghị và Nội bộ Hội nghị' : '1 · Quick Filter by Petition Group & Internal Matters'}
           </div>
           {petFilter !== 'ALL' && (
             <button
@@ -285,12 +285,12 @@ export default function VerificationHub({
               className="btn btn-outline btn-sm no-print"
               onClick={() => { setPetFilter('ALL'); setRoleFilter('ALL'); }}
             >
-              {isVi ? 'Hiện lại tất cả kênh' : 'Show All Channels'}
+              {isVi ? 'Hiện lại tất cả nhóm' : 'Show All Groups'}
             </button>
           )}
         </div>
 
-        <div className="channel-chips" role="group" aria-label={isVi ? 'Lọc kênh đơn' : 'Filter by petition channel'}>
+        <div className="channel-chips" role="group" aria-label={isVi ? 'Lọc theo nhóm kiến nghị' : 'Filter by petition group'}>
           <button
             type="button"
             className={`channel-chip ${petFilter === 'ALL' ? 'active' : ''}`}
@@ -487,10 +487,10 @@ export default function VerificationHub({
             <thead>
               <tr>
                 <th>{isVi ? 'Mã' : 'Code'}</th>
-                <th>{isVi ? 'Vấn đề & Chương gốc' : 'Issue & Chapter'}</th>
+                <th>{isVi ? 'Vấn đề và Chương gốc' : 'Issue & Chapter'}</th>
                 <th>{isVi ? 'Phân loại / PL' : 'Class / PL'}</th>
                 <th>{isVi ? 'Giá trị liên quan' : 'Amount / Scope'}</th>
-                <th>{isVi ? 'Cần làm rõ & Hồ sơ' : 'Clarification & Dossier'}</th>
+                <th>{isVi ? 'Cần làm rõ và Hồ sơ' : 'Clarification & Dossier'}</th>
               </tr>
             </thead>
             <tbody>
@@ -576,7 +576,7 @@ export default function VerificationHub({
 
                               <div className="dossier-box dossier-bronze">
                                 <div className="box-kicker tone-amber">
-                                  {isVi ? '2 · Ranh giới chứng cứ & Cần làm rõ' : '2 · Evidentiary Limits & Clarifications'}
+                                  {isVi ? '2 · Phạm vi chứng từ và Nội dung cần làm rõ' : '2 · Evidentiary Scope & Clarifications'}
                                 </div>
                                 <div><RichInline text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
@@ -635,7 +635,7 @@ export default function VerificationHub({
         <div>
           <div className="box-kicker tone-accent" style={{ margin: 0 }}>
             {isVi
-              ? '3 · Danh mục PDF chuẩn & Công cụ kiểm chứng toàn vẹn tệp bằng SHA-256 (chạy 100% trên trình duyệt)'
+              ? '3 · Danh mục PDF chuẩn và Công cụ kiểm chứng toàn vẹn tệp bằng SHA-256 (chạy 100% trên trình duyệt)'
               : '3 · Summary PDF Manifest & Browser-Local SHA-256 File Integrity Verifier (Zero Server Upload)'}
           </div>
           <p className="disclaimer-note" style={{ marginTop: '6px' }}>{isVi ? documentsData.noteVi : documentsData.noteEn}</p>
@@ -678,7 +678,7 @@ export default function VerificationHub({
         >
           <p style={{ margin: '0 0 10px', color: 'var(--muted)' }}>
             {isVi
-              ? 'Kéo & thả tệp PDF vào khung này hoặc chọn tệp từ máy để kiểm tra mã SHA-256 cục bộ'
+              ? 'Kéo và thả tệp PDF vào khung này hoặc chọn tệp từ máy để kiểm tra mã SHA-256 cục bộ'
               : 'Drag & drop a PDF file here, or choose a file from your device to compute its local SHA-256 hash'}
           </p>
           <label style={{ cursor: 'pointer', display: 'inline-block' }}>

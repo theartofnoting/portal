@@ -17,6 +17,10 @@ import {
   BANK_ACCOUNT_PATTERNS,
   BANNED_INTERNAL_RUBRIC_LABELS,
   FORBIDDEN_PHRASES,
+  GATE_FORBIDDEN_INTERNAL_LABELS,
+  PHONG_TOA_DEMAND_ONLY_RE,
+  checkCrossFieldRepetition,
+  checkEditorialHygieneV3,
   normalizeForPolicyScan
 } from './policy-rules.mjs';
 
@@ -29,19 +33,6 @@ const SCHEMA_FIELDS = {
   file1: ['title', 'categoryLabel', 'amount', 'summary', 'nextStep'],
   shareCard: ['headlineVi', 'headlineEn', 'summaryVi', 'summaryEn']
 };
-
-const GATE_FORBIDDEN_INTERNAL_LABELS = [
-  'định tuyến xử lý:',
-  'đầu mối liên quan:',
-  'vai trò 1',
-  'vai trò 2',
-  'vai trò 3',
-  'tầng 1 (',
-  'tầng 2 (',
-  'tầng 3 (',
-  '04 trụ cột',
-  '06 bước'
-];
 
 const INTERNAL_DOC_OR_CODE_LEAK_RE = /\bD\d{3}\b|\bCQ01\b|\bCQ06\b|\bHNNCC\b/;
 
@@ -139,6 +130,101 @@ function scanTextField(errors, code, fieldLabel, val, { allowEmpty = false } = {
       errors.push(`${code}: ${fieldLabel} exposes raw bank account pattern`);
     }
   }
+  if (PHONG_TOA_DEMAND_ONLY_RE.test(val)) {
+    errors.push(`${code}: ${fieldLabel} contains prohibited freeze demand wording`);
+  }
+}
+
+export function evaluateStrictV3Surface({ issueGroupsJson, accountabilityJson }) {
+  const errors = [];
+  const legacyWarnings = [];
+  const items = Array.isArray(issueGroupsJson?.items) ? issueGroupsJson.items : [];
+  const groups = Array.isArray(issueGroupsJson?.groups) ? issueGroupsJson.groups : [];
+  const petitions = Array.isArray(accountabilityJson?.petitions) ? accountabilityJson.petitions : [];
+
+  for (const pet of petitions) {
+    const pid = pet.id || 'UNKNOWN_PETITION';
+    for (const f of ['viName', 'viDesc', 'problemVi', 'askVi', 'deadlineVi', 'statusVi']) {
+      const res = checkEditorialHygieneV3(pet[f] || '', { lang: 'vi' });
+      errors.push(...res.errors.map((e) => `accountability.${pid}.${f}: ${e}`));
+      errors.push(...res.warnings.map((w) => `accountability.${pid}.${f}: ${w}`));
+    }
+    for (const f of ['enName', 'enDesc', 'problemEn', 'askEn', 'deadlineEn', 'statusEn']) {
+      const res = checkEditorialHygieneV3(pet[f] || '', { lang: 'en', checkAmpersand: false });
+      errors.push(...res.errors.map((e) => `accountability.${pid}.${f}: ${e}`));
+      errors.push(...res.warnings.map((w) => `accountability.${pid}.${f}: ${w}`));
+    }
+  }
+
+  for (const grp of groups) {
+    const gid = grp.id || 'UNKNOWN_GROUP';
+    for (const f of ['shortVi', 'metricVi', 'titleVi', 'whyCareVi', 'leftLabelVi', 'leftTextVi', 'rightLabelVi', 'rightTextVi', 'actionNowVi', 'channelsVi']) {
+      const checkLen = f === 'whyCareVi' || f === 'actionNowVi';
+      const res = checkEditorialHygieneV3(grp[f] || '', { lang: 'vi', checkLength: checkLen });
+      errors.push(...res.errors.map((e) => `groups.${gid}.${f}: ${e}`));
+      if (checkLen) errors.push(...res.warnings.map((w) => `groups.${gid}.${f}: ${w}`));
+    }
+    for (const f of ['shortEn', 'metricEn', 'titleEn', 'whyCareEn', 'leftLabelEn', 'leftTextEn', 'rightLabelEn', 'rightTextEn', 'actionNowEn', 'channelsEn']) {
+      const checkLen = f === 'whyCareEn' || f === 'actionNowEn';
+      const res = checkEditorialHygieneV3(grp[f] || '', { lang: 'en', checkAmpersand: false, checkLength: checkLen });
+      errors.push(...res.errors.map((e) => `groups.${gid}.${f}: ${e}`));
+      if (checkLen) errors.push(...res.warnings.map((w) => `groups.${gid}.${f}: ${w}`));
+    }
+    if (grp.zaloCard && typeof grp.zaloCard === 'object') {
+      for (const [zk, zv] of Object.entries(grp.zaloCard)) {
+        const isEn = zk.endsWith('En');
+        const res = checkEditorialHygieneV3(String(zv || ''), {
+          lang: isEn ? 'en' : 'vi',
+          checkAmpersand: !isEn,
+          checkLength: false
+        });
+        errors.push(...res.errors.map((e) => `groups.${gid}.zaloCard.${zk}: ${e}`));
+      }
+    }
+  }
+
+  for (const it of items) {
+    const code = it.code || 'UNKNOWN';
+    const blocks = extractPublicBlocksFromItem(it);
+    if (blocks) {
+      for (const [bName, fields] of Object.entries(SCHEMA_FIELDS)) {
+        const bObj = blocks[bName] || {};
+        for (const f of fields) {
+          const isEn = bName === 'webEn' || f.endsWith('En');
+          const res = checkEditorialHygieneV3(bObj[f] || '', {
+            lang: isEn ? 'en' : 'vi',
+            checkAmpersand: !isEn,
+            checkLength: true
+          });
+          errors.push(...res.errors.map((e) => `${code}.${bName}.${f}: ${e}`));
+          errors.push(...res.warnings.map((w) => `${code}.${bName}.${f}: ${w}`));
+        }
+      }
+      errors.push(
+        ...checkCrossFieldRepetition({
+          verified: blocks.webVi?.verified,
+          verification: blocks.webVi?.verification,
+          action: blocks.webVi?.action
+        }).map((e) => `${code}.webVi: ${e}`)
+      );
+      errors.push(
+        ...checkCrossFieldRepetition({
+          verified: blocks.webEn?.verified,
+          verification: blocks.webEn?.verification,
+          action: blocks.webEn?.action
+        }).map((e) => `${code}.webEn: ${e}`)
+      );
+    } else {
+      for (const f of ['title', 'amount', 'verified', 'verification', 'action', 'legalBasis']) {
+        const res = checkEditorialHygieneV3(it[f] || '', { lang: 'vi', checkLength: true, checkAmpersand: false });
+        for (const hit of [...res.errors, ...res.warnings]) {
+          legacyWarnings.push(`${code}.${f}: ${hit}`);
+        }
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors, legacyWarnings };
 }
 
 export function evaluateItemPublishGate(item, { expectedPilot = false } = {}) {
@@ -409,14 +495,22 @@ export function auditAgainstBaseline(currentJson, baselineJson) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   const releaseMode = process.argv.includes('--release');
+  const strictV3Mode = process.argv.includes('--strict-v3');
   const baseIdx = process.argv.indexOf('--baseline-ref');
   const baselineRef = baseIdx !== -1 ? process.argv[baseIdx + 1] : '';
-  const issuePath = path.join(ROOT, 'public', 'data', 'issue-groups.json');
+  const dataDirIdx = process.argv.indexOf('--data-dir');
+  const dataDir =
+    dataDirIdx !== -1 && process.argv[dataDirIdx + 1]
+      ? path.resolve(ROOT, process.argv[dataDirIdx + 1])
+      : path.join(ROOT, 'public', 'data');
+  const issuePath = path.join(dataDir, 'issue-groups.json');
+  const accPath = path.join(dataDir, 'accountability.json');
   if (!fs.existsSync(issuePath)) {
     console.error(`PUBLISH GATE ERROR: Missing ${issuePath}`);
     process.exit(1);
   }
   const data = JSON.parse(fs.readFileSync(issuePath, 'utf8'));
+  const accData = fs.existsSync(accPath) ? JSON.parse(fs.readFileSync(accPath, 'utf8')) : null;
   const report = evaluateDatasetPublishGate(data, { release: releaseMode });
 
   if (!report.ok) {
@@ -427,6 +521,19 @@ if (isMain) {
         report.failures.slice(0, 15).map((e) => ` - ${e}`).join('\n')
     );
     process.exit(1);
+  }
+
+  let strictMsg = '';
+  if (strictV3Mode) {
+    const v3 = evaluateStrictV3Surface({ issueGroupsJson: data, accountabilityJson: accData });
+    if (!v3.ok) {
+      console.error(
+        `PUBLISH GATE STRICT-V3 FAILED (${v3.errors.length} in-scope v3 errors; legacyWarnings=${v3.legacyWarnings.length}):\n` +
+          v3.errors.slice(0, 25).map((e) => ` - ${e}`).join('\n')
+      );
+      process.exit(1);
+    }
+    strictMsg = ` · strict-v3=PASS (inScopeErrors=0, legacy125Warnings=${v3.legacyWarnings.length})`;
   }
 
   let baselineMsg = '';
@@ -444,6 +551,6 @@ if (isMain) {
     `PUBLISH GATE PASSED (${releaseMode ? 'RELEASE' : 'PREVIEW'} MODE): ` +
       `${report.totalItems} items verified · approved=${report.approvedCount} · ` +
       `legacyRetained=${report.legacyRetainedCount} · unapprovedDraft=${report.unapprovedDraftCount} · ` +
-      `sendApproved=${report.sendApprovedCount}${baselineMsg}.`
+      `sendApproved=${report.sendApprovedCount}${strictMsg}${baselineMsg}.`
   );
 }

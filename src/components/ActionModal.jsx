@@ -92,10 +92,10 @@ export default function ActionModal({
 
   const titles = {
     zalo: isVi ? 'Tin nhắn mẫu gửi nhóm Zalo tầng / tháp' : 'Ready-to-Share Resident Message',
-    consent: isVi ? 'Phiếu Đồng thuận Tập thể & Bản in A4' : 'Collective Consensus Sheet (Printable A4)',
+    consent: isVi ? 'Phiếu Đồng thuận Tập thể và Bản in A4' : 'Collective Consensus Sheet (Printable A4)',
     vote: isVi ? 'Nội dung đề nghị biểu quyết tại Hội nghị nhà chung cư' : 'Condominium Meeting Voting Checklist',
-    receipt: isVi ? 'Hướng dẫn che thông tin nhạy cảm & Gửi biên nhận' : 'Privacy Redaction Guide & Receipt Intake',
-    hnncc: isVi ? 'Mô phỏng Công cụ · Kiểm tra Ủy quyền & Đối chiếu kiểm phiếu' : 'Proxy Limit Checker & Vote Verification Demo'
+    receipt: isVi ? 'Hướng dẫn che thông tin nhạy cảm và Gửi biên nhận' : 'Privacy Redaction Guide & Receipt Intake',
+    hnncc: isVi ? 'Mô phỏng Công cụ · Kiểm tra Ủy quyền và Đối chiếu kiểm phiếu' : 'Proxy Limit Checker & Vote Verification Demo'
   };
 
   const repObj = simReps.find((r) => r.id === simRep) || simReps[0];
@@ -113,8 +113,8 @@ export default function ActionModal({
     liveReasonVi = `Đang cộng căn mô phỏng ${sampleUnitCode} (+1 căn · +${sampleAreaSqm.toLocaleString('vi-VN')} m²) vào kết quả ủng hộ.`;
     liveReasonEn = `Simulated unit ${sampleUnitCode} is currently counted (+1 unit · +${sampleAreaSqm.toLocaleString('en-US')} m²) toward approval.`;
   } else if (simStatus === 'noproxy') {
-    liveReasonVi = 'Không cộng (+0): Đang bật Khóa chống ủy quyền khống (không họp & không ủy quyền).';
-    liveReasonEn = 'Not counted (+0): Anti-Ghost-Proxy lock active (not attending & no proxy).';
+    liveReasonVi = 'Không cộng (+0): Đang bật Giới hạn đại diện khi vắng mặt và không ủy quyền (không họp và không ủy quyền).';
+    liveReasonEn = 'Not counted (+0): Absent/Non-Proxy Representation Limit active (not attending & no proxy).';
   } else if (simStatus === 'pending') {
     liveReasonVi = 'Không cộng (+0): Trạng thái căn hộ đang là "Chưa xác nhận".';
     liveReasonEn = 'Not counted (+0): Unit status is currently "Unconfirmed".';
@@ -179,7 +179,7 @@ export default function ActionModal({
               </div>
               <div className="action-callout">
                 <div className="box-kicker tone-navy">
-                  {isVi ? 'Điểm ký trực tiếp & Bản in A4 sạch' : 'In-Person Signing Desk & Dedicated A4 Print'}
+                  {isVi ? 'Điểm ký trực tiếp và Bản in A4 sạch' : 'In-Person Signing Desk & Dedicated A4 Print'}
                 </div>
                 <div>{isVi ? consentCfg.modalDeskNoteVi : consentCfg.modalDeskNoteEn}</div>
               </div>
@@ -247,13 +247,13 @@ export default function ActionModal({
 
               <div>
                 <div className="box-kicker tone-navy">
-                  {isVi ? 'Bước 1 · Khóa trạng thái căn hộ (chống ủy quyền khống)' : 'Step 1 · Lock Unit Status (Prevents Ghost Proxies)'}
+                  {isVi ? 'Bước 1 · Khóa trạng thái căn hộ (bảo vệ người vắng mặt)' : 'Step 1 · Lock Unit Status (Prevents Absentee Proxy Disputes)'}
                 </div>
                 <div className="compare-grid" style={{ marginTop: '6px' }}>
                   {[
                     { id: 'attend', vi: 'Tôi trực tiếp đi họp', en: 'Attending in person' },
                     { id: 'proxy', vi: 'Tôi ủy quyền cho đại diện', en: 'Granting proxy to rep' },
-                    { id: 'noproxy', vi: 'Không dự họp & không ủy quyền', en: 'Not attending & no proxy' },
+                    { id: 'noproxy', vi: 'Không dự họp và không ủy quyền', en: 'Not attending & no proxy' },
                     { id: 'pending', vi: 'Chưa xác nhận', en: 'Unconfirmed' }
                   ].map((opt) => (
                     <button
@@ -268,7 +268,7 @@ export default function ActionModal({
                 </div>
                 {simStatus === 'noproxy' && (
                   <p style={{ margin: '8px 0 0', fontSize: '0.8rem' }} className="tone-teal">
-                    <strong>{isVi ? 'Khóa chống ủy quyền khống đang bật:' : 'Anti-Ghost-Proxy Lock active:'}</strong>{' '}
+                    <strong>{isVi ? 'Giới hạn đại diện khi vắng mặt và không ủy quyền đang bật:' : 'Absent/Non-Proxy Representation Limit active:'}</strong>{' '}
                     {isVi
                       ? 'Nếu danh sách hội trường xuất hiện giấy ủy quyền mang mã căn của bạn, Tổ giám sát sẽ phát hiện và lập biên bản bảo lưu ngay.'
                       : 'If any proxy form bearing your unit code appears at the meeting, observers can immediately flag and record an objection.'}
@@ -288,7 +288,7 @@ export default function ActionModal({
                       <option key={r.id} value={r.id}>{isVi ? r.vi : r.en}</option>
                     ))}
                   </select>
-                  <p style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700 }} className={capExceeded ? 'tone-rust' : 'tone-teal'}>
+                  <p data-testid="proxy-cap-warning" style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 700 }} className={capExceeded ? 'tone-rust' : 'tone-teal'}>
                     {capExceeded
                       ? (isVi
                           ? `Cần rà soát giới hạn đại diện (${proxyCap}/${proxyCap}): Đại diện này đã ghi nhận ${String(proxyCap).padStart(2, '0')} chủ sở hữu theo Điều 6.4(c) Nội quy — hãy đối chiếu quyền tự dự, số căn và văn bản ủy quyền trước khi Ban kiểm phiếu xác minh!`
@@ -303,7 +303,7 @@ export default function ActionModal({
               <div className="compare-col">
                 <div className="badge-row">
                   <span className="box-kicker tone-navy" style={{ margin: 0 }}>
-                    {isVi ? 'Bước 3 · Cư dân đối chiếu độc lập kết quả kiểm phiếu (số căn hộ & diện tích biểu quyết)' : 'Step 3 · Independent Vote-Count Comparison (Units & Voting Area)'}
+                    {isVi ? 'Bước 3 · Cư dân đối chiếu độc lập kết quả kiểm phiếu (số căn hộ và diện tích biểu quyết)' : 'Step 3 · Independent Vote-Count Comparison (Units & Voting Area)'}
                   </span>
                   <code>{sampleUnitCode}</code>
                 </div>
