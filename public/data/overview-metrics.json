@@ -94,8 +94,8 @@
       "valueEn": "VND 57.58B",
       "titleVi": "1. Số dư tiền gửi liệt kê cần bảo toàn và kiểm toán độc lập",
       "titleEn": "1. Listed fund deposits to safeguard & independently audit",
-      "descVi": "Danh sách ngày 03/12/2026 ghi nhận 50,80 tỷ đồng Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì) và 6,79 tỷ đồng Quỹ vận hành (cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn đối chiếu số dư và hợp đồng tiền gửi gốc), cùng dự toán thu kinh phí quản lý vận hành 24,84 tỷ đồng/năm.",
-      "descEn": "Combined listed deposits of VND 50.80B (Maintenance Fund) + VND 6.79B (Operating Fund) as of 03/12/2026 requiring an independent audit selected by the Condominium Meeting against original deposit contracts, plus VND 24.84B/yr budgeted operating fees."
+      "descVi": "Danh sách ngày 03/12/2026 ghi nhận 50,80 tỷ đồng Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì) và 6,79 tỷ đồng Quỹ vận hành — tổng cộng 57,58 tỷ đồng (57.584.179.064 đ; hai cấu phần được làm tròn độc lập) — cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn đối chiếu số dư và hợp đồng tiền gửi gốc, cùng dự toán thu kinh phí quản lý vận hành 24,84 tỷ đồng/năm.",
+      "descEn": "Combined listed deposits of VND 50.80B (Maintenance Fund) + VND 6.79B (Operating Fund) as of 03/12/2026 — totalling VND 57.58B (components rounded independently) — requiring an independent audit selected by the Condominium Meeting against original deposit contracts, plus VND 24.84B/yr budgeted operating fees."
     },
     {
       "id": "L2",
@@ -104,8 +104,8 @@
       "valueEn": "VND 3.49B+",
       "titleVi": "2. Dòng tiền và khoản đã chi cần đối chiếu chứng từ gốc",
       "titleEn": "2. Cash flows & past disbursements to reconcile",
-      "descVi": "98 giao dịch HSBC (3,49 tỷ đồng), Hồ bơi & Sauna (1,97 tỷ đồng), Camera Hợp đồng 9554 (1,36 tỷ đồng), Bảo hiểm PVI (761,6 triệu đồng), 11 giao dịch ghi Có dẫn chiếu 14 số hóa đơn trên sao kê Vietcombank (575 triệu đồng), 04 quý thuế TNCN (16 triệu đồng) và các khoản đối chiếu khác.",
-      "descEn": "98 HSBC entries (VND 3.49B), Pool & Sauna (VND 1.97B), CCTV Contract 9554 (VND 1.36B), PVI Insurance (VND 761.6M), 11 Vietcombank credit entries referencing 14 invoices (VND 575M), 4 PIT quarters (VND 16M), and other items requiring reconciliation."
+      "descVi": "98 giao dịch HSBC (3,49 tỷ đồng), Hồ bơi & Sauna (1,97 tỷ đồng), Camera Hợp đồng 9554 (1,36 tỷ đồng), Bảo hiểm PVI (761,6 triệu đồng), 11 dòng ghi Có dẫn chiếu 14 lượt tham chiếu số hóa đơn trên sao kê Vietcombank (575 triệu đồng), 04 quý thuế TNCN (16 triệu đồng) và các khoản đối chiếu khác.",
+      "descEn": "98 HSBC entries (VND 3.49B), Pool & Sauna (VND 1.97B), CCTV Contract 9554 (VND 1.36B), PVI Insurance (VND 761.6M), 11 Vietcombank credits totalling VND 575M (14 invoice-number references), 4 PIT quarters (VND 16M), and other items requiring reconciliation."
     },
     {
       "id": "L3",

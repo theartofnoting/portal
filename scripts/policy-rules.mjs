@@ -82,7 +82,16 @@ export const FORBIDDEN_PHRASES = [
   'open quotes',
   'cr-101',
   'cr-301',
-  '&nbsp;'
+  '&nbsp;',
+  // Wave 1 terminology & TH03/PB02 parity guards synchronized with Domain A v2.0.1 (D-014)
+  'kiểm toán độc lập từ cư dân',
+  'đối chiếu kiểm toán độc lập từ cư dân',
+  '14 số hóa đơn',
+  'referencing 14 invoices',
+  '.; đơn',
+  'chốt ranh giới',
+  'trần ủy quyền',
+  'kiểm đếm song song'
 ];
 
 export const SCAN_EXEMPTIONS = [['nghiêm cấm che giấu', 'nghiêm cấm [nội dung điều 5]']];

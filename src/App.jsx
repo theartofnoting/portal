@@ -681,8 +681,8 @@ export default function App() {
                       </h2>
                       <p className="section-sub">
                         {isVi
-                          ? `Toàn bộ ${issueGroups.rootTotal} mã gốc + ${issueGroups.childTotal} mã con được sắp xếp thành ${pad2(totalRights)} chủ đề. Chạm để lật xem nhanh ${slidesPerDeck} trang hoặc mở Báo cáo đầy đủ.`
-                          : `All ${issueGroups.rootTotal} root + ${issueGroups.childTotal} child codes organized into ${pad2(totalRights)} themes. Tap any card to flip through its ${slidesPerDeck}-slide briefing or view the full report.`}
+                          ? `Toàn bộ ${issueGroups.rootTotal} nội dung chính + ${issueGroups.childTotal} tiểu mục chi tiết được sắp xếp thành ${pad2(totalRights)} chủ đề. Chạm để lật xem nhanh ${slidesPerDeck} trang hoặc mở Báo cáo đầy đủ.`
+                          : `All ${issueGroups.rootTotal} main issues and ${issueGroups.childTotal} related sub-items organized into ${pad2(totalRights)} themes. Tap any card to flip through its ${slidesPerDeck}-slide briefing or view the full report.`}
                       </p>
                     </div>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => navigateTab('reports')}>
@@ -708,7 +708,7 @@ export default function App() {
                           </div>
                           <div className="dir-foot">
                             <span>
-                              {r.rootCount} {isVi ? 'mã gốc' : 'root'}
+                              {r.rootCount} {isVi ? 'nội dung chính' : 'main'}
                               {r.childCount ? ` + ${r.childCount}` : ''}
                             </span>
                             <span>→</span>

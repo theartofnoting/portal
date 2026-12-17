@@ -69,7 +69,7 @@ export default function PrintableConsentSheet({ lang, config, asOf = '', consent
 
       <footer className="print-sheet-footer">
         <span>{isVi ? sheet.intakeDeskVi : sheet.intakeDeskEn}</span>
-        <span>{isVi ? 'Bản in chuẩn A4 · Zero-PII' : 'A4 Print Layout · Zero-PII'}</span>
+        <span>{isVi ? 'Bản in chuẩn A4 · Không thu thập số CCCD, SĐT, số tài khoản' : 'A4 Print Layout · No Personal ID / Phone / Account Numbers'}</span>
       </footer>
     </section>
   );

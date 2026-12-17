@@ -65,8 +65,8 @@ export function TopicStackGrid({
                       {isVi ? r.shortVi : r.shortEn}
                     </h3>
                     <div className="stack-sub">
-                      {r.rootCount} {isVi ? 'mã gốc' : 'root'}
-                      {r.childCount ? ` + ${r.childCount} ${isVi ? 'con' : 'child'}` : ''}
+                      {r.rootCount} {isVi ? 'nội dung chính' : 'main'}
+                      {r.childCount ? ` + ${r.childCount} ${isVi ? 'tiểu mục' : 'sub'}` : ''}
                       {' · '}
                       {isVi ? r.metricVi : r.metricEn}
                     </div>
@@ -146,8 +146,8 @@ export default function ReportsHub({
         <div className="page-hero-bar">
           <div className="box-kicker tone-muted">
             {isVi
-              ? `TỔNG HỢP ${issueGroups.rootTotal} MÃ GỐC + ${issueGroups.childTotal} MÃ CON · CẬP NHẬT ${asOf}`
-              : `${issueGroups.rootTotal} ROOT + ${issueGroups.childTotal} CHILD CODES · AS OF ${asOf}`}
+              ? `TỔNG HỢP ${issueGroups.rootTotal} NỘI DUNG CHÍNH + ${issueGroups.childTotal} TIỂU MỤC CHI TIẾT · CẬP NHẬT ${asOf}`
+              : `${issueGroups.rootTotal} MAIN ITEMS & ${issueGroups.childTotal} SUB-ITEMS · AS OF ${asOf}`}
           </div>
           <h1 id="reports-heading" className="page-hero-title">
             {isVi ? `Báo cáo phản ánh theo ${pad2(totalRights)} chủ đề` : 'Resident Issue Reports'}
@@ -221,8 +221,8 @@ export default function ReportsHub({
             {isVi ? `Đối chiếu chứng từ · ${asOf}` : `Verified Records · ${asOf}`}
           </span>
           <span className="badge badge-teal">
-            {right.rootCount} {isVi ? 'mã gốc' : 'root'}
-            {right.childCount ? ` + ${right.childCount} ${isVi ? 'con' : 'child'}` : ''}
+            {right.rootCount} {isVi ? 'nội dung chính' : 'main'}
+            {right.childCount ? ` + ${right.childCount} ${isVi ? 'tiểu mục' : 'sub'}` : ''}
           </span>
           <span className="badge badge-neutral">
             {activeDeck.level1Count} {isVi ? 'mã Mức 1 (Chính)' : 'Level 1 (Primary)'}

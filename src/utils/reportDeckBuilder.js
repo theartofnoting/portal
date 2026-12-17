@@ -42,8 +42,8 @@ function buildDeckForRight(right, allItems, overview) {
       titleEn: 'Submitted Schedules & Notices',
       bodyVi: right.leftTextVi,
       bodyEn: right.leftTextEn,
-      footVi: `Phạm vi: ${right.rootCount} mã gốc${right.childCount ? ` + ${right.childCount} mã con` : ''} · Cập nhật ${asOf}`,
-      footEn: `Scope: ${right.rootCount} root${right.childCount ? ` + ${right.childCount} child` : ''} codes · As of ${asOf}`
+      footVi: `Phạm vi: ${right.rootCount} nội dung chính${right.childCount ? ` + ${right.childCount} tiểu mục chi tiết` : ''} · Cập nhật ${asOf}`,
+      footEn: `Scope: ${right.rootCount} main${right.childCount ? ` + ${right.childCount} sub-items` : ' items'} · As of ${asOf}`
     },
     {
       index: 2,
