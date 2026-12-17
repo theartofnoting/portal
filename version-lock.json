@@ -2,12 +2,12 @@
   "schemaVersion": "1.0",
   "domain": "web-portal-public",
   "master": "github:theartofnoting/portal",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "files": {
     "GEMINI.md": {
-      "version": "v1.2.0",
-      "updated": "2026-12-16",
-      "sha256": "7ee8f8c2306ee556250b37b73540fdf69e3eb83f67bdc9dbac3ab73ae45c1645"
+      "version": "v1.3.0",
+      "updated": "2026-12-17",
+      "sha256": "40729f33c9121562d84b5e3ea22d350ec4d7b1a74625b553c4ac992cd4c256e2"
     },
     "skills/web_portal.md": {
       "version": "v1.2.0",
