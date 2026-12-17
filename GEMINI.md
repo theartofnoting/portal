@@ -1,8 +1,14 @@
-<!-- version: v1.2.0 | updated: 2026-12-16 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.3.0 | updated: 2026-12-17 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # GEMINI.md — Router Cổng Thông Tin Công Khai (`theartofnoting/portal`)
 
 - **Miền làm chủ (Domain-Owned Master):** Repo GitHub công khai `theartofnoting/portal` chỉ làm chủ **mã nguồn giao diện, cấu hình hiển thị, kiểm toán tĩnh, kiểm thử E2E và tài liệu kỹ thuật công khai**.
 - **Ranh giới kho dữ liệu:** Toàn bộ dữ liệu nghiệp vụ nguồn, hồ sơ kiểm toán chi tiết, mẫu soạn thảo kiến nghị và tài liệu tác chiến nội bộ nằm tại **kho lưu trữ riêng tư** và tuyệt đối không sao chép vào repo công khai này.
+
+## 0. Bắt đầu phiên
+
+Đọc `GEMINI.md` → `AGENTS.md` → [mục 5 của cẩm nang kiến trúc](docs/ARCHITECTURE_PLAYBOOK.md). Làm đủ các bước Gate 0 tại đó trước khi đọc hoặc sửa mã. Bảng ở mục 2 giúp tìm đúng phần cần tra sau khi đã đáp ứng các yêu cầu bắt buộc.
+
+Khi hậu kiểm Website, đối chiếu trạng thái làm việc, HEAD của nhánh từ xa và các commit liên quan. Kiểm tra riêng kết quả CI, lần triển khai và bản đang phục vụ. So sánh với mốc độc lập theo D-022. Ghi rõ phần chưa kiểm chứng.
 
 ## 1. Giới hạn Cứng (Hard Constraints — Không Vượt Quyền & Chống Rò Rỉ)
 
@@ -17,10 +23,10 @@
 
 | Nhiệm vụ | Mở đúng tệp cần thiết |
 | :--- | :--- |
-| **Mọi agent mới bắt đầu phiên:** nắm kiến trúc 2 miền, bản đồ JSON & pipeline `ssot-sync` | `docs/ARCHITECTURE_PLAYBOOK.md` |
+| Tra kiến trúc 2 miền, bản đồ JSON & pipeline `ssot-sync` | `docs/ARCHITECTURE_PLAYBOOK.md` |
 | Xây dựng / chỉnh sửa UI, route, bản in A4, thẻ Zalo hoặc kiểm tra JSON public | `skills/web_portal.md` |
 | Hiểu kiến trúc tổng thể, Stakeholder Matrix, ánh xạ Component ↔ JSON & 5 hash routes | `ARCHITECTURE.md` |
-| Tra quyết định thiết kế & kỹ thuật đã khóa (`ADR-001`..`ADR-012`, `D-001`..`D-011`) | `docs/ADR.md` · `DECISIONS.md` |
+| Tra quyết định còn hiệu lực và mục thay thế mới nhất theo chủ đề, kể cả các mục sau D-022 | `docs/ADR.md` · `DECISIONS.md` |
 | Kiểm tra ma trận phòng vệ, quy trình CI Gate & Rollback | `docs/SAFEGUARDS.md` · `QA_PROCESS.md` |
 | Kiểm tra khóa phiên bản tài liệu điều hướng trong repo | `version-lock.json` |
 
