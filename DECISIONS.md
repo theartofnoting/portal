@@ -174,3 +174,9 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
   3. Bổ sung bộ kiểm thử hồi quy `RT-01..RT-14` tại [`scripts/test-policy-regression.mjs`](./scripts/test-policy-regression.mjs) và gắn vào `npm run test:all` trong [`package.json`](./package.json).
   4. Chuẩn hóa nhãn thuần Việt (thay `&` bằng `và`, đổi `kênh đơn` → `nhóm kiến nghị`, `Verification Hub` → `Verification Archive`, `Khóa chống ủy quyền khống` → `Giới hạn đại diện khi vắng mặt và không ủy quyền`, `Ranh giới chứng cứ` → `Phạm vi chứng từ và nội dung cần làm rõ`, bỏ chữ IN HOA toàn câu ở `App.jsx L846`) trên 07 tệp `src/`, bổ sung `data-testid` cho E2E.
 
+
+### `D-024` — Hậu kiểm độc lập và phạm vi tái sử dụng (`Active`)
+
+Ngày 18/12/2026, chủ dự án cho phép Audit Manager phản biện cả đề xuất của chủ dự án. Áp dụng cùng tiêu chuẩn chứng cứ cho mọi người đề xuất. Khi bất đồng, ghi căn cứ, tác động và phương án kiểm chứng trong phần đánh giá của PR. Việc phê duyệt không tự xác nhận một nhận định thực tế.
+
+Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại kết quả có căn cứ còn hiệu lực trong cùng dự án. Không bỏ qua các cổng CI và duyệt phát hành bắt buộc. Quy trình chi tiết nằm tại [QA_PROCESS.md](./QA_PROCESS.md). Quyết định này bổ sung các quy tắc hiện hành, giữ nguyên quyền phê duyệt và phạm vi dữ liệu công khai.

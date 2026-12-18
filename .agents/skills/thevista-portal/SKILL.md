@@ -39,3 +39,7 @@ E2E_ARTIFACT_DIR=/tmp/vista-qa npm run test:e2e
 2. **Gate 1–4 (`npm run build:standalone`)**: Security/CSP, Schema, 133/133 Zero-PII/Anti-Spin (`scripts/policy-rules.mjs`), Production & Standalone HTML (kèm đủ font `Lora` + `Be Vietnam Pro` `.woff2` nhúng cục bộ).
 3. **Gate 5 (`npm run test:e2e`)**: Đạt 100% `20/20` kịch bản (`TC-W01..TC-W14` + `TC-G01..TC-G06` — tràn ngang 3 kích thước, điều hướng 390px + bottom bar, hình học Serpentine, font `Lora` + `Be Vietnam Pro`, bản offline `file://`, Fitts `>= 44px`, Von Restorff `A2`, Peak-End 5/5, và hợp đồng `#E5E5E5` Platinum Light + gradients + 4–7 lớp shadows + Obsidian/Gold Dark).
 4. **Gate 6**: Mở xem trực tiếp ảnh chụp màn hình **Light Mode (mặc định)**, **Dark Mode**, **Mobile `390px`** và **Ảnh Zalo 4:5 PNG** trước khi xác nhận hoàn thành.
+
+## Hậu kiểm độc lập (D-024)
+
+Kiểm cả giả định của chủ dự án. Tra lịch sử PR theo đúng dự án và phiên bản, dẫn bằng chứng, ghi phần cần kiểm lại và phần được dùng lại theo [QA_PROCESS.md](../../../QA_PROCESS.md). Không tự miễn cổng phát hành.

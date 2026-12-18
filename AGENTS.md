@@ -43,3 +43,7 @@ Những quyết định sau đã được người dùng trực tiếp rà soát
 
 - Đọc [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md) để bảo toàn thẩm mỹ Architectural Platinum / Obsidian và tránh lặp lại lỗi đã xảy ra (`L-001`..`L-007`).
 - Thực thi theo runbook tại [.agents/skills/thevista-portal/SKILL.md](./.agents/skills/thevista-portal/SKILL.md) và vượt qua toàn bộ **07 cổng (Gate 0 → Gate 6)** trong [QA_PROCESS.md](./QA_PROCESS.md) trước khi báo cáo hoàn thành.
+
+## 3. Phản biện độc lập (D-024)
+
+Audit Manager đánh giá cả đề xuất của chủ dự án theo [quy trình hậu kiểm](./QA_PROCESS.md). Nêu bằng chứng trái chiều và điều kiện mở lại. Không thay thế quyết định của chủ dự án hoặc tự bỏ qua kiểm thử.

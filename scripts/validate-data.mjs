@@ -279,6 +279,18 @@ if (checkDist) {
   check(fs.existsSync(path.join(ROOT, 'dist', 'data', 'issue-groups.json')), 'Gate 4 FAIL: Missing dist/data/issue-groups.json');
 }
 
+// D-024: check routing only. The independent review still requires evidence.
+for (const file of ['AGENTS.md', 'DECISIONS.md', 'DESIGN.md', '.agents/skills/thevista-portal/SKILL.md', 'QA_PROCESS.md']) {
+  const doc = path.join(ROOT, file);
+  const body = fs.existsSync(doc) ? fs.readFileSync(doc, 'utf8') : '';
+  check(body.includes('D-024'), 'Gate 0: missing D-024 reference in ' + file);
+  if (file === 'QA_PROCESS.md') {
+    for (const disposition of ['REUSE', 'DELTA_REVIEW', 'FULL_REVIEW', 'BLOCKED']) {
+      check(body.includes(disposition), 'Gate 0: missing review disposition ' + disposition);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error('QA VALIDATION FAILED:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);

@@ -62,3 +62,10 @@ Bàn giao theo mẫu sau. Mỗi kết luận chỉ áp dụng cho phạm vi đã
 | Phạm vi và phiên bản | Bằng chứng | Kết luận | Việc còn lại và điều kiện kiểm lại |
 |---|---|---|---|
 | Tệp, trang hoặc chức năng | Lần chạy, phép so sánh hoặc kết quả quan sát | Đủ để trình duyệt, cần sửa hoặc chưa đủ bằng chứng | Người phụ trách và bước tiếp theo |
+
+### D-024 · Phản biện và lịch sử kiểm tra
+
+- Áp dụng cùng tiêu chí cho đề xuất của chủ dự án, người thực hiện và người hậu kiểm. Phân biệt sở thích trình bày, giả thuyết cần kiểm và lệnh đã duyệt. Nếu chứng cứ trái với đề xuất, nêu điểm bất đồng, dẫn chứng, hệ quả và phép thử có thể thay đổi kết luận. Giữ ý kiến phản biện trong lịch sử PR dù chủ dự án chọn phương án khác. Không tự cấp quyền ghi, hợp nhất hay phát hành.
+- Mỗi lần đánh giá ghi dự án, PR, commit gốc và đích, phạm vi, phiên bản quy tắc, người kiểm, kết quả, liên kết CI và điều kiện mở lại. Khi sửa kết luận, dẫn về lần trước và nêu lý do. Chỉ ghi thông tin được phép công khai.
+- Trước khi dùng lại, kiểm tra nguồn và toàn bộ phụ thuộc liên quan. Chọn REUSE khi bằng chứng cùng dự án còn nguyên hiệu lực, DELTA_REVIEW khi khoanh được thay đổi, FULL_REVIEW khi có lỗi hệ thống hoặc không khoanh được tác động, BLOCKED khi thiếu nguồn, phiên bản hoặc quyền. Ghi rõ phần bị chặn. Luôn chạy các cổng bắt buộc của phiên bản phát hành.
+- Dự án mới chỉ kế thừa phương pháp và mẫu kiểm thử chung. Xác minh riêng kho, nguồn dữ liệu, cấu hình, mốc so sánh và quyền trước khi dùng. Không chuyển kết luận, thông tin riêng hoặc quyền duyệt giữa các dự án.
