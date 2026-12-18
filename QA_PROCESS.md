@@ -47,3 +47,18 @@ npm ci
 npm run build:standalone
 E2E_ARTIFACT_DIR=./scratch/qa-artifacts npm run test:e2e
 ```
+
+## Audit Manager · Hậu kiểm độc lập trước khi đề nghị nghiệm thu
+
+Người hậu kiểm đối chiếu kết quả với phạm vi đã duyệt và bằng chứng của đúng phiên bản. Người thực hiện cung cấp thay đổi và kết quả kiểm thử. Chủ dự án quyết định phát hành.
+
+1. Ghi mã commit gốc, mã commit được kiểm tra và danh sách tệp thay đổi. Dùng một mốc có trước thay đổi để xác minh phần phải giữ nguyên. Kiểm riêng dữ liệu, cấu hình và quyền công khai theo phạm vi của PR.
+2. Đối chiếu từng nhận định với bằng chứng từ các cổng ở trên. Ghi lệnh hoặc liên kết đến lần chạy CI, phạm vi đã kiểm và lỗi còn lại. Nếu có thay đổi hiển thị, kiểm cả hai ngôn ngữ trên máy tính và điện thoại.
+3. Tách kết quả của bản xem trước, CI, phê duyệt phát hành, lần triển khai và phiên bản đang phục vụ. Khi chưa triển khai, ghi rõ bước chưa thực hiện. CI thành công không cấp quyền phát hành.
+4. Khi phát hiện sai lệch, nêu vị trí, kết quả mong đợi, kết quả thực tế và cách kiểm tra lại. Chỉ đưa bằng chứng phù hợp để công khai vào PR. Chuyển vấn đề thuộc nguồn dữ liệu riêng về đầu mối quản lý nguồn.
+
+Bàn giao theo mẫu sau. Mỗi kết luận chỉ áp dụng cho phạm vi đã kiểm.
+
+| Phạm vi và phiên bản | Bằng chứng | Kết luận | Việc còn lại và điều kiện kiểm lại |
+|---|---|---|---|
+| Tệp, trang hoặc chức năng | Lần chạy, phép so sánh hoặc kết quả quan sát | Đủ để trình duyệt, cần sửa hoặc chưa đủ bằng chứng | Người phụ trách và bước tiếp theo |
