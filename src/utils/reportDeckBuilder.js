@@ -38,9 +38,9 @@ function buildDeckForRight(right, allItems, overview) {
     {
       index: 1,
       type: 'records',
-      kickerVi: right.leftLabelVi || 'HỒ SƠ / GIẢI TRÌNH ĐÃ NÊU',
+      kickerVi: right.leftLabelVi || 'HỒ SƠ VÀ GIẢI TRÌNH ĐÃ NÊU',
       kickerEn: right.leftLabelEn || 'RECORDS & EXPLANATIONS',
-      titleVi: 'Hồ sơ & Giải trình đã nêu',
+      titleVi: 'Hồ sơ và Giải trình đã nêu',
       titleEn: 'Submitted Schedules & Notices',
       bodyVi: right.leftTextVi,
       bodyEn: right.leftTextEn,
@@ -50,9 +50,9 @@ function buildDeckForRight(right, allItems, overview) {
     {
       index: 2,
       type: 'evidence',
-      kickerVi: right.rightLabelVi || 'SAO KÊ & CHỨNG TỪ ĐỐI CHIẾU',
+      kickerVi: right.rightLabelVi || 'SAO KÊ VÀ CHỨNG TỪ ĐỐI CHIẾU',
       kickerEn: right.rightLabelEn || 'STATEMENTS & CROSS-CHECKS',
-      titleVi: 'Sao kê & Chứng từ đối chiếu',
+      titleVi: 'Sao kê và Chứng từ đối chiếu',
       titleEn: 'Statements & Cross-Checks',
       bodyVi: right.rightTextVi,
       bodyEn: right.rightTextEn,
@@ -75,7 +75,7 @@ function buildDeckForRight(right, allItems, overview) {
     {
       index: 4,
       type: 'action',
-      kickerVi: 'KIẾN NGHỊ & KÊNH TIẾP NHẬN',
+      kickerVi: 'KIẾN NGHỊ VÀ CƠ QUAN TIẾP NHẬN',
       kickerEn: 'ACTION & CHANNELS',
       titleVi: 'Hướng xử lý hợp pháp cho cư dân',
       titleEn: 'Lawful Next Steps for Residents',

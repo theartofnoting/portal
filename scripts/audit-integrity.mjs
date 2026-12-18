@@ -4,10 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BANK_ACCOUNT_PATTERNS,
+  EDITORIAL_V3_BANNED_PHRASES,
   FORBIDDEN_CDNS,
   FORBIDDEN_PHRASES,
+  GATE_FORBIDDEN_INTERNAL_LABELS,
   MANDATORY_GOVERNANCE_FILES,
-  PHONG_TOA_RE,
+  PHONG_TOA_DEMAND_ONLY_RE,
+  checkPhongToaStrict,
   normalizeForPolicyScan
 } from './policy-rules.mjs';
 
@@ -464,6 +467,9 @@ const rootShellFiles = [path.join(ROOT, 'index.html'), path.join(ROOT, 'public/f
 );
 const allSafetyTargets = [...publicJsonFiles, ...srcFiles, ...rootShellFiles];
 
+const VIETNAMESE_CHAR_RE = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i;
+const QUOTED_LITERAL_RE = /(['"`])((?:\\.|(?!\1).)*)\1/g;
+
 const safetyHits = [];
 for (const absPath of allSafetyTargets) {
   const rel = path.relative(ROOT, absPath);
@@ -479,13 +485,30 @@ for (const absPath of allSafetyTargets) {
       safetyHits.push(`${rel}: raw bank account pattern ${rx}`);
     }
   }
-  if (PHONG_TOA_RE.test(lower)) {
-    safetyHits.push(`${rel}: unguarded "phong tỏa" wording`);
+  if (PHONG_TOA_DEMAND_ONLY_RE.test(lower)) {
+    safetyHits.push(`${rel}: prohibited "phong tỏa" demand wording`);
+  }
+  if (rel.startsWith('src/') && !rel.endsWith('.css')) {
+    const ptSrc = checkPhongToaStrict(raw);
+    if (!ptSrc.ok) {
+      safetyHits.push(`${rel}: strict v3 phong tỏa/self-reminder hit (${ptSrc.reasons.join('; ')})`);
+    }
+    for (const v3p of [...EDITORIAL_V3_BANNED_PHRASES, ...GATE_FORBIDDEN_INTERNAL_LABELS]) {
+      if (lower.includes(v3p)) {
+        safetyHits.push(`${rel}: prohibited v3 UI phrase "${v3p}"`);
+      }
+    }
+    for (const m of raw.matchAll(QUOTED_LITERAL_RE)) {
+      const lit = m[2];
+      if (/\s&\s/.test(lit) && VIETNAMESE_CHAR_RE.test(lit)) {
+        safetyHits.push(`${rel}: Vietnamese string contains ' & ': "${lit.slice(0, 70)}"`);
+      }
+    }
   }
 }
 recordCheck(
   G3,
-  'Verify Zero-PII, anti-spin, anti-contamination & bank-account hygiene',
+  'Verify Zero-PII, anti-spin, anti-contamination, bank-account & strict v3 src/ hygiene',
   safetyHits.length === 0,
   safetyHits.length === 0 ? `Scanned ${allSafetyTargets.length} files cleanly (${FORBIDDEN_PHRASES.length} policy rules)` : safetyHits.join('; ')
 );
@@ -836,8 +859,8 @@ if (checkStandalone) {
     for (const rx of BANK_ACCOUNT_PATTERNS) {
       if (rx.test(lowerHtml)) standaloneProblems.push(`raw bank account: ${rx}`);
     }
-    if (PHONG_TOA_RE.test(lowerHtml)) {
-      standaloneProblems.push('unguarded "phong tỏa" wording');
+    if (PHONG_TOA_DEMAND_ONLY_RE.test(lowerHtml)) {
+      standaloneProblems.push('prohibited "phong tỏa" demand wording');
     }
     recordCheck(
       G6,

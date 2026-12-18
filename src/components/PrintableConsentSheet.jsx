@@ -29,7 +29,7 @@ export default function PrintableConsentSheet({ lang, config, asOf = '', consent
       <div className="print-sheet-box">
         <h2>
           {isVi
-            ? 'NỘI DUNG CÁC CHỦ SỞ HỮU CÙNG ĐỒNG THUẬN KIẾN NGHỊ'
+            ? 'Nội dung các chủ sở hữu cùng đồng thuận kiến nghị'
             : 'MATTERS COLLECTIVELY ENDORSED BY SIGNING OWNERS'}
         </h2>
         <ol>
@@ -40,7 +40,7 @@ export default function PrintableConsentSheet({ lang, config, asOf = '', consent
       </div>
 
       <div className="print-sheet-guardrail">
-        <strong>{isVi ? 'Ranh giới pháp lý bảo vệ người ký: ' : 'Legal Safeguards for Signatories: '}</strong>
+        <strong>{isVi ? 'Phạm vi bảo vệ quyền lợi người ký: ' : 'Legal Safeguards for Signatories: '}</strong>
         {isVi ? sheet.guardrailVi : sheet.guardrailEn}
       </div>
 
@@ -48,9 +48,9 @@ export default function PrintableConsentSheet({ lang, config, asOf = '', consent
         <thead>
           <tr>
             <th style={{ width: '44px' }}>{isVi ? 'STT' : 'No.'}</th>
-            <th style={{ width: '125px' }}>{isVi ? 'Tháp & Mã căn' : 'Tower & Unit'}</th>
+            <th style={{ width: '125px' }}>{isVi ? 'Tháp và Mã căn' : 'Tower & Unit'}</th>
             <th style={{ width: '215px' }}>{isVi ? 'Họ tên Chủ sở hữu / Đại diện' : 'Owner / Authorized Name'}</th>
-            <th style={{ width: '150px' }}>{isVi ? 'Ký & ghi rõ họ tên' : 'Signature'}</th>
+            <th style={{ width: '150px' }}>{isVi ? 'Ký và ghi rõ họ tên' : 'Signature'}</th>
             <th>{isVi ? (sheet.notesHeaderVi || 'Ghi chú (Tự điền nếu cho thuê / bổ sung)') : (sheet.notesHeaderEn || 'Notes (Optional)')}</th>
           </tr>
         </thead>
@@ -69,7 +69,7 @@ export default function PrintableConsentSheet({ lang, config, asOf = '', consent
 
       <footer className="print-sheet-footer">
         <span>{isVi ? sheet.intakeDeskVi : sheet.intakeDeskEn}</span>
-        <span>{isVi ? 'Bản in chuẩn A4 · Không thu thập số CCCD, SĐT, số tài khoản' : 'A4 Print Layout · No Personal ID / Phone / Account Numbers'}</span>
+        <span data-testid="consent-privacy-note">{isVi ? 'Bản in chuẩn A4 · Không thu thập số CCCD, SĐT, số tài khoản' : 'A4 Print Layout · No Personal ID / Phone / Account Numbers'}</span>
       </footer>
     </section>
   );

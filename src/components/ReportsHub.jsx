@@ -326,7 +326,7 @@ export default function ReportsHub({
       {/* Key Takeaways & Lawful Action */}
       <div className="report-takeaways">
         <div className="box-kicker tone-accent">
-          {isVi ? 'ĐIỀU CƯ DÂN CẦN BIẾT & HƯỚNG XỬ LÝ' : 'KEY TAKEAWAYS & LAWFUL ACTION'}
+          {isVi ? 'Điều cư dân cần biết và hướng xử lý' : 'KEY TAKEAWAYS & LAWFUL ACTION'}
         </div>
         <div className="compare-grid">
           <div className="report-callout-card report-callout-amber">
@@ -338,11 +338,11 @@ export default function ReportsHub({
 
           <div className="report-callout-card report-callout-teal">
             <div className="box-kicker tone-teal">
-              {isVi ? 'Đề xuất hành động & Kênh kiến nghị' : 'Recommended Action & Petition Channels'}
+              {isVi ? 'Đề xuất hành động và Cơ quan tiếp nhận' : 'Recommended Action & Petition Channels'}
             </div>
             <RichText text={isVi ? right.actionNowVi : right.actionNowEn} />
             <div className="disclaimer-note" style={{ marginTop: '10px' }}>
-              <strong>{isVi ? 'Kênh tiếp nhận:' : 'Channels:'}</strong>{' '}
+              <strong>{isVi ? 'Cơ quan tiếp nhận:' : 'Channels:'}</strong>{' '}
               {isVi ? right.channelsVi : right.channelsEn}
             </div>
           </div>
@@ -410,7 +410,7 @@ export default function ReportsHub({
             <thead>
               <tr>
                 <th>{isVi ? 'Mã' : 'Code'}</th>
-                <th>{isVi ? 'Vấn đề & Chương' : 'Issue & Chapter'}</th>
+                <th>{isVi ? 'Vấn đề và Chương' : 'Issue & Chapter'}</th>
                 <th>{isVi ? 'Phân loại / PL' : 'Class / PL'}</th>
                 <th>{isVi ? 'Giá trị liên quan' : 'Scope / Amount'}</th>
                 <th>{isVi ? 'Hồ sơ 4 phần' : '4-Part Dossier'}</th>
@@ -475,7 +475,7 @@ export default function ReportsHub({
                                 />
                               </div>
                               <div className="dossier-box dossier-bronze">
-                                <div className="box-kicker tone-amber">{isVi ? '2 · Ranh giới & Cần làm rõ' : '2 · Clarifications'}</div>
+                                <div className="box-kicker tone-amber">{isVi ? '2 · Phạm vi chứng từ và Nội dung cần làm rõ' : '2 · Clarifications'}</div>
                                 <RichInline
                                   text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}

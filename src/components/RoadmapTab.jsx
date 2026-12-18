@@ -163,10 +163,10 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
     <section id="sec-roadmap" className="section-block" aria-labelledby="roadmap-heading">
       <div className="page-hero-bar">
         <div className="box-kicker tone-muted">
-          {isVi ? `LỘ TRÌNH PHÁP LÝ & QUẢN TRỊ · TOÀN CẢNH ${horizon}` : `GOVERNANCE & PETITION TIMELINE · ${horizon}`}
+          {isVi ? `Lộ trình pháp lý và quản trị · Toàn cảnh ${horizon}` : `GOVERNANCE & PETITION TIMELINE · ${horizon}`}
         </div>
         <h1 id="roadmap-heading" className="page-hero-title">
-          {isVi ? `Diễn biến kiến nghị & Tiến trình ${petitionCountLabel} Đơn` : `Petition Timeline & ${petitionCountLabel}-Agency Tracker`}
+          {isVi ? `Diễn biến kiến nghị và Tiến trình ${petitionCountLabel} Đơn` : `Petition Timeline & ${petitionCountLabel}-Agency Tracker`}
         </h1>
         <p className="page-hero-lead">
           {isVi
@@ -207,7 +207,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
       <div className="section-block section-divider">
         <div>
           <div className="kicker">
-            {isVi ? `THEO DÕI ${petitionCountLabel} KÊNH KIẾN NGHỊ ĐÚNG THẨM QUYỀN` : `TRACK ${petitionCountLabel} SINGLE-REMIT AGENCY PETITIONS`}
+            {isVi ? `Theo dõi ${petitionCountLabel} nhóm kiến nghị đúng thẩm quyền` : `TRACK ${petitionCountLabel} SINGLE-REMIT AGENCY PETITIONS`}
           </div>
           <h2 className="section-title">
             {isVi ? 'Mỗi cơ quan giải quyết đúng một phần việc — không gửi trùng' : 'Dedicated Accountability Channels — Zero Overlaps'}
@@ -215,7 +215,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
           <p className="section-sub">
             {isVi
               ? `Bấm vào từng thẻ để lọc đúng danh sách mã hồ sơ đã ẩn danh trong Kho tra cứu ${effectiveRowTotal} mã.`
-              : 'Select any channel card to jump straight to its anonymized code breakdown in the Verification Hub.'}
+              : 'Select any petition card to jump straight to its anonymized code breakdown in the Verification Archive.'}
           </p>
         </div>
 
