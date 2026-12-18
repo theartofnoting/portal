@@ -99,3 +99,7 @@ Thay vì dùng một lớp `box-shadow` lớn duy nhất khiến khối UI trôn
 ## 6. Nhật ký Quyết định Chính thức
 
 Toàn bộ lịch sử phê duyệt, từ chối và nâng cấp quyết định thiết kế (`D-001`..`D-008` và các thay đổi tương lai) được lưu có cấu trúc và quy trình khóa 3 bước tại **[DECISIONS.md](./DECISIONS.md)**.
+
+## Đánh giá đề xuất thiết kế (D-024)
+
+Với mọi đề xuất, kể cả của chủ dự án, đối chiếu quy tắc thiết kế đã duyệt và kết quả quan sát trên màn hình. Phân biệt lựa chọn thẩm mỹ với lỗi có thể tái hiện. Ghi bất đồng theo [quy trình hậu kiểm](./QA_PROCESS.md).
