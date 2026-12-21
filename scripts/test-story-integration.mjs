@@ -12,8 +12,10 @@
  *  - Hỗ trợ kiểm tra gói thật ngoài Git qua biến môi trường PRIVATE_INPUT + PRIVATE_SHA256 (không lưu vào repo).
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +29,7 @@ import {
   adaptStoryBundle,
   buildCatalogIndex,
   checkName,
+  collectStoryContractIssues,
   computeBytesSha256,
   createAsyncLoadGuard,
   getAdaptedStory,
@@ -36,6 +39,7 @@ import {
   matchesPortalItemQuery,
   parseReceiptSha256,
   resolveStoryRequests,
+  splitFigureValue,
   validateStoryPayload
 } from '../src/utils/storyAdapter.js';
 
@@ -756,8 +760,227 @@ test('ST-10: Async bundle load guard prevents stale overwrite, stale error wipe,
   assert.ok(appJsx.includes('bundleLoadGuardRef.current.invalidate()'));
 });
 
+test('ST-11: Full 133-code scalability (130 root + 3 child NH04A..C across R1..R5), splitFigureValue formats, and valid < / > comparisons', () => {
+  // 1. Verify splitFigureValue handles numeric amounts, ratios, percentages, and prose-led values cleanly
+  assert.deepEqual(splitFigureValue('702,12 triệu đồng'), {
+    headline: '702,12',
+    unit: 'triệu đồng',
+    isNumericLead: true
+  });
+  assert.deepEqual(splitFigureValue('32.467/95.422 m²'), {
+    headline: '32.467/95.422',
+    unit: 'm²',
+    isNumericLead: true
+  });
+  assert.deepEqual(splitFigureValue('34,02%'), {
+    headline: '34,02%',
+    unit: '',
+    isNumericLead: true
+  });
+  assert.deepEqual(splitFigureValue('Chênh tổng 1.005.564 đ'), {
+    headline: 'Chênh tổng 1.005.564 đ',
+    unit: '',
+    isNumericLead: false
+  });
+
+  // 2. Build a full-scale 133-story bundle covering every root & child code in public/data/issue-groups.json
+  const catalog = buildCatalogIndex(issueGroups);
+  const allStories = issueGroups.items.map((item, idx) => {
+    const portalRightId = `portal.right.${item.rightId}`;
+    const rightInfo = catalog.rightsByPortalId.get(portalRightId);
+    const withRequests = idx % 3 !== 0;
+    const figureValues = [
+      `${idx + 1},50 triệu đồng`,
+      '32.467/95.422 m²',
+      `Chênh lệch ${(idx % 9) + 1},2 triệu đồng`,
+      '34,02%'
+    ];
+    const records = withRequests
+      ? [
+          {
+            sourceIndex: 0,
+            pageLabel: 'Trang 1',
+            dateLabel: '10/11/2026',
+            text: `Giải trình đối chiếu của mã ${item.code} với tỷ lệ < 50% diện tích và chênh lệch > 1,2 điểm phần trăm.`,
+            quote: false
+          },
+          {
+            sourceIndex: 0,
+            pageLabel: 'Trang 2',
+            dateLabel: '15/11/2026',
+            text: `Số liệu ghi nhận trên biểu mẫu đối chiếu của ${item.code}.`,
+            quote: false
+          },
+          {
+            sourceIndex: 1,
+            pageLabel: 'Trang 4',
+            dateLabel: '01/12/2026',
+            text: `Trích nguyên văn câu hỏi đối chiếu của cư dân tại ${item.code}.`,
+            quote: true
+          },
+          {
+            sourceIndex: 1,
+            pageLabel: 'Trang 7',
+            dateLabel: '09/12/2026',
+            text: `Phản hồi và xác nhận lịch xem chứng từ của ${item.code}.`,
+            quote: false
+          }
+        ]
+      : [
+          {
+            sourceIndex: 0,
+            pageLabel: 'Trang 1',
+            dateLabel: '10/11/2026',
+            text: `Giải trình đối chiếu của mã ${item.code}.`,
+            quote: false
+          },
+          {
+            sourceIndex: 0,
+            pageLabel: 'Trang 2',
+            dateLabel: '15/11/2026',
+            text: `Số liệu ghi nhận trên biểu mẫu đối chiếu của ${item.code}.`,
+            quote: false
+          }
+        ];
+
+    return {
+      issueCode: item.code,
+      portalRightId,
+      portalRightLabel: rightInfo.portalRightLabel,
+      topicLabel: `Chủ đề mở rộng ${rightInfo.portalRightLabel}`,
+      short: `Mã ${item.code}`,
+      title: `Hồ sơ mở rộng toàn danh mục cho mã ${item.code}`,
+      lead: `Tóm tắt mở đầu kiểm thử khả năng mở rộng 133 mã cho ${item.code}.`,
+      impact: `Tác động đối chiếu phạm vi < 50% và > 10% đối với ${item.code}.`,
+      explainTitle: 'Nội dung đã nêu trong văn bản giải trình',
+      gap: `Điểm còn thiếu chứng từ gốc của ${item.code}.`,
+      nextAction: `Bước đối chiếu tiếp theo cho ${item.code}.`,
+      docs: [[`Tài liệu gốc của ${item.code}`, `Câu hỏi đối chiếu chứng từ của ${item.code}?`]],
+      figures: [
+        {
+          label: 'Số liệu trọng tâm',
+          valueText: figureValues[idx % figureValues.length],
+          note: `Ghi chú phạm vi của ${item.code}`,
+          recordIndex: 1
+        }
+      ],
+      requests: withRequests
+        ? [
+            {
+              question: `Câu hỏi cư dân tại ${item.code}?`,
+              result: `Kết quả đối chiếu tại ${item.code}.`,
+              answer: idx % 2 === 0 ? 'answered' : 'unconfirmed',
+              delivery: idx % 2 === 0 ? 'viewed' : 'not_applicable',
+              recordIndex: 2,
+              ...(idx % 2 === 0 ? { answerRecordIndex: 3, deliveryRecordIndex: 3 } : {})
+            }
+          ]
+        : [],
+      sources: withRequests
+        ? [
+            { displayName: `Thông báo kỳ rà soát (${item.code})`, docType: 'Thông báo', docDate: '10/11/2026', note: '' },
+            { displayName: `Biên bản làm việc (${item.code})`, docType: 'Biên bản', docDate: '09/12/2026', note: '' }
+          ]
+        : [{ displayName: `Thông báo kỳ rà soát (${item.code})`, docType: 'Thông báo', docDate: '10/11/2026', note: '' }],
+      records,
+      events: [0],
+      explained: [0],
+      follow: [],
+      context: withRequests && idx % 2 !== 0 ? [3] : []
+    };
+  });
+
+  const fullBundle = {
+    schemaVersion: STORY_SCHEMA_VERSION,
+    audience: STORY_AUDIENCE,
+    asOf: '2026-12-19',
+    stories: allStories
+  };
+
+  const t0 = performance.now();
+  const fullRegistry = adaptStoryBundle(fullBundle, issueGroups, 'b'.repeat(64));
+  const elapsedMs = performance.now() - t0;
+
+  assert.equal(fullRegistry.stories.length, 133);
+  assert.ok(elapsedMs < 500, `133-story adaptation must stay fast (<500ms, got ${elapsedMs.toFixed(1)}ms)`);
+
+  // Verify child codes NH04A, NH04B, NH04C and all 5 Slide-4 decks (20 anchor cards)
+  for (const childCode of ['NH04A', 'NH04B', 'NH04C']) {
+    assert.ok(getAdaptedStory(fullRegistry, childCode), `Child code ${childCode} must adapt cleanly`);
+  }
+  for (const grp of issueGroups.groups) {
+    const deck = getRightDeck(issueGroups, grp.id, overviewMetrics, fullRegistry);
+    const slide4 = deck.slides.find((s) => s.type === 'anchors');
+    assert.equal(slide4.anchorItems.length, 4);
+    assert.ok(slide4.anchorItems.every((a) => a.hasStory === true));
+  }
+
+  for (const item of issueGroups.items) {
+    const rowVi = getListItemView(item, fullRegistry, 'vi');
+    assert.equal(rowVi.hasStory, true);
+    assert.equal(matchesPortalItemQuery(item, `Hồ sơ mở rộng toàn danh mục cho mã ${item.code}`, fullRegistry), true);
+  }
+});
+
+test('ST-12: collectStoryContractIssues and scripts/verify-story-contract.mjs report all multi-story contract gaps in a single pass', () => {
+  const broken = pickCatalogSamples();
+  // Story 0: missing answerRecordIndex on req 0 AND deliveryRecordIndex reusing question recordIndex
+  delete broken.stories[0].requests[0].answerRecordIndex;
+  broken.stories[0].requests[0].deliveryRecordIndex = broken.stories[0].requests[0].recordIndex;
+  // Story 1: wrong portalRightId vs catalog
+  broken.stories[1].portalRightId =
+    broken.stories[1].portalRightId === 'portal.right.R1' ? 'portal.right.R2' : 'portal.right.R1';
+  // Story 2: answerRecordIndex reusing question recordIndex
+  broken.stories[2].requests[0].answerRecordIndex = broken.stories[2].requests[0].recordIndex;
+
+  const issues = collectStoryContractIssues(broken, issueGroups);
+  assert.ok(issues.length >= 4, `Expected >=4 batch issues across 3 stories, got ${issues.length}`);
+  assert.ok(issues.some((x) => x.code === 'MISSING_ANSWER_EVIDENCE' && x.ruleId === 'sll.rule.responseAndDelivery'));
+  assert.ok(issues.some((x) => x.code === 'DELIVERY_USES_QUESTION_RECORD' && x.ruleId === 'sll.rule.responseAndDelivery'));
+  assert.ok(issues.some((x) => x.code === 'RIGHT_GROUP_MISMATCH'));
+  assert.ok(issues.some((x) => x.code === 'ANSWER_USES_QUESTION_RECORD' && x.ruleId === 'sll.rule.responseAndDelivery'));
+
+  // Test scripts/verify-story-contract.mjs outside repo on both valid and invalid bundles
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vista-contract-cli-'));
+  try {
+    const validBundle = pickCatalogSamples();
+    const validRaw = JSON.stringify(validBundle, null, 2);
+    const validPath = path.join(tmpDir, 'valid_ownerPreview.json');
+    const validSha = createHash('sha256').update(Buffer.from(validRaw, 'utf8')).digest('hex');
+    const reportPath = path.join(tmpDir, 'report.json');
+    fs.writeFileSync(validPath, validRaw, 'utf8');
+
+    const okOut = execFileSync(
+      'node',
+      ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', validSha, '--json', reportPath],
+      { cwd: ROOT, encoding: 'utf8' }
+    );
+    assert.ok(okOut.includes('[PASS] Hợp đồng bplus.private.1 hợp lệ'));
+    const reportObj = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+    assert.equal(reportObj.ok, true);
+    assert.equal(reportObj.storyCount, 4);
+
+    const brokenRaw = JSON.stringify(broken, null, 2);
+    const brokenPath = path.join(tmpDir, 'broken_ownerPreview.json');
+    const brokenSha = createHash('sha256').update(Buffer.from(brokenRaw, 'utf8')).digest('hex');
+    fs.writeFileSync(brokenPath, brokenRaw, 'utf8');
+
+    assert.throws(
+      () =>
+        execFileSync(
+          'node',
+          ['scripts/verify-story-contract.mjs', '--input', brokenPath, '--sha256', brokenSha],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
+        ),
+      (err) => String(err.stderr || '').includes('MISSING_ANSWER_EVIDENCE') && String(err.stderr || '').includes('RIGHT_GROUP_MISMATCH')
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 if (process.env.PRIVATE_INPUT) {
-  test('ST-11: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
+  test('ST-13: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
     const absInput = path.resolve(process.env.PRIVATE_INPUT);
     const relToRepo = path.relative(ROOT, absInput);
     assert.ok(
