@@ -1351,56 +1351,325 @@ test('ST-13B: Path containment rejects ..-prefixed repo subdirs, symlinks, paren
   }
 });
 
-if (process.env.PRIVATE_INPUT) {
-  test('ST-14: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
-    const absInput = path.resolve(process.env.PRIVATE_INPUT);
-    assert.ok(
-      isPathOutsideRepo(absInput),
-      'PRIVATE_INPUT must be stored outside the portal repository'
-    );
-    const realInput = fs.realpathSync(absInput);
-    assert.ok(
-      isPathOutsideRepo(realInput),
-      'PRIVATE_INPUT realpath must be stored outside the portal repository'
-    );
-    let receiptValue = process.env.PRIVATE_SHA256 || '';
-    if (receiptValue && !/^[a-f0-9]{64}$/i.test(receiptValue.trim())) {
-      const absReceipt = path.resolve(receiptValue);
-      if (fs.existsSync(absReceipt)) {
-        const realReceipt = fs.realpathSync(absReceipt);
-        assert.ok(
-          isPathOutsideRepo(absReceipt) && isPathOutsideRepo(realReceipt),
-          'PRIVATE_SHA256 file must be stored outside the portal repository'
+if (!process.env.ST14_CHILD_TEST) {
+  test('ST-13C: ST-14 reports only error codes and standard locations across missing file, directory, extra fields, and valid bundle without leaking private paths or values', () => {
+    const sentinelRoot = 'SENTINEL_ST14_ROOT_9012';
+    const sentinelMissing = 'SENTINEL_ST14_MISSING_4419.json';
+    const sentinelInputDir = 'SENTINEL_ST14_INPUT_DIR_5518';
+    const sentinelReceiptDir = 'SENTINEL_ST14_RECEIPT_DIR_6617';
+    const sentinelExtraRootField = 'FAKE_FIELD_TEST';
+    const sentinelExtraStoryField = 'FAKE_STORY_FIELD_TEST';
+    const sentinelAmt = '555,44 triệu đồng SENTINEL_ST14_AMT_8821';
+    const sentinelNote = 'Ghi chú riêng SENTINEL_ST14_NOTE_7731';
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `${sentinelRoot}-`));
+
+    function runSt14(envOverrides) {
+      const childEnv = { ...process.env, ST14_CHILD_TEST: '1', ...envOverrides };
+      delete childEnv.NODE_TEST_CONTEXT;
+      try {
+        const stdout = execFileSync(
+          'node',
+          ['--test', '--test-name-pattern=ST-14:', 'scripts/test-story-integration.mjs'],
+          {
+            cwd: ROOT,
+            encoding: 'utf8',
+            stdio: 'pipe',
+            env: childEnv
+          }
         );
-        receiptValue = fs.readFileSync(realReceipt, 'utf8');
+        return { ok: true, stdout: String(stdout || ''), stderr: '' };
+      } catch (err) {
+        return {
+          ok: false,
+          stdout: String(err.stdout || ''),
+          stderr: String(err.stderr || '')
+        };
       }
     }
-    const rawBytes = fs.readFileSync(realInput);
-    const registry = await loadVerifiedStoryBundle(rawBytes, receiptValue, issueGroups);
-    assert.ok(registry.stories.length >= 1);
-    for (const st of registry.stories) {
+
+    const forbiddenBase = [
+      sentinelRoot,
+      sentinelMissing,
+      sentinelInputDir,
+      sentinelReceiptDir,
+      sentinelExtraRootField,
+      sentinelExtraStoryField,
+      sentinelAmt,
+      sentinelNote,
+      tmpDir,
+      'no such file or directory',
+      'illegal operation on a directory',
+      'dư/riêng tư'
+    ];
+
+    function assertNoLeaks(result, extraForbidden = []) {
+      const combined = `${result.stdout}\n${result.stderr}`;
+      for (const token of [...forbiddenBase, ...extraForbidden]) {
+        assert.equal(result.stdout.includes(token), false, `ST-14 stdout must not leak "${token}"`);
+        assert.equal(result.stderr.includes(token), false, `ST-14 stderr must not leak "${token}"`);
+      }
+      assert.equal(combined.includes('ENOENT:'), false, 'ST-14 must not leak raw Node ENOENT message');
+      assert.equal(combined.includes('EISDIR:'), false, 'ST-14 must not leak raw Node EISDIR message');
+    }
+
+    try {
+      const validBundle = pickCatalogSamples();
+      validBundle.stories[0].figures[0].valueText = sentinelAmt;
+      validBundle.stories[0].figures[0].note = sentinelNote;
+      const targetCode = validBundle.stories[0].issueCode;
+      const validRaw = JSON.stringify(validBundle, null, 2);
+      const validPath = path.join(tmpDir, 'valid_bundle.json');
+      const validSha = createHash('sha256').update(Buffer.from(validRaw, 'utf8')).digest('hex');
+      const validReceiptPath = path.join(tmpDir, 'valid_bundle.sha256');
+      fs.writeFileSync(validPath, validRaw, 'utf8');
+      fs.writeFileSync(validReceiptPath, `${validSha}  valid_bundle.json\n`, 'utf8');
+
+      // 1. Missing input file (ENOENT) -> fails with code + location, zero path leak
+      const missingRes = runSt14({
+        PRIVATE_INPUT: path.join(tmpDir, sentinelMissing),
+        PRIVATE_SHA256: validReceiptPath
+      });
+      assert.equal(missingRes.ok, false, 'ST-14 must fail on missing PRIVATE_INPUT');
+      assert.ok(
+        `${missingRes.stdout}\n${missingRes.stderr}`.includes('ST14_FAILED: ENOENT @ PRIVATE_INPUT'),
+        'ST-14 must report sanitized ENOENT @ PRIVATE_INPUT'
+      );
+      assertNoLeaks(missingRes, [targetCode]);
+
+      // 2. Directory passed as PRIVATE_INPUT and PRIVATE_SHA256 (EISDIR) -> fails cleanly, zero path leak
+      const inputDir = path.join(tmpDir, sentinelInputDir);
+      fs.mkdirSync(inputDir);
+      const inputDirRes = runSt14({
+        PRIVATE_INPUT: inputDir,
+        PRIVATE_SHA256: validReceiptPath
+      });
+      assert.equal(inputDirRes.ok, false, 'ST-14 must fail when PRIVATE_INPUT is a directory');
+      assert.ok(
+        `${inputDirRes.stdout}\n${inputDirRes.stderr}`.includes('ST14_FAILED: EISDIR @ PRIVATE_INPUT'),
+        'ST-14 must report sanitized EISDIR @ PRIVATE_INPUT'
+      );
+      assertNoLeaks(inputDirRes, [targetCode]);
+
+      const receiptDir = path.join(tmpDir, sentinelReceiptDir);
+      fs.mkdirSync(receiptDir);
+      const receiptDirRes = runSt14({
+        PRIVATE_INPUT: validPath,
+        PRIVATE_SHA256: receiptDir
+      });
+      assert.equal(receiptDirRes.ok, false, 'ST-14 must fail when PRIVATE_SHA256 is a directory');
+      assert.ok(
+        `${receiptDirRes.stdout}\n${receiptDirRes.stderr}`.includes('ST14_FAILED: EISDIR @ PRIVATE_SHA256'),
+        'ST-14 must report sanitized EISDIR @ PRIVATE_SHA256'
+      );
+      assertNoLeaks(receiptDirRes, [targetCode]);
+
+      // 3. Extra unknown fields with matching SHA-256 -> fails with SHAPE_MISMATCH @ root / stories[0], zero field-name leak
+      const extraBundle = structuredClone(validBundle);
+      extraBundle[sentinelExtraRootField] = 'private_val';
+      extraBundle.stories[0][sentinelExtraStoryField] = 'private_story_val';
+      const extraRaw = JSON.stringify(extraBundle, null, 2);
+      const extraPath = path.join(tmpDir, 'extra_field_bundle.json');
+      const extraSha = createHash('sha256').update(Buffer.from(extraRaw, 'utf8')).digest('hex');
+      const extraReceiptPath = path.join(tmpDir, 'extra_field_bundle.sha256');
+      fs.writeFileSync(extraPath, extraRaw, 'utf8');
+      fs.writeFileSync(extraReceiptPath, `${extraSha}  extra_field_bundle.json\n`, 'utf8');
+
+      const extraRes = runSt14({
+        PRIVATE_INPUT: extraPath,
+        PRIVATE_SHA256: extraReceiptPath
+      });
+      assert.equal(extraRes.ok, false, 'ST-14 must fail on extra unknown fields');
+      const extraOutput = `${extraRes.stdout}\n${extraRes.stderr}`;
+      assert.ok(extraOutput.includes('SHAPE_MISMATCH @ root'), 'ST-14 must report SHAPE_MISMATCH @ root');
+      assert.ok(extraOutput.includes('SHAPE_MISMATCH @ stories[0]'), 'ST-14 must report SHAPE_MISMATCH @ stories[0]');
+      assertNoLeaks(extraRes, [targetCode, 'private_val', 'private_story_val']);
+
+      // 4. Repo ..draft path -> fails with PATH_INSIDE_REPO @ PRIVATE_INPUT, zero path leak
+      const insideRes = runSt14({
+        PRIVATE_INPUT: path.join(ROOT, '..draft', 'fake.json'),
+        PRIVATE_SHA256: validReceiptPath
+      });
+      assert.equal(insideRes.ok, false, 'ST-14 must fail on ..draft inside repo');
+      assert.ok(
+        `${insideRes.stdout}\n${insideRes.stderr}`.includes('ST14_FAILED: PATH_INSIDE_REPO @ PRIVATE_INPUT')
+      );
+      assertNoLeaks(insideRes, ['..draft', targetCode]);
+
+      // 5. Valid bundle + matching receipt -> passes cleanly with zero private leaks
+      const validRes = runSt14({
+        PRIVATE_INPUT: validPath,
+        PRIVATE_SHA256: validReceiptPath
+      });
+      assert.equal(validRes.ok, true, `ST-14 must pass on valid synthetic bundle (stderr: ${validRes.stderr})`);
+      assert.ok(validRes.stdout.includes('ok 1 - ST-14:'), 'ST-14 must have executed and passed');
+      assertNoLeaks(validRes, [targetCode]);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+}
+
+if (process.env.PRIVATE_INPUT) {
+  test('ST-14: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
+    function failSt14(code, location = '') {
+      const safeCode = typeof code === 'string' && code ? code : 'ST14_ERROR';
+      const locSuffix = location ? ` @ ${location}` : '';
+      assert.fail(`ST14_FAILED: ${safeCode}${locSuffix}`);
+    }
+
+    function readExternalFileForSt14(rawPath, envName, encoding) {
+      const absPath = path.resolve(rawPath);
+      if (!isPathOutsideRepo(absPath)) {
+        failSt14('PATH_INSIDE_REPO', envName);
+      }
+      try {
+        fs.lstatSync(absPath);
+      } catch (err) {
+        failSt14(err?.code || 'LSTAT_FAILED', envName);
+      }
+      let realPath = '';
+      try {
+        realPath = fs.realpathSync(absPath);
+      } catch (err) {
+        failSt14(err?.code || 'REALPATH_FAILED', envName);
+      }
+      if (!isPathOutsideRepo(realPath)) {
+        failSt14('PATH_INSIDE_REPO', envName);
+      }
+      let stat;
+      try {
+        stat = fs.statSync(realPath);
+      } catch (err) {
+        failSt14(err?.code || 'STAT_FAILED', envName);
+      }
+      if (stat.isDirectory()) {
+        failSt14('EISDIR', envName);
+      }
+      if (!stat.isFile()) {
+        failSt14('INVALID_FILE_TYPE', envName);
+      }
+      try {
+        return encoding ? fs.readFileSync(realPath, encoding) : fs.readFileSync(realPath);
+      } catch (err) {
+        failSt14(err?.code || 'READ_FAILED', envName);
+      }
+    }
+
+    const rawBytes = readExternalFileForSt14(process.env.PRIVATE_INPUT, 'PRIVATE_INPUT');
+
+    const receiptArg = String(process.env.PRIVATE_SHA256 || '');
+    if (!receiptArg.trim()) {
+      failSt14('RECEIPT_MISSING', 'PRIVATE_SHA256');
+    }
+    let receiptText = receiptArg;
+    if (!/^[a-f0-9]{64}$/i.test(receiptArg.trim())) {
+      const absReceipt = path.resolve(receiptArg);
+      let receiptLstatExists = false;
+      let receiptLstatError = null;
+      try {
+        fs.lstatSync(absReceipt);
+        receiptLstatExists = true;
+      } catch (err) {
+        if (err?.code !== 'ENOENT') {
+          receiptLstatError = err?.code || 'LSTAT_FAILED';
+        }
+      }
+      const looksLikePath =
+        receiptArg.includes(path.sep) ||
+        receiptArg.includes('/') ||
+        receiptArg.startsWith('.');
+      if (receiptLstatExists || receiptLstatError || looksLikePath) {
+        receiptText = readExternalFileForSt14(receiptArg, 'PRIVATE_SHA256', 'utf8');
+      }
+    }
+
+    let expectedSha = '';
+    try {
+      expectedSha = parseReceiptSha256(receiptText);
+    } catch (err) {
+      failSt14(err?.code || 'RECEIPT_INVALID', 'PRIVATE_SHA256');
+    }
+
+    let actualSha = '';
+    try {
+      actualSha = await computeBytesSha256(rawBytes);
+    } catch (err) {
+      failSt14(err?.code || 'SHA256_COMPUTE_FAILED', 'PRIVATE_INPUT');
+    }
+    if (actualSha !== expectedSha) {
+      failSt14('SHA256_MISMATCH', 'PRIVATE_INPUT');
+    }
+
+    let payload = null;
+    try {
+      payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(rawBytes));
+    } catch {
+      failSt14('JSON_PARSE_ERROR', 'PRIVATE_INPUT');
+    }
+
+    const contractIssues = collectStoryContractIssues(payload, issueGroups);
+    if (contractIssues.length > 0) {
+      const summary = contractIssues
+        .map((item) => {
+          const ruleTag = item.ruleId ? ` [${item.ruleId}]` : '';
+          const locTag = item.location ? ` @ ${item.location}` : '';
+          return `${item.code}${ruleTag}${locTag}`;
+        })
+        .join('; ');
+      assert.fail(`ST14_CONTRACT_FAILED (${contractIssues.length}): ${summary}`);
+    }
+
+    let registry = null;
+    try {
+      registry = adaptStoryBundle(payload, issueGroups, actualSha);
+    } catch (err) {
+      failSt14(err?.code || 'ADAPT_FAILED', err?.location || 'root');
+    }
+
+    if (!registry || registry.stories.length < 1) {
+      failSt14('EMPTY_STORIES', 'root.stories');
+    }
+    registry.stories.forEach((st, sIdx) => {
+      const baseLoc = `stories[${sIdx}]`;
       const catItem = issueGroups.items.find((it) => it.code === st.issueCode);
-      assert.ok(catItem, `Missing catalog item for ${st.issueCode}`);
+      if (!catItem) {
+        failSt14('UNKNOWN_CATALOG_CODE', `${baseLoc}.issueCode`);
+      }
       const listVi = getListItemView(catItem, registry, 'vi');
       const listEn = getListItemView(catItem, registry, 'en');
       const anchor = getAnchorItemView(catItem, registry);
-      assert.equal(listVi.title, st.story.title);
-      assert.equal(listEn.title, st.story.title);
-      assert.equal(anchor.title, st.story.title);
-      for (const reqEntry of st.requestEntries) {
+      if (listVi.title !== st.story.title) {
+        failSt14('LIST_VI_TITLE_MISMATCH', `${baseLoc}.title`);
+      }
+      if (listEn.title !== st.story.title) {
+        failSt14('LIST_EN_TITLE_MISMATCH', `${baseLoc}.title`);
+      }
+      if (anchor.title !== st.story.title) {
+        failSt14('ANCHOR_TITLE_MISMATCH', `${baseLoc}.title`);
+      }
+      st.requestEntries.forEach((reqEntry, rIdx) => {
+        const reqLoc = `${baseLoc}.requests[${rIdx}]`;
         if (reqEntry.answer !== 'unconfirmed') {
-          assert.ok(reqEntry.answerRecord, `${st.issueCode}: confirmed answer must have answerRecord`);
-          assert.notEqual(reqEntry.answerRecordIndex, reqEntry.questionRecordIndex);
-        } else {
-          assert.equal(reqEntry.answerRecord, null);
+          if (!reqEntry.answerRecord) {
+            failSt14('MISSING_ANSWER_EVIDENCE', `${reqLoc}.answerRecordIndex`);
+          }
+          if (reqEntry.answerRecordIndex === reqEntry.questionRecordIndex) {
+            failSt14('ANSWER_REUSES_QUESTION_RECORD', `${reqLoc}.answerRecordIndex`);
+          }
+        } else if (reqEntry.answerRecord !== null) {
+          failSt14('UNCONFIRMED_ANSWER_HAS_EVIDENCE', `${reqLoc}.answerRecordIndex`);
         }
         if (reqEntry.delivery !== 'not_applicable' && reqEntry.delivery !== 'unconfirmed') {
-          assert.ok(reqEntry.deliveryRecord, `${st.issueCode}: confirmed delivery must have deliveryRecord`);
-          assert.notEqual(reqEntry.deliveryRecordIndex, reqEntry.questionRecordIndex);
-        } else {
-          assert.equal(reqEntry.deliveryRecord, null);
+          if (!reqEntry.deliveryRecord) {
+            failSt14('MISSING_DELIVERY_EVIDENCE', `${reqLoc}.deliveryRecordIndex`);
+          }
+          if (reqEntry.deliveryRecordIndex === reqEntry.questionRecordIndex) {
+            failSt14('DELIVERY_REUSES_QUESTION_RECORD', `${reqLoc}.deliveryRecordIndex`);
+          }
+        } else if (reqEntry.deliveryRecord !== null) {
+          failSt14('UNCONFIRMED_DELIVERY_HAS_EVIDENCE', `${reqLoc}.deliveryRecordIndex`);
         }
-      }
-    }
+      });
+    });
   });
 }
