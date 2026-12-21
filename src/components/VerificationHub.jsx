@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeFileSha256 } from '../utils/sha256.js';
 import { RichInline } from '../utils/renderRichText.jsx';
+import { getListItemView, matchesPortalItemQuery } from '../utils/storyAdapter.js';
 
 export default function VerificationHub({
   lang,
@@ -8,20 +9,28 @@ export default function VerificationHub({
   accountability,
   issueData,
   documentsData,
+  storyRegistry = null,
+  viewState = null,
+  onViewStateChange = null,
+  onOpenStory = null,
+  privateExportLocked = false,
+  onBlockedExport = null,
+  pendingScrollCode = null,
+  onClearPendingScroll = null,
   initialPetFilter = 'ALL',
   initialRightFilter = 'ALL',
   initialQuery = '',
   standalone = true
 }) {
   const isVi = lang === 'vi';
-  const [query, setQuery] = useState(initialQuery || '');
-  const [rightFilter, setRightFilter] = useState(initialRightFilter || 'ALL');
-  const [petFilter, setPetFilter] = useState(initialPetFilter || 'ALL');
-  const [roleFilter, setRoleFilter] = useState('ALL');
-  const [levelFilter, setLevelFilter] = useState('ALL');
-  const [advFiltersOpen, setAdvFiltersOpen] = useState(false);
-  const [expandedCode, setExpandedCode] = useState(null);
-  const [showAllRows, setShowAllRows] = useState(false);
+  const [localQuery, setLocalQuery] = useState(initialQuery || '');
+  const [localRightFilter, setLocalRightFilter] = useState(initialRightFilter || 'ALL');
+  const [localPetFilter, setLocalPetFilter] = useState(initialPetFilter || 'ALL');
+  const [localRoleFilter, setLocalRoleFilter] = useState('ALL');
+  const [localLevelFilter, setLocalLevelFilter] = useState('ALL');
+  const [localAdvFiltersOpen, setLocalAdvFiltersOpen] = useState(false);
+  const [localExpandedCode, setLocalExpandedCode] = useState(null);
+  const [localShowAllRows, setLocalShowAllRows] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [hashResult, setHashResult] = useState(null);
   const [hashError, setHashError] = useState('');
@@ -29,33 +38,69 @@ export default function VerificationHub({
   const explorerHeadingRef = useRef(null);
   const rowRefs = useRef({});
 
+  const query = viewState ? viewState.query : localQuery;
+  const rightFilter = viewState ? viewState.rightFilter : localRightFilter;
+  const petFilter = viewState ? viewState.petFilter : localPetFilter;
+  const roleFilter = viewState ? viewState.roleFilter : localRoleFilter;
+  const levelFilter = viewState ? viewState.levelFilter : localLevelFilter;
+  const advFiltersOpen = viewState ? viewState.advFiltersOpen : localAdvFiltersOpen;
+  const expandedCode = viewState ? viewState.expandedCode : localExpandedCode;
+  const showAllRows = viewState ? viewState.showAllRows : localShowAllRows;
+
+  function updateView(patch) {
+    if (onViewStateChange) {
+      onViewStateChange(patch);
+      return;
+    }
+    if ('query' in patch) setLocalQuery(patch.query);
+    if ('rightFilter' in patch) setLocalRightFilter(patch.rightFilter);
+    if ('petFilter' in patch) setLocalPetFilter(patch.petFilter);
+    if ('roleFilter' in patch) setLocalRoleFilter(patch.roleFilter);
+    if ('levelFilter' in patch) setLocalLevelFilter(patch.levelFilter);
+    if ('advFiltersOpen' in patch) setLocalAdvFiltersOpen(patch.advFiltersOpen);
+    if ('expandedCode' in patch) setLocalExpandedCode(patch.expandedCode);
+    if ('showAllRows' in patch) setLocalShowAllRows(patch.showAllRows);
+  }
+
   useEffect(() => {
+    if (viewState) return;
     if (initialPetFilter) {
-      setPetFilter(initialPetFilter);
-      setRoleFilter('ALL');
+      setLocalPetFilter(initialPetFilter);
+      setLocalRoleFilter('ALL');
     }
-  }, [initialPetFilter]);
+  }, [initialPetFilter, viewState]);
 
   useEffect(() => {
+    if (viewState) return;
     if (initialRightFilter) {
-      setRightFilter(initialRightFilter);
+      setLocalRightFilter(initialRightFilter);
     }
-  }, [initialRightFilter]);
+  }, [initialRightFilter, viewState]);
 
   useEffect(() => {
+    if (viewState) return;
     if (initialQuery !== undefined) {
-      setQuery(initialQuery);
+      setLocalQuery(initialQuery);
       const upper = initialQuery.trim().toUpperCase();
       const exact = issueData.items.find((it) => it.code === upper);
       if (exact) {
-        setExpandedCode(exact.code);
-        setShowAllRows(true);
+        setLocalExpandedCode(exact.code);
+        setLocalShowAllRows(true);
         window.setTimeout(() => {
           rowRefs.current[exact.code]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 120);
       }
     }
-  }, [initialQuery, issueData.items]);
+  }, [initialQuery, issueData.items, viewState]);
+
+  useEffect(() => {
+    if (!pendingScrollCode) return undefined;
+    const timer = window.setTimeout(() => {
+      rowRefs.current[pendingScrollCode]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (onClearPendingScroll) onClearPendingScroll();
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [pendingScrollCode, onClearPendingScroll]);
 
   const petitionLabelMap = useMemo(() => {
     const map = {};
@@ -73,7 +118,6 @@ export default function VerificationHub({
   }, [accountability.petitions, petFilter]);
 
   const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return issueData.items.filter((it) => {
       if (rightFilter !== 'ALL' && it.rightId !== rightFilter) return false;
       if (levelFilter !== 'ALL' && String(it.level) !== levelFilter) return false;
@@ -83,24 +127,9 @@ export default function VerificationHub({
         if (!roleVal) return false;
         if (roleFilter !== 'ALL' && String(roleVal) !== roleFilter) return false;
       }
-      if (!q) return true;
-      return (
-        it.code.toLowerCase().includes(q) ||
-        it.title.toLowerCase().includes(q) ||
-        (it.titleEn && it.titleEn.toLowerCase().includes(q)) ||
-        it.chapter.toLowerCase().includes(q) ||
-        it.pl.toLowerCase().includes(q) ||
-        it.amount.toLowerCase().includes(q) ||
-        (it.amountEn && it.amountEn.toLowerCase().includes(q)) ||
-        (it.fund && it.fund.toLowerCase().includes(q)) ||
-        (it.agency && it.agency.toLowerCase().includes(q)) ||
-        (it.verified && it.verified.toLowerCase().includes(q)) ||
-        (it.verifiedEn && it.verifiedEn.toLowerCase().includes(q)) ||
-        (it.legalBasis && it.legalBasis.toLowerCase().includes(q)) ||
-        (it.legalBasisEn && it.legalBasisEn.toLowerCase().includes(q))
-      );
+      return matchesPortalItemQuery(it, query, storyRegistry);
     });
-  }, [issueData.items, query, rightFilter, petFilter, roleFilter, levelFilter]);
+  }, [issueData.items, query, rightFilter, petFilter, roleFilter, levelFilter, storyRegistry]);
 
   const isFiltered =
     Boolean(query.trim()) ||
@@ -116,20 +145,21 @@ export default function VerificationHub({
 
   function handleSelectPetition(pid) {
     const nextPet = petFilter === pid ? 'ALL' : pid;
-    setPetFilter(nextPet);
-    setRoleFilter('ALL');
+    updateView({ petFilter: nextPet, roleFilter: 'ALL' });
   }
 
   function handleJumpToCodeRef(code) {
     const target = issueData.items.find((it) => it.code === code);
     if (!target) return;
-    setQuery('');
-    setRightFilter('ALL');
-    setPetFilter('ALL');
-    setRoleFilter('ALL');
-    setLevelFilter('ALL');
-    setShowAllRows(true);
-    setExpandedCode(code);
+    updateView({
+      query: '',
+      rightFilter: 'ALL',
+      petFilter: 'ALL',
+      roleFilter: 'ALL',
+      levelFilter: 'ALL',
+      showAllRows: true,
+      expandedCode: code
+    });
     window.setTimeout(() => {
       rowRefs.current[code]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 100);
@@ -151,6 +181,10 @@ export default function VerificationHub({
   }
 
   function exportFilteredCsv() {
+    if (privateExportLocked || storyRegistry) {
+      if (onBlockedExport) onBlockedExport('csv');
+      return;
+    }
     const headers = [
       'Ma',
       'Nhom_quyen',
@@ -283,7 +317,7 @@ export default function VerificationHub({
             <button
               type="button"
               className="btn btn-outline btn-sm no-print"
-              onClick={() => { setPetFilter('ALL'); setRoleFilter('ALL'); }}
+              onClick={() => updateView({ petFilter: 'ALL', roleFilter: 'ALL' })}
             >
               {isVi ? 'Hiện lại tất cả nhóm' : 'Show All Groups'}
             </button>
@@ -367,7 +401,7 @@ export default function VerificationHub({
                   key={r.id}
                   type="button"
                   className={`role-pill ${roleFilter === r.id ? 'active' : ''}`}
-                  onClick={() => setRoleFilter(r.id)}
+                  onClick={() => updateView({ roleFilter: r.id })}
                 >
                   {isVi ? r.vi : r.en}
                 </button>
@@ -407,7 +441,13 @@ export default function VerificationHub({
                 : 'Click any row to open its full 4-part evidentiary dossier and petition routing.'}
             </p>
           </div>
-          <button type="button" className="btn btn-outline btn-sm no-print" onClick={exportFilteredCsv}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm no-print"
+            aria-disabled={Boolean(privateExportLocked || storyRegistry)}
+            data-testid="verify-export-csv-btn"
+            onClick={exportFilteredCsv}
+          >
             {isVi ? 'Xuất CSV đầy đủ cột' : 'Export Full Filtered CSV'}
           </button>
         </div>
@@ -425,7 +465,7 @@ export default function VerificationHub({
               className="input-ctrl"
               style={{ minHeight: '46px' }}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => updateView({ query: e.target.value })}
               placeholder={
                 isVi
                   ? (sampleCodes ? `Tìm mã (${sampleCodes}...), chứng từ, luật hoặc từ khóa...` : 'Tìm mã, chứng từ, luật hoặc từ khóa...')
@@ -437,7 +477,7 @@ export default function VerificationHub({
             type="button"
             className="btn btn-outline btn-sm"
             aria-expanded={advFiltersOpen || rightFilter !== 'ALL' || levelFilter !== 'ALL'}
-            onClick={() => setAdvFiltersOpen((prev) => !prev)}
+            onClick={() => updateView({ advFiltersOpen: !advFiltersOpen })}
           >
             {isVi ? 'Bộ lọc nâng cao (Quyền lợi / Phân loại)' : 'Advanced Filters'}
             {(advFiltersOpen || rightFilter !== 'ALL' || levelFilter !== 'ALL') ? ' ▲' : ' ▾'}
@@ -447,11 +487,13 @@ export default function VerificationHub({
               type="button"
               className="btn btn-outline btn-sm"
               onClick={() => {
-                setQuery('');
-                setRightFilter('ALL');
-                setPetFilter('ALL');
-                setRoleFilter('ALL');
-                setLevelFilter('ALL');
+                updateView({
+                  query: '',
+                  rightFilter: 'ALL',
+                  petFilter: 'ALL',
+                  roleFilter: 'ALL',
+                  levelFilter: 'ALL'
+                });
               }}
             >
               {isVi ? 'Xóa lọc' : 'Reset'}
@@ -463,7 +505,7 @@ export default function VerificationHub({
           <div className="adv-filters-panel no-print">
             <label className="calc-field">
               <span>{isVi ? 'Nhóm quyền lợi' : 'Resident Right'}</span>
-              <select className="input-ctrl" value={rightFilter} onChange={(e) => setRightFilter(e.target.value)}>
+              <select className="input-ctrl" value={rightFilter} onChange={(e) => updateView({ rightFilter: e.target.value })}>
                 <option value="ALL">{isVi ? `Tất cả ${pad2(rightsCount)} Quyền lợi` : `All ${rightsCount} Rights`}</option>
                 {issueData.groups.map((g) => (
                   <option key={g.id} value={g.id}>{isVi ? g.shortVi : g.shortEn}</option>
@@ -472,7 +514,7 @@ export default function VerificationHub({
             </label>
             <label className="calc-field">
               <span>{isVi ? 'Phân loại nội dung' : 'Item Classification'}</span>
-              <select className="input-ctrl" value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}>
+              <select className="input-ctrl" value={levelFilter} onChange={(e) => updateView({ levelFilter: e.target.value })}>
                 <option value="ALL">{isVi ? 'Tất cả phân loại' : 'All Classifications'}</option>
                 <option value="1">{isVi ? 'Nội dung kiến nghị chính' : 'Primary petition items'}</option>
                 <option value="2">{isVi ? 'Chứng cứ và thông tin bổ sung' : 'Supporting evidence & details'}</option>
@@ -496,12 +538,148 @@ export default function VerificationHub({
             <tbody>
               {visibleItems.map((it) => {
                 const isRowExpanded = expandedCode === it.code;
+                const rowView = getListItemView(it, storyRegistry, lang);
+
+                if (rowView.hasStory) {
+                  return (
+                    <React.Fragment key={rowView.code}>
+                      <tr
+                        ref={(el) => { rowRefs.current[rowView.code] = el; }}
+                        className={`issue-row ${isRowExpanded ? 'expanded' : ''}`}
+                        data-story-row={rowView.code}
+                        onClick={() => updateView({ expandedCode: isRowExpanded ? null : rowView.code })}
+                      >
+                        <td>
+                          <code>{rowView.code}</code>
+                          <div className="disclaimer-note" style={{ marginTop: '3px' }}>{rowView.portalRightLabel}</div>
+                          {rowView.languageNoticeNeeded && (
+                            <div className="disclaimer-note" lang="en" style={{ marginTop: '3px' }}>
+                              VI only
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <strong>{rowView.title}</strong>
+                          <div className="disclaimer-note">{rowView.topicLabel}</div>
+                          <div className="story-row-lead">{rowView.lead}</div>
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <span className={`badge ${rowView.level === 1 ? 'badge-gold' : rowView.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
+                            M{rowView.level}
+                          </span>
+                          <div style={{ fontSize: '0.72rem', marginTop: '4px' }}><code>{rowView.pl}</code></div>
+                        </td>
+                        <td>
+                          <div className="story-fig-label">{rowView.primaryFigure.label}</div>
+                          <strong className="story-fig-val">{rowView.primaryFigure.valueText}</strong>
+                          <div className="disclaimer-note">{rowView.primaryFigure.note}</div>
+                        </td>
+                        <td>
+                          <div>{rowView.impact}</div>
+                          <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span className="disclaimer-note">Mốc rà · {rowView.reviewDate}</span>
+                            <div className="story-row-actions">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm story-open-btn"
+                                data-story-open={rowView.code}
+                                data-story-slot="row"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (onOpenStory) {
+                                    onOpenStory(rowView.code, 'row', e.currentTarget);
+                                  }
+                                }}
+                              >
+                                {isVi ? 'Xem câu chuyện' : 'Open Story (VI)'}
+                              </button>
+                              <button
+                                type="button"
+                                className="row-expand-btn"
+                                aria-expanded={isRowExpanded}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateView({ expandedCode: isRowExpanded ? null : rowView.code });
+                                }}
+                              >
+                                {isRowExpanded
+                                  ? (isVi ? 'Thu gọn ▲' : 'Hide ▲')
+                                  : (isVi ? 'Tóm tắt ▼' : 'Summary ▼')}
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {isRowExpanded && (
+                        <tr className="dossier-row">
+                          <td colSpan={5}>
+                            <div className="dossier-panel" lang="vi">
+                              <div className="dossier-meta">
+                                <span><strong>Nhóm:</strong> {rowView.portalRightLabel}</span>
+                                <span><strong>Mốc rà soát:</strong> {rowView.reviewDate}</span>
+                                <span><strong>Nguồn đối chiếu:</strong> {rowView.sourceCount} tài liệu</span>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm story-open-btn"
+                                  data-story-open={rowView.code}
+                                  data-story-slot="expanded"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onOpenStory) {
+                                      onOpenStory(rowView.code, 'expanded', e.currentTarget);
+                                    }
+                                  }}
+                                >
+                                  {isVi ? 'Xem câu chuyện →' : 'Open Story (VI) →'}
+                                </button>
+                              </div>
+                              {rowView.languageNoticeNeeded && (
+                                <div className="en-provenance-note" lang="en">
+                                  <strong>Vietnamese Story Record:</strong> Displayed in original Vietnamese as of{' '}
+                                  {rowView.reviewDate}; legacy English summary fields are not mixed.
+                                </div>
+                              )}
+                              <div className="dossier-grid">
+                                <div className="dossier-box dossier-teal">
+                                  <div className="box-kicker tone-teal">{rowView.explainTitle}</div>
+                                  {rowView.explainedEntries.map((entry) => (
+                                    <p key={entry.id} style={{ margin: '4px 0' }}>{entry.text}</p>
+                                  ))}
+                                </div>
+                                <div className="dossier-box dossier-bronze">
+                                  <div className="box-kicker tone-amber">Vì sao cư dân vẫn cần làm rõ?</div>
+                                  <p style={{ margin: '4px 0' }}>{rowView.gap}</p>
+                                  {rowView.followEntries.map((entry) => (
+                                    <p key={entry.id} style={{ margin: '6px 0 0' }}>
+                                      <strong>{entry.dateLabel}:</strong> {entry.text}
+                                    </p>
+                                  ))}
+                                </div>
+                                <div className="dossier-box dossier-navy" style={{ gridColumn: '1 / -1' }}>
+                                  <div className="box-kicker tone-accent">{rowView.closingSection.heading}</div>
+                                  {rowView.closingSection.docs.map((docItem, dIdx) => (
+                                    <p key={dIdx} style={{ margin: '4px 0' }}>
+                                      <strong>{docItem.docTitle}:</strong> {docItem.question}
+                                    </p>
+                                  ))}
+                                  <p style={{ margin: '6px 0 0' }}>{rowView.nextAction}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                }
+
                 return (
                   <React.Fragment key={it.code}>
                     <tr
                       ref={(el) => { rowRefs.current[it.code] = el; }}
                       className={`issue-row ${isRowExpanded ? 'expanded' : ''}`}
-                      onClick={() => setExpandedCode(isRowExpanded ? null : it.code)}
+                      onClick={() => updateView({ expandedCode: isRowExpanded ? null : it.code })}
                     >
                       <td>
                         <code>{it.code}</code>
@@ -530,7 +708,7 @@ export default function VerificationHub({
                             aria-expanded={isRowExpanded}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setExpandedCode(isRowExpanded ? null : it.code);
+                              updateView({ expandedCode: isRowExpanded ? null : it.code });
                             }}
                           >
                             {isRowExpanded
@@ -618,7 +796,7 @@ export default function VerificationHub({
             <button
               type="button"
               className="btn btn-outline btn-sm"
-              onClick={() => setShowAllRows((prev) => !prev)}
+              onClick={() => updateView({ showAllRows: !showAllRows })}
             >
               {showAllRows
                 ? (isVi ? 'Thu gọn danh sách về 25 dòng đầu ▲' : 'Collapse back to first 25 rows ▲')

@@ -4,9 +4,16 @@ import CardStackLightbox from './components/CardStackLightbox.jsx';
 import PrintableConsentSheet from './components/PrintableConsentSheet.jsx';
 import ReportsHub from './components/ReportsHub.jsx';
 import RoadmapTab from './components/RoadmapTab.jsx';
+import Story from './components/Story.jsx';
 import VerificationHub from './components/VerificationHub.jsx';
 import RichText from './utils/renderRichText.jsx';
 import { buildReportCategories, getRightDeck } from './utils/reportDeckBuilder.js';
+import {
+  createAsyncLoadGuard,
+  getAdaptedStory,
+  loadVerifiedStoryBundle,
+  parseReceiptSha256
+} from './utils/storyAdapter.js';
 import { downloadZaloCardPng } from './utils/zaloCardCanvas.js';
 
 const TAB_ROUTES = {
@@ -16,6 +23,23 @@ const TAB_ROUTES = {
   actions: '#/hanh-dong',
   verify: '#/kiem-chung'
 };
+
+const INITIAL_REPORTS_VIEW = Object.freeze({
+  levelFilter: 'ALL',
+  expandedCode: null,
+  showAllReportRows: false
+});
+
+const INITIAL_VERIFY_VIEW = Object.freeze({
+  query: '',
+  rightFilter: 'ALL',
+  petFilter: 'ALL',
+  roleFilter: 'ALL',
+  levelFilter: 'ALL',
+  advFiltersOpen: false,
+  expandedCode: null,
+  showAllRows: false
+});
 
 function parseRouteFromHash() {
   const raw = window.location.hash || '';
@@ -33,7 +57,8 @@ function parseRouteFromHash() {
   return { tab: 'overview', rightId: null };
 }
 
-export default function App() {
+export default function App({ privateSession = false }) {
+  const isPrivateSession = Boolean(privateSession && import.meta.env?.VITE_PRIVATE_PREVIEW === '1');
   const initialRoute = parseRouteFromHash();
   const [lang, setLang] = useState('vi');
   const [theme, setTheme] = useState(() => {
@@ -57,10 +82,25 @@ export default function App() {
   const [areaM2, setAreaM2] = useState('');
   const [feeRate, setFeeRate] = useState(null);
 
-  // Verification tab deep-link filters
-  const [verifyPetFilter, setVerifyPetFilter] = useState('ALL');
-  const [verifyRightFilter, setVerifyRightFilter] = useState('ALL');
-  const [verifyQuery, setVerifyQuery] = useState('');
+  // Preserved view states across Story open/close on Reports & Verifier screens
+  const [reportsViewState, setReportsViewState] = useState(INITIAL_REPORTS_VIEW);
+  const [verifyViewState, setVerifyViewState] = useState(INITIAL_VERIFY_VIEW);
+  const [pendingVerifyScrollCode, setPendingVerifyScrollCode] = useState(null);
+
+  // Private ownerPreview session state (strictly in React memory, never persisted)
+  const [storyRegistry, setStoryRegistry] = useState(null);
+  const [receiptInput, setReceiptInput] = useState('');
+  const [receiptFileName, setReceiptFileName] = useState('');
+  const [privateBundleError, setPrivateBundleError] = useState('');
+  const [showDiscrepancies, setShowDiscrepancies] = useState(false);
+  const [activeStoryNav, setActiveStoryNav] = useState(null);
+  const pendingReturnFocusRef = useRef(null);
+  const privateJsonInputRef = useRef(null);
+  const privateReceiptInputRef = useRef(null);
+  const bundleLoadGuardRef = useRef(null);
+  if (!bundleLoadGuardRef.current) bundleLoadGuardRef.current = createAsyncLoadGuard();
+  const receiptLoadGuardRef = useRef(null);
+  if (!receiptLoadGuardRef.current) receiptLoadGuardRef.current = createAsyncLoadGuard();
 
   // Persisted completed checklist for A1..A5
   const [doneActions, setDoneActions] = useState(() => {
@@ -84,6 +124,7 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
 
   const isVi = lang === 'vi';
+  const privateExportLocked = Boolean(isPrivateSession || storyRegistry);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -99,6 +140,17 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    if (privateExportLocked) {
+      document.documentElement.setAttribute('data-private-session', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-private-session');
+    }
+    return () => {
+      document.documentElement.removeAttribute('data-private-session');
+    };
+  }, [privateExportLocked]);
+
+  useEffect(() => {
     const onAfterPrint = () => document.documentElement.removeAttribute('data-print-mode');
     window.addEventListener('afterprint', onAfterPrint);
     return () => window.removeEventListener('afterprint', onAfterPrint);
@@ -107,8 +159,19 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       const parsed = parseRouteFromHash();
+      setActiveStoryNav(null);
+      pendingReturnFocusRef.current = null;
+      if (parsed.tab !== 'verify') {
+        setVerifyViewState(INITIAL_VERIFY_VIEW);
+        setPendingVerifyScrollCode(null);
+      }
       setActiveTab(parsed.tab);
-      setReportRightId(parsed.rightId);
+      setReportRightId((prevRightId) => {
+        if (parsed.tab !== 'reports' || parsed.rightId !== prevRightId) {
+          setReportsViewState(INITIAL_REPORTS_VIEW);
+        }
+        return parsed.rightId;
+      });
       setMobileMenuOpen(false);
     };
     window.addEventListener('hashchange', onHash);
@@ -123,6 +186,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (activeStoryNav !== null || !pendingReturnFocusRef.current) return;
+    const savedReturn = pendingReturnFocusRef.current;
+    pendingReturnFocusRef.current = null;
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: savedReturn.scrollY || 0, behavior: 'instant' });
+      const selectorExact = `[data-story-open="${savedReturn.issueCode}"][data-story-slot="${savedReturn.slot}"]`;
+      const selectorFallback = `[data-story-open="${savedReturn.issueCode}"]`;
+      const targetBtn =
+        document.querySelector(selectorExact) || document.querySelector(selectorFallback);
+      if (targetBtn && typeof targetBtn.focus === 'function') {
+        targetBtn.focus({ preventScroll: true });
+      }
+    });
+  }, [activeStoryNav]);
+
+  useEffect(() => {
     if (!mobileMenuOpen) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setMobileMenuOpen(false);
@@ -133,6 +212,8 @@ export default function App() {
 
   useEffect(() => {
     return () => {
+      bundleLoadGuardRef.current.invalidate();
+      receiptLoadGuardRef.current.invalidate();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -198,7 +279,104 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => setToast(''), 2500);
   }
 
+  function resetSessionStoryState() {
+    setStoryRegistry(null);
+    setActiveStoryNav(null);
+    setShowDiscrepancies(false);
+    setLightboxState(null);
+    setHeroQuery('');
+    setPendingVerifyScrollCode(null);
+    pendingReturnFocusRef.current = null;
+    setReportsViewState(INITIAL_REPORTS_VIEW);
+    setVerifyViewState(INITIAL_VERIFY_VIEW);
+  }
+
+  async function handleReceiptFileSelect(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const receiptToken = receiptLoadGuardRef.current.begin();
+    setPrivateBundleError('');
+    try {
+      const rawText = await file.text();
+      if (!receiptLoadGuardRef.current.isCurrent(receiptToken)) return;
+      const digest = parseReceiptSha256(rawText);
+      setReceiptInput(digest);
+      setReceiptFileName(file.name);
+    } catch (err) {
+      if (!receiptLoadGuardRef.current.isCurrent(receiptToken)) return;
+      setReceiptFileName('');
+      setPrivateBundleError(err?.message || 'Biên nhận mã băm không hợp lệ.');
+    }
+  }
+
+  async function handlePrivateBundleFileSelect(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !issueGroups) return;
+    const loadToken = bundleLoadGuardRef.current.begin();
+    const expectedReceipt = receiptInput;
+    resetSessionStoryState();
+    setPrivateBundleError('');
+    try {
+      const rawBuffer = await file.arrayBuffer();
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
+      const verifiedRegistry = await loadVerifiedStoryBundle(rawBuffer, expectedReceipt, issueGroups);
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
+      setStoryRegistry(verifiedRegistry);
+      showToast(
+        isVi
+          ? `Đã nạp ${verifiedRegistry.stories.length} hồ sơ xem riêng vào bộ nhớ.`
+          : `Loaded ${verifiedRegistry.stories.length} private preview records in memory.`
+      );
+    } catch (err) {
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
+      setStoryRegistry(null);
+      setPrivateBundleError(err?.message || 'Không thể nạp gói xem riêng.');
+    }
+  }
+
+  function handleUnloadPrivateBundle() {
+    bundleLoadGuardRef.current.invalidate();
+    receiptLoadGuardRef.current.invalidate();
+    resetSessionStoryState();
+    setReceiptInput('');
+    setReceiptFileName('');
+    setPrivateBundleError('');
+    if (privateJsonInputRef.current) privateJsonInputRef.current.value = '';
+    if (privateReceiptInputRef.current) privateReceiptInputRef.current.value = '';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    showToast(isVi ? 'Đã gỡ gói xem riêng và xóa trạng thái phiên.' : 'Cleared private bundle and session state.');
+  }
+
+  function handleOpenStory(issueCode, slot = 'row') {
+    const adapted = getAdaptedStory(storyRegistry, issueCode);
+    if (!adapted) return;
+    setActiveStoryNav({
+      issueCode: adapted.issueCode,
+      originTab: activeTab,
+      rightId: reportRightId,
+      slot,
+      scrollY: window.scrollY
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function handleCloseStory() {
+    if (!activeStoryNav) return;
+    pendingReturnFocusRef.current = activeStoryNav;
+    setActiveStoryNav(null);
+  }
+
   async function handleCopy(text) {
+    if (privateExportLocked) {
+      showToast(
+        isVi
+          ? 'Chức năng sao chép và chia sẻ đang khóa trong phiên xem riêng.'
+          : 'Copy and sharing are locked during private preview.'
+      );
+      return;
+    }
     const doneMsg = isVi ? 'Đã sao chép vào bộ nhớ tạm!' : 'Copied to clipboard!';
     const failMsg = isVi ? 'Không thể tự sao chép — hãy chọn và Ctrl+C.' : 'Please select and press Ctrl+C.';
     try {
@@ -227,11 +405,29 @@ export default function App() {
   }
 
   function triggerPrint(mode) {
+    if (privateExportLocked) {
+      showToast(
+        isVi
+          ? 'Chức năng in ấn đang khóa trong phiên xem riêng.'
+          : 'Printing is locked during private preview.'
+      );
+      return;
+    }
     document.documentElement.setAttribute('data-print-mode', mode);
     window.print();
   }
 
   function navigateTab(tabKey, subRightId = null) {
+    setActiveStoryNav(null);
+    pendingReturnFocusRef.current = null;
+    const nextRightId = tabKey === 'reports' ? subRightId : null;
+    if (tabKey !== 'verify') {
+      setVerifyViewState(INITIAL_VERIFY_VIEW);
+      setPendingVerifyScrollCode(null);
+    }
+    if (tabKey !== 'reports' || nextRightId !== reportRightId) {
+      setReportsViewState(INITIAL_REPORTS_VIEW);
+    }
     let hash = TAB_ROUTES[tabKey] || TAB_ROUTES.overview;
     if (tabKey === 'reports' && subRightId) {
       hash = `${TAB_ROUTES.reports}/${subRightId}`;
@@ -240,16 +436,31 @@ export default function App() {
       window.location.hash = hash;
     }
     setActiveTab(tabKey);
-    setReportRightId(tabKey === 'reports' ? subRightId : null);
+    setReportRightId(nextRightId);
     setMobileMenuOpen(false);
     window.scrollTo(0, 0);
   }
 
+  function applyVerifyNavigation({ petId = 'ALL', rightId = 'ALL', queryText = '' } = {}) {
+    const trimmed = String(queryText || '').trim();
+    const upper = trimmed.toUpperCase();
+    const exact = trimmed ? (issueGroups?.items || []).find((it) => it.code === upper) : null;
+    setVerifyViewState({
+      ...INITIAL_VERIFY_VIEW,
+      petFilter: petId || 'ALL',
+      rightFilter: rightId || 'ALL',
+      roleFilter: 'ALL',
+      levelFilter: 'ALL',
+      query: trimmed,
+      expandedCode: exact ? exact.code : null,
+      showAllRows: Boolean(exact)
+    });
+    setPendingVerifyScrollCode(exact ? exact.code : null);
+  }
+
   function handleHeroSearchSubmit(e) {
     e.preventDefault();
-    setVerifyPetFilter('ALL');
-    setVerifyRightFilter('ALL');
-    setVerifyQuery(heroQuery.trim());
+    applyVerifyNavigation({ petId: 'ALL', rightId: 'ALL', queryText: heroQuery });
     navigateTab('verify');
   }
 
@@ -262,9 +473,11 @@ export default function App() {
     }
 
     if (target.targetTab === 'verify') {
-      setVerifyPetFilter(target.petId || 'ALL');
-      setVerifyRightFilter(target.rightId || 'ALL');
-      setVerifyQuery(target.issueId || '');
+      applyVerifyNavigation({
+        petId: target.petId || 'ALL',
+        rightId: target.rightId || 'ALL',
+        queryText: target.issueId || ''
+      });
       navigateTab('verify');
       return;
     }
@@ -308,6 +521,14 @@ export default function App() {
   const scopeLabel = siteConfig?.scope || overview?.scope || '';
 
   function handleDownloadZalo(rightObj) {
+    if (privateExportLocked) {
+      showToast(
+        isVi
+          ? 'Chức năng tạo ảnh chia sẻ đang khóa trong phiên xem riêng.'
+          : 'Share image export is locked during private preview.'
+      );
+      return;
+    }
     if (!rightObj || !overview) return;
     downloadZaloCardPng({ right: rightObj, lang, asOf: overview.asOf, siteName, scope: scopeLabel });
     showToast(isVi ? 'Đã tạo ảnh 4:5 chia sẻ Zalo!' : 'Downloaded 4:5 share image!');
@@ -315,8 +536,8 @@ export default function App() {
 
   const reportCategories = useMemo(() => {
     if (!issueGroups || !overview) return [];
-    return buildReportCategories(issueGroups, overview);
-  }, [issueGroups, overview]);
+    return buildReportCategories(issueGroups, overview, storyRegistry);
+  }, [issueGroups, overview, storyRegistry]);
 
   const allReportDecks = useMemo(() => {
     const deckById = new Map(reportCategories.flatMap((c) => c.decks).map((d) => [d.right?.id, d]));
@@ -326,8 +547,13 @@ export default function App() {
 
   const activeLightboxDeck = useMemo(() => {
     if (!lightboxState || !issueGroups || !overview) return null;
-    return getRightDeck(issueGroups, lightboxState.rightId, overview);
-  }, [lightboxState, issueGroups, overview]);
+    return getRightDeck(issueGroups, lightboxState.rightId, overview, storyRegistry);
+  }, [lightboxState, issueGroups, overview, storyRegistry]);
+
+  const activeStoryRecord = useMemo(() => {
+    if (!activeStoryNav || !storyRegistry) return null;
+    return getAdaptedStory(storyRegistry, activeStoryNav.issueCode);
+  }, [activeStoryNav, storyRegistry]);
 
   const stakeholderTiers = useMemo(() => overview?.stakeholderTiers || [], [overview]);
   const activeTierObj = useMemo(
@@ -444,9 +670,8 @@ export default function App() {
                   onClick={(e) => {
                     e.preventDefault();
                     if (item.key === 'verify') {
-                      setVerifyPetFilter('ALL');
-                      setVerifyRightFilter('ALL');
-                      setVerifyQuery('');
+                      setVerifyViewState(INITIAL_VERIFY_VIEW);
+                      setPendingVerifyScrollCode(null);
                     }
                     navigateTab(item.key);
                   }}
@@ -513,9 +738,8 @@ export default function App() {
                       onClick={(e) => {
                         e.preventDefault();
                         if (item.key === 'verify') {
-                          setVerifyPetFilter('ALL');
-                          setVerifyRightFilter('ALL');
-                          setVerifyQuery('');
+                          setVerifyViewState(INITIAL_VERIFY_VIEW);
+                          setPendingVerifyScrollCode(null);
                         }
                         navigateTab(item.key);
                       }}
@@ -547,6 +771,133 @@ export default function App() {
             </div>
           )}
         </header>
+
+        {isPrivateSession && (
+          <aside
+            className="private-session-bar no-print"
+            aria-label={isVi ? 'Phiên xem riêng cục bộ' : 'Local private preview session'}
+            data-testid="private-preview-bar"
+          >
+            <div className="container">
+              <div className="private-session-inner">
+                <div>
+                  <span className="badge badge-gold">
+                    {storyRegistry
+                      ? (isVi
+                          ? `Xem riêng cục bộ · ${storyRegistry.stories.length} hồ sơ (${storyRegistry.reviewDate})`
+                          : `Local Private Preview · ${storyRegistry.stories.length} records (${storyRegistry.reviewDate})`)
+                      : (isVi ? 'Phiên xem riêng cục bộ · Chưa nạp gói' : 'Local Private Preview · Unloaded')}
+                  </span>
+                  {receiptFileName && (
+                    <span className="disclaimer-note" style={{ marginLeft: '8px' }}>
+                      {isVi ? `Biên nhận: ${receiptFileName}` : `Receipt: ${receiptFileName}`}
+                    </span>
+                  )}
+                </div>
+
+                <div className="private-session-controls">
+                  <input
+                    type="text"
+                    className="input-ctrl private-sha-input"
+                    data-testid="private-sha-input"
+                    value={receiptInput}
+                    onChange={(e) => {
+                      receiptLoadGuardRef.current.invalidate();
+                      setReceiptInput(e.target.value);
+                      setReceiptFileName('');
+                      setPrivateBundleError('');
+                    }}
+                    placeholder={
+                      isVi
+                        ? 'Mã SHA-256 (64 ký tự hex từ biên nhận độc lập)...'
+                        : 'Expected 64-hex SHA-256 from independent receipt...'
+                    }
+                    aria-label={isVi ? 'Mã băm SHA-256 biên nhận độc lập' : 'Independent receipt SHA-256'}
+                  />
+
+                  <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                    {isVi ? 'Chọn tệp biên nhận' : 'Receipt File'}
+                    <input
+                      ref={privateReceiptInputRef}
+                      type="file"
+                      accept=".sha256,.txt,.json"
+                      data-testid="private-receipt-file-input"
+                      onChange={handleReceiptFileSelect}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+
+                  <label className="btn btn-primary btn-sm" style={{ cursor: 'pointer' }}>
+                    {storyRegistry
+                      ? (isVi ? 'Đổi gói JSON cục bộ' : 'Replace Local JSON')
+                      : (isVi ? 'Nạp JSON xem riêng' : 'Load Private JSON')}
+                    <input
+                      ref={privateJsonInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      data-testid="private-bundle-file-input"
+                      onChange={handlePrivateBundleFileSelect}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+
+                  {storyRegistry && (
+                    <>
+                      {storyRegistry.discrepancies.length > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          data-testid="private-diff-toggle"
+                          onClick={() => setShowDiscrepancies((prev) => !prev)}
+                        >
+                          {isVi
+                            ? `Đối chiếu bản công khai (${storyRegistry.discrepancies.length})`
+                            : `Public vs Private Diff (${storyRegistry.discrepancies.length})`}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        data-testid="private-unload-btn"
+                        onClick={handleUnloadPrivateBundle}
+                      >
+                        {isVi ? 'Gỡ gói riêng' : 'Unload Bundle'}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {privateBundleError && (
+                <div
+                  className="tone-rust"
+                  role="alert"
+                  data-testid="private-bundle-error"
+                  style={{ marginTop: '8px', fontSize: '0.8rem', fontWeight: 600 }}
+                >
+                  {privateBundleError}
+                </div>
+              )}
+
+              {storyRegistry && showDiscrepancies && storyRegistry.discrepancies.length > 0 && (
+                <div className="private-diff-panel" data-testid="private-diff-panel">
+                  <strong>
+                    {isVi
+                      ? 'Báo cáo đối chiếu trường và vị trí giữa bản công khai hiện hành và gói xem riêng (dữ liệu gốc công khai được giữ nguyên):'
+                      : 'Field & path comparison between public dataset and private preview bundle (public source kept untouched):'}
+                  </strong>
+                  {storyRegistry.discrepancies.map((diff, idx) => (
+                    <div key={`${diff.issueCode}-${diff.field}-${idx}`} className="private-diff-item">
+                      <code>{diff.issueCode}</code> · <strong>{diff.field}</strong> —{' '}
+                      <span>{diff.publicLocation}: &ldquo;{diff.publicValue}&rdquo;</span> {' ↔ '}
+                      <span>{diff.privateLocation}: &ldquo;{diff.privateValue}&rdquo;</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
 
         <main className={activeTab === 'overview' ? 'main-stack overview-stack' : 'container main-stack'}>
           {activeTab === 'overview' && (
@@ -812,17 +1163,32 @@ export default function App() {
           )}
 
           {activeTab === 'reports' && (
-            <ReportsHub
-              lang={lang}
-              issueGroups={issueGroups}
-              overview={overview}
-              selectedRightId={reportRightId}
-              siteName={siteName}
-              onSelectRight={(rid) => navigateTab('reports', rid)}
-              onOpenDeck={(rid, idx) => setLightboxState({ rightId: rid, slideIndex: idx })}
-              onNavigateTarget={handleNavigateTarget}
-              onDownloadZalo={handleDownloadZalo}
-            />
+            activeStoryRecord && activeStoryNav?.originTab === 'reports' ? (
+              <Story
+                storyRecord={activeStoryRecord}
+                lang={lang}
+                onBack={handleCloseStory}
+                backLabel={isVi ? 'Quay lại Báo cáo phản ánh' : 'Back to Issue Reports'}
+              />
+            ) : (
+              <ReportsHub
+                lang={lang}
+                issueGroups={issueGroups}
+                overview={overview}
+                selectedRightId={reportRightId}
+                siteName={siteName}
+                storyRegistry={storyRegistry}
+                viewState={reportsViewState}
+                onViewStateChange={(patch) =>
+                  setReportsViewState((prev) => ({ ...prev, ...patch }))
+                }
+                onOpenStory={handleOpenStory}
+                onSelectRight={(rid) => navigateTab('reports', rid)}
+                onOpenDeck={(rid, idx) => setLightboxState({ rightId: rid, slideIndex: idx })}
+                onNavigateTarget={handleNavigateTarget}
+                onDownloadZalo={handleDownloadZalo}
+              />
+            )
           )}
 
           {activeTab === 'roadmap' && (
@@ -1008,17 +1374,39 @@ export default function App() {
           )}
 
           {activeTab === 'verify' && (
-            <VerificationHub
-              lang={lang}
-              siteName={siteName}
-              accountability={accountability}
-              issueData={issueGroups}
-              documentsData={documents}
-              initialPetFilter={verifyPetFilter}
-              initialRightFilter={verifyRightFilter}
-              initialQuery={verifyQuery}
-              standalone={true}
-            />
+            activeStoryRecord && activeStoryNav?.originTab === 'verify' ? (
+              <Story
+                storyRecord={activeStoryRecord}
+                lang={lang}
+                onBack={handleCloseStory}
+                backLabel={isVi ? 'Quay lại Kho tra cứu' : 'Back to Verification Archive'}
+              />
+            ) : (
+              <VerificationHub
+                lang={lang}
+                siteName={siteName}
+                accountability={accountability}
+                issueData={issueGroups}
+                documentsData={documents}
+                storyRegistry={storyRegistry}
+                viewState={verifyViewState}
+                onViewStateChange={(patch) =>
+                  setVerifyViewState((prev) => ({ ...prev, ...patch }))
+                }
+                onOpenStory={handleOpenStory}
+                privateExportLocked={privateExportLocked}
+                onBlockedExport={() =>
+                  showToast(
+                    isVi
+                      ? 'Chức năng xuất CSV đang khóa trong phiên xem riêng.'
+                      : 'CSV export is locked during private preview.'
+                  )
+                }
+                pendingScrollCode={pendingVerifyScrollCode}
+                onClearPendingScroll={() => setPendingVerifyScrollCode(null)}
+                standalone={true}
+              />
+            )
           )}
         </main>
 

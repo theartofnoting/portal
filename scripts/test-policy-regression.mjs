@@ -191,3 +191,5 @@ test('RT-14: enforces all 4 editorial hygiene checks (long sentence 55/80w, repe
   assert.equal(rClean.ok, true);
   assert.equal(rClean.warnings.length, 0);
 });
+
+import './test-story-integration.mjs';

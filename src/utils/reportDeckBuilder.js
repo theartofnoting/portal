@@ -1,4 +1,6 @@
-function buildDeckForRight(right, allItems, overview) {
+import { getAnchorItemView } from './storyAdapter.js';
+
+function buildDeckForRight(right, allItems, overview, storyRegistry = null) {
   const items = allItems.filter((it) => it.rightId === right.id);
   const level1Items = items.filter((it) => it.level === 1);
   const accent = right.accent || 'gold';
@@ -9,14 +11,7 @@ function buildDeckForRight(right, allItems, overview) {
 
   const anchorItems = (level1Items.length > 0 ? level1Items : items)
     .slice(0, 4)
-    .map((it) => ({
-      code: it.code,
-      title: it.title,
-      titleEn: it.titleEn || it.title,
-      amount: it.amount,
-      amountEn: it.amountEn || it.amount,
-      pl: it.pl
-    }));
+    .map((it) => getAnchorItemView(it, storyRegistry));
 
   const slides = [
     {
@@ -100,13 +95,13 @@ function buildDeckForRight(right, allItems, overview) {
   };
 }
 
-export function buildReportCategories(issueGroups, overview) {
+export function buildReportCategories(issueGroups, overview, storyRegistry = null) {
   const categories = issueGroups?.categories || [];
   const groups = issueGroups?.groups || [];
   const allItems = issueGroups?.items || [];
   const deckMap = {};
   for (const g of groups) {
-    deckMap[g.id] = buildDeckForRight(g, allItems, overview);
+    deckMap[g.id] = buildDeckForRight(g, allItems, overview, storyRegistry);
   }
 
   return categories
@@ -117,10 +112,10 @@ export function buildReportCategories(issueGroups, overview) {
     .filter((cat) => cat.decks.length > 0);
 }
 
-export function getRightDeck(issueGroups, rightId, overview) {
+export function getRightDeck(issueGroups, rightId, overview, storyRegistry = null) {
   const groups = issueGroups?.groups || [];
   const allItems = issueGroups?.items || [];
   const target = groups.find((g) => g.id === rightId) || groups[0];
   if (!target) return null;
-  return buildDeckForRight(target, allItems, overview);
+  return buildDeckForRight(target, allItems, overview, storyRegistry);
 }
