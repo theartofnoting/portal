@@ -548,6 +548,39 @@ export default function ReportsHub({
                                   ))}
                                 </div>
                                 <div className="dossier-box dossier-navy" style={{ gridColumn: '1 / -1' }}>
+                                  {rowView.requestEntries && rowView.requestEntries.length > 0 && (
+                                    <div style={{ marginBottom: '12px' }}>
+                                      <div className="box-kicker tone-accent">
+                                        Cư dân đã hỏi gì và nhận được phản hồi nào?
+                                      </div>
+                                      {rowView.requestEntries.map((reqEntry) => {
+                                        const showAnswerDate = reqEntry.answer !== 'unconfirmed' && Boolean(reqEntry.answerRecord);
+                                        const showDeliveryDate =
+                                          reqEntry.deliveryVisible &&
+                                          reqEntry.delivery !== 'unconfirmed' &&
+                                          Boolean(reqEntry.deliveryRecord);
+                                        return (
+                                          <div
+                                            key={reqEntry.index}
+                                            data-testid={`reports-summary-req-${reqEntry.index}`}
+                                            style={{ margin: '6px 0 8px' }}
+                                          >
+                                            <strong>
+                                              {reqEntry.question} ({`Câu hỏi · ${reqEntry.questionRecord.dateLabel}`})
+                                            </strong>
+                                            <div style={{ marginTop: '2px' }}>{reqEntry.result}</div>
+                                            <div className="disclaimer-note" style={{ marginTop: '3px' }}>
+                                              {reqEntry.answerLabel}
+                                              {showAnswerDate ? ` · Phản hồi ${reqEntry.answerRecord.dateLabel}` : ''}
+                                              {reqEntry.deliveryVisible
+                                                ? ` | ${reqEntry.deliveryLabel}${showDeliveryDate ? ` · Hồ sơ ${reqEntry.deliveryRecord.dateLabel}` : ''}`
+                                                : ''}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
                                   <div className="box-kicker tone-accent">{rowView.closingSection.heading}</div>
                                   {rowView.closingSection.docs.map((docItem, dIdx) => (
                                     <p key={dIdx} style={{ margin: '4px 0' }}>

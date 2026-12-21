@@ -40,6 +40,9 @@ jobs:
       - name: Run Fail-Closed Publish Gate & ChatGPT Regressions
         run: npm run check:publish-gate && npm run test:publish-gate
 
+      - name: Run Policy & Story B+ Contract Regressions (Synthetic Only)
+        run: npm run test:policy-regression
+
       - name: Run Source Integrity Audit
         run: npm run audit:integrity
 

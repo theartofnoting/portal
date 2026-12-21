@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { resolveStoryRequests } from '../utils/storyAdapter.js';
+import { resolveStoryRequests, splitFigureValue } from '../utils/storyAdapter.js';
 
 const ICON_PATHS = {
   lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2',
@@ -105,9 +105,7 @@ export default function Story({
   const ev = s.events.map((idx) => refs[idx]);
   const mg = s.explained.map((idx) => refs[idx]);
   const primaryFig = fig[0];
-  const valueParts = String(primaryFig.valueText || '').trim().split(/\s+/);
-  const primaryNumber = valueParts[0] || '';
-  const primaryUnit = valueParts.slice(1).join(' ');
+  const primarySplit = splitFigureValue(primaryFig.valueText);
 
   const tabs = [
     ['Câu chuyện'],
@@ -257,12 +255,17 @@ export default function Story({
         <aside className="bp-money">
           <Skyline />
           <span>{primaryFig.label}</span>
-          <div>
-            {primaryNumber}
-            {primaryUnit ? (
+          <div
+            className={primarySplit.isNumericLead ? undefined : 'bp-money-prose'}
+            data-long-num={
+              primarySplit.isNumericLead && primarySplit.headline.length > 10 ? 'true' : undefined
+            }
+          >
+            {primarySplit.headline}
+            {primarySplit.unit ? (
               <>
                 {' '}
-                <b>{primaryUnit}</b>
+                <b>{primarySplit.unit}</b>
               </>
             ) : null}
           </div>
@@ -359,7 +362,7 @@ export default function Story({
                             data-answer={entry.answer}
                           >
                             <small className="bp-outcome-chip">{entry.answerLabel}</small>
-                            {entry.answerRecord && (
+                            {entry.answer !== 'unconfirmed' && entry.answerRecord && (
                               <>
                                 <small className="bp-trace-date">
                                   Phản hồi · {entry.answerRecord.dateLabel}
@@ -379,7 +382,7 @@ export default function Story({
                               data-delivery={entry.delivery}
                             >
                               <small className="bp-outcome-chip">{entry.deliveryLabel}</small>
-                              {entry.deliveryRecord && (
+                              {entry.delivery !== 'unconfirmed' && entry.deliveryRecord && (
                                 <>
                                   <small className="bp-trace-date">
                                     Hồ sơ · {entry.deliveryRecord.dateLabel}

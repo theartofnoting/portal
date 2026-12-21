@@ -219,6 +219,16 @@
   margin: 8px 0 5px;
 }
 
+.bp .bp-money div[data-long-num="true"] {
+  font-size: clamp(25px, 2.7vw, 34px);
+  letter-spacing: -0.025em;
+}
+
+.bp .bp-money div.bp-money-prose {
+  font: 500 clamp(20px, 2.1vw, 26px) / 1.32 var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
 .bp .bp-money b {
   font: 500 17px var(--font-sans);
   letter-spacing: -0.02em;
@@ -833,6 +843,8 @@ html:has(.bp dialog[open]) {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
 }
 
 .private-diff-item {
