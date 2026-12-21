@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { STORY_DELIVERY_LABELS, STORY_REPLY_LABELS } from '../utils/storyAdapter.js';
+import { resolveStoryRequests } from '../utils/storyAdapter.js';
 
 const ICON_PATHS = {
   lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2',
@@ -101,6 +101,7 @@ export default function Story({
 
   const { figures: fig, docs: miss } = s;
   const refs = s.records.map((rec, id) => ({ ...rec, id }));
+  const requestEntries = storyRecord?.requestEntries || resolveStoryRequests(s, refs);
   const ev = s.events.map((idx) => refs[idx]);
   const mg = s.explained.map((idx) => refs[idx]);
   const primaryFig = fig[0];
@@ -167,12 +168,15 @@ export default function Story({
     }
   }
 
-  function renderCite(rec, label) {
+  function renderCite(rec, label, role = '') {
     if (!rec || !sources[rec.sourceIndex]) return null;
     return (
       <button
         type="button"
         className="bp-cite"
+        data-cite-role={role || undefined}
+        data-record-index={rec.id}
+        data-source-index={rec.sourceIndex}
         onClick={(e) => openSource(rec, e.currentTarget)}
         title={sources[rec.sourceIndex].displayName}
       >
@@ -329,25 +333,67 @@ export default function Story({
               </div>
             </div>
 
-            {s.requests.length > 0 ? (
+            {requestEntries.length > 0 ? (
               <>
                 <div className="bp-paper bp-block bp-extra" data-testid="story-requests-section">
-                  <div className="bp-eyebrow">Đối chiếu đến {review}</div>
+                  <div className="bp-eyebrow">Mốc chốt rà soát · {review}</div>
                   <h2>Cư dân đã hỏi gì và nhận được phản hồi nào?</h2>
-                  {s.requests.map((req, idx) => (
-                    <div className="bp-doc" key={idx}>
+                  {requestEntries.map((entry, idx) => (
+                    <div className="bp-doc" key={idx} data-testid={`story-request-${idx}`}>
                       <span>{formatIndex(idx)}</span>
                       <div>
-                        <h3>{req.question}</h3>
-                        <p>{req.result}</p>
-                        <div className="statuses">
-                          <small className="bp-status-date">{refs[req.recordIndex].dateLabel}</small>
-                          <small>{STORY_REPLY_LABELS[req.answer]}</small>
-                          {req.delivery !== 'not_applicable' && (
-                            <small>{STORY_DELIVERY_LABELS[req.delivery]}</small>
+                        <h3>{entry.question}</h3>
+                        <div className="bp-question-trace" data-testid="story-request-question-trace">
+                          <small className="bp-trace-date">Câu hỏi · {entry.questionRecord.dateLabel}</small>
+                          {renderCite(
+                            entry.questionRecord,
+                            `Xem lời cư dân · ${sources[entry.questionRecord.sourceIndex].docType} · ${entry.questionRecord.pageLabel}`,
+                            'question'
                           )}
                         </div>
-                        {renderCite(refs[req.recordIndex], `Xem lời cư dân · ${refs[req.recordIndex].dateLabel}`)}
+                        <p>{entry.result}</p>
+                        <div className="bp-outcomes" data-testid="story-request-outcomes">
+                          <div
+                            className="bp-outcome-row"
+                            data-testid="story-outcome-answer"
+                            data-answer={entry.answer}
+                          >
+                            <small className="bp-outcome-chip">{entry.answerLabel}</small>
+                            {entry.answerRecord && (
+                              <>
+                                <small className="bp-trace-date">
+                                  Phản hồi · {entry.answerRecord.dateLabel}
+                                </small>
+                                {renderCite(
+                                  entry.answerRecord,
+                                  `Xem chứng cứ phản hồi · ${sources[entry.answerRecord.sourceIndex].docType} · ${entry.answerRecord.pageLabel}`,
+                                  'answer'
+                                )}
+                              </>
+                            )}
+                          </div>
+                          {entry.deliveryVisible && (
+                            <div
+                              className="bp-outcome-row"
+                              data-testid="story-outcome-delivery"
+                              data-delivery={entry.delivery}
+                            >
+                              <small className="bp-outcome-chip">{entry.deliveryLabel}</small>
+                              {entry.deliveryRecord && (
+                                <>
+                                  <small className="bp-trace-date">
+                                    Hồ sơ · {entry.deliveryRecord.dateLabel}
+                                  </small>
+                                  {renderCite(
+                                    entry.deliveryRecord,
+                                    `Xem chứng cứ hồ sơ · ${sources[entry.deliveryRecord.sourceIndex].docType} · ${entry.deliveryRecord.pageLabel}`,
+                                    'delivery'
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -495,8 +541,14 @@ export default function Story({
               .filter((r) => r.sourceIndex === src.sourceIndex)
               .sort((a, b) => Number(b.id === src.id) - Number(a.id === src.id))
               .map((r) => (
-                <div key={r.id} className="bp-entry">
-                  <strong>{r.pageLabel}</strong>
+                <div
+                  key={r.id}
+                  className={`bp-entry ${r.id === src.id ? 'bp-entry-active' : ''}`}
+                  data-record-id={r.id}
+                >
+                  <strong>
+                    {r.pageLabel} · {r.dateLabel}
+                  </strong>
                   <p>{r.quote ? `“${r.text}”` : r.text}</p>
                 </div>
               ))}

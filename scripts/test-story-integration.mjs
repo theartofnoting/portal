@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 /**
- * Story B+ Integration, TKT-NAME-01 Qualification, Mutation & Cross-Screen Consistency Suite
- * Uses purely technical synthetic fixtures to test structural validation, failure modes,
- * Slide 4 / ReportsHub / VerificationHub / Search / Story consistency, and v2 presentation order.
- * Optionally validates an external PRIVATE_INPUT + PRIVATE_SHA256 when provided outside Git.
+ * Kiểm thử tích hợp & hồi quy cho Story B+ (bplus.private.1) trong portal:
+ *  - TKT-NAME-01: chuẩn hóa issueCode, portalRightId, portalRightLabel, chặn mã trần R2 & trường nội bộ.
+ *  - Đối chiếu danh mục động từ public/data/issue-groups.json (0 hardcode tên nhóm hay mã hồ sơ).
+ *  - Kiểm chứng biên nhận SHA-256 độc lập trước khi phân tích cú pháp.
+ *  - Semantic Legal Layer R3, R4, R6: tách độc lập recordIndex, answerRecordIndex, deliveryRecordIndex;
+ *    chặn kết quả thiếu chứng cứ hoặc dùng trùng nguồn câu hỏi / ngày asOf; tương thích ngược unconfirmed.
+ *  - Chặn tranh chấp bất đồng bộ khi đổi gói liên tiếp hoặc gỡ gói (createAsyncLoadGuard).
+ *  - Đồng nhất dữ kiện hiển thị giữa Slide 4 (reportDeckBuilder), ReportsHub, VerificationHub, Tìm kiếm & Story.
+ *  - Quy tắc thứ tự trình bày khi requests rỗng: "Điểm cần đối chiếu" + docs trước, kết bằng nextAction.
+ *  - Hỗ trợ kiểm tra gói thật ngoài Git qua biến môi trường PRIVATE_INPUT + PRIVATE_SHA256 (không lưu vào repo).
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+
 import { buildReportCategories, getRightDeck } from '../src/utils/reportDeckBuilder.js';
 import {
   SEMANTIC_RULE_IDS,
@@ -21,12 +28,14 @@ import {
   buildCatalogIndex,
   checkName,
   computeBytesSha256,
+  createAsyncLoadGuard,
   getAdaptedStory,
   getAnchorItemView,
   getListItemView,
   loadVerifiedStoryBundle,
   matchesPortalItemQuery,
   parseReceiptSha256,
+  resolveStoryRequests,
   validateStoryPayload
 } from '../src/utils/storyAdapter.js';
 
@@ -51,7 +60,93 @@ function pickCatalogSamples() {
     const portalRightId = `portal.right.${item.rightId}`;
     const rightInfo = catalogIndex.rightsByPortalId.get(portalRightId);
     const hasRequests = idx % 2 === 0;
-    const records = [
+
+    if (!hasRequests) {
+      const emptyReqRecords = [
+        {
+          sourceIndex: 0,
+          pageLabel: `Trang ${idx + 1}`,
+          dateLabel: '10/11/2026',
+          text: `Nội dung giải trình kỹ thuật mẫu cho mã ${item.code} trong bộ kiểm tra cấu trúc.`,
+          quote: false
+        },
+        {
+          sourceIndex: 0,
+          pageLabel: `Trang ${idx + 2}`,
+          dateLabel: '15/11/2026',
+          text: `Số liệu ghi nhận trên tài liệu mẫu của mã ${item.code}.`,
+          quote: false
+        },
+        {
+          sourceIndex: 1,
+          pageLabel: 'Trang 4',
+          dateLabel: '26/11/2026',
+          text: `Diễn biến tiếp theo cần đối chiếu chứng từ gốc của mã ${item.code}.`,
+          quote: false
+        },
+        {
+          sourceIndex: 1,
+          pageLabel: 'Trang 9',
+          dateLabel: '05/12/2026',
+          text: `Yêu cầu tiếp cận hồ sơ liên quan khác tách riêng khỏi diễn biến chính của ${item.code}.`,
+          quote: false
+        }
+      ];
+
+      return {
+        issueCode: item.code,
+        portalRightId,
+        portalRightLabel: rightInfo.portalRightLabel,
+        topicLabel: `Chủ đề kỹ thuật ${idx + 1}`,
+        short: `Mẫu kiểm ${item.code}`,
+        title: `Tiêu đề kiểm thử đồng nhất của hồ sơ ${item.code}`,
+        lead: `Tóm tắt mở đầu phục vụ kiểm tra tích hợp giao diện cho ${item.code}.`,
+        impact: `Tác động đối chiếu kỹ thuật gắn với hồ sơ ${item.code}.`,
+        explainTitle: 'Nội dung đã nêu trong văn bản giải trình',
+        gap: `Điểm còn thiếu chứng từ gốc cần làm rõ thêm đối với ${item.code}.`,
+        nextAction: `Đề nghị cung cấp bản sao chứng từ đối chiếu tiếp theo cho ${item.code}.`,
+        docs: [
+          [
+            `Hồ sơ đối chiếu thứ nhất của ${item.code}`,
+            `Câu hỏi đối chiếu thứ nhất gắn với tài liệu của ${item.code}?`
+          ],
+          [
+            `Hồ sơ đối chiếu thứ hai của ${item.code}`,
+            `Câu hỏi đối chiếu thứ hai gắn với tài liệu của ${item.code}?`
+          ]
+        ],
+        figures: [
+          {
+            label: `Loại số liệu chính ${idx + 1}`,
+            valueText: `${(idx + 1) * 15} triệu đồng`,
+            note: `Ghi chú phạm vi số liệu mẫu của ${item.code}`,
+            recordIndex: 1
+          }
+        ],
+        requests: [],
+        sources: [
+          {
+            displayName: `Tài liệu giải trình mẫu A của ${item.code}`,
+            docType: 'Thông báo',
+            docDate: '10/11/2026',
+            note: 'Bản lưu đối chiếu kỹ thuật'
+          },
+          {
+            displayName: `Biên bản làm việc mẫu B của ${item.code}`,
+            docType: 'Biên bản',
+            docDate: '26/11/2026',
+            note: ''
+          }
+        ],
+        records: emptyReqRecords,
+        events: [0, 2],
+        explained: [0],
+        follow: [2],
+        context: [3]
+      };
+    }
+
+    const richRecords = [
       {
         sourceIndex: 0,
         pageLabel: `Trang ${idx + 1}`,
@@ -81,6 +176,20 @@ function pickCatalogSamples() {
         quote: true
       },
       {
+        sourceIndex: 2,
+        pageLabel: 'Trang 2',
+        dateLabel: '08/12/2026',
+        text: `Văn bản phản hồi chính thức đối với câu hỏi của cư dân tại ${item.code}.`,
+        quote: false
+      },
+      {
+        sourceIndex: 2,
+        pageLabel: 'Trang 5',
+        dateLabel: '12/12/2026',
+        text: `Biên bản bàn giao hoặc hẹn tiếp cận hồ sơ riêng cho ${item.code}.`,
+        quote: false
+      },
+      {
         sourceIndex: 1,
         pageLabel: 'Trang 9',
         dateLabel: '05/12/2026',
@@ -88,6 +197,46 @@ function pickCatalogSamples() {
         quote: false
       }
     ];
+
+    const requests =
+      idx === 0
+        ? [
+            {
+              question: `Ý hỏi thứ nhất của cư dân tại hồ sơ ${item.code}?`,
+              result: `Đã có văn bản trả lời và biên bản bàn giao đủ tài liệu cho ${item.code}.`,
+              answer: 'answered',
+              delivery: 'complete',
+              recordIndex: 3,
+              answerRecordIndex: 4,
+              deliveryRecordIndex: 5
+            },
+            {
+              question: `Ý hỏi thứ hai của cư dân (không yêu cầu giao hồ sơ) tại ${item.code}?`,
+              result: `Phản hồi một phần tại văn bản ngày 08/12/2026 cho ${item.code}.`,
+              answer: 'partial',
+              delivery: 'not_applicable',
+              recordIndex: 3,
+              answerRecordIndex: 4
+            },
+            {
+              question: `Ý hỏi thứ ba chưa xác nhận phản hồi (tương thích dữ liệu cũ) tại ${item.code}?`,
+              result: `Chưa ghi nhận văn bản phản hồi hoặc lịch bàn giao cho ý hỏi này.`,
+              answer: 'unconfirmed',
+              delivery: 'unconfirmed',
+              recordIndex: 3
+            }
+          ]
+        : [
+            {
+              question: `Ý hỏi của cư dân tại hồ sơ ${item.code}?`,
+              result: `Đã phản hồi một phần và hẹn lịch xem hồ sơ cho ${item.code}.`,
+              answer: 'partial',
+              delivery: 'scheduled',
+              recordIndex: 3,
+              answerRecordIndex: 4,
+              deliveryRecordIndex: 5
+            }
+          ];
 
     return {
       issueCode: item.code,
@@ -119,17 +268,7 @@ function pickCatalogSamples() {
           recordIndex: 1
         }
       ],
-      requests: hasRequests
-        ? [
-            {
-              question: `Ý hỏi thứ nhất của cư dân tại hồ sơ ${item.code}?`,
-              result: `Phản hồi bước đầu ghi nhận tại hồ sơ ${item.code}.`,
-              answer: 'partial',
-              delivery: idx === 0 ? 'not_applicable' : 'unconfirmed',
-              recordIndex: 3
-            }
-          ]
-        : [],
+      requests,
       sources: [
         {
           displayName: `Tài liệu giải trình mẫu A của ${item.code}`,
@@ -138,17 +277,23 @@ function pickCatalogSamples() {
           note: 'Bản lưu đối chiếu kỹ thuật'
         },
         {
-          displayName: `Biên bản làm việc mẫu B của ${item.code}`,
-          docType: 'Biên bản',
+          displayName: `Thư kiến nghị cư dân mẫu B của ${item.code}`,
+          docType: 'Kiến nghị',
           docDate: '01/12/2026',
           note: ''
+        },
+        {
+          displayName: `Công văn phản hồi và biên bản mẫu C của ${item.code}`,
+          docType: 'Công văn',
+          docDate: '08/12/2026',
+          note: 'Chứng cứ phản hồi độc lập'
         }
       ],
-      records: hasRequests ? records : records.filter((_, rIdx) => rIdx !== 3),
+      records: richRecords,
       events: [0, 2],
       explained: [0],
       follow: [2],
-      context: hasRequests ? [4] : [3]
+      context: [6]
     };
   });
 
@@ -201,19 +346,16 @@ test('ST-03: loadVerifiedStoryBundle verifies SHA-256 against independent receip
   const computedWebCrypto = await computeBytesSha256(rawBytes);
   assert.equal(computedWebCrypto, expectedSha);
 
-  // Supports plain 64-hex, sha256sum line, and independent JSON receipt
   assert.equal(parseReceiptSha256(expectedSha.toUpperCase()), expectedSha);
   assert.equal(parseReceiptSha256(`${expectedSha}  ownerPreview.json\n`), expectedSha);
   assert.equal(parseReceiptSha256(JSON.stringify({ sha256: expectedSha, issuedBy: 'audit' })), expectedSha);
 
-  // Passing the story bundle itself as its own receipt MUST fail
   assert.throws(() => parseReceiptSha256(rawJson), /RECEIPT_NOT_INDEPENDENT|Không được dùng chính tệp/);
 
   const registry = await loadVerifiedStoryBundle(rawBytes, expectedSha, issueGroups);
   assert.equal(registry.stories.length, synthetic.stories.length);
   assert.equal(registry.reviewDate, '19/12/2026');
 
-  // 1-byte mutation fails SHA-256 check before parse
   const tamperedBytes = Buffer.concat([rawBytes, Buffer.from(' ')]);
   await assert.rejects(
     () => loadVerifiedStoryBundle(tamperedBytes, expectedSha, issueGroups),
@@ -241,6 +383,7 @@ test('ST-04: Rejects all anti-contamination mutations (wrong group, renamed/priv
     }],
     ['internal semanticRuleId leaked to FE', (_, s) => { s.semanticRuleId = 'sll.rule.evidenceStage'; }],
     ['private field on source', (_, s) => { s.sources[0].privateNote = 'internal'; }],
+    ['unknown responseRecordIndex field on request', (_, s) => { s.requests[0].responseRecordIndex = 4; }],
     ['internal auditNotes marker in text', (_, s) => { s.lead = 'Ghi chú auditNotes nội bộ'; }],
     ['bare R2 code in story copy', (_, s) => { s.nextAction = 'Thuộc nhóm R2'; }],
     ['bare D001 code in story copy', (_, s) => { s.gap = 'Xem tài liệu D013 gốc'; }],
@@ -249,6 +392,7 @@ test('ST-04: Rejects all anti-contamination mutations (wrong group, renamed/priv
     ['out-of-range sourceIndex', (_, s) => { s.records[0].sourceIndex = 999; }],
     ['out-of-range figure recordIndex', (_, s) => { s.figures[0].recordIndex = -1; }],
     ['overlap between context and events', (_, s) => { s.context.push(s.events[0]); }],
+    ['overlap between context and answerRecordIndex', (_, s) => { s.context.push(s.requests[0].answerRecordIndex); }],
     ['unused record', (_, s) => {
       s.records.push({
         sourceIndex: 0,
@@ -302,10 +446,7 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
   const payload = pickCatalogSamples();
   const registry = adaptStoryBundle(payload, issueGroups, 'a'.repeat(64));
 
-  // Verify public issueGroups object was NOT mutated
   assert.equal(issueGroups.asOf, '15/12/2026');
-
-  // Verify non-mutating discrepancy report records field & location differences
   assert.ok(registry.discrepancies.length >= 1);
   assert.ok(registry.discrepancies.some((d) => d.publicLocation === 'public/data/issue-groups.json#asOf'));
 
@@ -322,7 +463,6 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
     const anchor = getAnchorItemView(catItem, registry);
     const storyDirect = getAdaptedStory(registry, code);
 
-    // 1. Exact parity of title, figure, reviewDate, and sources across all screens
     assert.equal(viewVi.hasStory, true);
     assert.equal(viewVi.title, storyDirect.story.title);
     assert.equal(viewEn.title, storyDirect.story.title, 'EN mode must NOT substitute legacy titleEn');
@@ -331,6 +471,7 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
 
     assert.deepEqual(viewVi.primaryFigure, storyDirect.primaryFigure);
     assert.deepEqual(viewEn.primaryFigure, storyDirect.primaryFigure);
+    assert.deepEqual(viewVi.requestEntries, storyDirect.requestEntries);
     assert.equal(
       anchor.amount,
       `${storyDirect.primaryFigure.label}: ${storyDirect.primaryFigure.valueText}`
@@ -339,11 +480,9 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
     assert.equal(viewVi.reviewDate, '19/12/2026');
     assert.equal(viewVi.sourceCount, storyDirect.story.sources.length);
 
-    // 2. Language notice flag only enabled when lang !== 'vi'
     assert.equal(viewVi.languageNoticeNeeded, false);
     assert.equal(viewEn.languageNoticeNeeded, true);
 
-    // 3. Slide 4 in getRightDeck reflects Story anchor when code is among top 4 level-1 items
     const deck = getRightDeck(issueGroups, catItem.rightId, overviewMetrics, registry);
     const slide4 = deck.slides.find((sl) => sl.type === 'anchors');
     const inSlide4 = slide4.anchorItems.find((a) => a.code === code);
@@ -353,7 +492,6 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
       assert.notEqual(inSlide4.title, catItem.title);
     }
 
-    // 4. Unified search matches Story text and does NOT match superseded legacy-only text
     assert.equal(matchesPortalItemQuery(catItem, storyDirect.summary.short, registry), true);
     assert.equal(matchesPortalItemQuery(catItem, storyDirect.primaryFigure.valueText, registry), true);
     assert.equal(
@@ -361,7 +499,6 @@ test('ST-06: Cross-screen data consistency across Slide 4 (reportDeckBuilder), R
       true
     );
 
-    // When unloaded (registry = null), falls back cleanly to public catalog
     const publicView = getListItemView(catItem, null, 'vi');
     const publicAnchor = getAnchorItemView(catItem, null);
     assert.equal(publicView.hasStory, false);
@@ -391,7 +528,6 @@ test('ST-07: Empty-requests presentation order regression (docs [title, question
   assert.equal(withoutRequests.closingSection.docs[0].question, withoutRequests.story.docs[0][1]);
   assert.equal(withoutRequests.closingSection.nextAction, withoutRequests.story.nextAction);
 
-  // Verify Story.jsx source places docs rendering strictly before story-closing-next-action when requests is empty
   const storyJsx = fs.readFileSync(path.join(ROOT, 'src/components/Story.jsx'), 'utf8');
   const emptyBlockIdx = storyJsx.indexOf('data-testid="story-empty-requests-check"');
   const docTitleIdx = storyJsx.indexOf('<h3>{docTitle}</h3>', emptyBlockIdx);
@@ -423,8 +559,205 @@ test('ST-08: CSS isolation, print lock, and zero private-bundle leak in public r
   );
 });
 
+test('ST-09: Semantic Legal Layer R3, R4, R6 — independent question/answer/delivery evidence, block missing or reused question/asOf evidence, preserve legacy unconfirmed', () => {
+  const base = pickCatalogSamples();
+  const registry = adaptStoryBundle(base, issueGroups);
+  const richStory = registry.stories[0];
+
+  // 1. Confirmed answer + complete delivery have 3 independent dates & records, none equal to reviewDate (19/12/2026)
+  const req0 = richStory.requestEntries[0];
+  assert.equal(req0.questionRecord.dateLabel, '01/12/2026');
+  assert.equal(req0.answerRecord.dateLabel, '08/12/2026');
+  assert.equal(req0.deliveryRecord.dateLabel, '12/12/2026');
+  assert.notEqual(req0.questionRecordIndex, req0.answerRecordIndex);
+  assert.notEqual(req0.questionRecordIndex, req0.deliveryRecordIndex);
+  assert.notEqual(req0.answerRecord.dateLabel, richStory.reviewDate);
+  assert.notEqual(req0.deliveryRecord.dateLabel, richStory.reviewDate);
+
+  // 2. Partial answer + not_applicable delivery hides delivery and has no deliveryRecord
+  const req1 = richStory.requestEntries[1];
+  assert.equal(req1.answerLabel, 'Đã trả lời một phần');
+  assert.equal(req1.answerRecord.dateLabel, '08/12/2026');
+  assert.equal(req1.deliveryVisible, false);
+  assert.equal(req1.deliveryRecord, null);
+
+  // 3. Legacy unconfirmed compatibility: omitting answerRecordIndex & deliveryRecordIndex succeeds with null records (never falls back to questionRecord or asOf)
+  const req2 = richStory.requestEntries[2];
+  assert.equal(req2.answer, 'unconfirmed');
+  assert.equal(req2.delivery, 'unconfirmed');
+  assert.equal(req2.questionRecord.dateLabel, '01/12/2026');
+  assert.equal(req2.answerRecord, null);
+  assert.equal(req2.deliveryRecord, null);
+
+  // 4. Missing answerRecordIndex on confirmed answer states -> MUST BLOCK with MISSING_ANSWER_EVIDENCE (sll.rule.responseAndDelivery)
+  for (const confirmedAnswer of ['answered', 'partial', 'explicit_refusal']) {
+    const candidate = structuredClone(base);
+    candidate.stories[0].requests = [
+      {
+        question: 'Câu hỏi kiểm tra thiếu nguồn phản hồi?',
+        result: ' Ghi nhận kết quả nhưng thiếu chỉ số chứng cứ.',
+        answer: confirmedAnswer,
+        delivery: 'not_applicable',
+        recordIndex: 3
+      }
+    ];
+    candidate.stories[0].context = [4, 5, 6];
+    assert.throws(
+      () => validateStoryPayload(candidate, issueGroups),
+      (err) =>
+        err instanceof StoryValidationError &&
+        err.code === 'MISSING_ANSWER_EVIDENCE' &&
+        err.ruleId === 'sll.rule.responseAndDelivery'
+    );
+  }
+
+  // 5. Missing deliveryRecordIndex on confirmed delivery states -> MUST BLOCK with MISSING_DELIVERY_EVIDENCE (sll.rule.responseAndDelivery)
+  for (const confirmedDelivery of ['scheduled', 'viewed', 'partial', 'complete']) {
+    const candidate = structuredClone(base);
+    candidate.stories[0].requests = [
+      {
+        question: 'Câu hỏi kiểm tra thiếu nguồn giao hồ sơ?',
+        result: 'Đã ghi nhận trạng thái giao hồ sơ nhưng thiếu chỉ số chứng cứ.',
+        answer: 'unconfirmed',
+        delivery: confirmedDelivery,
+        recordIndex: 3
+      }
+    ];
+    candidate.stories[0].context = [4, 5, 6];
+    assert.throws(
+      () => validateStoryPayload(candidate, issueGroups),
+      (err) =>
+        err instanceof StoryValidationError &&
+        err.code === 'MISSING_DELIVERY_EVIDENCE' &&
+        err.ruleId === 'sll.rule.responseAndDelivery'
+    );
+  }
+
+  // 6. Reusing question recordIndex for answerRecordIndex or deliveryRecordIndex -> MUST BLOCK
+  {
+    const candidateAns = structuredClone(base);
+    candidateAns.stories[0].requests[0].answerRecordIndex = candidateAns.stories[0].requests[0].recordIndex;
+    candidateAns.stories[0].context.push(4);
+    assert.throws(
+      () => validateStoryPayload(candidateAns, issueGroups),
+      (err) =>
+        err instanceof StoryValidationError &&
+        err.code === 'ANSWER_USES_QUESTION_RECORD' &&
+        err.ruleId === 'sll.rule.responseAndDelivery'
+    );
+
+    const candidateDel = structuredClone(base);
+    candidateDel.stories[0].requests[0].deliveryRecordIndex = candidateDel.stories[0].requests[0].recordIndex;
+    candidateDel.stories[0].context.push(5);
+    assert.throws(
+      () => validateStoryPayload(candidateDel, issueGroups),
+      (err) =>
+        err instanceof StoryValidationError &&
+        err.code === 'DELIVERY_USES_QUESTION_RECORD' &&
+        err.ruleId === 'sll.rule.responseAndDelivery'
+    );
+  }
+
+  // 7. Using raw asOf ISO date as record event date -> MUST BLOCK (sll.rule.crossOutput)
+  {
+    const candidateAsOf = structuredClone(base);
+    candidateAsOf.stories[0].records[0].dateLabel = candidateAsOf.asOf;
+    assert.throws(
+      () => validateStoryPayload(candidateAsOf, issueGroups),
+      (err) =>
+        err instanceof StoryValidationError &&
+        err.code === 'EVENT_USES_AS_OF_DATE' &&
+        err.ruleId === 'sll.rule.crossOutput'
+    );
+  }
+
+  // 8. Defense-in-depth on resolveStoryRequests directly & Story.jsx DOM separation
+  const badRawStory = structuredClone(base.stories[0]);
+  delete badRawStory.requests[0].answerRecordIndex;
+  assert.throws(
+    () => resolveStoryRequests(badRawStory),
+    (err) => err instanceof StoryValidationError && err.code === 'MISSING_ANSWER_EVIDENCE'
+  );
+
+  const storyJsx = fs.readFileSync(path.join(ROOT, 'src/components/Story.jsx'), 'utf8');
+  assert.equal(storyJsx.includes('bp-status-date'), false, 'Story.jsx must not place question date inside .statuses');
+  assert.ok(storyJsx.includes('data-testid="story-request-question-trace"'));
+  assert.ok(storyJsx.includes('data-testid="story-outcome-answer"'));
+  assert.ok(storyJsx.includes('data-testid="story-outcome-delivery"'));
+  assert.ok(storyJsx.includes("'answer'") && storyJsx.includes("'delivery'") && storyJsx.includes("'question'"));
+});
+
+test('ST-10: Async bundle load guard prevents stale overwrite, stale error wipe, and post-unload resurrection', async () => {
+  const guard = createAsyncLoadGuard();
+  const bundleA = pickCatalogSamples();
+  const bundleB = pickCatalogSamples();
+  bundleB.stories = [bundleB.stories[0], bundleB.stories[1]];
+
+  const bytesA = Buffer.from(JSON.stringify(bundleA), 'utf8');
+  const shaA = createHash('sha256').update(bytesA).digest('hex');
+  const bytesB = Buffer.from(JSON.stringify(bundleB), 'utf8');
+  const shaB = createHash('sha256').update(bytesB).digest('hex');
+
+  let activeRegistry = null;
+  let activeError = '';
+
+  const applyAsyncLoad = async (delayMs, rawBytes, sha) => {
+    const token = guard.begin();
+    activeRegistry = null;
+    activeError = '';
+    await new Promise((r) => setTimeout(r, delayMs));
+    if (!guard.isCurrent(token)) return 'stale-before-verify';
+    try {
+      const reg = await loadVerifiedStoryBundle(rawBytes, sha, issueGroups);
+      if (!guard.isCurrent(token)) return 'stale-after-verify';
+      activeRegistry = reg;
+      return 'applied';
+    } catch (err) {
+      if (!guard.isCurrent(token)) return 'stale-error-ignored';
+      activeRegistry = null;
+      activeError = err.message;
+      return 'error-applied';
+    }
+  };
+
+  // Case 1: Slow Bundle A (40ms) started first, fast Bundle B (5ms) started second -> Bundle B wins
+  const pSlowValid = applyAsyncLoad(40, bytesA, shaA);
+  await new Promise((r) => setTimeout(r, 2));
+  const pFastValid = applyAsyncLoad(5, bytesB, shaB);
+  const [resSlow1, resFast1] = await Promise.all([pSlowValid, pFastValid]);
+  assert.equal(resFast1, 'applied');
+  assert.ok(resSlow1.startsWith('stale'));
+  assert.equal(activeRegistry.stories.length, 2, 'Newer Bundle B must not be overwritten by slower Bundle A');
+  assert.equal(activeError, '');
+
+  // Case 2: Slow INVALID Bundle (40ms) started first, fast VALID Bundle A (5ms) started second -> Bundle A stays intact
+  const pSlowInvalid = applyAsyncLoad(40, bytesA, '0'.repeat(64));
+  await new Promise((r) => setTimeout(r, 2));
+  const pFastValid2 = applyAsyncLoad(5, bytesA, shaA);
+  const [resSlowErr, resFast2] = await Promise.all([pSlowInvalid, pFastValid2]);
+  assert.equal(resFast2, 'applied');
+  assert.ok(resSlowErr.startsWith('stale'));
+  assert.equal(activeRegistry.stories.length, 4, 'Superseded load error must not wipe newer valid bundle');
+  assert.equal(activeError, '');
+
+  // Case 3: In-flight load invalidated by Unload -> neither data nor error updates UI
+  const pUnloaded = applyAsyncLoad(30, bytesA, shaA);
+  guard.invalidate();
+  activeRegistry = null;
+  activeError = '';
+  const resUnloaded = await pUnloaded;
+  assert.ok(resUnloaded.startsWith('stale'));
+  assert.equal(activeRegistry, null, 'Unloaded session must remain empty after in-flight load finishes');
+  assert.equal(activeError, '');
+
+  const appJsx = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf8');
+  assert.ok(appJsx.includes('bundleLoadGuardRef.current.begin()'));
+  assert.ok(appJsx.includes('bundleLoadGuardRef.current.isCurrent(loadToken)'));
+  assert.ok(appJsx.includes('bundleLoadGuardRef.current.invalidate()'));
+});
+
 if (process.env.PRIVATE_INPUT) {
-  test('ST-09: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
+  test('ST-11: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
     const absInput = path.resolve(process.env.PRIVATE_INPUT);
     const relToRepo = path.relative(ROOT, absInput);
     assert.ok(
@@ -445,6 +778,16 @@ if (process.env.PRIVATE_INPUT) {
       const anchor = getAnchorItemView(catItem, registry);
       assert.equal(listVi.title, st.story.title);
       assert.equal(anchor.title, st.story.title);
+      for (const reqEntry of st.requestEntries) {
+        if (reqEntry.answer !== 'unconfirmed') {
+          assert.ok(reqEntry.answerRecord, `${st.issueCode}: confirmed answer must have answerRecord`);
+          assert.notEqual(reqEntry.answerRecordIndex, reqEntry.questionRecordIndex);
+        }
+        if (reqEntry.delivery !== 'not_applicable' && reqEntry.delivery !== 'unconfirmed') {
+          assert.ok(reqEntry.deliveryRecord, `${st.issueCode}: confirmed delivery must have deliveryRecord`);
+          assert.notEqual(reqEntry.deliveryRecordIndex, reqEntry.questionRecordIndex);
+        }
+      }
     }
   });
 }

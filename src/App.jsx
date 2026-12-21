@@ -9,6 +9,7 @@ import VerificationHub from './components/VerificationHub.jsx';
 import RichText from './utils/renderRichText.jsx';
 import { buildReportCategories, getRightDeck } from './utils/reportDeckBuilder.js';
 import {
+  createAsyncLoadGuard,
   getAdaptedStory,
   loadVerifiedStoryBundle,
   parseReceiptSha256
@@ -96,6 +97,10 @@ export default function App({ privateSession = false }) {
   const pendingReturnFocusRef = useRef(null);
   const privateJsonInputRef = useRef(null);
   const privateReceiptInputRef = useRef(null);
+  const bundleLoadGuardRef = useRef(null);
+  if (!bundleLoadGuardRef.current) bundleLoadGuardRef.current = createAsyncLoadGuard();
+  const receiptLoadGuardRef = useRef(null);
+  if (!receiptLoadGuardRef.current) receiptLoadGuardRef.current = createAsyncLoadGuard();
 
   // Persisted completed checklist for A1..A5
   const [doneActions, setDoneActions] = useState(() => {
@@ -207,6 +212,8 @@ export default function App({ privateSession = false }) {
 
   useEffect(() => {
     return () => {
+      bundleLoadGuardRef.current.invalidate();
+      receiptLoadGuardRef.current.invalidate();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -288,13 +295,16 @@ export default function App({ privateSession = false }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const receiptToken = receiptLoadGuardRef.current.begin();
     setPrivateBundleError('');
     try {
       const rawText = await file.text();
+      if (!receiptLoadGuardRef.current.isCurrent(receiptToken)) return;
       const digest = parseReceiptSha256(rawText);
       setReceiptInput(digest);
       setReceiptFileName(file.name);
     } catch (err) {
+      if (!receiptLoadGuardRef.current.isCurrent(receiptToken)) return;
       setReceiptFileName('');
       setPrivateBundleError(err?.message || 'Biên nhận mã băm không hợp lệ.');
     }
@@ -304,11 +314,15 @@ export default function App({ privateSession = false }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !issueGroups) return;
+    const loadToken = bundleLoadGuardRef.current.begin();
+    const expectedReceipt = receiptInput;
     resetSessionStoryState();
     setPrivateBundleError('');
     try {
       const rawBuffer = await file.arrayBuffer();
-      const verifiedRegistry = await loadVerifiedStoryBundle(rawBuffer, receiptInput, issueGroups);
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
+      const verifiedRegistry = await loadVerifiedStoryBundle(rawBuffer, expectedReceipt, issueGroups);
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
       setStoryRegistry(verifiedRegistry);
       showToast(
         isVi
@@ -316,12 +330,15 @@ export default function App({ privateSession = false }) {
           : `Loaded ${verifiedRegistry.stories.length} private preview records in memory.`
       );
     } catch (err) {
+      if (!bundleLoadGuardRef.current.isCurrent(loadToken)) return;
       setStoryRegistry(null);
       setPrivateBundleError(err?.message || 'Không thể nạp gói xem riêng.');
     }
   }
 
   function handleUnloadPrivateBundle() {
+    bundleLoadGuardRef.current.invalidate();
+    receiptLoadGuardRef.current.invalidate();
     resetSessionStoryState();
     setReceiptInput('');
     setReceiptFileName('');
@@ -785,6 +802,7 @@ export default function App({ privateSession = false }) {
                     data-testid="private-sha-input"
                     value={receiptInput}
                     onChange={(e) => {
+                      receiptLoadGuardRef.current.invalidate();
                       setReceiptInput(e.target.value);
                       setReceiptFileName('');
                       setPrivateBundleError('');

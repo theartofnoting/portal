@@ -57,7 +57,10 @@ const STORY_KEYS = Object.freeze([
 const SOURCE_KEYS = Object.freeze(['displayName', 'docDate', 'docType', 'note']);
 const RECORD_KEYS = Object.freeze(['dateLabel', 'pageLabel', 'quote', 'sourceIndex', 'text']);
 const FIGURE_KEYS = Object.freeze(['label', 'note', 'recordIndex', 'valueText']);
-const REQUEST_KEYS = Object.freeze(['answer', 'delivery', 'question', 'recordIndex', 'result']);
+const REQUEST_REQUIRED_KEYS = Object.freeze(['answer', 'delivery', 'question', 'recordIndex', 'result']);
+const REQUEST_OPTIONAL_KEYS = Object.freeze(['answerRecordIndex', 'deliveryRecordIndex']);
+const ANSWER_EVIDENCE_REQUIRED = new Set(['answered', 'partial', 'explicit_refusal']);
+const DELIVERY_EVIDENCE_REQUIRED = new Set(['scheduled', 'viewed', 'partial', 'complete']);
 
 const COPY_FORBIDDEN_RE =
   /(?:https?:|@|<[^>]+>|\bD\d{3}\b|\bR\d+\b|\b\d{9,}\b|auditNotes|internalDocCode|allowPreview|_handover|sll\.rule\.)/i;
@@ -67,16 +70,17 @@ const RAW_RIGHT_ID_RE = /^R[1-5]$/;
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
 
 export class StoryValidationError extends Error {
-  constructor(code, message, location = '') {
+  constructor(code, message, location = '', ruleId = '') {
     super(location ? `${message} (${location})` : message);
     this.name = 'StoryValidationError';
     this.code = code;
     this.location = location;
+    this.ruleId = ruleId;
   }
 }
 
-function fail(code, message, location = '') {
-  throw new StoryValidationError(code, message, location);
+function fail(code, message, location = '', ruleId = '') {
+  throw new StoryValidationError(code, message, location, ruleId);
 }
 
 export function stripGroupOrderPrefix(shortLabel) {
@@ -170,31 +174,25 @@ export function checkName(field, value, catalogIndex = null) {
   fail('UNQUALIFIED_FIELD_NAME', `Tên trường chưa chuẩn hóa theo TKT-NAME-01: ${String(field)}`, String(field));
 }
 
-function assertExactKeys(obj, expectedSortedKeys, location) {
+function assertKeysWithOptional(obj, requiredSortedKeys, optionalSortedKeys, location) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
     fail('OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', location);
   }
   const actualKeys = Object.keys(obj).sort();
-  if (actualKeys.length !== expectedSortedKeys.length) {
-    const extra = actualKeys.filter((k) => !expectedSortedKeys.includes(k));
-    const missing = expectedSortedKeys.filter((k) => !actualKeys.includes(k));
+  const allowedSet = new Set([...requiredSortedKeys, ...optionalSortedKeys]);
+  const extra = actualKeys.filter((k) => !allowedSet.has(k));
+  const missing = requiredSortedKeys.filter((k) => !Object.hasOwn(obj, k));
+  if (extra.length > 0 || missing.length > 0) {
     fail(
       'SHAPE_MISMATCH',
       `Sai cấu trúc trường${extra.length ? ` (dư/riêng tư: ${extra.join(', ')})` : ''}${missing.length ? ` (thiếu: ${missing.join(', ')})` : ''}`,
       location
     );
   }
-  for (let i = 0; i < expectedSortedKeys.length; i += 1) {
-    if (actualKeys[i] !== expectedSortedKeys[i]) {
-      const extra = actualKeys.filter((k) => !expectedSortedKeys.includes(k));
-      const missing = expectedSortedKeys.filter((k) => !actualKeys.includes(k));
-      fail(
-        'SHAPE_MISMATCH',
-        `Sai cấu trúc trường${extra.length ? ` (dư/riêng tư: ${extra.join(', ')})` : ''}${missing.length ? ` (thiếu: ${missing.join(', ')})` : ''}`,
-        location
-      );
-    }
-  }
+}
+
+function assertExactKeys(obj, expectedSortedKeys, location) {
+  assertKeysWithOptional(obj, expectedSortedKeys, [], location);
 }
 
 function assertCleanCopy(value, location) {
@@ -302,6 +300,14 @@ export function validateStoryPayload(payload, issueGroups) {
       assertCleanCopy(src.displayName, `${srcLoc}.displayName`);
       assertCleanCopy(src.docType, `${srcLoc}.docType`);
       assertCleanCopy(src.docDate, `${srcLoc}.docDate`);
+      if (src.docDate.trim() === payload.asOf) {
+        fail(
+          'SOURCE_USES_AS_OF_DATE',
+          'Không dùng ngày chốt rà soát asOf nguyên dạng thay cho ngày tài liệu nguồn',
+          `${srcLoc}.docDate`,
+          'sll.rule.crossOutput'
+        );
+      }
       if (typeof src.note !== 'string') {
         fail('INVALID_SOURCE_NOTE', 'Ghi chú nguồn phải là chuỗi ký tự', `${srcLoc}.note`);
       }
@@ -316,6 +322,14 @@ export function validateStoryPayload(payload, issueGroups) {
       assertExactKeys(rec, RECORD_KEYS, recLoc);
       assertCleanCopy(rec.pageLabel, `${recLoc}.pageLabel`);
       assertCleanCopy(rec.dateLabel, `${recLoc}.dateLabel`);
+      if (rec.dateLabel.trim() === payload.asOf) {
+        fail(
+          'EVENT_USES_AS_OF_DATE',
+          'Không dùng ngày chốt rà soát asOf thay cho ngày sự kiện trên bản ghi',
+          `${recLoc}.dateLabel`,
+          'sll.rule.crossOutput'
+        );
+      }
       assertCleanCopy(rec.text, `${recLoc}.text`);
       if (!isValidIndex(rec.sourceIndex, sources)) {
         fail('SOURCE_INDEX_OUT_OF_RANGE', `Tham chiếu nguồn ngoài phạm vi: ${String(rec.sourceIndex)}`, `${recLoc}.sourceIndex`);
@@ -350,25 +364,101 @@ export function validateStoryPayload(payload, issueGroups) {
     const requests = assertArrayMin(story.requests, 0, `${baseLoc}.requests`);
     requests.forEach((req, qIdx) => {
       const reqLoc = `${baseLoc}.requests[${qIdx}]`;
-      assertExactKeys(req, REQUEST_KEYS, reqLoc);
+      assertKeysWithOptional(req, REQUEST_REQUIRED_KEYS, REQUEST_OPTIONAL_KEYS, reqLoc);
       assertCleanCopy(req.question, `${reqLoc}.question`);
       assertCleanCopy(req.result, `${reqLoc}.result`);
+
+      // R3 (sll.rule.requestTrace): resident question must trace to a valid direct quote record
       if (!isValidIndex(req.recordIndex, records) || records[req.recordIndex].quote !== true) {
-        fail('REQUEST_RECORD_INVALID', 'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ', `${reqLoc}.recordIndex`);
+        fail(
+          'REQUEST_RECORD_INVALID',
+          'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ — trả AM kiểm tra nguồn câu hỏi',
+          `${reqLoc}.recordIndex`,
+          'sll.rule.requestTrace'
+        );
       }
+
       if (!VALID_ANSWERS.has(req.answer)) {
         fail('INVALID_REQUEST_ANSWER', `Trạng thái trả lời không hợp lệ: ${String(req.answer)}`, `${reqLoc}.answer`);
       }
       if (!VALID_DELIVERIES.has(req.delivery)) {
         fail('INVALID_REQUEST_DELIVERY', `Trạng thái tiếp cận hồ sơ không hợp lệ: ${String(req.delivery)}`, `${reqLoc}.delivery`);
       }
+
+      // R4 (sll.rule.responseAndDelivery): independent answerRecordIndex & deliveryRecordIndex
+      const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
+      if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAnswerIdx) {
+        fail(
+          'MISSING_ANSWER_EVIDENCE',
+          `Kết quả trả lời "${STORY_REPLY_LABELS[req.answer]}" thiếu chứng cứ answerRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn phản hồi`,
+          `${reqLoc}.answerRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      if (hasAnswerIdx) {
+        if (!isValidIndex(req.answerRecordIndex, records)) {
+          fail(
+            'ANSWER_RECORD_OUT_OF_RANGE',
+            `Tham chiếu chứng cứ phản hồi ngoài phạm vi: ${String(req.answerRecordIndex)} — trả AM kiểm tra`,
+            `${reqLoc}.answerRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+        if (req.answerRecordIndex === req.recordIndex) {
+          fail(
+            'ANSWER_USES_QUESTION_RECORD',
+            'Không được dùng bản ghi câu hỏi thay cho nguồn phản hồi — chặn kết quả và trả AM xác nhận nguồn phản hồi độc lập',
+            `${reqLoc}.answerRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+      }
+
+      const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
+      if (req.delivery === 'not_applicable' && hasDeliveryIdx) {
+        fail(
+          'INVALID_DELIVERY_EVIDENCE',
+          'Trạng thái not_applicable không được gắn chứng cứ giao hồ sơ',
+          `${reqLoc}.deliveryRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDeliveryIdx) {
+        fail(
+          'MISSING_DELIVERY_EVIDENCE',
+          `Trạng thái hồ sơ "${STORY_DELIVERY_LABELS[req.delivery]}" thiếu chứng cứ deliveryRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ`,
+          `${reqLoc}.deliveryRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      if (hasDeliveryIdx) {
+        if (!isValidIndex(req.deliveryRecordIndex, records)) {
+          fail(
+            'DELIVERY_RECORD_OUT_OF_RANGE',
+            `Tham chiếu chứng cứ giao hồ sơ ngoài phạm vi: ${String(req.deliveryRecordIndex)} — trả AM kiểm tra`,
+            `${reqLoc}.deliveryRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+        if (req.deliveryRecordIndex === req.recordIndex) {
+          fail(
+            'DELIVERY_USES_QUESTION_RECORD',
+            'Không được dùng bản ghi câu hỏi thay cho nguồn giao hồ sơ — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ độc lập',
+            `${reqLoc}.deliveryRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+      }
     });
 
+    const requestRecordRefs = requests.flatMap((q) =>
+      [q.recordIndex, q.answerRecordIndex, q.deliveryRecordIndex].filter((idx) => Number.isInteger(idx))
+    );
     const directRecordIndices = [
       ...story.events,
       ...story.explained,
       ...story.follow,
-      ...requests.map((q) => q.recordIndex),
+      ...requestRecordRefs,
       ...figures.map((f) => f.recordIndex)
     ];
     const directSet = new Set(directRecordIndices);
@@ -523,6 +613,108 @@ function deepFreezeStory(story) {
   return Object.freeze(cloned);
 }
 
+export function resolveStoryRequests(story, prebuiltRefs = null) {
+  if (!story || !Array.isArray(story.requests) || story.requests.length === 0) {
+    return Object.freeze([]);
+  }
+  const sources = Array.isArray(story.sources) ? story.sources : [];
+  const records = Array.isArray(story.records) ? story.records : [];
+  const refs =
+    prebuiltRefs ||
+    records.map((rec, id) =>
+      Object.freeze({
+        ...rec,
+        id,
+        source: sources[rec.sourceIndex] || null
+      })
+    );
+
+  return Object.freeze(
+    story.requests.map((req, qIdx) => {
+      const reqLoc = `${story.issueCode || 'story'}.requests[${qIdx}]`;
+      if (!isValidIndex(req.recordIndex, refs) || refs[req.recordIndex].quote !== true) {
+        fail(
+          'REQUEST_RECORD_INVALID',
+          'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ',
+          `${reqLoc}.recordIndex`,
+          'sll.rule.requestTrace'
+        );
+      }
+      const questionRecord = refs[req.recordIndex];
+
+      const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
+      if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAnswerIdx) {
+        fail(
+          'MISSING_ANSWER_EVIDENCE',
+          `Kết quả trả lời "${STORY_REPLY_LABELS[req.answer] || req.answer}" thiếu chứng cứ answerRecordIndex độc lập`,
+          `${reqLoc}.answerRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      let answerRecord = null;
+      if (hasAnswerIdx) {
+        if (!isValidIndex(req.answerRecordIndex, refs) || req.answerRecordIndex === req.recordIndex) {
+          fail(
+            req.answerRecordIndex === req.recordIndex ? 'ANSWER_USES_QUESTION_RECORD' : 'ANSWER_RECORD_OUT_OF_RANGE',
+            'Nguồn chứng cứ phản hồi không hợp lệ hoặc trùng nguồn câu hỏi',
+            `${reqLoc}.answerRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+        answerRecord = refs[req.answerRecordIndex];
+      }
+
+      const deliveryVisible = req.delivery !== 'not_applicable';
+      const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
+      if (!deliveryVisible && hasDeliveryIdx) {
+        fail(
+          'INVALID_DELIVERY_EVIDENCE',
+          'Trạng thái not_applicable không được gắn chứng cứ giao hồ sơ',
+          `${reqLoc}.deliveryRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDeliveryIdx) {
+        fail(
+          'MISSING_DELIVERY_EVIDENCE',
+          `Trạng thái hồ sơ "${STORY_DELIVERY_LABELS[req.delivery] || req.delivery}" thiếu chứng cứ deliveryRecordIndex độc lập`,
+          `${reqLoc}.deliveryRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
+      let deliveryRecord = null;
+      if (deliveryVisible && hasDeliveryIdx) {
+        if (!isValidIndex(req.deliveryRecordIndex, refs) || req.deliveryRecordIndex === req.recordIndex) {
+          fail(
+            req.deliveryRecordIndex === req.recordIndex ? 'DELIVERY_USES_QUESTION_RECORD' : 'DELIVERY_RECORD_OUT_OF_RANGE',
+            'Nguồn chứng cứ giao hồ sơ không hợp lệ hoặc trùng nguồn câu hỏi',
+            `${reqLoc}.deliveryRecordIndex`,
+            'sll.rule.responseAndDelivery'
+          );
+        }
+        deliveryRecord = refs[req.deliveryRecordIndex];
+      }
+
+      return Object.freeze({
+        index: qIdx,
+        question: req.question,
+        result: req.result,
+        answer: req.answer,
+        answerLabel: STORY_REPLY_LABELS[req.answer] || '',
+        delivery: req.delivery,
+        deliveryVisible,
+        deliveryLabel: deliveryVisible ? (STORY_DELIVERY_LABELS[req.delivery] || '') : '',
+        questionRecordIndex: req.recordIndex,
+        questionRecord,
+        answerRecordIndex: answerRecord ? req.answerRecordIndex : null,
+        answerRecord,
+        deliveryRecordIndex: deliveryRecord ? req.deliveryRecordIndex : null,
+        deliveryRecord
+      });
+    })
+  );
+}
+
 export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
   const catalogIndex = buildCatalogIndex(issueGroups);
   validateStoryPayload(payload, catalogIndex);
@@ -553,13 +745,15 @@ export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
     const followEntries = Object.freeze(story.follow.map((idx) => refs[idx]));
     const eventEntries = Object.freeze(story.events.map((idx) => refs[idx]));
     const contextEntries = Object.freeze(story.context.map((idx) => refs[idx]));
+    const requestEntries = resolveStoryRequests(story, refs);
 
     const closingSection =
-      story.requests.length > 0
+      requestEntries.length > 0
         ? Object.freeze({
             mode: 'requests',
             heading: 'Việc cần làm tiếp',
             docs: Object.freeze([]),
+            requests: requestEntries,
             nextAction: story.nextAction
           })
         : Object.freeze({
@@ -568,6 +762,7 @@ export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
             docs: Object.freeze(
               story.docs.map(([docTitle, question]) => Object.freeze({ docTitle, question }))
             ),
+            requests: Object.freeze([]),
             nextAction: story.nextAction
           });
 
@@ -630,6 +825,7 @@ export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
       followEntries,
       eventEntries,
       contextEntries,
+      requestEntries,
       closingSection,
       slideAnchor,
       searchIndexText,
@@ -676,6 +872,23 @@ export async function loadVerifiedStoryBundle(rawBytes, expectedReceiptInput, is
   }
 
   return adaptStoryBundle(parsedPayload, issueGroups, actualSha256);
+}
+
+export function createAsyncLoadGuard() {
+  let activeSeq = 0;
+  return Object.freeze({
+    begin() {
+      activeSeq += 1;
+      return activeSeq;
+    },
+    invalidate() {
+      activeSeq += 1;
+      return activeSeq;
+    },
+    isCurrent(token) {
+      return Number.isInteger(token) && token > 0 && token === activeSeq;
+    }
+  });
 }
 
 export function getAdaptedStory(storyRegistry, issueCode) {
@@ -730,6 +943,7 @@ export function getListItemView(catalogItem, storyRegistry = null, lang = 'vi') 
     explainedEntries: adapted.explainedEntries,
     gap: adapted.summary.gap,
     followEntries: adapted.followEntries,
+    requestEntries: adapted.requestEntries,
     closingSection: adapted.closingSection,
     nextAction: adapted.summary.nextAction,
     reviewDate: adapted.reviewDate,
