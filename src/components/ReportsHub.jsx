@@ -3,6 +3,7 @@ import TopicCardFace from './TopicCardFace.jsx';
 import { RichInline } from '../utils/renderRichText.jsx';
 import RichText from '../utils/renderRichText.jsx';
 import { buildReportCategories, getRightDeck } from '../utils/reportDeckBuilder.js';
+import { getListItemView } from '../utils/storyAdapter.js';
 
 export function TopicStackGrid({
   categories,
@@ -94,6 +95,10 @@ export default function ReportsHub({
   overview,
   selectedRightId = null,
   siteName = '',
+  storyRegistry = null,
+  viewState = null,
+  onViewStateChange = null,
+  onOpenStory = null,
   onSelectRight,
   onOpenDeck,
   onNavigateTarget,
@@ -103,20 +108,34 @@ export default function ReportsHub({
   const asOf = overview?.asOf || issueGroups?.asOf || '';
   const pad2 = (n) => String(n).padStart(2, '0');
   const rowTotal = issueGroups?.rowTotal || 0;
-  const [levelFilter, setLevelFilter] = useState('ALL');
-  const [expandedCode, setExpandedCode] = useState(null);
-  const [showAllReportRows, setShowAllReportRows] = useState(false);
+  const [localLevelFilter, setLocalLevelFilter] = useState('ALL');
+  const [localExpandedCode, setLocalExpandedCode] = useState(null);
+  const [localShowAllReportRows, setLocalShowAllReportRows] = useState(false);
   const stripRef = useRef(null);
 
+  const levelFilter = viewState ? viewState.levelFilter : localLevelFilter;
+  const expandedCode = viewState ? viewState.expandedCode : localExpandedCode;
+  const showAllReportRows = viewState ? viewState.showAllReportRows : localShowAllReportRows;
+
+  function updateView(patch) {
+    if (onViewStateChange) {
+      onViewStateChange(patch);
+      return;
+    }
+    if ('levelFilter' in patch) setLocalLevelFilter(patch.levelFilter);
+    if ('expandedCode' in patch) setLocalExpandedCode(patch.expandedCode);
+    if ('showAllReportRows' in patch) setLocalShowAllReportRows(patch.showAllReportRows);
+  }
+
   const categories = useMemo(
-    () => buildReportCategories(issueGroups, overview),
-    [issueGroups, overview]
+    () => buildReportCategories(issueGroups, overview, storyRegistry),
+    [issueGroups, overview, storyRegistry]
   );
 
   const activeDeck = useMemo(() => {
     if (!selectedRightId) return null;
-    return getRightDeck(issueGroups, selectedRightId, overview);
-  }, [issueGroups, selectedRightId, overview]);
+    return getRightDeck(issueGroups, selectedRightId, overview, storyRegistry);
+  }, [issueGroups, selectedRightId, overview, storyRegistry]);
 
   const totalRights = (issueGroups?.groups || []).length || categories.reduce((acc, c) => acc + c.decks.length, 0);
   const slidesPerDeck = activeDeck?.slides?.length || categories[0]?.decks?.[0]?.slides?.length || 0;
@@ -166,9 +185,7 @@ export default function ReportsHub({
           siteName={siteName}
           onOpenDeck={(rid, idx) => onOpenDeck && onOpenDeck(rid, idx)}
           onOpenReport={(rid) => {
-            setLevelFilter('ALL');
-            setExpandedCode(null);
-            setShowAllReportRows(false);
+            updateView({ levelFilter: 'ALL', expandedCode: null, showAllReportRows: false });
             onSelectRight && onSelectRight(rid);
           }}
         />
@@ -186,8 +203,7 @@ export default function ReportsHub({
           type="button"
           className="btn btn-outline btn-sm"
           onClick={() => {
-            setLevelFilter('ALL');
-            setExpandedCode(null);
+            updateView({ levelFilter: 'ALL', expandedCode: null, showAllReportRows: false });
             onSelectRight && onSelectRight(null);
           }}
         >
@@ -203,8 +219,7 @@ export default function ReportsHub({
               aria-selected={g.id === right.id}
               className={`report-switch-pill ${g.id === right.id ? 'active' : ''}`}
               onClick={() => {
-                setLevelFilter('ALL');
-                setExpandedCode(null);
+                updateView({ levelFilter: 'ALL', expandedCode: null, showAllReportRows: false });
                 onSelectRight && onSelectRight(g.id);
               }}
             >
@@ -397,7 +412,7 @@ export default function ReportsHub({
                 key={lvl.id}
                 type="button"
                 className={`role-pill ${levelFilter === lvl.id ? 'active' : ''}`}
-                onClick={() => setLevelFilter(lvl.id)}
+                onClick={() => updateView({ levelFilter: lvl.id })}
               >
                 {isVi ? lvl.vi : lvl.en}
               </button>
@@ -413,17 +428,148 @@ export default function ReportsHub({
                 <th>{isVi ? 'Vấn đề và Chương' : 'Issue & Chapter'}</th>
                 <th>{isVi ? 'Phân loại / PL' : 'Class / PL'}</th>
                 <th>{isVi ? 'Giá trị liên quan' : 'Scope / Amount'}</th>
-                <th>{isVi ? 'Hồ sơ 4 phần' : '4-Part Dossier'}</th>
+                <th>{isVi ? 'Hồ sơ đối chiếu' : 'Dossier / Story'}</th>
               </tr>
             </thead>
             <tbody>
               {visibleReportItems.map((it) => {
                 const isOpen = expandedCode === it.code;
+                const rowView = getListItemView(it, storyRegistry, lang);
+
+                if (rowView.hasStory) {
+                  return (
+                    <React.Fragment key={rowView.code}>
+                      <tr
+                        className={`issue-row ${isOpen ? 'expanded' : ''}`}
+                        data-story-row={rowView.code}
+                        onClick={() => updateView({ expandedCode: isOpen ? null : rowView.code })}
+                      >
+                        <td>
+                          <code>{rowView.code}</code>
+                          {rowView.languageNoticeNeeded && (
+                            <div className="disclaimer-note" lang="en" style={{ marginTop: '3px' }}>
+                              VI only
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <strong>{rowView.title}</strong>
+                          <div className="disclaimer-note">{rowView.topicLabel}</div>
+                          <div className="story-row-lead">{rowView.lead}</div>
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          <span className={`badge ${rowView.level === 1 ? 'badge-gold' : rowView.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
+                            M{rowView.level}
+                          </span>
+                          <div style={{ marginTop: '4px', fontSize: '0.72rem' }}><code>{rowView.pl}</code></div>
+                        </td>
+                        <td>
+                          <div className="story-fig-label">{rowView.primaryFigure.label}</div>
+                          <strong className="story-fig-val">{rowView.primaryFigure.valueText}</strong>
+                          <div className="disclaimer-note">{rowView.primaryFigure.note}</div>
+                        </td>
+                        <td>
+                          <div className="story-row-actions">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm story-open-btn"
+                              data-story-open={rowView.code}
+                              data-story-slot="row"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (onOpenStory) {
+                                  onOpenStory(rowView.code, 'row', e.currentTarget);
+                                }
+                              }}
+                            >
+                              {isVi ? 'Xem câu chuyện' : 'Open Story (VI)'}
+                            </button>
+                            <button
+                              type="button"
+                              className="row-expand-btn"
+                              aria-expanded={isOpen}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                updateView({ expandedCode: isOpen ? null : rowView.code });
+                              }}
+                            >
+                              {isOpen ? (isVi ? 'Thu gọn ▲' : 'Hide ▲') : (isVi ? 'Tóm tắt ▼' : 'Summary ▼')}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      {isOpen && (
+                        <tr className="dossier-row">
+                          <td colSpan={5}>
+                            <div className="dossier-panel" lang="vi">
+                              <div className="dossier-meta">
+                                <span><strong>Nhóm:</strong> {rowView.portalRightLabel}</span>
+                                <span><strong>Mốc rà soát:</strong> {rowView.reviewDate}</span>
+                                <span><strong>Nguồn đối chiếu:</strong> {rowView.sourceCount} tài liệu</span>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm story-open-btn"
+                                  data-story-open={rowView.code}
+                                  data-story-slot="expanded"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onOpenStory) {
+                                      onOpenStory(rowView.code, 'expanded', e.currentTarget);
+                                    }
+                                  }}
+                                >
+                                  {isVi ? 'Xem câu chuyện →' : 'Open Story (VI) →'}
+                                </button>
+                              </div>
+                              {rowView.languageNoticeNeeded && (
+                                <div className="en-provenance-note" lang="en">
+                                  <strong>Vietnamese Story Record:</strong> Displayed in original Vietnamese as of{' '}
+                                  {rowView.reviewDate}; legacy English summary fields are not mixed.
+                                </div>
+                              )}
+                              <div className="dossier-box dossier-slate">
+                                <div className="box-kicker tone-accent">Vì sao cư dân cần quan tâm?</div>
+                                <div>{rowView.impact}</div>
+                              </div>
+                              <div className="dossier-grid">
+                                <div className="dossier-box dossier-teal">
+                                  <div className="box-kicker tone-teal">{rowView.explainTitle}</div>
+                                  {rowView.explainedEntries.map((entry) => (
+                                    <p key={entry.id} style={{ margin: '4px 0' }}>{entry.text}</p>
+                                  ))}
+                                </div>
+                                <div className="dossier-box dossier-bronze">
+                                  <div className="box-kicker tone-amber">Vì sao cư dân vẫn cần làm rõ?</div>
+                                  <p style={{ margin: '4px 0' }}>{rowView.gap}</p>
+                                  {rowView.followEntries.map((entry) => (
+                                    <p key={entry.id} style={{ margin: '6px 0 0' }}>
+                                      <strong>{entry.dateLabel}:</strong> {entry.text}
+                                    </p>
+                                  ))}
+                                </div>
+                                <div className="dossier-box dossier-navy" style={{ gridColumn: '1 / -1' }}>
+                                  <div className="box-kicker tone-accent">{rowView.closingSection.heading}</div>
+                                  {rowView.closingSection.docs.map((docItem, dIdx) => (
+                                    <p key={dIdx} style={{ margin: '4px 0' }}>
+                                      <strong>{docItem.docTitle}:</strong> {docItem.question}
+                                    </p>
+                                  ))}
+                                  <p style={{ margin: '6px 0 0' }}>{rowView.nextAction}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                }
+
                 return (
                   <React.Fragment key={it.code}>
                     <tr
                       className={`issue-row ${isOpen ? 'expanded' : ''}`}
-                      onClick={() => setExpandedCode(isOpen ? null : it.code)}
+                      onClick={() => updateView({ expandedCode: isOpen ? null : it.code })}
                     >
                       <td>
                         <code>{it.code}</code>
@@ -451,7 +597,7 @@ export default function ReportsHub({
                           aria-expanded={isOpen}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setExpandedCode(isOpen ? null : it.code);
+                            updateView({ expandedCode: isOpen ? null : it.code });
                           }}
                         >
                           {isOpen ? (isVi ? 'Thu gọn ▲' : 'Hide ▲') : (isVi ? 'Hồ sơ 4 phần ▼' : '4-Part Dossier ▼')}
@@ -512,7 +658,7 @@ export default function ReportsHub({
             <button
               type="button"
               className="btn btn-outline btn-sm"
-              onClick={() => setShowAllReportRows((prev) => !prev)}
+              onClick={() => updateView({ showAllReportRows: !showAllReportRows })}
             >
               {showAllReportRows
                 ? (isVi ? 'Thu gọn về 15 dòng đầu ▲' : 'Show first 15 rows ▲')

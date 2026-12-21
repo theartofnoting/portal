@@ -22,9 +22,12 @@ import '@fontsource/be-vietnam-pro/latin-700.css';
 import '@fontsource/be-vietnam-pro/latin-800.css';
 import App from './App.jsx';
 import './index.css';
+import './story.css';
+
+const privateSessionEnabled = import.meta.env.VITE_PRIVATE_PREVIEW === '1';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <App privateSession={privateSessionEnabled} />
   </React.StrictMode>
 );

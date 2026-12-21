@@ -1,0 +1,767 @@
+export const STORY_SCHEMA_VERSION = 'bplus.private.1';
+export const STORY_AUDIENCE = 'ownerPreview';
+
+export const SEMANTIC_RULE_IDS = Object.freeze([
+  'sll.rule.contractScope',
+  'sll.rule.evidenceStage',
+  'sll.rule.requestTrace',
+  'sll.rule.responseAndDelivery',
+  'sll.rule.roleAndInterest',
+  'sll.rule.crossOutput'
+]);
+
+export const STORY_REPLY_LABELS = Object.freeze({
+  answered: 'Đã trả lời',
+  partial: 'Đã trả lời một phần',
+  explicit_refusal: 'Đã trả lời từ chối',
+  unconfirmed: 'Chưa xác nhận phản hồi'
+});
+
+export const STORY_DELIVERY_LABELS = Object.freeze({
+  scheduled: 'Đã hẹn',
+  viewed: 'Đã xem',
+  partial: 'Đã nhận một phần',
+  complete: 'Đã nhận đủ',
+  unconfirmed: 'Chưa xác nhận đã cho xem hoặc giao hồ sơ'
+});
+
+const VALID_ANSWERS = new Set(Object.keys(STORY_REPLY_LABELS));
+const VALID_DELIVERIES = new Set([
+  'not_applicable',
+  ...Object.keys(STORY_DELIVERY_LABELS)
+]);
+
+const ROOT_KEYS = Object.freeze(['asOf', 'audience', 'schemaVersion', 'stories']);
+const STORY_KEYS = Object.freeze([
+  'context',
+  'docs',
+  'events',
+  'explainTitle',
+  'explained',
+  'figures',
+  'follow',
+  'gap',
+  'impact',
+  'issueCode',
+  'lead',
+  'nextAction',
+  'portalRightId',
+  'portalRightLabel',
+  'records',
+  'requests',
+  'short',
+  'sources',
+  'title',
+  'topicLabel'
+]);
+const SOURCE_KEYS = Object.freeze(['displayName', 'docDate', 'docType', 'note']);
+const RECORD_KEYS = Object.freeze(['dateLabel', 'pageLabel', 'quote', 'sourceIndex', 'text']);
+const FIGURE_KEYS = Object.freeze(['label', 'note', 'recordIndex', 'valueText']);
+const REQUEST_KEYS = Object.freeze(['answer', 'delivery', 'question', 'recordIndex', 'result']);
+
+const COPY_FORBIDDEN_RE =
+  /(?:https?:|@|<[^>]+>|\bD\d{3}\b|\bR\d+\b|\b\d{9,}\b|auditNotes|internalDocCode|allowPreview|_handover|sll\.rule\.)/i;
+const ISSUE_CODE_FORMAT_RE = /^[A-Z]{2}\d{2}[A-Z]?$/;
+const PORTAL_RIGHT_FORMAT_RE = /^portal\.right\.(R[1-5])$/;
+const RAW_RIGHT_ID_RE = /^R[1-5]$/;
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
+
+export class StoryValidationError extends Error {
+  constructor(code, message, location = '') {
+    super(location ? `${message} (${location})` : message);
+    this.name = 'StoryValidationError';
+    this.code = code;
+    this.location = location;
+  }
+}
+
+function fail(code, message, location = '') {
+  throw new StoryValidationError(code, message, location);
+}
+
+export function stripGroupOrderPrefix(shortLabel) {
+  return String(shortLabel || '')
+    .replace(/^\d+\.\s*/, '')
+    .trim();
+}
+
+export function formatReviewDate(isoDate) {
+  const raw = String(isoDate || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const [y, m, d] = raw.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+export function buildCatalogIndex(issueGroups) {
+  if (!issueGroups || typeof issueGroups !== 'object') {
+    fail('CATALOG_MISSING', 'Thiếu danh mục issue-groups của portal', 'issueGroups');
+  }
+  const groups = Array.isArray(issueGroups.groups) ? issueGroups.groups : [];
+  const items = Array.isArray(issueGroups.items) ? issueGroups.items : [];
+  if (groups.length === 0 || items.length === 0) {
+    fail('CATALOG_EMPTY', 'Danh mục nhóm quyền lợi hoặc mã hồ sơ trống', 'issueGroups');
+  }
+
+  const rightsByPortalId = new Map();
+  groups.forEach((group, groupIndex) => {
+    const rawId = String(group?.id || '').trim();
+    if (!RAW_RIGHT_ID_RE.test(rawId)) {
+      fail('CATALOG_GROUP_ID', `Mã nhóm danh mục không hợp lệ: ${rawId}`, `groups[${groupIndex}].id`);
+    }
+    const portalRightId = `portal.right.${rawId}`;
+    const portalRightLabel = stripGroupOrderPrefix(group?.shortVi);
+    if (!portalRightLabel) {
+      fail('CATALOG_GROUP_LABEL', `Thiếu nhãn hiển thị cho nhóm ${rawId}`, `groups[${groupIndex}].shortVi`);
+    }
+    rightsByPortalId.set(portalRightId, {
+      rawRightId: rawId,
+      portalRightId,
+      portalRightLabel,
+      portalRightLabelEn: stripGroupOrderPrefix(group?.shortEn),
+      groupIndex,
+      group
+    });
+  });
+
+  const itemsByIssueCode = new Map();
+  items.forEach((item, itemIndex) => {
+    const code = String(item?.code || '').trim();
+    const rawRightId = String(item?.rightId || '').trim();
+    const expectedPortalRightId = `portal.right.${rawRightId}`;
+    if (!code || !rightsByPortalId.has(expectedPortalRightId)) {
+      fail(
+        'CATALOG_ITEM_INVALID',
+        `Dòng danh mục ${code || itemIndex} thiếu nhóm quyền lợi hợp lệ`,
+        `items[${itemIndex}]`
+      );
+    }
+    itemsByIssueCode.set(code, {
+      issueCode: code,
+      rawRightId,
+      expectedPortalRightId,
+      itemIndex,
+      item
+    });
+  });
+
+  return Object.freeze({
+    asOf: String(issueGroups.asOf || ''),
+    rightsByPortalId,
+    itemsByIssueCode
+  });
+}
+
+export function checkName(field, value, catalogIndex = null) {
+  if (field === 'portalRightId') {
+    if (typeof value !== 'string' || !PORTAL_RIGHT_FORMAT_RE.test(value)) {
+      fail('INVALID_PORTAL_RIGHT_ID', 'Trường portalRightId phải dùng định danh đầy đủ portal.right.R1..R5', field);
+    }
+    if (catalogIndex && !catalogIndex.rightsByPortalId.has(value)) {
+      fail('UNKNOWN_PORTAL_RIGHT_ID', `Không tìm thấy ${value} trong danh mục nhóm của portal`, field);
+    }
+    return true;
+  }
+  if (field === 'semanticRuleId') {
+    if (typeof value !== 'string' || !SEMANTIC_RULE_IDS.includes(value)) {
+      fail('INVALID_SEMANTIC_RULE_ID', 'Trường semanticRuleId không thuộc tập quy tắc hợp lệ', field);
+    }
+    return true;
+  }
+  fail('UNQUALIFIED_FIELD_NAME', `Tên trường chưa chuẩn hóa theo TKT-NAME-01: ${String(field)}`, String(field));
+}
+
+function assertExactKeys(obj, expectedSortedKeys, location) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    fail('OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', location);
+  }
+  const actualKeys = Object.keys(obj).sort();
+  if (actualKeys.length !== expectedSortedKeys.length) {
+    const extra = actualKeys.filter((k) => !expectedSortedKeys.includes(k));
+    const missing = expectedSortedKeys.filter((k) => !actualKeys.includes(k));
+    fail(
+      'SHAPE_MISMATCH',
+      `Sai cấu trúc trường${extra.length ? ` (dư/riêng tư: ${extra.join(', ')})` : ''}${missing.length ? ` (thiếu: ${missing.join(', ')})` : ''}`,
+      location
+    );
+  }
+  for (let i = 0; i < expectedSortedKeys.length; i += 1) {
+    if (actualKeys[i] !== expectedSortedKeys[i]) {
+      const extra = actualKeys.filter((k) => !expectedSortedKeys.includes(k));
+      const missing = expectedSortedKeys.filter((k) => !actualKeys.includes(k));
+      fail(
+        'SHAPE_MISMATCH',
+        `Sai cấu trúc trường${extra.length ? ` (dư/riêng tư: ${extra.join(', ')})` : ''}${missing.length ? ` (thiếu: ${missing.join(', ')})` : ''}`,
+        location
+      );
+    }
+  }
+}
+
+function assertCleanCopy(value, location) {
+  if (typeof value !== 'string' || !value.trim()) {
+    fail('EMPTY_TEXT', 'Trường văn bản bắt buộc bị trống', location);
+  }
+  if (COPY_FORBIDDEN_RE.test(value)) {
+    fail('UNSAFE_TEXT', 'Văn bản chứa mã trần, liên kết ngoài, thẻ HTML hoặc trường nội bộ bị chặn', location);
+  }
+}
+
+function assertArrayMin(value, minLength, location) {
+  if (!Array.isArray(value) || value.length < minLength) {
+    fail('ARRAY_EXPECTED', `Danh sách phải có tối thiểu ${minLength} phần tử`, location);
+  }
+  return value;
+}
+
+function isValidIndex(idx, list) {
+  return Number.isInteger(idx) && idx >= 0 && idx < list.length;
+}
+
+function assertValidIsoDate(isoDate, location) {
+  if (typeof isoDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    fail('INVALID_AS_OF', 'Ngày chốt rà soát phải theo định dạng YYYY-MM-DD', location);
+  }
+  const parsed = new Date(`${isoDate}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== isoDate) {
+    fail('INVALID_CALENDAR_DATE', `Ngày lịch không tồn tại: ${isoDate}`, location);
+  }
+}
+
+export function validateStoryPayload(payload, issueGroups) {
+  const catalogIndex = issueGroups?.rightsByPortalId ? issueGroups : buildCatalogIndex(issueGroups);
+
+  assertExactKeys(payload, ROOT_KEYS, 'root');
+  if (payload.schemaVersion !== STORY_SCHEMA_VERSION) {
+    fail('SCHEMA_VERSION_MISMATCH', `Phiên bản gói không hợp lệ: ${String(payload.schemaVersion)}`, 'root.schemaVersion');
+  }
+  if (payload.audience !== STORY_AUDIENCE) {
+    fail('AUDIENCE_MISMATCH', 'Điểm nạp riêng chỉ chấp nhận gói có audience là ownerPreview', 'root.audience');
+  }
+  assertValidIsoDate(payload.asOf, 'root.asOf');
+
+  const stories = assertArrayMin(payload.stories, 1, 'root.stories');
+  const seenCodes = new Set();
+
+  stories.forEach((story, sIdx) => {
+    const baseLoc = `stories[${sIdx}]`;
+    assertExactKeys(story, STORY_KEYS, baseLoc);
+
+    if (typeof story.issueCode !== 'string' || !ISSUE_CODE_FORMAT_RE.test(story.issueCode)) {
+      fail('INVALID_ISSUE_CODE', `Mã hồ sơ không đúng định dạng: ${String(story.issueCode)}`, `${baseLoc}.issueCode`);
+    }
+    if (seenCodes.has(story.issueCode)) {
+      fail('DUPLICATE_ISSUE_CODE', `Trùng mã hồ sơ trong gói xem riêng: ${story.issueCode}`, `${baseLoc}.issueCode`);
+    }
+    seenCodes.add(story.issueCode);
+
+    checkName('portalRightId', story.portalRightId, catalogIndex);
+
+    const catalogItemEntry = catalogIndex.itemsByIssueCode.get(story.issueCode);
+    if (!catalogItemEntry) {
+      fail(
+        'UNKNOWN_CATALOG_CODE',
+        `Mã hồ sơ ${story.issueCode} không tồn tại trong danh mục public/data/issue-groups.json`,
+        `${baseLoc}.issueCode`
+      );
+    }
+
+    if (story.portalRightId !== catalogItemEntry.expectedPortalRightId) {
+      fail(
+        'RIGHT_GROUP_MISMATCH',
+        `Nhóm quyền lợi của ${story.issueCode} (${story.portalRightId}) mâu thuẫn với danh mục gốc (${catalogItemEntry.expectedPortalRightId})`,
+        `${baseLoc}.portalRightId <-> public/data/issue-groups.json#items[${catalogItemEntry.itemIndex}].rightId`
+      );
+    }
+
+    const rightEntry = catalogIndex.rightsByPortalId.get(story.portalRightId);
+    if (story.portalRightLabel !== rightEntry.portalRightLabel) {
+      fail(
+        'RIGHT_LABEL_MISMATCH',
+        `Nhãn nhóm "${String(story.portalRightLabel)}" không khớp danh mục portal "${rightEntry.portalRightLabel}"`,
+        `${baseLoc}.portalRightLabel <-> public/data/issue-groups.json#groups[${rightEntry.groupIndex}].shortVi`
+      );
+    }
+
+    for (const key of ['topicLabel', 'short', 'title', 'lead', 'impact', 'explainTitle', 'gap', 'nextAction']) {
+      assertCleanCopy(story[key], `${baseLoc}.${key}`);
+    }
+
+    const docs = assertArrayMin(story.docs, 1, `${baseLoc}.docs`);
+    docs.forEach((docPair, dIdx) => {
+      if (!Array.isArray(docPair) || docPair.length !== 2) {
+        fail('INVALID_DOC_PAIR', 'Mỗi mục docs phải gồm đúng [tên tài liệu, câu hỏi đối chiếu]', `${baseLoc}.docs[${dIdx}]`);
+      }
+      assertCleanCopy(docPair[0], `${baseLoc}.docs[${dIdx}][0]`);
+      assertCleanCopy(docPair[1], `${baseLoc}.docs[${dIdx}][1]`);
+    });
+
+    const sources = assertArrayMin(story.sources, 1, `${baseLoc}.sources`);
+    sources.forEach((src, srcIdx) => {
+      const srcLoc = `${baseLoc}.sources[${srcIdx}]`;
+      assertExactKeys(src, SOURCE_KEYS, srcLoc);
+      assertCleanCopy(src.displayName, `${srcLoc}.displayName`);
+      assertCleanCopy(src.docType, `${srcLoc}.docType`);
+      assertCleanCopy(src.docDate, `${srcLoc}.docDate`);
+      if (typeof src.note !== 'string') {
+        fail('INVALID_SOURCE_NOTE', 'Ghi chú nguồn phải là chuỗi ký tự', `${srcLoc}.note`);
+      }
+      if (src.note !== '') {
+        assertCleanCopy(src.note, `${srcLoc}.note`);
+      }
+    });
+
+    const records = assertArrayMin(story.records, 1, `${baseLoc}.records`);
+    records.forEach((rec, rIdx) => {
+      const recLoc = `${baseLoc}.records[${rIdx}]`;
+      assertExactKeys(rec, RECORD_KEYS, recLoc);
+      assertCleanCopy(rec.pageLabel, `${recLoc}.pageLabel`);
+      assertCleanCopy(rec.dateLabel, `${recLoc}.dateLabel`);
+      assertCleanCopy(rec.text, `${recLoc}.text`);
+      if (!isValidIndex(rec.sourceIndex, sources)) {
+        fail('SOURCE_INDEX_OUT_OF_RANGE', `Tham chiếu nguồn ngoài phạm vi: ${String(rec.sourceIndex)}`, `${recLoc}.sourceIndex`);
+      }
+      if (typeof rec.quote !== 'boolean') {
+        fail('INVALID_QUOTE_FLAG', 'Trường quote phải là kiểu boolean', `${recLoc}.quote`);
+      }
+    });
+
+    const figures = assertArrayMin(story.figures, 1, `${baseLoc}.figures`);
+    figures.forEach((fig, fIdx) => {
+      const figLoc = `${baseLoc}.figures[${fIdx}]`;
+      assertExactKeys(fig, FIGURE_KEYS, figLoc);
+      assertCleanCopy(fig.label, `${figLoc}.label`);
+      assertCleanCopy(fig.valueText, `${figLoc}.valueText`);
+      assertCleanCopy(fig.note, `${figLoc}.note`);
+      if (!isValidIndex(fig.recordIndex, records)) {
+        fail('FIGURE_RECORD_OUT_OF_RANGE', `Tham chiếu bản ghi số liệu ngoài phạm vi: ${String(fig.recordIndex)}`, `${figLoc}.recordIndex`);
+      }
+    });
+
+    for (const listKey of ['explained', 'events', 'follow', 'context']) {
+      const minItems = listKey === 'explained' || listKey === 'events' ? 1 : 0;
+      const indices = assertArrayMin(story[listKey], minItems, `${baseLoc}.${listKey}`);
+      indices.forEach((recIdx, pos) => {
+        if (!isValidIndex(recIdx, records)) {
+          fail('RECORD_INDEX_OUT_OF_RANGE', `Chỉ số bản ghi ngoài phạm vi tại ${listKey}`, `${baseLoc}.${listKey}[${pos}]`);
+        }
+      });
+    }
+
+    const requests = assertArrayMin(story.requests, 0, `${baseLoc}.requests`);
+    requests.forEach((req, qIdx) => {
+      const reqLoc = `${baseLoc}.requests[${qIdx}]`;
+      assertExactKeys(req, REQUEST_KEYS, reqLoc);
+      assertCleanCopy(req.question, `${reqLoc}.question`);
+      assertCleanCopy(req.result, `${reqLoc}.result`);
+      if (!isValidIndex(req.recordIndex, records) || records[req.recordIndex].quote !== true) {
+        fail('REQUEST_RECORD_INVALID', 'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ', `${reqLoc}.recordIndex`);
+      }
+      if (!VALID_ANSWERS.has(req.answer)) {
+        fail('INVALID_REQUEST_ANSWER', `Trạng thái trả lời không hợp lệ: ${String(req.answer)}`, `${reqLoc}.answer`);
+      }
+      if (!VALID_DELIVERIES.has(req.delivery)) {
+        fail('INVALID_REQUEST_DELIVERY', `Trạng thái tiếp cận hồ sơ không hợp lệ: ${String(req.delivery)}`, `${reqLoc}.delivery`);
+      }
+    });
+
+    const directRecordIndices = [
+      ...story.events,
+      ...story.explained,
+      ...story.follow,
+      ...requests.map((q) => q.recordIndex),
+      ...figures.map((f) => f.recordIndex)
+    ];
+    const directSet = new Set(directRecordIndices);
+    if (story.context.some((idx) => directSet.has(idx))) {
+      fail('CONTEXT_EVENTS_OVERLAP', 'Bản ghi trong context bị trùng với events/explained/follow/requests/figures', `${baseLoc}.context`);
+    }
+
+    const usedRecords = new Set([...directRecordIndices, ...story.context]);
+    if (usedRecords.size !== records.length) {
+      fail('UNUSED_RECORDS', 'Có bản ghi trong records không được tham chiếu', `${baseLoc}.records`);
+    }
+
+    const usedSources = new Set(records.map((r) => r.sourceIndex));
+    if (usedSources.size !== sources.length) {
+      fail('UNUSED_SOURCES', 'Có tài liệu trong sources không được tham chiếu', `${baseLoc}.sources`);
+    }
+  });
+
+  return payload;
+}
+
+export function parseReceiptSha256(rawInput) {
+  if (typeof rawInput !== 'string' || !rawInput.trim()) {
+    fail('RECEIPT_MISSING', 'Cần cung cấp mã băm SHA-256 từ biên nhận độc lập trước khi nạp', 'receipt');
+  }
+  const trimmed = rawInput.trim();
+  if (SHA256_HEX_RE.test(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+
+  if (trimmed.startsWith('{')) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      fail('RECEIPT_JSON_INVALID', 'Biên nhận JSON không hợp lệ', 'receipt');
+    }
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      !Array.isArray(parsed) &&
+      (parsed.schemaVersion === STORY_SCHEMA_VERSION || Array.isArray(parsed.stories))
+    ) {
+      fail('RECEIPT_NOT_INDEPENDENT', 'Không được dùng chính tệp gói dữ liệu làm biên nhận mã băm', 'receipt');
+    }
+    const candidate = parsed?.sha256 || parsed?.expectedSha256 || parsed?.bundleSha256 || '';
+    if (typeof candidate === 'string' && SHA256_HEX_RE.test(candidate.trim())) {
+      return candidate.trim().toLowerCase();
+    }
+    fail('RECEIPT_HASH_NOT_FOUND', 'Không tìm thấy trường sha256 64 ký tự hex hợp lệ trong biên nhận JSON', 'receipt');
+  }
+
+  const lineMatch = trimmed.match(/^([a-f0-9]{64})(?:\s+\*?[^\r\n]+)?$/im);
+  if (lineMatch) {
+    return lineMatch[1].toLowerCase();
+  }
+
+  fail('RECEIPT_FORMAT_INVALID', 'Mã băm biên nhận phải gồm đúng 64 ký tự thập lục phân (SHA-256)', 'receipt');
+}
+
+function toUint8Array(input) {
+  if (input instanceof Uint8Array) return input;
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (ArrayBuffer.isView(input)) {
+    return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  }
+  if (typeof input === 'string') {
+    return new TextEncoder().encode(input);
+  }
+  fail('BYTES_EXPECTED', 'Đầu vào nạp gói phải là dãy byte hoặc chuỗi JSON thô', 'bytes');
+}
+
+export async function computeBytesSha256(inputBytes) {
+  if (!globalThis.crypto?.subtle) {
+    fail('WEB_CRYPTO_UNAVAILABLE', 'Môi trường hiện tại không hỗ trợ Web Crypto SHA-256', 'crypto.subtle');
+  }
+  const bytes = toUint8Array(inputBytes);
+  const digestBuffer = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digestBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function buildDiscrepancies(payload, reviewDate, catalogIndex) {
+  const diffs = [];
+  if (catalogIndex.asOf && catalogIndex.asOf !== reviewDate) {
+    diffs.push(
+      Object.freeze({
+        issueCode: 'GLOBAL',
+        field: 'asOf',
+        publicLocation: 'public/data/issue-groups.json#asOf',
+        privateLocation: 'ownerPreview.json#asOf',
+        publicValue: catalogIndex.asOf,
+        privateValue: `${payload.asOf} (${reviewDate})`
+      })
+    );
+  }
+
+  payload.stories.forEach((story, sIdx) => {
+    const catEntry = catalogIndex.itemsByIssueCode.get(story.issueCode);
+    const pubItem = catEntry.item;
+    const itemLoc = `public/data/issue-groups.json#items[${catEntry.itemIndex}]`;
+    const privLoc = `ownerPreview.json#stories[${sIdx}]`;
+
+    if (String(pubItem.title || '').trim() !== story.title.trim()) {
+      diffs.push(
+        Object.freeze({
+          issueCode: story.issueCode,
+          field: 'title',
+          publicLocation: `${itemLoc}.title`,
+          privateLocation: `${privLoc}.title`,
+          publicValue: pubItem.title,
+          privateValue: story.title
+        })
+      );
+    }
+
+    const primaryFigText = `${story.figures[0].label}: ${story.figures[0].valueText}`;
+    if (String(pubItem.amount || '').trim() !== story.figures[0].valueText.trim()) {
+      diffs.push(
+        Object.freeze({
+          issueCode: story.issueCode,
+          field: 'amount / figures[0]',
+          publicLocation: `${itemLoc}.amount`,
+          privateLocation: `${privLoc}.figures[0]`,
+          publicValue: pubItem.amount,
+          privateValue: `${primaryFigText} (${story.figures[0].note})`
+        })
+      );
+    }
+  });
+
+  return Object.freeze(diffs);
+}
+
+function deepFreezeStory(story) {
+  const cloned = structuredClone(story);
+  cloned.docs.forEach((pair) => Object.freeze(pair));
+  Object.freeze(cloned.docs);
+  cloned.sources.forEach((src) => Object.freeze(src));
+  Object.freeze(cloned.sources);
+  cloned.records.forEach((rec) => Object.freeze(rec));
+  Object.freeze(cloned.records);
+  cloned.figures.forEach((fig) => Object.freeze(fig));
+  Object.freeze(cloned.figures);
+  cloned.requests.forEach((req) => Object.freeze(req));
+  Object.freeze(cloned.requests);
+  Object.freeze(cloned.events);
+  Object.freeze(cloned.explained);
+  Object.freeze(cloned.follow);
+  Object.freeze(cloned.context);
+  return Object.freeze(cloned);
+}
+
+export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
+  const catalogIndex = buildCatalogIndex(issueGroups);
+  validateStoryPayload(payload, catalogIndex);
+
+  const reviewDate = formatReviewDate(payload.asOf);
+  const byCode = new Map();
+  const adaptedList = [];
+
+  payload.stories.forEach((rawStory) => {
+    const story = deepFreezeStory(rawStory);
+    const catEntry = catalogIndex.itemsByIssueCode.get(story.issueCode);
+    const refs = story.records.map((rec, id) =>
+      Object.freeze({
+        ...rec,
+        id,
+        source: story.sources[rec.sourceIndex]
+      })
+    );
+    const primaryFig = story.figures[0];
+    const primaryFigure = Object.freeze({
+      label: primaryFig.label,
+      valueText: primaryFig.valueText,
+      note: primaryFig.note,
+      recordIndex: primaryFig.recordIndex
+    });
+
+    const explainedEntries = Object.freeze(story.explained.map((idx) => refs[idx]));
+    const followEntries = Object.freeze(story.follow.map((idx) => refs[idx]));
+    const eventEntries = Object.freeze(story.events.map((idx) => refs[idx]));
+    const contextEntries = Object.freeze(story.context.map((idx) => refs[idx]));
+
+    const closingSection =
+      story.requests.length > 0
+        ? Object.freeze({
+            mode: 'requests',
+            heading: 'Việc cần làm tiếp',
+            docs: Object.freeze([]),
+            nextAction: story.nextAction
+          })
+        : Object.freeze({
+            mode: 'docs_check',
+            heading: 'Điểm cần đối chiếu',
+            docs: Object.freeze(
+              story.docs.map(([docTitle, question]) => Object.freeze({ docTitle, question }))
+            ),
+            nextAction: story.nextAction
+          });
+
+    const anchorSummaryFigure = `${primaryFigure.label}: ${primaryFigure.valueText}`;
+    const slideAnchor = Object.freeze({
+      code: story.issueCode,
+      title: story.title,
+      titleEn: story.title,
+      amount: anchorSummaryFigure,
+      amountEn: anchorSummaryFigure,
+      note: primaryFigure.note,
+      pl: catEntry.item.pl,
+      hasStory: true
+    });
+
+    const searchParts = [
+      story.issueCode,
+      catEntry.item.chapter,
+      catEntry.item.pl,
+      story.portalRightLabel,
+      story.topicLabel,
+      story.short,
+      story.title,
+      story.lead,
+      story.impact,
+      story.explainTitle,
+      story.gap,
+      story.nextAction,
+      ...story.figures.flatMap((f) => [f.label, f.valueText, f.note]),
+      ...story.docs.flatMap(([docTitle, q]) => [docTitle, q]),
+      ...story.requests.flatMap((r) => [r.question, r.result]),
+      ...story.sources.flatMap((src) => [src.displayName, src.docType, src.docDate, src.note]),
+      ...story.records.flatMap((rec) => [rec.pageLabel, rec.dateLabel, rec.text])
+    ];
+    const searchIndexText = searchParts
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    const adapted = Object.freeze({
+      issueCode: story.issueCode,
+      rawRightId: catEntry.rawRightId,
+      portalRightId: story.portalRightId,
+      portalRightLabel: story.portalRightLabel,
+      asOf: payload.asOf,
+      reviewDate,
+      language: 'vi',
+      primaryFigure,
+      summary: Object.freeze({
+        topicLabel: story.topicLabel,
+        short: story.short,
+        title: story.title,
+        lead: story.lead,
+        impact: story.impact,
+        explainTitle: story.explainTitle,
+        gap: story.gap,
+        nextAction: story.nextAction
+      }),
+      explainedEntries,
+      followEntries,
+      eventEntries,
+      contextEntries,
+      closingSection,
+      slideAnchor,
+      searchIndexText,
+      story
+    });
+
+    byCode.set(story.issueCode, adapted);
+    adaptedList.push(adapted);
+  });
+
+  const discrepancies = buildDiscrepancies(payload, reviewDate, catalogIndex);
+
+  return Object.freeze({
+    schemaVersion: payload.schemaVersion,
+    audience: payload.audience,
+    asOf: payload.asOf,
+    reviewDate,
+    sha256: verifiedSha256 ? String(verifiedSha256).toLowerCase() : '',
+    stories: Object.freeze(adaptedList),
+    byCode,
+    discrepancies
+  });
+}
+
+export async function loadVerifiedStoryBundle(rawBytes, expectedReceiptInput, issueGroups) {
+  const expectedSha256 = parseReceiptSha256(expectedReceiptInput);
+  const bytes = toUint8Array(rawBytes);
+  const actualSha256 = await computeBytesSha256(bytes);
+
+  if (actualSha256 !== expectedSha256) {
+    fail(
+      'SHA256_MISMATCH',
+      `Mã băm SHA-256 của tệp (${actualSha256.slice(0, 12)}…) không khớp biên nhận độc lập (${expectedSha256.slice(0, 12)}…)`,
+      'sha256'
+    );
+  }
+
+  let parsedPayload = null;
+  try {
+    const jsonText = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    parsedPayload = JSON.parse(jsonText);
+  } catch {
+    fail('JSON_PARSE_ERROR', 'Tệp đầu vào không phải JSON UTF-8 hợp lệ', 'json');
+  }
+
+  return adaptStoryBundle(parsedPayload, issueGroups, actualSha256);
+}
+
+export function getAdaptedStory(storyRegistry, issueCode) {
+  if (!storyRegistry?.byCode || !issueCode) return null;
+  return storyRegistry.byCode.get(String(issueCode).trim().toUpperCase()) || null;
+}
+
+export function getAnchorItemView(catalogItem, storyRegistry = null) {
+  if (!catalogItem) return null;
+  const adapted = getAdaptedStory(storyRegistry, catalogItem.code);
+  if (adapted) {
+    return adapted.slideAnchor;
+  }
+  return {
+    code: catalogItem.code,
+    title: catalogItem.title,
+    titleEn: catalogItem.titleEn || catalogItem.title,
+    amount: catalogItem.amount,
+    amountEn: catalogItem.amountEn || catalogItem.amount,
+    pl: catalogItem.pl,
+    hasStory: false
+  };
+}
+
+export function getListItemView(catalogItem, storyRegistry = null, lang = 'vi') {
+  if (!catalogItem) return null;
+  const adapted = getAdaptedStory(storyRegistry, catalogItem.code);
+  if (!adapted) {
+    return {
+      mode: 'legacy',
+      hasStory: false,
+      code: catalogItem.code,
+      item: catalogItem
+    };
+  }
+  return {
+    mode: 'story',
+    hasStory: true,
+    code: adapted.issueCode,
+    rightId: adapted.rawRightId,
+    portalRightId: adapted.portalRightId,
+    portalRightLabel: adapted.portalRightLabel,
+    level: catalogItem.level,
+    pl: catalogItem.pl,
+    chapter: catalogItem.chapter,
+    topicLabel: adapted.summary.topicLabel,
+    title: adapted.summary.title,
+    lead: adapted.summary.lead,
+    impact: adapted.summary.impact,
+    primaryFigure: adapted.primaryFigure,
+    explainTitle: adapted.summary.explainTitle,
+    explainedEntries: adapted.explainedEntries,
+    gap: adapted.summary.gap,
+    followEntries: adapted.followEntries,
+    closingSection: adapted.closingSection,
+    nextAction: adapted.summary.nextAction,
+    reviewDate: adapted.reviewDate,
+    sourceCount: adapted.story.sources.length,
+    languageNoticeNeeded: lang !== 'vi',
+    adaptedStory: adapted
+  };
+}
+
+export function matchesPortalItemQuery(catalogItem, rawQuery, storyRegistry = null) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return true;
+  if (!catalogItem) return false;
+
+  const adapted = getAdaptedStory(storyRegistry, catalogItem.code);
+  if (adapted) {
+    return adapted.searchIndexText.includes(q);
+  }
+
+  return (
+    catalogItem.code.toLowerCase().includes(q) ||
+    catalogItem.title.toLowerCase().includes(q) ||
+    Boolean(catalogItem.titleEn && catalogItem.titleEn.toLowerCase().includes(q)) ||
+    catalogItem.chapter.toLowerCase().includes(q) ||
+    catalogItem.pl.toLowerCase().includes(q) ||
+    catalogItem.amount.toLowerCase().includes(q) ||
+    Boolean(catalogItem.amountEn && catalogItem.amountEn.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.fund && catalogItem.fund.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.agency && catalogItem.agency.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.verified && catalogItem.verified.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.verifiedEn && catalogItem.verifiedEn.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.legalBasis && catalogItem.legalBasis.toLowerCase().includes(q)) ||
+    Boolean(catalogItem.legalBasisEn && catalogItem.legalBasisEn.toLowerCase().includes(q))
+  );
+}

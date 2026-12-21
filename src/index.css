@@ -3137,6 +3137,18 @@ code {
     font-size: 10.5pt;
   }
 
+  html[data-private-session="true"] body > * {
+    display: none !important;
+  }
+  html[data-private-session="true"] body::before {
+    content: "Phiên xem riêng cục bộ — chức năng in ấn và xuất dữ liệu đang tạm khóa.";
+    display: block !important;
+    padding: 24pt;
+    font-family: var(--font-sans);
+    font-size: 11pt;
+    color: #111827;
+  }
+
   .panel,
   .action-card,
   .details-card,
