@@ -69,3 +69,38 @@ Bàn giao theo mẫu sau. Mỗi kết luận chỉ áp dụng cho phạm vi đã
 - Mỗi lần đánh giá ghi dự án, PR, commit gốc và đích, phạm vi, phiên bản quy tắc, người kiểm, kết quả, liên kết CI và điều kiện mở lại. Khi sửa kết luận, dẫn về lần trước và nêu lý do. Chỉ ghi thông tin được phép công khai.
 - Trước khi dùng lại, kiểm tra nguồn và toàn bộ phụ thuộc liên quan. Chọn REUSE khi bằng chứng cùng dự án còn nguyên hiệu lực, DELTA_REVIEW khi khoanh được thay đổi, FULL_REVIEW khi có lỗi hệ thống hoặc không khoanh được tác động, BLOCKED khi thiếu nguồn, phiên bản hoặc quyền. Ghi rõ phần bị chặn. Luôn chạy các cổng bắt buộc của phiên bản phát hành.
 - Dự án mới chỉ kế thừa phương pháp và mẫu kiểm thử chung. Xác minh riêng kho, nguồn dữ liệu, cấu hình, mốc so sánh và quyền trước khi dùng. Không chuyển kết luận, thông tin riêng hoặc quyền duyệt giữa các dự án.
+
+<a id="story-integration"></a>
+## D-025 · Nghiệm thu G0.6 B và Story B+
+
+**Mục tiêu.** Một bản xuất dùng đúng danh mục đích ở cả Báo cáo và Kiểm chứng. Có thể thêm hồ sơ mà không sửa React. Mốc điều tra [f57315f](https://github.com/theartofnoting/portal/commit/f57315f) sau PR #17. Trước khi làm tiếp, so với HEAD và ghi lại thay đổi liên quan.
+
+**Tình trạng ngày 21/12/2026.** Bản công khai có 6 mã duyệt và 127 mã giữ nguyên. Phương án B thử 8 mã và giữ 125 mã. Chưa duyệt phát hành gói này. Thử mẫu 8 hay 133 mã chỉ chứng minh khả năng xử lý. Bốn Story qua kiểm cấu trúc trên danh mục hiện hành. Danh mục ứng viên bị chặn ở ba nhãn thuộc R3 và R5. Chưa nghiệm thu trình duyệt với gói thật.
+
+| Thứ tự | Người thực hiện và việc cần làm | Điều kiện chuyển bước |
+|---|---|---|
+| P0 · Chốt đầu vào | Manager chốt commit FE, danh mục đích, biên nhận và hai danh sách mã dự kiến từ quyết định thử. Lưu ở nơi riêng. | Đúng phiên bản, đủ quyền xem. Thiếu căn cứ thì ghi BLOCKED và nêu người có thể bổ sung. |
+| P0 · Sửa tại nguồn | AM kiểm hồ sơ giao nhau trước. LM đối chiếu diễn đạt với chứng cứ. G0 sinh nhãn từ danh mục đích theo [ADR-013](docs/ADR.md#adr-013), kiểm lại trên bản sao được phép. | Khớp kỳ, đơn vị, thuế, bản chất số tiền và ngày. Có căn cứ riêng cho hỏi, trả lời, giao hồ sơ. Không lấy ngày chốt thay ngày sự kiện. |
+| P0 · Kiểm tích hợp | Người có quyền chạy lệnh bên dưới cho từng danh mục với phạm vi tương ứng. FE tái hiện lỗi bằng mẫu giả. | Đúng hai tập mã, không lỗi hợp đồng, mọi khác biệt đã được phân loại. Nếu lỗi nhãn, trả G0. Nếu lỗi dữ kiện, trả AM. |
+| P1 · Kiểm giao diện | Người được cấp quyền thử bốn hồ sơ, sau đó thêm một mã khi được duyệt. Mỗi mã mở từ hai màn hình ở 1440 và 375 px. | 16 lượt cho bốn mã, 20 lượt cho năm mã. Kiểm năm tab, nguồn, quay lại, sáng/tối, VI/EN, khóa xuất và gỡ gói. Ghi riêng kết quả đọc của cư dân. |
+| P1 · Kiểm tự động hóa | G0 đổi một dữ kiện rồi thu hồi quyền xem trên bản thử. AM so các đầu ra bị ảnh hưởng. | Cập nhật đúng nơi, không còn nội dung bị thu hồi trong tìm kiếm, chi tiết hay bản xuất. Không thêm nhánh theo mã. |
+| P2 · Trình phát hành | Manager kiểm quyền duyệt riêng. FE kiểm hồi quy phạm vi công khai. G0 chỉ trình PR `ssot-sync/*` theo ADR-006 khi đủ điều kiện. | Nếu chọn 8 mã, kiểm đủ 8 mã đã duyệt, 125 mã giữ nội dung, 0 bản nháp công khai và 0 duyệt gửi. So mốc độc lập. Giữ ca âm của bộ 6/127. |
+
+### Kiểm đúng danh mục trước khi mở trình duyệt
+
+Người vận hành giữ mọi tệp thật và báo cáo ngoài repo, CI, log và thư mục phát hành. Đặt các biến dưới đây thành đường dẫn tuyệt đối. Tệp `SCOPE` là JSON riêng do Manager đối chiếu độc lập trước khi chạy. Gồm `catalogSha256` (64 ký tự hex của danh mục đích), `pilotCopyCodes` (mảng mã công khai dự kiến) và `storyCodes` (mảng mã xem riêng dự kiến). Hai mảng có thể khác nhau. Không tạo kỳ vọng bằng cách sao chép dữ liệu cần kiểm.
+
+```sh
+node scripts/verify-story-contract.mjs --input "$STORY" --sha256 "$RECEIPT" \
+  --catalog "$CATALOG" --scope "$SCOPE" --json "$NEW_REPORT"
+```
+
+- Chỉ dùng kết quả `candidate` cho cặp đầu vào đã kiểm. Thiếu cả hai cờ thì công cụ kiểm danh mục trong kho ở chế độ `repository`. Thiếu một cờ phải dừng. Thay bất kỳ đầu vào nào thì kiểm lại. Báo cáo mới không được ghi đè.
+- So `catalogSha256` trong báo cáo với mã băm của `public/data/issue-groups.json` trong bản chạy được phép. Nếu khác, dừng trước ST-14 và E2E. Hai bài này dùng danh mục của bản chạy. Không chép dữ liệu riêng vào repo. ST-14 nhận đường dẫn biên nhận qua `PRIVATE_SHA256`, còn bài Python nhận chuỗi 64 ký tự hex.
+- Bộ so sánh giao diện chỉ phát hiện khác ngày chốt, tiêu đề và số liệu đầu tiên. AM kiểm riêng ý nghĩa, kỳ, nguồn và quyền. Số khác biệt không tự quyết định đạt hay trượt.
+
+### Bàn giao và phát hành
+
+Ghi mỗi dòng theo mẫu **phiên bản · phạm vi · phép thử · kết quả · phần chưa kiểm · người xử lý · điều kiện kiểm lại**. Tách ba kết luận về kỹ thuật, nội dung và quyền phát hành. Chỉ công bố kết quả tổng hợp được phép.
+
+Trước khi gộp dữ liệu, chạy `npm run test:all`, `npm run check:scope`, kiểm `--strict-v3`, `--release` và Gate 6 trên đúng phiên bản. Nghiệm thu đủ năm tuyến công khai và trạng thái tài liệu tải về. Sau triển khai, so phiên bản, dữ liệu và đường dẫn thực tế. Nếu lệch, ngừng mở rộng và trình hoàn tác về bản đã duyệt gần nhất. Chỉ kết luận đạt toàn bộ 133 mã khi có kết quả nội dung từng mã. Bản xem riêng luôn tách khỏi phát hành.

@@ -78,3 +78,7 @@ Trước khi đọc hoặc sửa bất kỳ dòng mã nào trong `theartofnoting
 4. [DECISIONS.md](../DECISIONS.md) — Nhật ký mọi quyết định đã chốt, thay thế hoặc từ chối.
 5. [DESIGN.md](../DESIGN.md) & [LEARN.md](../LEARN.md) — Bảng màu `D-007` Platinum/Emerald, Obsidian/Gold Dark, đổ bóng 4–7 lớp, 9 Luật UX & các bài học tránh tái phạm.
 6. [ARCHITECTURE.md](../ARCHITECTURE.md), [skills/web_portal.md](../skills/web_portal.md) & [QA_PROCESS.md](../QA_PROCESS.md) — Chi tiết kỹ thuật, hợp đồng kiểm thử và đủ 07 Cổng QA (`Gate 0 → Gate 6`).
+
+## 6. Tích hợp Story B+ (D-025)
+
+Đọc [ADR-013](ADR.md#adr-013) trước khi đổi bộ xuất hoặc trình đọc. Dùng [quy trình tích hợp](../QA_PROCESS.md#story-integration) khi đối chiếu danh mục hiện hành, bản ứng viên và gói riêng. Giữ dữ liệu riêng bên ngoài kho. Chỉ đồng bộ dữ liệu công khai theo ADR-006.

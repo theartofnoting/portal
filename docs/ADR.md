@@ -19,6 +19,8 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-009** | Cổng CI bắt buộc đa bước trên PR & Deploy (`ci.yml` + `deploy.yml`) | Accepted | 16/12/2026 | GitHub Actions `ci.yml` (`pull_request`) & `deploy.yml` (`main`) |
 | **ADR-010** | Kiểm thử phát lại Chromium kép (`dist/` Preview + `file://` Standalone) | Accepted | 16/12/2026 | `scripts/test-e2e-effectiveness.py` (`TC-W01..TC-W14`) |
 | **ADR-011** | Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate | Accepted | 16/12/2026 | `audit-integrity.mjs` (Group 7), `check-scope-gate.mjs`, `CODEOWNERS`, `ci.yml` |
+| **ADR-012** | Cẩm nang hai miền và kiểm tra tập trung | Accepted | 16/12/2026 | Group 7 |
+| **ADR-013** | Ghép Story với danh mục đích | Proposed | 21/12/2026 | ST-05, ST-15 |
 
 ---
 
@@ -170,3 +172,14 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Consequences:** Mọi agent mới vào dự án nắm ngay bản đồ Component ↔ JSON ↔ nguồn biên dịch và quy trình `ssot-sync`; giao diện React không còn phụ thuộc hằng số dự án cứng; và bảo trì quy tắc kiểm toán chỉ cần sửa tại một tệp duy nhất.
 - **Automated Verification:** `npm run check:scope`, `npm run validate`, `npm run audit:integrity:full` (Group 5/6/7 kiểm cả `@fontsource/lora` + `docs/ARCHITECTURE_PLAYBOOK.md` + zero-leak) và `npm run test:e2e` (`20/20`).
 
+<a id="adr-013"></a>
+## ADR-013 — Ràng buộc Story B+ với phiên bản danh mục
+
+**Đề xuất ngày 21/12/2026 · D-025.** Mã nhóm ổn định nhưng tên nhóm có thể đổi. Công cụ trước đây luôn đọc danh mục trong kho. Một lần kiểm thành công có thể dùng nhầm phiên bản.
+
+1. Bên xuất lấy mã vấn đề từ `items[].code`, nối `rightId` với `groups[].id` của **danh mục đích**. Sinh `portalRightId` có tiền tố `portal.right.` và `portalRightLabel` từ `shortVi` sau khi bỏ số thứ tự theo `stripGroupOrderPrefix`. Chặn mã thiếu, lặp hoặc liên kết không duy nhất. Mã nhóm quyền lợi và mã quy tắc nghiệp vụ thuộc hai hệ độc lập.
+2. Trước khi xuất, bên quản lý nguồn xác nhận dữ kiện, ngày, quyền xem và chứng cứ. Tách câu hỏi, phản hồi và giao tài liệu. Dữ liệu hiển thị công khai và Story riêng dùng chung căn cứ, có phạm vi và quyền khác nhau. Không suy ra câu hỏi khi thiếu chứng cứ.
+3. Người được phép kiểm đối chiếu từng tập với danh sách dự kiến riêng. Gói thử công khai và tập Story có thể giao nhau một phần. Không lấy danh sách kỳ vọng từ chính đầu ra đang chấm. Kiểm mã băm danh mục trước khi gọi cùng bộ kiểm hợp đồng với trình đọc.
+4. FE dừng khi lệch nhãn. Tự đổi tên, thêm bí danh hoặc bỏ qua lỗi sẽ che mất sai phiên bản. Trả lỗi theo trường, sửa ở bên xuất rồi kiểm lại. Không đưa hồ sơ thật, biên nhận hoặc báo cáo riêng vào Git và CI.
+
+**Hệ quả.** Có thể đổi tên nhóm mà giữ nguyên mã. Gói cũ phải được kiểm lại nếu danh mục đổi. Cờ kiểm danh mục chỉ áp dụng cho CLI. Trình duyệt và ST-14 vẫn dùng danh mục của bản đang chạy. Xem [cách kiểm cùng phiên bản](../QA_PROCESS.md#story-integration).

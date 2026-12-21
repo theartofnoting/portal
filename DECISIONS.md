@@ -32,6 +32,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-011** | 2026-12-16 | Dọn sạch 100% Hard-code Miền B, Đồng bộ `zaloCardCanvas` về `D-007`, Thống nhất QA Policy Rules & Playbook Hai Miền | `Active` | Xóa sạch fallback viết cứng ở `src/`, đồng bộ `zaloCardCanvas` về bảng màu `D-007`, hợp nhất `scripts/policy-rules.mjs`, kiểm `.woff2` `@fontsource/lora` và xuất bản `docs/ARCHITECTURE_PLAYBOOK.md`. |
 | **D-012** | 2026-12-16 | Hợp nhất 01 Nguồn Dòng thời gian (`stages` duy nhất, 0 `milestones`), Đọc Động `requiredTokens` & Đồng bộ 66 Từ cấm CI | `Active` | Bỏ mảng nhân đôi `timeline.milestones` khỏi `public/data/timeline.json`, gỡ khóa cứng `milestones.length === 6` ở `validate-data.mjs`, đọc `timeline.requiredTokens` động ở `audit-integrity.mjs` và đồng bộ đầy đủ 66 từ cấm/SSR/PII trong `scripts/policy-rules.mjs` (chỉ chạy CI, `0` PII vào `public/`/`dist/`). |
 | **D-013** | 2026-12-16 | Chuẩn hóa Thuật ngữ Pháp lý Song ngữ (`v2.0.0`), Đối chiếu `TH03` (`11` dòng / `14` số HĐ) & Lưới chặn CI Mở rộng | `Active` | Đồng bộ bộ JSON từ Miền A qua PR `ssot-sync/*` theo quy chuẩn `v2.0.0` và kết quả đối chiếu `TH03` (`11` dòng ghi Có / `14` số hóa đơn / `575 tr đ` trên sao kê Vietcombank), dọn sạch thuật ngữ chưa chuẩn còn sót trong `src/` (`chủ hộ`, `AGM`, `statutory`, `CR-101`, IN HOA) và bổ sung lưới chặn thứ hai (`16` cụm tiếng lóng/thuật ngữ/`&nbsp;`) vào `scripts/policy-rules.mjs` (giữ nguyên `100%` giao diện `D-007`). |
+| **D-025** | 2026-12-21 | Nghiệm thu Story B+ theo danh mục đích | `Active` | Tách kiểm thử mẫu, tích hợp riêng và phát hành. Xem ADR-013 và QA_PROCESS. |
 
 ---
 
@@ -180,3 +181,13 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 Ngày 18/12/2026, chủ dự án cho phép Audit Manager phản biện cả đề xuất của chủ dự án. Áp dụng cùng tiêu chuẩn chứng cứ cho mọi người đề xuất. Khi bất đồng, ghi căn cứ, tác động và phương án kiểm chứng trong phần đánh giá của PR. Việc phê duyệt không tự xác nhận một nhận định thực tế.
 
 Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại kết quả có căn cứ còn hiệu lực trong cùng dự án. Không bỏ qua các cổng CI và duyệt phát hành bắt buộc. Quy trình chi tiết nằm tại [QA_PROCESS.md](./QA_PROCESS.md). Quyết định này bổ sung các quy tắc hiện hành, giữ nguyên quyền phê duyệt và phạm vi dữ liệu công khai.
+
+### `D-025` — Ghi quyết định và nghiệm thu đúng phiên bản (21/12/2026)
+
+**Bối cảnh.** Sau [PR #17](https://github.com/theartofnoting/portal/pull/17), kết quả thử cùng số lượng hồ sơ bị dùng để suy ra khả năng tích hợp. Hai bộ tám mã chỉ trùng ba mã. Cùng một gói Story qua kiểm tra với danh mục trong kho nhưng gặp ba lỗi nhãn khi đổi danh mục đích.
+
+**Quy trình có hiệu lực.** Manager ghi mục tiêu, bằng chứng trái chiều, nguyên nhân, người xử lý, phép thử và điều kiện dừng trong kho trước khi bàn giao. Mỗi kết luận phải chỉ rõ phiên bản và phạm vi đã kiểm. Quyết định này bổ sung D-024, giữ nguyên các khóa D-021–023.
+
+**Lựa chọn kỹ thuật trình duyệt.** [ADR-013](docs/ADR.md#adr-013) yêu cầu kiểm hai tập mã độc lập và ghép Story với đúng danh mục. Giữ kiểm tra nhãn nghiêm ngặt. Giao bên xuất xử lý sai lệch tại nguồn. [Quy trình nghiệm thu](QA_PROCESS.md#story-integration) quy định người nhận việc và bằng chứng cần trả.
+
+**Giới hạn.** Trạng thái Active chỉ áp dụng cho việc ghi và kiểm chứng quyết định. Chưa cấp quyền đồng bộ dữ liệu, thay phạm vi công khai, mở chế độ xem riêng trên website hoặc phát hành. Nếu đổi danh mục, dữ liệu, quyền xem hay mã chuyển đổi, mở lại phần kiểm tra bị ảnh hưởng.

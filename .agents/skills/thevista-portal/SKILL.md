@@ -43,3 +43,7 @@ E2E_ARTIFACT_DIR=/tmp/vista-qa npm run test:e2e
 ## Hậu kiểm độc lập (D-024)
 
 Kiểm cả giả định của chủ dự án. Tra lịch sử PR theo đúng dự án và phiên bản, dẫn bằng chứng, ghi phần cần kiểm lại và phần được dùng lại theo [QA_PROCESS.md](../../../QA_PROCESS.md). Không tự miễn cổng phát hành.
+
+## Story B+ (D-025)
+
+Đọc [ADR-013](../../../docs/ADR.md#adr-013) và [bảng giao việc](../../../QA_PROCESS.md#story-integration). FE chạy hồi quy bằng dữ liệu giả. Người được quyền xem kiểm gói thật riêng. Báo kết quả theo từng phiên bản, ghi rõ bước bị chặn và đầu mối xử lý.

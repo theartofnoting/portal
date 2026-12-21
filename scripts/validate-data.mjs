@@ -284,6 +284,7 @@ for (const file of ['AGENTS.md', 'DECISIONS.md', 'DESIGN.md', '.agents/skills/th
   const doc = path.join(ROOT, file);
   const body = fs.existsSync(doc) ? fs.readFileSync(doc, 'utf8') : '';
   check(body.includes('D-024'), 'Gate 0: missing D-024 reference in ' + file);
+  check(body.includes('D-025'), 'Gate 0: missing D-025 reference in ' + file);
   if (file === 'QA_PROCESS.md') {
     for (const disposition of ['REUSE', 'DELTA_REVIEW', 'FULL_REVIEW', 'BLOCKED']) {
       check(body.includes(disposition), 'Gate 0: missing review disposition ' + disposition);
