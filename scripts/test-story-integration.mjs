@@ -40,6 +40,7 @@ import {
   parseReceiptSha256,
   resolveStoryRequests,
   splitFigureValue,
+  summarizeStoryRequestStatuses,
   validateStoryPayload
 } from '../src/utils/storyAdapter.js';
 
@@ -916,71 +917,248 @@ test('ST-11: Full 133-code scalability (130 root + 3 child NH04A..C across R1..R
   }
 
   for (const item of issueGroups.items) {
+    const adapted = getAdaptedStory(fullRegistry, item.code);
     const rowVi = getListItemView(item, fullRegistry, 'vi');
+    const rowEn = getListItemView(item, fullRegistry, 'en');
+    const anchor = getAnchorItemView(item, fullRegistry);
+
     assert.equal(rowVi.hasStory, true);
+    assert.equal(rowEn.hasStory, true);
+    assert.equal(rowVi.languageNoticeNeeded, false);
+    assert.equal(rowEn.languageNoticeNeeded, true);
+    assert.equal(rowEn.title, adapted.story.title, `EN mode must preserve VI Story title for ${item.code}`);
+    assert.equal(rowEn.primaryFigure.valueText, adapted.primaryFigure.valueText);
+    assert.equal(anchor.titleEn, adapted.story.title);
+    assert.equal(anchor.amountEn, anchor.amount);
     assert.equal(matchesPortalItemQuery(item, `Hồ sơ mở rộng toàn danh mục cho mã ${item.code}`, fullRegistry), true);
   }
 });
 
-test('ST-12: collectStoryContractIssues and scripts/verify-story-contract.mjs report all multi-story contract gaps in a single pass', () => {
-  const broken = pickCatalogSamples();
-  // Story 0: missing answerRecordIndex on req 0 AND deliveryRecordIndex reusing question recordIndex
-  delete broken.stories[0].requests[0].answerRecordIndex;
-  broken.stories[0].requests[0].deliveryRecordIndex = broken.stories[0].requests[0].recordIndex;
-  // Story 1: wrong portalRightId vs catalog
-  broken.stories[1].portalRightId =
-    broken.stories[1].portalRightId === 'portal.right.R1' ? 'portal.right.R2' : 'portal.right.R1';
-  // Story 2: answerRecordIndex reusing question recordIndex
-  broken.stories[2].requests[0].answerRecordIndex = broken.stories[2].requests[0].recordIndex;
+test('ST-12: Single-story 4-error collection, single root.asOf validation without date fabrication, and unconfirmed evidence contradiction checks', () => {
+  // 1. Exact 4 independent errors in stories[0] reported together in one pass, each once, at exact locations
+  const fourErrBundle = pickCatalogSamples();
+  fourErrBundle.stories[0].requests[0].answerRecordIndex = 500;
+  fourErrBundle.stories[0].requests[0].deliveryRecordIndex = 501;
+  fourErrBundle.stories[0].requests[1].deliveryRecordIndex = 5; // delivery is not_applicable
+  fourErrBundle.stories[0].requests[2].answer = 'nonexistent';
 
-  const issues = collectStoryContractIssues(broken, issueGroups);
-  assert.ok(issues.length >= 4, `Expected >=4 batch issues across 3 stories, got ${issues.length}`);
-  assert.ok(issues.some((x) => x.code === 'MISSING_ANSWER_EVIDENCE' && x.ruleId === 'sll.rule.responseAndDelivery'));
-  assert.ok(issues.some((x) => x.code === 'DELIVERY_USES_QUESTION_RECORD' && x.ruleId === 'sll.rule.responseAndDelivery'));
-  assert.ok(issues.some((x) => x.code === 'RIGHT_GROUP_MISMATCH'));
-  assert.ok(issues.some((x) => x.code === 'ANSWER_USES_QUESTION_RECORD' && x.ruleId === 'sll.rule.responseAndDelivery'));
+  const fourIssues = collectStoryContractIssues(fourErrBundle, issueGroups);
+  const expectedPairs = [
+    ['ANSWER_RECORD_OUT_OF_RANGE', 'stories[0].requests[0].answerRecordIndex'],
+    ['DELIVERY_RECORD_OUT_OF_RANGE', 'stories[0].requests[0].deliveryRecordIndex'],
+    ['INVALID_DELIVERY_EVIDENCE', 'stories[0].requests[1].deliveryRecordIndex'],
+    ['INVALID_REQUEST_ANSWER', 'stories[0].requests[2].answer']
+  ];
+  assert.equal(
+    fourIssues.length,
+    4,
+    `Expected exactly 4 independent errors in stories[0], got ${fourIssues.length}: ${JSON.stringify(fourIssues)}`
+  );
+  for (const [expCode, expLoc] of expectedPairs) {
+    const matches = fourIssues.filter((x) => x.code === expCode && x.location === expLoc);
+    assert.equal(matches.length, 1, `Expected exactly 1 error ${expCode} @ ${expLoc}`);
+  }
 
-  // Test scripts/verify-story-contract.mjs outside repo on both valid and invalid bundles
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vista-contract-cli-'));
+  // 2. Impossible root.asOf = '2026-02-30' on 4-story bundle -> reported ONCE at root.asOf, never fabricated
+  const badDateBundle = pickCatalogSamples();
+  badDateBundle.asOf = '2026-02-30';
+  const dateIssues = collectStoryContractIssues(badDateBundle, issueGroups);
+  assert.equal(dateIssues.length, 1, `Expected exactly 1 root.asOf error, got ${dateIssues.length}`);
+  assert.equal(dateIssues[0].code, 'INVALID_CALENDAR_DATE');
+  assert.equal(dateIssues[0].location, 'root.asOf');
+
+  // 3. Unconfirmed answer/delivery carrying non-null record indices -> rejected by BOTH collectStoryContractIssues and resolveStoryRequests
+  const unconfirmedContradiction = pickCatalogSamples();
+  unconfirmedContradiction.stories[0].requests[2].answerRecordIndex = 4;
+  unconfirmedContradiction.stories[0].requests[2].deliveryRecordIndex = 5;
+
+  const uncIssues = collectStoryContractIssues(unconfirmedContradiction, issueGroups);
+  assert.equal(
+    uncIssues.filter((x) => x.code === 'UNCONFIRMED_ANSWER_HAS_EVIDENCE' && x.location === 'stories[0].requests[2].answerRecordIndex').length,
+    1
+  );
+  assert.equal(
+    uncIssues.filter((x) => x.code === 'UNCONFIRMED_DELIVERY_HAS_EVIDENCE' && x.location === 'stories[0].requests[2].deliveryRecordIndex').length,
+    1
+  );
+  assert.throws(() => validateStoryPayload(unconfirmedContradiction, issueGroups), StoryValidationError);
+  assert.throws(() => resolveStoryRequests(unconfirmedContradiction.stories[0]), StoryValidationError);
+
+  // 4. Legacy compatibility: unconfirmed with explicit null OR omitted indices passes and exposes null records
+  const unconfirmedNull = pickCatalogSamples();
+  unconfirmedNull.stories[0].requests[2].answerRecordIndex = null;
+  unconfirmedNull.stories[0].requests[2].deliveryRecordIndex = null;
+  assert.equal(collectStoryContractIssues(unconfirmedNull, issueGroups).length, 0);
+  const adaptedNull = adaptStoryBundle(unconfirmedNull, issueGroups);
+  const reqNull = adaptedNull.stories[0].requestEntries[2];
+  assert.equal(reqNull.answer, 'unconfirmed');
+  assert.equal(reqNull.delivery, 'unconfirmed');
+  assert.equal(reqNull.answerRecord, null);
+  assert.equal(reqNull.deliveryRecord, null);
+
+  // 5. Separate delivery status statistics: scheduled and viewed are NEVER counted as partial/complete delivery
+  const stats = summarizeStoryRequestStatuses([
+    { answer: 'answered', delivery: 'scheduled' },
+    { answer: 'partial', delivery: 'viewed' },
+    { answer: 'partial', delivery: 'partial' },
+    { answer: 'answered', delivery: 'complete' },
+    { answer: 'unconfirmed', delivery: 'unconfirmed' },
+    { answer: 'explicit_refusal', delivery: 'not_applicable' }
+  ]);
+  assert.equal(stats.totalRequests, 6);
+  assert.equal(stats.confirmedAnswers, 5);
+  assert.deepEqual(stats.deliveries, {
+    scheduled: 1,
+    viewed: 1,
+    partial: 1,
+    complete: 1,
+    unconfirmed: 1,
+    not_applicable: 1
+  });
+});
+
+test('ST-13: scripts/verify-story-contract.mjs protects input/receipt/existing reports against overwrite and strips private content from stdout & stderr', () => {
+  const sentinelDir = 'SENTINEL_DIR_551199';
+  const sentinelAmt = '987,65 triệu đồng SENTINEL_AMT_998123';
+  const sentinelNote = 'Ghi chú mẫu SENTINEL_NOTE_774411';
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `${sentinelDir}-`));
   try {
     const validBundle = pickCatalogSamples();
+    validBundle.stories[0].figures[0].valueText = sentinelAmt;
+    validBundle.stories[0].figures[0].note = sentinelNote;
+    const targetCode = validBundle.stories[0].issueCode;
     const validRaw = JSON.stringify(validBundle, null, 2);
-    const validPath = path.join(tmpDir, 'valid_ownerPreview.json');
+    const validPath = path.join(tmpDir, 'ownerPreview_valid.json');
+    const receiptPath = path.join(tmpDir, 'ownerPreview_valid.sha256');
     const validSha = createHash('sha256').update(Buffer.from(validRaw, 'utf8')).digest('hex');
-    const reportPath = path.join(tmpDir, 'report.json');
+    const receiptRaw = `${validSha}  ownerPreview_valid.json\n`;
     fs.writeFileSync(validPath, validRaw, 'utf8');
+    fs.writeFileSync(receiptPath, receiptRaw, 'utf8');
 
-    const okOut = execFileSync(
+    // 1. Refuse overwriting --input when --json points to --input (byte-for-byte unchanged)
+    assert.throws(
+      () =>
+        execFileSync(
+          'node',
+          ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', receiptPath, '--json', validPath],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
+        ),
+      (err) => {
+        const stderr = String(err.stderr || '');
+        return stderr.includes('chưa tạo báo cáo') && !stderr.includes(sentinelDir);
+      }
+    );
+    assert.equal(fs.readFileSync(validPath, 'utf8'), validRaw, '--input file must remain byte-for-byte intact');
+
+    // 2. Refuse overwriting --sha256 receipt file when --json points to receiptPath
+    assert.throws(
+      () =>
+        execFileSync(
+          'node',
+          ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', receiptPath, '--json', receiptPath],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
+        ),
+      (err) => String(err.stderr || '').includes('chưa tạo báo cáo')
+    );
+    assert.equal(fs.readFileSync(receiptPath, 'utf8'), receiptRaw, 'receipt file must remain byte-for-byte intact');
+
+    // 3. Valid run to fresh --json report: stdout has NO sentinel amount/note/code/path, and report separates scheduled/viewed/partial/complete
+    const reportPath = path.join(tmpDir, 'fresh_report.json');
+    const okStdout = execFileSync(
       'node',
-      ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', validSha, '--json', reportPath],
+      ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', receiptPath, '--json', reportPath],
       { cwd: ROOT, encoding: 'utf8' }
     );
-    assert.ok(okOut.includes('[PASS] Hợp đồng bplus.private.1 hợp lệ'));
-    const reportObj = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+    assert.ok(okStdout.includes('[PASS] Hợp đồng bplus.private.1 hợp lệ'));
+    assert.ok(okStdout.includes('delivery(scheduled=1, viewed=0, partial=0, complete=1'));
+    assert.equal(okStdout.includes(sentinelAmt), false, 'stdout must not leak private amount');
+    assert.equal(okStdout.includes(sentinelNote), false, 'stdout must not leak private note');
+    assert.equal(okStdout.includes(sentinelDir), false, 'stdout must not leak private path');
+    assert.equal(okStdout.includes(targetCode), false, 'stdout must not leak private issueCode');
+
+    const reportRawBefore = fs.readFileSync(reportPath, 'utf8');
+    const reportObj = JSON.parse(reportRawBefore);
     assert.equal(reportObj.ok, true);
     assert.equal(reportObj.storyCount, 4);
+    assert.equal('confirmedDeliveries' in reportObj.stories[2], false, 'scheduled must not be reported as confirmedDeliveries');
+    assert.equal(reportObj.stories[2].deliveries.scheduled, 1);
+    assert.equal(reportObj.stories[2].deliveries.complete, 0);
+    assert.equal(reportObj.stories[2].deliveries.partial, 0);
 
-    const brokenRaw = JSON.stringify(broken, null, 2);
+    // 4. Re-running with bad SHA-256 pointing to existing reportPath MUST refuse overwrite and state no report was created
+    assert.throws(
+      () =>
+        execFileSync(
+          'node',
+          ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', '0'.repeat(64), '--json', reportPath],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
+        ),
+      (err) => {
+        const stderr = String(err.stderr || '');
+        return stderr.includes('từ chối ghi đè') && stderr.includes('chưa tạo báo cáo') && !stderr.includes(sentinelDir);
+      }
+    );
+    assert.equal(fs.readFileSync(reportPath, 'utf8'), reportRawBefore, 'existing report must remain untouched');
+
+    // 5. Invalid bundle (4 errors on stories[0]): stderr prints ONLY error codes & locations (zero sentinel values/paths) and writes fail report to a fresh file
+    const brokenBundle = structuredClone(validBundle);
+    brokenBundle.stories[0].requests[0].answerRecordIndex = 500;
+    brokenBundle.stories[0].requests[0].deliveryRecordIndex = 501;
+    brokenBundle.stories[0].requests[1].deliveryRecordIndex = 5;
+    brokenBundle.stories[0].requests[2].answer = 'SENTINEL_BAD_VAL_332211';
+    const brokenRaw = JSON.stringify(brokenBundle, null, 2);
     const brokenPath = path.join(tmpDir, 'broken_ownerPreview.json');
     const brokenSha = createHash('sha256').update(Buffer.from(brokenRaw, 'utf8')).digest('hex');
+    const failReportPath = path.join(tmpDir, 'fail_report.json');
     fs.writeFileSync(brokenPath, brokenRaw, 'utf8');
 
     assert.throws(
       () =>
         execFileSync(
           'node',
-          ['scripts/verify-story-contract.mjs', '--input', brokenPath, '--sha256', brokenSha],
+          ['scripts/verify-story-contract.mjs', '--input', brokenPath, '--sha256', brokenSha, '--json', failReportPath],
           { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
         ),
-      (err) => String(err.stderr || '').includes('MISSING_ANSWER_EVIDENCE') && String(err.stderr || '').includes('RIGHT_GROUP_MISMATCH')
+      (err) => {
+        const stderr = String(err.stderr || '');
+        return (
+          stderr.includes('ANSWER_RECORD_OUT_OF_RANGE') &&
+          stderr.includes('DELIVERY_RECORD_OUT_OF_RANGE') &&
+          stderr.includes('INVALID_DELIVERY_EVIDENCE') &&
+          stderr.includes('INVALID_REQUEST_ANSWER') &&
+          !stderr.includes('SENTINEL_BAD_VAL_332211') &&
+          !stderr.includes(sentinelAmt) &&
+          !stderr.includes(sentinelNote) &&
+          !stderr.includes(sentinelDir) &&
+          !stderr.includes(targetCode)
+        );
+      }
     );
+    const failReportObj = JSON.parse(fs.readFileSync(failReportPath, 'utf8'));
+    assert.equal(failReportObj.ok, false);
+    assert.equal(failReportObj.issueCount, 4);
+
+    // 6. Symlink pointing into repo is rejected for --json
+    const linkIntoRepo = path.join(tmpDir, 'link_repo');
+    fs.symlinkSync(ROOT, linkIntoRepo);
+    const targetViaSymlink = path.join(linkIntoRepo, 'should_not_exist.json');
+    assert.throws(
+      () =>
+        execFileSync(
+          'node',
+          ['scripts/verify-story-contract.mjs', '--input', validPath, '--sha256', receiptPath, '--json', targetViaSymlink],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' }
+        ),
+      (err) => String(err.stderr || '').includes('chưa tạo báo cáo')
+    );
+    assert.equal(fs.existsSync(path.join(ROOT, 'should_not_exist.json')), false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
 if (process.env.PRIVATE_INPUT) {
-  test('ST-13: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
+  test('ST-14: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
     const absInput = path.resolve(process.env.PRIVATE_INPUT);
     const relToRepo = path.relative(ROOT, absInput);
     assert.ok(
@@ -998,17 +1176,23 @@ if (process.env.PRIVATE_INPUT) {
       const catItem = issueGroups.items.find((it) => it.code === st.issueCode);
       assert.ok(catItem, `Missing catalog item for ${st.issueCode}`);
       const listVi = getListItemView(catItem, registry, 'vi');
+      const listEn = getListItemView(catItem, registry, 'en');
       const anchor = getAnchorItemView(catItem, registry);
       assert.equal(listVi.title, st.story.title);
+      assert.equal(listEn.title, st.story.title);
       assert.equal(anchor.title, st.story.title);
       for (const reqEntry of st.requestEntries) {
         if (reqEntry.answer !== 'unconfirmed') {
           assert.ok(reqEntry.answerRecord, `${st.issueCode}: confirmed answer must have answerRecord`);
           assert.notEqual(reqEntry.answerRecordIndex, reqEntry.questionRecordIndex);
+        } else {
+          assert.equal(reqEntry.answerRecord, null);
         }
         if (reqEntry.delivery !== 'not_applicable' && reqEntry.delivery !== 'unconfirmed') {
           assert.ok(reqEntry.deliveryRecord, `${st.issueCode}: confirmed delivery must have deliveryRecord`);
           assert.notEqual(reqEntry.deliveryRecordIndex, reqEntry.questionRecordIndex);
+        } else {
+          assert.equal(reqEntry.deliveryRecord, null);
         }
       }
     }

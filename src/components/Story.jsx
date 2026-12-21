@@ -362,7 +362,7 @@ export default function Story({
                             data-answer={entry.answer}
                           >
                             <small className="bp-outcome-chip">{entry.answerLabel}</small>
-                            {entry.answerRecord && (
+                            {entry.answer !== 'unconfirmed' && entry.answerRecord && (
                               <>
                                 <small className="bp-trace-date">
                                   Phản hồi · {entry.answerRecord.dateLabel}
@@ -382,7 +382,7 @@ export default function Story({
                               data-delivery={entry.delivery}
                             >
                               <small className="bp-outcome-chip">{entry.deliveryLabel}</small>
-                              {entry.deliveryRecord && (
+                              {entry.delivery !== 'unconfirmed' && entry.deliveryRecord && (
                                 <>
                                   <small className="bp-trace-date">
                                     Hồ sơ · {entry.deliveryRecord.dateLabel}

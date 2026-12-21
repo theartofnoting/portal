@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Công cụ kiểm tra hợp đồng dữ liệu Story B+ (bplus.private.1) độc lập ngoài Git dành cho Master / Người vận hành:
- *   node scripts/verify-story-contract.mjs --input /duong-dan-ngoai-repo/ownerPreview.json --sha256 <64hex-hoac-tep-sha256>
+ *   node scripts/verify-story-contract.mjs --input <ngoai-repo/ownerPreview.json> --sha256 <64hex-hoac-tep-bien-nhan> [--json <ngoai-repo/bao-cao-moi.json>]
  *
- * Thực hiện trong một lượt duy nhất:
- *  1. Xác minh tệp đầu vào nằm ngoài kho portal (chống đưa dữ liệu riêng vào Git).
- *  2. Đối chiếu mã băm SHA-256 trên byte gốc với biên nhận độc lập trước khi phân tích JSON.
- *  3. Thu thập toàn bộ lỗi cấu trúc TKT-NAME-01 và Semantic Legal Layer (R3, R4, R6) trên mọi hồ sơ và mọi ý hỏi.
- *  4. Xuất bảng tổng hợp trạng thái chứng cứ từng mã và bảng đối chiếu khác biệt với danh mục công khai hiện hành.
+ * Quy tắc an toàn:
+ *  1. Kiểm tra đường dẫn thực (realpath) của đầu vào, biên nhận và thư mục đích — bắt buộc nằm ngoài kho Git portal.
+ *  2. Từ chối ghi đè tệp đích --json ở cả nhánh đạt lẫn lỗi (kiểm tra trùng đường dẫn thực và ghi nguyên tử flag 'wx').
+ *  3. Mặc định chỉ in kết quả tổng hợp, mã lỗi và vị trí trường ra stdout/stderr; không in nội dung riêng hay đường dẫn riêng.
+ *  4. Dùng chung bộ kiểm tra collectStoryContractIssues với trình đọc FE và thống kê riêng từng trạng thái phản hồi / tiếp cận hồ sơ.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,11 +17,13 @@ import {
   adaptStoryBundle,
   collectStoryContractIssues,
   computeBytesSha256,
-  parseReceiptSha256
+  parseReceiptSha256,
+  summarizeStoryRequestStatuses
 } from '../src/utils/storyAdapter.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+const REAL_ROOT = fs.realpathSync(ROOT);
 
 function parseArgs(argv) {
   let inputPath = process.env.PRIVATE_INPUT || '';
@@ -44,57 +46,151 @@ function parseArgs(argv) {
   return { inputPath, receiptArg, jsonReportPath };
 }
 
-function assertOutsideRepo(targetPath, label) {
-  const abs = path.resolve(targetPath);
-  const rel = path.relative(ROOT, abs);
-  if (!rel.startsWith('..') || path.isAbsolute(rel)) {
-    console.error(`[BLOCKED] ${label} phải đặt bên ngoài kho Git portal: ${abs}`);
-    process.exit(2);
+function isOutsideDir(candidatePath, baseDir) {
+  const rel = path.relative(baseDir, candidatePath);
+  return rel !== '' && rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+function existsOrSymlink(targetPath) {
+  try {
+    fs.lstatSync(targetPath);
+    return true;
+  } catch {
+    return false;
   }
-  return abs;
+}
+
+function resolveRealAncestorPath(targetAbsPath) {
+  const trailing = [];
+  let cursor = targetAbsPath;
+  while (!existsOrSymlink(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    trailing.unshift(path.basename(cursor));
+    cursor = parent;
+  }
+  const realBase = fs.realpathSync(cursor);
+  return path.join(realBase, ...trailing);
+}
+
+function abortNoReport(code, message, exitCode = 1) {
+  console.error(`[${code}] ${message} Lượt hiện tại chưa tạo báo cáo.`);
+  process.exit(exitCode);
+}
+
+function resolveExistingOutsideRepo(targetPath, flagLabel) {
+  const abs = path.resolve(targetPath);
+  if (!isOutsideDir(abs, ROOT) || !isOutsideDir(abs, REAL_ROOT)) {
+    abortNoReport('BLOCKED', `Đường dẫn ${flagLabel} phải nằm ngoài kho mã portal.`, 2);
+  }
+  if (!existsOrSymlink(abs)) {
+    abortNoReport('FAIL', `Không tìm thấy tệp cho ${flagLabel}.`, 2);
+  }
+  let realPath = '';
+  try {
+    realPath = fs.realpathSync(abs);
+  } catch {
+    abortNoReport('FAIL', `Không thể đọc đường dẫn thực cho ${flagLabel}.`, 2);
+  }
+  if (!isOutsideDir(realPath, ROOT) || !isOutsideDir(realPath, REAL_ROOT)) {
+    abortNoReport('BLOCKED', `Đường dẫn thực của ${flagLabel} trỏ vào bên trong kho mã portal.`, 2);
+  }
+  return realPath;
+}
+
+function resolveNewReportOutsideRepo(targetPath, protectedRealPaths) {
+  const abs = path.resolve(targetPath);
+  if (!isOutsideDir(abs, ROOT) || !isOutsideDir(abs, REAL_ROOT)) {
+    abortNoReport('BLOCKED', 'Đường dẫn --json phải nằm ngoài kho mã portal.', 2);
+  }
+  if (existsOrSymlink(abs)) {
+    abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
+  }
+
+  let canonicalTarget = '';
+  try {
+    canonicalTarget = resolveRealAncestorPath(abs);
+  } catch {
+    abortNoReport('FAIL', 'Không thể xác định thư mục đích cho --json.', 2);
+  }
+
+  if (!isOutsideDir(canonicalTarget, ROOT) || !isOutsideDir(canonicalTarget, REAL_ROOT)) {
+    abortNoReport('BLOCKED', 'Thư mục đích của --json trỏ vào bên trong kho mã portal.', 2);
+  }
+  if (existsOrSymlink(canonicalTarget)) {
+    abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại theo đường dẫn thực; từ chối ghi đè.', 2);
+  }
+  if (protectedRealPaths.includes(canonicalTarget)) {
+    abortNoReport('BLOCKED', 'Đường dẫn --json trùng với tệp đầu vào hoặc biên nhận; từ chối ghi đè.', 2);
+  }
+
+  return canonicalTarget;
+}
+
+function writeNewReportAtomic(reportPath, reportObject) {
+  const targetDir = path.dirname(reportPath);
+  fs.mkdirSync(targetDir, { recursive: true });
+  const realDir = fs.realpathSync(targetDir);
+  if (!isOutsideDir(realDir, ROOT) || !isOutsideDir(realDir, REAL_ROOT)) {
+    abortNoReport('BLOCKED', 'Thư mục đích của --json nằm trong kho mã portal.', 2);
+  }
+  const safePath = path.join(realDir, path.basename(reportPath));
+  try {
+    fs.writeFileSync(safePath, `${JSON.stringify(reportObject, null, 2)}\n`, {
+      encoding: 'utf8',
+      flag: 'wx'
+    });
+  } catch (err) {
+    if (err?.code === 'EEXIST') {
+      abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
+    }
+    abortNoReport('FAIL', 'Không thể ghi tệp báo cáo mới cho --json.', 2);
+  }
 }
 
 async function main() {
   const { inputPath, receiptArg, jsonReportPath } = parseArgs(process.argv.slice(2));
   if (!inputPath || !receiptArg) {
-    console.error(
-      'Cách dùng: node scripts/verify-story-contract.mjs --input <ngoai-repo/ownerPreview.json> --sha256 <64hex-hoac-tep-bien-nhan> [--json <ngoai-repo/report.json>]'
+    abortNoReport(
+      'USAGE',
+      'Thiếu tham số bắt buộc --input và --sha256 (tùy chọn --json cho báo cáo mới ngoài kho).',
+      2
     );
-    process.exit(2);
   }
 
-  const absInput = assertOutsideRepo(inputPath, 'Tệp đầu vào (--input)');
-  const absReport = jsonReportPath ? assertOutsideRepo(jsonReportPath, 'Báo cáo JSON (--json)') : '';
+  const realInput = resolveExistingOutsideRepo(inputPath, '--input');
 
+  const isHexReceipt = /^[a-f0-9]{64}$/i.test(receiptArg.trim());
+  let realReceipt = '';
   let rawReceiptText = receiptArg;
-  if (!/^[a-f0-9]{64}$/i.test(receiptArg.trim()) && fs.existsSync(receiptArg)) {
-    const absReceipt = assertOutsideRepo(receiptArg, 'Tệp biên nhận (--sha256)');
-    rawReceiptText = fs.readFileSync(absReceipt, 'utf8');
+  if (!isHexReceipt && existsOrSymlink(path.resolve(receiptArg))) {
+    realReceipt = resolveExistingOutsideRepo(receiptArg, '--sha256');
+    rawReceiptText = fs.readFileSync(realReceipt, 'utf8');
   }
+
+  const protectedPaths = [realInput, ...(realReceipt ? [realReceipt] : [])];
+  const safeReportPath = jsonReportPath
+    ? resolveNewReportOutsideRepo(jsonReportPath, protectedPaths)
+    : '';
 
   let expectedSha = '';
   try {
     expectedSha = parseReceiptSha256(rawReceiptText);
   } catch (err) {
-    console.error(`[FAIL] Biên nhận SHA-256 không hợp lệ (${err.code || 'ERROR'}): ${err.message}`);
-    process.exit(1);
+    abortNoReport('FAIL', `Biên nhận SHA-256 không hợp lệ (${err?.code || 'RECEIPT_INVALID'}).`, 1);
   }
 
-  const rawBytes = fs.readFileSync(absInput);
+  const rawBytes = fs.readFileSync(realInput);
   const actualSha = await computeBytesSha256(rawBytes);
   if (actualSha !== expectedSha) {
-    console.error(
-      `[FAIL] SHA-256 không khớp biên nhận độc lập: thực tế=${actualSha} != biên nhận=${expectedSha}`
-    );
-    process.exit(1);
+    abortNoReport('FAIL', 'SHA256_MISMATCH: Mã băm tệp đầu vào không khớp biên nhận độc lập.', 1);
   }
 
   let payload = null;
   try {
     payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(rawBytes));
   } catch {
-    console.error('[FAIL] Tệp đầu vào không phải JSON UTF-8 hợp lệ.');
-    process.exit(1);
+    abortNoReport('FAIL', 'JSON_PARSE_ERROR: Tệp đầu vào không phải JSON UTF-8 hợp lệ.', 1);
   }
 
   const issueGroups = JSON.parse(
@@ -103,22 +199,32 @@ async function main() {
   const contractIssues = collectStoryContractIssues(payload, issueGroups);
 
   if (contractIssues.length > 0) {
-    if (absReport) {
-      fs.writeFileSync(
-        absReport,
-        JSON.stringify({ ok: false, sha256: actualSha, issueCount: contractIssues.length, issues: contractIssues }, null, 2),
-        'utf8'
-      );
+    if (safeReportPath) {
+      writeNewReportAtomic(safeReportPath, {
+        ok: false,
+        sha256: actualSha,
+        issueCount: contractIssues.length,
+        issues: contractIssues
+      });
     }
     console.error(`[FAIL] Phát hiện ${contractIssues.length} điểm không tương thích hợp đồng FE / SLL:`);
     for (const item of contractIssues) {
       const ruleTag = item.ruleId ? ` [${item.ruleId}]` : '';
-      console.error(`  - [${item.issueCode}] ${item.code}${ruleTag} @ ${item.location}: ${item.message}`);
+      const locTag = item.location ? ` @ ${item.location}` : '';
+      console.error(`  - ${item.code}${ruleTag}${locTag}`);
+    }
+    if (safeReportPath) {
+      console.error('[INFO] Đã ghi báo cáo lỗi mới vào tệp --json ngoài kho mã.');
+    } else {
+      console.error('[INFO] Lượt hiện tại chưa tạo báo cáo.');
     }
     process.exit(1);
   }
 
   const registry = adaptStoryBundle(payload, issueGroups, actualSha);
+  const allRequestEntries = registry.stories.flatMap((st) => st.requestEntries);
+  const totals = summarizeStoryRequestStatuses(allRequestEntries);
+
   const summary = {
     ok: true,
     schemaVersion: registry.schemaVersion,
@@ -127,32 +233,36 @@ async function main() {
     reviewDate: registry.reviewDate,
     sha256: registry.sha256,
     storyCount: registry.stories.length,
-    stories: registry.stories.map((st) => ({
-      issueCode: st.issueCode,
-      portalRightId: st.portalRightId,
-      portalRightLabel: st.portalRightLabel,
-      primaryFigure: `${st.primaryFigure.label}: ${st.primaryFigure.valueText} (${st.primaryFigure.note})`,
-      requestCount: st.requestEntries.length,
-      confirmedAnswers: st.requestEntries.filter((r) => r.answer !== 'unconfirmed').length,
-      confirmedDeliveries: st.requestEntries.filter((r) => r.deliveryVisible && r.delivery !== 'unconfirmed').length,
-      sourceCount: st.story.sources.length,
-      recordCount: st.story.records.length
-    })),
+    totals,
+    stories: registry.stories.map((st) => {
+      const stStats = summarizeStoryRequestStatuses(st.requestEntries);
+      return {
+        issueCode: st.issueCode,
+        portalRightId: st.portalRightId,
+        portalRightLabel: st.portalRightLabel,
+        primaryFigure: `${st.primaryFigure.label}: ${st.primaryFigure.valueText} (${st.primaryFigure.note})`,
+        requestCount: stStats.totalRequests,
+        confirmedAnswers: stStats.confirmedAnswers,
+        answers: stStats.answers,
+        deliveries: stStats.deliveries,
+        sourceCount: st.story.sources.length,
+        recordCount: st.story.records.length
+      };
+    }),
     discrepancyCount: registry.discrepancies.length,
     discrepancies: registry.discrepancies
   };
 
-  if (absReport) {
-    fs.writeFileSync(absReport, JSON.stringify(summary, null, 2), 'utf8');
+  if (safeReportPath) {
+    writeNewReportAtomic(safeReportPath, summary);
   }
 
+  const d = totals.deliveries;
   console.log(
-    `[PASS] Hợp đồng bplus.private.1 hợp lệ: ${summary.storyCount} hồ sơ · asOf=${summary.reviewDate} · SHA-256=${actualSha.slice(0, 12)}… · ${summary.discrepancyCount} điểm khác biệt với danh mục công khai.`
+    `[PASS] Hợp đồng bplus.private.1 hợp lệ: stories=${summary.storyCount} · requests=${totals.totalRequests} · answers_confirmed=${totals.confirmedAnswers} · delivery(scheduled=${d.scheduled}, viewed=${d.viewed}, partial=${d.partial}, complete=${d.complete}, unconfirmed=${d.unconfirmed}, not_applicable=${d.not_applicable}) · discrepancies=${summary.discrepancyCount}.`
   );
-  for (const s of summary.stories) {
-    console.log(
-      `  • ${s.issueCode} (${s.portalRightId} · ${s.portalRightLabel}) — ${s.primaryFigure} | requests=${s.requestCount} (phản hồi xác nhận=${s.confirmedAnswers}, giao hồ sơ xác nhận=${s.confirmedDeliveries}) | nguồn=${s.sourceCount}, bản ghi=${s.recordCount}`
-    );
+  if (safeReportPath) {
+    console.log('[INFO] Đã ghi báo cáo chi tiết mới vào tệp --json ngoài kho mã.');
   }
 }
 

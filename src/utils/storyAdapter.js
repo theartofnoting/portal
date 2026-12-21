@@ -245,373 +245,488 @@ function assertValidIsoDate(isoDate, location) {
   }
 }
 
-export function validateStoryPayload(payload, issueGroups) {
-  const catalogIndex = issueGroups?.rightsByPortalId ? issueGroups : buildCatalogIndex(issueGroups);
-
-  assertExactKeys(payload, ROOT_KEYS, 'root');
-  if (payload.schemaVersion !== STORY_SCHEMA_VERSION) {
-    fail('SCHEMA_VERSION_MISMATCH', `Phiên bản gói không hợp lệ: ${String(payload.schemaVersion)}`, 'root.schemaVersion');
-  }
-  if (payload.audience !== STORY_AUDIENCE) {
-    fail('AUDIENCE_MISMATCH', 'Điểm nạp riêng chỉ chấp nhận gói có audience là ownerPreview', 'root.audience');
-  }
-  assertValidIsoDate(payload.asOf, 'root.asOf');
-
-  const stories = assertArrayMin(payload.stories, 1, 'root.stories');
-  const seenCodes = new Set();
-
-  stories.forEach((story, sIdx) => {
-    const baseLoc = `stories[${sIdx}]`;
-    assertExactKeys(story, STORY_KEYS, baseLoc);
-
-    if (typeof story.issueCode !== 'string' || !ISSUE_CODE_FORMAT_RE.test(story.issueCode)) {
-      fail('INVALID_ISSUE_CODE', `Mã hồ sơ không đúng định dạng: ${String(story.issueCode)}`, `${baseLoc}.issueCode`);
-    }
-    if (seenCodes.has(story.issueCode)) {
-      fail('DUPLICATE_ISSUE_CODE', `Trùng mã hồ sơ trong gói xem riêng: ${story.issueCode}`, `${baseLoc}.issueCode`);
-    }
-    seenCodes.add(story.issueCode);
-
-    checkName('portalRightId', story.portalRightId, catalogIndex);
-
-    const catalogItemEntry = catalogIndex.itemsByIssueCode.get(story.issueCode);
-    if (!catalogItemEntry) {
-      fail(
-        'UNKNOWN_CATALOG_CODE',
-        `Mã hồ sơ ${story.issueCode} không tồn tại trong danh mục public/data/issue-groups.json`,
-        `${baseLoc}.issueCode`
-      );
-    }
-
-    if (story.portalRightId !== catalogItemEntry.expectedPortalRightId) {
-      fail(
-        'RIGHT_GROUP_MISMATCH',
-        `Nhóm quyền lợi của ${story.issueCode} (${story.portalRightId}) mâu thuẫn với danh mục gốc (${catalogItemEntry.expectedPortalRightId})`,
-        `${baseLoc}.portalRightId <-> public/data/issue-groups.json#items[${catalogItemEntry.itemIndex}].rightId`
-      );
-    }
-
-    const rightEntry = catalogIndex.rightsByPortalId.get(story.portalRightId);
-    if (story.portalRightLabel !== rightEntry.portalRightLabel) {
-      fail(
-        'RIGHT_LABEL_MISMATCH',
-        `Nhãn nhóm "${String(story.portalRightLabel)}" không khớp danh mục portal "${rightEntry.portalRightLabel}"`,
-        `${baseLoc}.portalRightLabel <-> public/data/issue-groups.json#groups[${rightEntry.groupIndex}].shortVi`
-      );
-    }
-
-    for (const key of ['topicLabel', 'short', 'title', 'lead', 'impact', 'explainTitle', 'gap', 'nextAction']) {
-      assertCleanCopy(story[key], `${baseLoc}.${key}`);
-    }
-
-    const docs = assertArrayMin(story.docs, 1, `${baseLoc}.docs`);
-    docs.forEach((docPair, dIdx) => {
-      if (!Array.isArray(docPair) || docPair.length !== 2) {
-        fail('INVALID_DOC_PAIR', 'Mỗi mục docs phải gồm đúng [tên tài liệu, câu hỏi đối chiếu]', `${baseLoc}.docs[${dIdx}]`);
-      }
-      assertCleanCopy(docPair[0], `${baseLoc}.docs[${dIdx}][0]`);
-      assertCleanCopy(docPair[1], `${baseLoc}.docs[${dIdx}][1]`);
-    });
-
-    const sources = assertArrayMin(story.sources, 1, `${baseLoc}.sources`);
-    sources.forEach((src, srcIdx) => {
-      const srcLoc = `${baseLoc}.sources[${srcIdx}]`;
-      assertExactKeys(src, SOURCE_KEYS, srcLoc);
-      assertCleanCopy(src.displayName, `${srcLoc}.displayName`);
-      assertCleanCopy(src.docType, `${srcLoc}.docType`);
-      assertCleanCopy(src.docDate, `${srcLoc}.docDate`);
-      if (src.docDate.trim() === payload.asOf) {
-        fail(
-          'SOURCE_USES_AS_OF_DATE',
-          'Không dùng ngày chốt rà soát asOf nguyên dạng thay cho ngày tài liệu nguồn',
-          `${srcLoc}.docDate`,
-          'sll.rule.crossOutput'
-        );
-      }
-      if (typeof src.note !== 'string') {
-        fail('INVALID_SOURCE_NOTE', 'Ghi chú nguồn phải là chuỗi ký tự', `${srcLoc}.note`);
-      }
-      if (src.note !== '') {
-        assertCleanCopy(src.note, `${srcLoc}.note`);
-      }
-    });
-
-    const records = assertArrayMin(story.records, 1, `${baseLoc}.records`);
-    records.forEach((rec, rIdx) => {
-      const recLoc = `${baseLoc}.records[${rIdx}]`;
-      assertExactKeys(rec, RECORD_KEYS, recLoc);
-      assertCleanCopy(rec.pageLabel, `${recLoc}.pageLabel`);
-      assertCleanCopy(rec.dateLabel, `${recLoc}.dateLabel`);
-      if (rec.dateLabel.trim() === payload.asOf) {
-        fail(
-          'EVENT_USES_AS_OF_DATE',
-          'Không dùng ngày chốt rà soát asOf thay cho ngày sự kiện trên bản ghi',
-          `${recLoc}.dateLabel`,
-          'sll.rule.crossOutput'
-        );
-      }
-      assertCleanCopy(rec.text, `${recLoc}.text`);
-      if (!isValidIndex(rec.sourceIndex, sources)) {
-        fail('SOURCE_INDEX_OUT_OF_RANGE', `Tham chiếu nguồn ngoài phạm vi: ${String(rec.sourceIndex)}`, `${recLoc}.sourceIndex`);
-      }
-      if (typeof rec.quote !== 'boolean') {
-        fail('INVALID_QUOTE_FLAG', 'Trường quote phải là kiểu boolean', `${recLoc}.quote`);
-      }
-    });
-
-    const figures = assertArrayMin(story.figures, 1, `${baseLoc}.figures`);
-    figures.forEach((fig, fIdx) => {
-      const figLoc = `${baseLoc}.figures[${fIdx}]`;
-      assertExactKeys(fig, FIGURE_KEYS, figLoc);
-      assertCleanCopy(fig.label, `${figLoc}.label`);
-      assertCleanCopy(fig.valueText, `${figLoc}.valueText`);
-      assertCleanCopy(fig.note, `${figLoc}.note`);
-      if (!isValidIndex(fig.recordIndex, records)) {
-        fail('FIGURE_RECORD_OUT_OF_RANGE', `Tham chiếu bản ghi số liệu ngoài phạm vi: ${String(fig.recordIndex)}`, `${figLoc}.recordIndex`);
-      }
-    });
-
-    for (const listKey of ['explained', 'events', 'follow', 'context']) {
-      const minItems = listKey === 'explained' || listKey === 'events' ? 1 : 0;
-      const indices = assertArrayMin(story[listKey], minItems, `${baseLoc}.${listKey}`);
-      indices.forEach((recIdx, pos) => {
-        if (!isValidIndex(recIdx, records)) {
-          fail('RECORD_INDEX_OUT_OF_RANGE', `Chỉ số bản ghi ngoài phạm vi tại ${listKey}`, `${baseLoc}.${listKey}[${pos}]`);
-        }
-      });
-    }
-
-    const requests = assertArrayMin(story.requests, 0, `${baseLoc}.requests`);
-    requests.forEach((req, qIdx) => {
-      const reqLoc = `${baseLoc}.requests[${qIdx}]`;
-      assertKeysWithOptional(req, REQUEST_REQUIRED_KEYS, REQUEST_OPTIONAL_KEYS, reqLoc);
-      assertCleanCopy(req.question, `${reqLoc}.question`);
-      assertCleanCopy(req.result, `${reqLoc}.result`);
-
-      // R3 (sll.rule.requestTrace): resident question must trace to a valid direct quote record
-      if (!isValidIndex(req.recordIndex, records) || records[req.recordIndex].quote !== true) {
-        fail(
-          'REQUEST_RECORD_INVALID',
-          'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ — trả AM kiểm tra nguồn câu hỏi',
-          `${reqLoc}.recordIndex`,
-          'sll.rule.requestTrace'
-        );
-      }
-
-      if (!VALID_ANSWERS.has(req.answer)) {
-        fail('INVALID_REQUEST_ANSWER', `Trạng thái trả lời không hợp lệ: ${String(req.answer)}`, `${reqLoc}.answer`);
-      }
-      if (!VALID_DELIVERIES.has(req.delivery)) {
-        fail('INVALID_REQUEST_DELIVERY', `Trạng thái tiếp cận hồ sơ không hợp lệ: ${String(req.delivery)}`, `${reqLoc}.delivery`);
-      }
-
-      // R4 (sll.rule.responseAndDelivery): independent answerRecordIndex & deliveryRecordIndex
-      const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
-      if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAnswerIdx) {
-        fail(
-          'MISSING_ANSWER_EVIDENCE',
-          `Kết quả trả lời "${STORY_REPLY_LABELS[req.answer]}" thiếu chứng cứ answerRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn phản hồi`,
-          `${reqLoc}.answerRecordIndex`,
-          'sll.rule.responseAndDelivery'
-        );
-      }
-      if (hasAnswerIdx) {
-        if (!isValidIndex(req.answerRecordIndex, records)) {
-          fail(
-            'ANSWER_RECORD_OUT_OF_RANGE',
-            `Tham chiếu chứng cứ phản hồi ngoài phạm vi: ${String(req.answerRecordIndex)} — trả AM kiểm tra`,
-            `${reqLoc}.answerRecordIndex`,
-            'sll.rule.responseAndDelivery'
-          );
-        }
-        if (req.answerRecordIndex === req.recordIndex) {
-          fail(
-            'ANSWER_USES_QUESTION_RECORD',
-            'Không được dùng bản ghi câu hỏi thay cho nguồn phản hồi — chặn kết quả và trả AM xác nhận nguồn phản hồi độc lập',
-            `${reqLoc}.answerRecordIndex`,
-            'sll.rule.responseAndDelivery'
-          );
-        }
-      }
-
-      const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
-      if (req.delivery === 'not_applicable' && hasDeliveryIdx) {
-        fail(
-          'INVALID_DELIVERY_EVIDENCE',
-          'Trạng thái not_applicable không được gắn chứng cứ giao hồ sơ',
-          `${reqLoc}.deliveryRecordIndex`,
-          'sll.rule.responseAndDelivery'
-        );
-      }
-      if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDeliveryIdx) {
-        fail(
-          'MISSING_DELIVERY_EVIDENCE',
-          `Trạng thái hồ sơ "${STORY_DELIVERY_LABELS[req.delivery]}" thiếu chứng cứ deliveryRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ`,
-          `${reqLoc}.deliveryRecordIndex`,
-          'sll.rule.responseAndDelivery'
-        );
-      }
-      if (hasDeliveryIdx) {
-        if (!isValidIndex(req.deliveryRecordIndex, records)) {
-          fail(
-            'DELIVERY_RECORD_OUT_OF_RANGE',
-            `Tham chiếu chứng cứ giao hồ sơ ngoài phạm vi: ${String(req.deliveryRecordIndex)} — trả AM kiểm tra`,
-            `${reqLoc}.deliveryRecordIndex`,
-            'sll.rule.responseAndDelivery'
-          );
-        }
-        if (req.deliveryRecordIndex === req.recordIndex) {
-          fail(
-            'DELIVERY_USES_QUESTION_RECORD',
-            'Không được dùng bản ghi câu hỏi thay cho nguồn giao hồ sơ — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ độc lập',
-            `${reqLoc}.deliveryRecordIndex`,
-            'sll.rule.responseAndDelivery'
-          );
-        }
-      }
-    });
-
-    const requestRecordRefs = requests.flatMap((q) =>
-      [q.recordIndex, q.answerRecordIndex, q.deliveryRecordIndex].filter((idx) => Number.isInteger(idx))
-    );
-    const directRecordIndices = [
-      ...story.events,
-      ...story.explained,
-      ...story.follow,
-      ...requestRecordRefs,
-      ...figures.map((f) => f.recordIndex)
-    ];
-    const directSet = new Set(directRecordIndices);
-    if (story.context.some((idx) => directSet.has(idx))) {
-      fail('CONTEXT_EVENTS_OVERLAP', 'Bản ghi trong context bị trùng với events/explained/follow/requests/figures', `${baseLoc}.context`);
-    }
-
-    const usedRecords = new Set([...directRecordIndices, ...story.context]);
-    if (usedRecords.size !== records.length) {
-      fail('UNUSED_RECORDS', 'Có bản ghi trong records không được tham chiếu', `${baseLoc}.records`);
-    }
-
-    const usedSources = new Set(records.map((r) => r.sourceIndex));
-    if (usedSources.size !== sources.length) {
-      fail('UNUSED_SOURCES', 'Có tài liệu trong sources không được tham chiếu', `${baseLoc}.sources`);
-    }
-  });
-
-  return payload;
-}
-
 export function collectStoryContractIssues(payload, issueGroups) {
   const catalogIndex = issueGroups?.rightsByPortalId ? issueGroups : buildCatalogIndex(issueGroups);
   const issues = [];
-  const pushErr = (issueCode, err) => {
+  const seenIssueKeys = new Set();
+
+  const recordIssue = (issueCode, code, message, location = '', ruleId = '') => {
+    const dedupeKey = `${issueCode}::${code}::${location}`;
+    if (seenIssueKeys.has(dedupeKey)) return;
+    seenIssueKeys.add(dedupeKey);
     issues.push(
       Object.freeze({
         issueCode,
-        code: err?.code || 'VALIDATION_ERROR',
-        ruleId: err?.ruleId || '',
-        location: err?.location || '',
-        message: err?.message || String(err)
+        code,
+        ruleId,
+        location,
+        message
       })
     );
   };
 
-  try {
-    assertExactKeys(payload, ROOT_KEYS, 'root');
-  } catch (err) {
-    pushErr('ROOT', err);
+  const runCheck = (issueCode, fn) => {
+    try {
+      fn();
+      return true;
+    } catch (err) {
+      if (err instanceof StoryValidationError) {
+        const bareMsg = err.location && err.message.endsWith(` (${err.location})`)
+          ? err.message.slice(0, -(err.location.length + 3))
+          : err.message;
+        recordIssue(issueCode, err.code, bareMsg, err.location, err.ruleId);
+        return false;
+      }
+      recordIssue(issueCode, 'VALIDATION_ERROR', String(err?.message || err), '', '');
+      return false;
+    }
+  };
+
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    recordIssue('ROOT', 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', 'root');
     return Object.freeze(issues);
   }
 
-  for (const checkFn of [
-    () => {
-      if (payload.schemaVersion !== STORY_SCHEMA_VERSION) {
-        fail('SCHEMA_VERSION_MISMATCH', `Phiên bản gói không hợp lệ: ${String(payload.schemaVersion)}`, 'root.schemaVersion');
-      }
-    },
-    () => {
-      if (payload.audience !== STORY_AUDIENCE) {
-        fail('AUDIENCE_MISMATCH', 'Điểm nạp riêng chỉ chấp nhận gói có audience là ownerPreview', 'root.audience');
-      }
-    },
-    () => assertValidIsoDate(payload.asOf, 'root.asOf')
-  ]) {
-    try {
-      checkFn();
-    } catch (err) {
-      pushErr('ROOT', err);
+  runCheck('ROOT', () => assertExactKeys(payload, ROOT_KEYS, 'root'));
+
+  if (Object.hasOwn(payload, 'schemaVersion') && payload.schemaVersion !== STORY_SCHEMA_VERSION) {
+    recordIssue('ROOT', 'SCHEMA_VERSION_MISMATCH', 'Phiên bản gói không hợp lệ', 'root.schemaVersion');
+  }
+  if (Object.hasOwn(payload, 'audience') && payload.audience !== STORY_AUDIENCE) {
+    recordIssue('ROOT', 'AUDIENCE_MISMATCH', 'Điểm nạp riêng chỉ chấp nhận gói có audience là ownerPreview', 'root.audience');
+  }
+
+  let validAsOf = null;
+  if (Object.hasOwn(payload, 'asOf')) {
+    if (runCheck('ROOT', () => assertValidIsoDate(payload.asOf, 'root.asOf'))) {
+      validAsOf = payload.asOf;
     }
   }
 
-  if (!Array.isArray(payload.stories) || payload.stories.length === 0) {
-    try {
-      assertArrayMin(payload.stories, 1, 'root.stories');
-    } catch (err) {
-      pushErr('ROOT', err);
-    }
+  if (!Object.hasOwn(payload, 'stories')) {
+    return Object.freeze(issues);
+  }
+  if (!Array.isArray(payload.stories) || payload.stories.length < 1) {
+    recordIssue('ROOT', 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', 'root.stories');
     return Object.freeze(issues);
   }
 
   const seenCodes = new Set();
-  const safeAsOf = typeof payload.asOf === 'string' ? payload.asOf : '2026-12-19';
 
   payload.stories.forEach((story, sIdx) => {
-    const codeTag = typeof story?.issueCode === 'string' && story.issueCode.trim() ? story.issueCode.trim() : `stories[${sIdx}]`;
     const baseLoc = `stories[${sIdx}]`;
+    const codeTag =
+      typeof story?.issueCode === 'string' && story.issueCode.trim()
+        ? story.issueCode.trim()
+        : baseLoc;
 
-    if (typeof story?.issueCode === 'string' && seenCodes.has(story.issueCode)) {
-      pushErr(
-        codeTag,
-        new StoryValidationError('DUPLICATE_ISSUE_CODE', `Trùng mã hồ sơ trong gói xem riêng: ${story.issueCode}`, `${baseLoc}.issueCode`)
-      );
+    if (!story || typeof story !== 'object' || Array.isArray(story)) {
+      recordIssue(codeTag, 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', baseLoc);
+      return;
     }
-    if (typeof story?.issueCode === 'string') {
-      seenCodes.add(story.issueCode);
+
+    runCheck(codeTag, () => assertExactKeys(story, STORY_KEYS, baseLoc));
+
+    let catalogItemEntry = null;
+    if (Object.hasOwn(story, 'issueCode')) {
+      if (typeof story.issueCode !== 'string' || !ISSUE_CODE_FORMAT_RE.test(story.issueCode)) {
+        recordIssue(codeTag, 'INVALID_ISSUE_CODE', 'Mã hồ sơ không đúng định dạng', `${baseLoc}.issueCode`);
+      } else {
+        if (seenCodes.has(story.issueCode)) {
+          recordIssue(codeTag, 'DUPLICATE_ISSUE_CODE', 'Trùng mã hồ sơ trong gói xem riêng', `${baseLoc}.issueCode`);
+        }
+        seenCodes.add(story.issueCode);
+        catalogItemEntry = catalogIndex.itemsByIssueCode.get(story.issueCode) || null;
+        if (!catalogItemEntry) {
+          recordIssue(
+            codeTag,
+            'UNKNOWN_CATALOG_CODE',
+            'Mã hồ sơ không tồn tại trong danh mục public/data/issue-groups.json',
+            `${baseLoc}.issueCode`
+          );
+        }
+      }
     }
 
-    // Validate story structural & catalog checks, and also inspect each request independently so all R3/R4 gaps surface together
-    try {
-      validateStoryPayload(
-        {
-          schemaVersion: STORY_SCHEMA_VERSION,
-          audience: STORY_AUDIENCE,
-          asOf: /^\d{4}-\d{2}-\d{2}$/.test(safeAsOf) ? safeAsOf : '2026-12-19',
-          stories: [story]
-        },
-        catalogIndex
-      );
-    } catch (firstErr) {
-      const remappedLoc = String(firstErr?.location || '').replace(/^stories\[0\]/, baseLoc);
-      pushErr(codeTag, new StoryValidationError(firstErr.code, firstErr.message.replace(/\s*\(stories\[0\][^)]*\)$/, ''), remappedLoc, firstErr.ruleId));
+    let validPortalRight = false;
+    if (Object.hasOwn(story, 'portalRightId')) {
+      validPortalRight = runCheck(codeTag, () => {
+        try {
+          checkName('portalRightId', story.portalRightId, catalogIndex);
+        } catch (err) {
+          if (err instanceof StoryValidationError) {
+            fail(err.code, err.message.replace(/\s*\(portalRightId\)$/, ''), `${baseLoc}.portalRightId`, err.ruleId);
+          }
+          throw err;
+        }
+      });
 
-      // Also scan all requests[] individually when multiple requests in the same story have R3/R4 issues
-      if (Array.isArray(story?.requests) && Array.isArray(story?.records)) {
-        story.requests.forEach((req, qIdx) => {
-          const reqLoc = `${baseLoc}.requests[${qIdx}]`;
-          if (!req || typeof req !== 'object' || Array.isArray(req)) return;
-          const records = story.records;
-          if (!isValidIndex(req.recordIndex, records) || records[req.recordIndex]?.quote !== true) {
-            if (remappedLoc !== `${reqLoc}.recordIndex`) {
-              pushErr(codeTag, new StoryValidationError('REQUEST_RECORD_INVALID', 'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ', `${reqLoc}.recordIndex`, 'sll.rule.requestTrace'));
+      if (validPortalRight && catalogItemEntry && story.portalRightId !== catalogItemEntry.expectedPortalRightId) {
+        recordIssue(
+          codeTag,
+          'RIGHT_GROUP_MISMATCH',
+          'Nhóm quyền lợi của hồ sơ mâu thuẫn với danh mục gốc của portal',
+          `${baseLoc}.portalRightId <-> public/data/issue-groups.json#items[${catalogItemEntry.itemIndex}].rightId`
+        );
+      }
+
+      if (validPortalRight && Object.hasOwn(story, 'portalRightLabel')) {
+        const rightEntry = catalogIndex.rightsByPortalId.get(story.portalRightId);
+        if (rightEntry && story.portalRightLabel !== rightEntry.portalRightLabel) {
+          recordIssue(
+            codeTag,
+            'RIGHT_LABEL_MISMATCH',
+            'Nhãn nhóm quyền lợi không khớp danh mục portal',
+            `${baseLoc}.portalRightLabel <-> public/data/issue-groups.json#groups[${rightEntry.groupIndex}].shortVi`
+          );
+        }
+      }
+    }
+
+    for (const key of ['topicLabel', 'short', 'title', 'lead', 'impact', 'explainTitle', 'gap', 'nextAction']) {
+      if (Object.hasOwn(story, key)) {
+        runCheck(codeTag, () => assertCleanCopy(story[key], `${baseLoc}.${key}`));
+      }
+    }
+
+    if (Object.hasOwn(story, 'docs')) {
+      if (!Array.isArray(story.docs) || story.docs.length < 1) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', `${baseLoc}.docs`);
+      } else {
+        story.docs.forEach((docPair, dIdx) => {
+          if (!Array.isArray(docPair) || docPair.length !== 2) {
+            recordIssue(
+              codeTag,
+              'INVALID_DOC_PAIR',
+              'Mỗi mục docs phải gồm đúng [tên tài liệu, câu hỏi đối chiếu]',
+              `${baseLoc}.docs[${dIdx}]`
+            );
+            return;
+          }
+          runCheck(codeTag, () => assertCleanCopy(docPair[0], `${baseLoc}.docs[${dIdx}][0]`));
+          runCheck(codeTag, () => assertCleanCopy(docPair[1], `${baseLoc}.docs[${dIdx}][1]`));
+        });
+      }
+    }
+
+    const sources = Array.isArray(story.sources) ? story.sources : null;
+    let hasInvalidSourceRef = false;
+    if (Object.hasOwn(story, 'sources')) {
+      if (!sources || sources.length < 1) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', `${baseLoc}.sources`);
+      } else {
+        sources.forEach((src, srcIdx) => {
+          const srcLoc = `${baseLoc}.sources[${srcIdx}]`;
+          if (!src || typeof src !== 'object' || Array.isArray(src)) {
+            recordIssue(codeTag, 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', srcLoc);
+            return;
+          }
+          runCheck(codeTag, () => assertExactKeys(src, SOURCE_KEYS, srcLoc));
+          if (Object.hasOwn(src, 'displayName')) runCheck(codeTag, () => assertCleanCopy(src.displayName, `${srcLoc}.displayName`));
+          if (Object.hasOwn(src, 'docType')) runCheck(codeTag, () => assertCleanCopy(src.docType, `${srcLoc}.docType`));
+          if (Object.hasOwn(src, 'docDate')) {
+            if (runCheck(codeTag, () => assertCleanCopy(src.docDate, `${srcLoc}.docDate`))) {
+              if (validAsOf && src.docDate.trim() === validAsOf) {
+                recordIssue(
+                  codeTag,
+                  'SOURCE_USES_AS_OF_DATE',
+                  'Không dùng ngày chốt rà soát asOf nguyên dạng thay cho ngày tài liệu nguồn',
+                  `${srcLoc}.docDate`,
+                  'sll.rule.crossOutput'
+                );
+              }
             }
           }
-          const hasAns = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
-          if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAns && remappedLoc !== `${reqLoc}.answerRecordIndex`) {
-            pushErr(codeTag, new StoryValidationError('MISSING_ANSWER_EVIDENCE', `Kết quả trả lời "${STORY_REPLY_LABELS[req.answer]}" thiếu answerRecordIndex độc lập`, `${reqLoc}.answerRecordIndex`, 'sll.rule.responseAndDelivery'));
-          } else if (hasAns && req.answerRecordIndex === req.recordIndex && remappedLoc !== `${reqLoc}.answerRecordIndex`) {
-            pushErr(codeTag, new StoryValidationError('ANSWER_USES_QUESTION_RECORD', 'Không được dùng bản ghi câu hỏi thay cho nguồn phản hồi', `${reqLoc}.answerRecordIndex`, 'sll.rule.responseAndDelivery'));
-          }
-          const hasDel = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
-          if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDel && remappedLoc !== `${reqLoc}.deliveryRecordIndex`) {
-            pushErr(codeTag, new StoryValidationError('MISSING_DELIVERY_EVIDENCE', `Trạng thái hồ sơ "${STORY_DELIVERY_LABELS[req.delivery]}" thiếu deliveryRecordIndex độc lập`, `${reqLoc}.deliveryRecordIndex`, 'sll.rule.responseAndDelivery'));
-          } else if (hasDel && req.deliveryRecordIndex === req.recordIndex && remappedLoc !== `${reqLoc}.deliveryRecordIndex`) {
-            pushErr(codeTag, new StoryValidationError('DELIVERY_USES_QUESTION_RECORD', 'Không được dùng bản ghi câu hỏi thay cho nguồn giao hồ sơ', `${reqLoc}.deliveryRecordIndex`, 'sll.rule.responseAndDelivery'));
+          if (Object.hasOwn(src, 'note')) {
+            if (typeof src.note !== 'string') {
+              recordIssue(codeTag, 'INVALID_SOURCE_NOTE', 'Ghi chú nguồn phải là chuỗi ký tự', `${srcLoc}.note`);
+            } else if (src.note !== '') {
+              runCheck(codeTag, () => assertCleanCopy(src.note, `${srcLoc}.note`));
+            }
           }
         });
+      }
+    }
+
+    const records = Array.isArray(story.records) ? story.records : null;
+    if (Object.hasOwn(story, 'records')) {
+      if (!records || records.length < 1) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', `${baseLoc}.records`);
+      } else {
+        records.forEach((rec, rIdx) => {
+          const recLoc = `${baseLoc}.records[${rIdx}]`;
+          if (!rec || typeof rec !== 'object' || Array.isArray(rec)) {
+            recordIssue(codeTag, 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', recLoc);
+            return;
+          }
+          runCheck(codeTag, () => assertExactKeys(rec, RECORD_KEYS, recLoc));
+          if (Object.hasOwn(rec, 'pageLabel')) runCheck(codeTag, () => assertCleanCopy(rec.pageLabel, `${recLoc}.pageLabel`));
+          if (Object.hasOwn(rec, 'dateLabel')) {
+            if (runCheck(codeTag, () => assertCleanCopy(rec.dateLabel, `${recLoc}.dateLabel`))) {
+              if (validAsOf && rec.dateLabel.trim() === validAsOf) {
+                recordIssue(
+                  codeTag,
+                  'EVENT_USES_AS_OF_DATE',
+                  'Không dùng ngày chốt rà soát asOf thay cho ngày sự kiện trên bản ghi',
+                  `${recLoc}.dateLabel`,
+                  'sll.rule.crossOutput'
+                );
+              }
+            }
+          }
+          if (Object.hasOwn(rec, 'text')) runCheck(codeTag, () => assertCleanCopy(rec.text, `${recLoc}.text`));
+          if (Object.hasOwn(rec, 'sourceIndex') && sources && !isValidIndex(rec.sourceIndex, sources)) {
+            hasInvalidSourceRef = true;
+            recordIssue(codeTag, 'SOURCE_INDEX_OUT_OF_RANGE', 'Tham chiếu nguồn ngoài phạm vi', `${recLoc}.sourceIndex`);
+          }
+          if (Object.hasOwn(rec, 'quote') && typeof rec.quote !== 'boolean') {
+            recordIssue(codeTag, 'INVALID_QUOTE_FLAG', 'Trường quote phải là kiểu boolean', `${recLoc}.quote`);
+          }
+        });
+      }
+    }
+
+    let hasInvalidRecordRef = false;
+    const figures = Array.isArray(story.figures) ? story.figures : null;
+    if (Object.hasOwn(story, 'figures')) {
+      if (!figures || figures.length < 1) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', `${baseLoc}.figures`);
+      } else {
+        figures.forEach((fig, fIdx) => {
+          const figLoc = `${baseLoc}.figures[${fIdx}]`;
+          if (!fig || typeof fig !== 'object' || Array.isArray(fig)) {
+            recordIssue(codeTag, 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', figLoc);
+            return;
+          }
+          runCheck(codeTag, () => assertExactKeys(fig, FIGURE_KEYS, figLoc));
+          if (Object.hasOwn(fig, 'label')) runCheck(codeTag, () => assertCleanCopy(fig.label, `${figLoc}.label`));
+          if (Object.hasOwn(fig, 'valueText')) runCheck(codeTag, () => assertCleanCopy(fig.valueText, `${figLoc}.valueText`));
+          if (Object.hasOwn(fig, 'note')) runCheck(codeTag, () => assertCleanCopy(fig.note, `${figLoc}.note`));
+          if (Object.hasOwn(fig, 'recordIndex') && records && !isValidIndex(fig.recordIndex, records)) {
+            hasInvalidRecordRef = true;
+            recordIssue(codeTag, 'FIGURE_RECORD_OUT_OF_RANGE', 'Tham chiếu bản ghi số liệu ngoài phạm vi', `${figLoc}.recordIndex`);
+          }
+        });
+      }
+    }
+
+    for (const listKey of ['explained', 'events', 'follow', 'context']) {
+      if (!Object.hasOwn(story, listKey)) continue;
+      const minItems = listKey === 'explained' || listKey === 'events' ? 1 : 0;
+      const indices = story[listKey];
+      if (!Array.isArray(indices) || indices.length < minItems) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', `Danh sách phải có tối thiểu ${minItems} phần tử`, `${baseLoc}.${listKey}`);
+      } else if (records) {
+        indices.forEach((recIdx, pos) => {
+          if (!isValidIndex(recIdx, records)) {
+            hasInvalidRecordRef = true;
+            recordIssue(codeTag, 'RECORD_INDEX_OUT_OF_RANGE', `Chỉ số bản ghi ngoài phạm vi tại ${listKey}`, `${baseLoc}.${listKey}[${pos}]`);
+          }
+        });
+      }
+    }
+
+    const requests = Array.isArray(story.requests) ? story.requests : null;
+    if (Object.hasOwn(story, 'requests')) {
+      if (!requests) {
+        recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 0 phần tử', `${baseLoc}.requests`);
+      } else {
+        requests.forEach((req, qIdx) => {
+          const reqLoc = `${baseLoc}.requests[${qIdx}]`;
+          if (!req || typeof req !== 'object' || Array.isArray(req)) {
+            recordIssue(codeTag, 'OBJECT_EXPECTED', 'Dữ liệu phải là đối tượng JSON', reqLoc);
+            return;
+          }
+
+          runCheck(codeTag, () => assertKeysWithOptional(req, REQUEST_REQUIRED_KEYS, REQUEST_OPTIONAL_KEYS, reqLoc));
+          if (Object.hasOwn(req, 'question')) runCheck(codeTag, () => assertCleanCopy(req.question, `${reqLoc}.question`));
+          if (Object.hasOwn(req, 'result')) runCheck(codeTag, () => assertCleanCopy(req.result, `${reqLoc}.result`));
+
+          // R3 (sll.rule.requestTrace): resident question must trace to a valid direct quote record
+          if (Object.hasOwn(req, 'recordIndex') && records) {
+            if (!isValidIndex(req.recordIndex, records) || records[req.recordIndex]?.quote !== true) {
+              hasInvalidRecordRef = true;
+              recordIssue(
+                codeTag,
+                'REQUEST_RECORD_INVALID',
+                'Ý hỏi của cư dân phải trỏ tới bản ghi trích dẫn trực tiếp hợp lệ — trả AM kiểm tra nguồn câu hỏi',
+                `${reqLoc}.recordIndex`,
+                'sll.rule.requestTrace'
+              );
+            }
+          }
+
+          const answerValid = Object.hasOwn(req, 'answer') && VALID_ANSWERS.has(req.answer);
+          if (Object.hasOwn(req, 'answer') && !answerValid) {
+            recordIssue(codeTag, 'INVALID_REQUEST_ANSWER', 'Trạng thái trả lời không hợp lệ', `${reqLoc}.answer`);
+          }
+
+          const deliveryValid = Object.hasOwn(req, 'delivery') && VALID_DELIVERIES.has(req.delivery);
+          if (Object.hasOwn(req, 'delivery') && !deliveryValid) {
+            recordIssue(codeTag, 'INVALID_REQUEST_DELIVERY', 'Trạng thái tiếp cận hồ sơ không hợp lệ', `${reqLoc}.delivery`);
+          }
+
+          // R4 (sll.rule.responseAndDelivery): independent answerRecordIndex & deliveryRecordIndex
+          const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
+          if (answerValid && req.answer === 'unconfirmed' && hasAnswerIdx) {
+            hasInvalidRecordRef = true;
+            recordIssue(
+              codeTag,
+              'UNCONFIRMED_ANSWER_HAS_EVIDENCE',
+              'Trạng thái trả lời chưa xác nhận nhưng vẫn gắn answerRecordIndex — báo AM đối chiếu mâu thuẫn',
+              `${reqLoc}.answerRecordIndex`,
+              'sll.rule.responseAndDelivery'
+            );
+          } else if (answerValid && ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAnswerIdx) {
+            recordIssue(
+              codeTag,
+              'MISSING_ANSWER_EVIDENCE',
+              `Kết quả trả lời "${STORY_REPLY_LABELS[req.answer]}" thiếu chứng cứ answerRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn phản hồi`,
+              `${reqLoc}.answerRecordIndex`,
+              'sll.rule.responseAndDelivery'
+            );
+          } else if (hasAnswerIdx && records) {
+            if (!isValidIndex(req.answerRecordIndex, records)) {
+              hasInvalidRecordRef = true;
+              recordIssue(
+                codeTag,
+                'ANSWER_RECORD_OUT_OF_RANGE',
+                'Tham chiếu chứng cứ phản hồi ngoài phạm vi — trả AM kiểm tra',
+                `${reqLoc}.answerRecordIndex`,
+                'sll.rule.responseAndDelivery'
+              );
+            } else if (req.answerRecordIndex === req.recordIndex) {
+              recordIssue(
+                codeTag,
+                'ANSWER_USES_QUESTION_RECORD',
+                'Không được dùng bản ghi câu hỏi thay cho nguồn phản hồi — chặn kết quả và trả AM xác nhận nguồn phản hồi độc lập',
+                `${reqLoc}.answerRecordIndex`,
+                'sll.rule.responseAndDelivery'
+              );
+            }
+          }
+
+          const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
+          if (deliveryValid && req.delivery === 'not_applicable' && hasDeliveryIdx) {
+            hasInvalidRecordRef = true;
+            recordIssue(
+              codeTag,
+              'INVALID_DELIVERY_EVIDENCE',
+              'Trạng thái not_applicable không được gắn chứng cứ giao hồ sơ — trả AM kiểm tra',
+              `${reqLoc}.deliveryRecordIndex`,
+              'sll.rule.responseAndDelivery'
+            );
+          } else if (deliveryValid && req.delivery === 'unconfirmed' && hasDeliveryIdx) {
+            hasInvalidRecordRef = true;
+            recordIssue(
+              codeTag,
+              'UNCONFIRMED_DELIVERY_HAS_EVIDENCE',
+              'Trạng thái hồ sơ chưa xác nhận nhưng vẫn gắn deliveryRecordIndex — báo AM đối chiếu mâu thuẫn',
+              `${reqLoc}.deliveryRecordIndex`,
+              'sll.rule.responseAndDelivery'
+            );
+          } else if (deliveryValid && DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDeliveryIdx) {
+            recordIssue(
+              codeTag,
+              'MISSING_DELIVERY_EVIDENCE',
+              `Trạng thái hồ sơ "${STORY_DELIVERY_LABELS[req.delivery]}" thiếu chứng cứ deliveryRecordIndex độc lập — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ`,
+              `${reqLoc}.deliveryRecordIndex`,
+              'sll.rule.responseAndDelivery'
+            );
+          } else if (hasDeliveryIdx && records) {
+            if (!isValidIndex(req.deliveryRecordIndex, records)) {
+              hasInvalidRecordRef = true;
+              recordIssue(
+                codeTag,
+                'DELIVERY_RECORD_OUT_OF_RANGE',
+                'Tham chiếu chứng cứ giao hồ sơ ngoài phạm vi — trả AM kiểm tra',
+                `${reqLoc}.deliveryRecordIndex`,
+                'sll.rule.responseAndDelivery'
+              );
+            } else if (req.deliveryRecordIndex === req.recordIndex) {
+              recordIssue(
+                codeTag,
+                'DELIVERY_USES_QUESTION_RECORD',
+                'Không được dùng bản ghi câu hỏi thay cho nguồn giao hồ sơ — chặn kết quả và trả AM xác nhận nguồn giao hồ sơ độc lập',
+                `${reqLoc}.deliveryRecordIndex`,
+                'sll.rule.responseAndDelivery'
+              );
+            }
+          }
+        });
+      }
+    }
+
+    if (
+      records &&
+      records.length > 0 &&
+      Array.isArray(story.events) &&
+      Array.isArray(story.explained) &&
+      Array.isArray(story.follow) &&
+      Array.isArray(story.context) &&
+      figures &&
+      requests
+    ) {
+      const requestRecordRefs = requests.flatMap((q) => {
+        if (!q || typeof q !== 'object') return [];
+        const refsOut = [];
+        if (isValidIndex(q.recordIndex, records)) refsOut.push(q.recordIndex);
+        if (ANSWER_EVIDENCE_REQUIRED.has(q.answer) && isValidIndex(q.answerRecordIndex, records)) {
+          refsOut.push(q.answerRecordIndex);
+        }
+        if (DELIVERY_EVIDENCE_REQUIRED.has(q.delivery) && isValidIndex(q.deliveryRecordIndex, records)) {
+          refsOut.push(q.deliveryRecordIndex);
+        }
+        return refsOut;
+      });
+      const directRecordIndices = [
+        ...story.events.filter((idx) => isValidIndex(idx, records)),
+        ...story.explained.filter((idx) => isValidIndex(idx, records)),
+        ...story.follow.filter((idx) => isValidIndex(idx, records)),
+        ...requestRecordRefs,
+        ...figures.map((f) => f?.recordIndex).filter((idx) => isValidIndex(idx, records))
+      ];
+      const directSet = new Set(directRecordIndices);
+      if (story.context.some((idx) => directSet.has(idx))) {
+        recordIssue(
+          codeTag,
+          'CONTEXT_EVENTS_OVERLAP',
+          'Bản ghi trong context bị trùng với events/explained/follow/requests/figures',
+          `${baseLoc}.context`
+        );
+      }
+
+      if (!hasInvalidRecordRef) {
+        const usedRecords = new Set([
+          ...directRecordIndices,
+          ...story.context.filter((idx) => isValidIndex(idx, records))
+        ]);
+        if (usedRecords.size !== records.length) {
+          recordIssue(codeTag, 'UNUSED_RECORDS', 'Có bản ghi trong records không được tham chiếu', `${baseLoc}.records`);
+        }
+      }
+
+      if (sources && sources.length > 0 && !hasInvalidSourceRef) {
+        const usedSources = new Set(
+          records.map((r) => r?.sourceIndex).filter((idx) => isValidIndex(idx, sources))
+        );
+        if (usedSources.size !== sources.length) {
+          recordIssue(codeTag, 'UNUSED_SOURCES', 'Có tài liệu trong sources không được tham chiếu', `${baseLoc}.sources`);
+        }
       }
     }
   });
 
   return Object.freeze(issues);
+}
+
+export function validateStoryPayload(payload, issueGroups) {
+  const issues = collectStoryContractIssues(payload, issueGroups);
+  if (issues.length > 0) {
+    const first = issues[0];
+    fail(first.code, first.message, first.location, first.ruleId);
+  }
+  return payload;
 }
 
 export function parseReceiptSha256(rawInput) {
@@ -777,6 +892,14 @@ export function resolveStoryRequests(story, prebuiltRefs = null) {
       const questionRecord = refs[req.recordIndex];
 
       const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
+      if (req.answer === 'unconfirmed' && hasAnswerIdx) {
+        fail(
+          'UNCONFIRMED_ANSWER_HAS_EVIDENCE',
+          'Trạng thái trả lời chưa xác nhận nhưng vẫn gắn answerRecordIndex — báo AM đối chiếu mâu thuẫn',
+          `${reqLoc}.answerRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
       if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && !hasAnswerIdx) {
         fail(
           'MISSING_ANSWER_EVIDENCE',
@@ -786,7 +909,7 @@ export function resolveStoryRequests(story, prebuiltRefs = null) {
         );
       }
       let answerRecord = null;
-      if (hasAnswerIdx) {
+      if (ANSWER_EVIDENCE_REQUIRED.has(req.answer) && hasAnswerIdx) {
         if (!isValidIndex(req.answerRecordIndex, refs) || req.answerRecordIndex === req.recordIndex) {
           fail(
             req.answerRecordIndex === req.recordIndex ? 'ANSWER_USES_QUESTION_RECORD' : 'ANSWER_RECORD_OUT_OF_RANGE',
@@ -808,6 +931,14 @@ export function resolveStoryRequests(story, prebuiltRefs = null) {
           'sll.rule.responseAndDelivery'
         );
       }
+      if (req.delivery === 'unconfirmed' && hasDeliveryIdx) {
+        fail(
+          'UNCONFIRMED_DELIVERY_HAS_EVIDENCE',
+          'Trạng thái hồ sơ chưa xác nhận nhưng vẫn gắn deliveryRecordIndex — báo AM đối chiếu mâu thuẫn',
+          `${reqLoc}.deliveryRecordIndex`,
+          'sll.rule.responseAndDelivery'
+        );
+      }
       if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && !hasDeliveryIdx) {
         fail(
           'MISSING_DELIVERY_EVIDENCE',
@@ -817,7 +948,7 @@ export function resolveStoryRequests(story, prebuiltRefs = null) {
         );
       }
       let deliveryRecord = null;
-      if (deliveryVisible && hasDeliveryIdx) {
+      if (DELIVERY_EVIDENCE_REQUIRED.has(req.delivery) && hasDeliveryIdx) {
         if (!isValidIndex(req.deliveryRecordIndex, refs) || req.deliveryRecordIndex === req.recordIndex) {
           fail(
             req.deliveryRecordIndex === req.recordIndex ? 'DELIVERY_USES_QUESTION_RECORD' : 'DELIVERY_RECORD_OUT_OF_RANGE',
@@ -847,6 +978,39 @@ export function resolveStoryRequests(story, prebuiltRefs = null) {
       });
     })
   );
+}
+
+export function summarizeStoryRequestStatuses(requestEntries = []) {
+  const answers = {
+    answered: 0,
+    partial: 0,
+    explicit_refusal: 0,
+    unconfirmed: 0
+  };
+  const deliveries = {
+    scheduled: 0,
+    viewed: 0,
+    partial: 0,
+    complete: 0,
+    unconfirmed: 0,
+    not_applicable: 0
+  };
+
+  for (const entry of requestEntries || []) {
+    if (Object.hasOwn(answers, entry.answer)) {
+      answers[entry.answer] += 1;
+    }
+    if (Object.hasOwn(deliveries, entry.delivery)) {
+      deliveries[entry.delivery] += 1;
+    }
+  }
+
+  return Object.freeze({
+    totalRequests: (requestEntries || []).length,
+    confirmedAnswers: answers.answered + answers.partial + answers.explicit_refusal,
+    answers: Object.freeze(answers),
+    deliveries: Object.freeze(deliveries)
+  });
 }
 
 export function adaptStoryBundle(payload, issueGroups, verifiedSha256 = '') {
