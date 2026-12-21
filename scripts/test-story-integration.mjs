@@ -1369,7 +1369,7 @@ if (!process.env.ST14_CHILD_TEST) {
       try {
         const stdout = execFileSync(
           'node',
-          ['--test', '--test-name-pattern=ST-14:', 'scripts/test-story-integration.mjs'],
+          ['--test', '--test-reporter=tap', '--test-name-pattern=ST-14:', 'scripts/test-story-integration.mjs'],
           {
             cwd: ROOT,
             encoding: 'utf8',
