@@ -32,13 +32,22 @@ function parseArgs(argv) {
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--input' && argv[i + 1]) {
+    if (arg === '--input') {
+      if (!argv[i + 1]) {
+        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --input.', 2);
+      }
       inputPath = argv[i + 1];
       i += 1;
-    } else if (arg === '--sha256' && argv[i + 1]) {
+    } else if (arg === '--sha256') {
+      if (!argv[i + 1]) {
+        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --sha256.', 2);
+      }
       receiptArg = argv[i + 1];
       i += 1;
-    } else if (arg === '--json' && argv[i + 1]) {
+    } else if (arg === '--json') {
+      if (!argv[i + 1]) {
+        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --json.', 2);
+      }
       jsonReportPath = argv[i + 1];
       i += 1;
     }
@@ -46,30 +55,67 @@ function parseArgs(argv) {
   return { inputPath, receiptArg, jsonReportPath };
 }
 
-function isOutsideDir(candidatePath, baseDir) {
-  const rel = path.relative(baseDir, candidatePath);
-  return rel !== '' && rel.startsWith('..') && !path.isAbsolute(rel);
+export function isOutsideDir(candidatePath, baseDir) {
+  if (
+    typeof candidatePath !== 'string' ||
+    !candidatePath ||
+    typeof baseDir !== 'string' ||
+    !baseDir
+  ) {
+    return false;
+  }
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedCandidate = path.resolve(candidatePath);
+  const rel = path.relative(resolvedBase, resolvedCandidate);
+  if (rel === '') return false;
+  if (path.isAbsolute(rel)) return true;
+  return rel === '..' || rel.startsWith(`..${path.sep}`);
 }
 
-function existsOrSymlink(targetPath) {
+export function isPathOutsideRepo(candidatePath, repoRoot = ROOT, realRepoRoot = REAL_ROOT) {
+  return isOutsideDir(candidatePath, repoRoot) && isOutsideDir(candidatePath, realRepoRoot);
+}
+
+function inspectLstat(targetPath) {
   try {
-    fs.lstatSync(targetPath);
-    return true;
-  } catch {
-    return false;
+    return { exists: true, stat: fs.lstatSync(targetPath), errorCode: null };
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      return { exists: false, stat: null, errorCode: null };
+    }
+    return {
+      exists: false,
+      stat: null,
+      errorCode: typeof err?.code === 'string' ? err.code : 'LSTAT_FAILED'
+    };
   }
 }
 
 function resolveRealAncestorPath(targetAbsPath) {
   const trailing = [];
   let cursor = targetAbsPath;
-  while (!existsOrSymlink(cursor)) {
+  while (true) {
+    const info = inspectLstat(cursor);
+    if (info.errorCode) {
+      const err = new Error('LSTAT_FAILED');
+      err.code = info.errorCode;
+      throw err;
+    }
+    if (info.exists) break;
     const parent = path.dirname(cursor);
     if (parent === cursor) break;
     trailing.unshift(path.basename(cursor));
     cursor = parent;
   }
   const realBase = fs.realpathSync(cursor);
+  if (trailing.length > 0) {
+    const baseStat = fs.statSync(realBase);
+    if (!baseStat.isDirectory()) {
+      const err = new Error('PARENT_NOT_DIRECTORY');
+      err.code = 'ENOTDIR';
+      throw err;
+    }
+  }
   return path.join(realBase, ...trailing);
 }
 
@@ -78,50 +124,84 @@ function abortNoReport(code, message, exitCode = 1) {
   process.exit(exitCode);
 }
 
+function readFileSafe(realPath, flagLabel, encoding) {
+  try {
+    return encoding ? fs.readFileSync(realPath, encoding) : fs.readFileSync(realPath);
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'READ_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể đọc tệp cho ${flagLabel}.`, 2);
+  }
+}
+
 function resolveExistingOutsideRepo(targetPath, flagLabel) {
   const abs = path.resolve(targetPath);
-  if (!isOutsideDir(abs, ROOT) || !isOutsideDir(abs, REAL_ROOT)) {
-    abortNoReport('BLOCKED', `Đường dẫn ${flagLabel} phải nằm ngoài kho mã portal.`, 2);
+  if (!isPathOutsideRepo(abs)) {
+    abortNoReport('BLOCKED', `PATH_INSIDE_REPO: Đường dẫn ${flagLabel} phải nằm ngoài kho mã portal.`, 2);
   }
-  if (!existsOrSymlink(abs)) {
-    abortNoReport('FAIL', `Không tìm thấy tệp cho ${flagLabel}.`, 2);
+  const lstatInfo = inspectLstat(abs);
+  if (!lstatInfo.exists) {
+    const code = lstatInfo.errorCode || 'ENOENT';
+    abortNoReport('FAIL', `${code}: Không thể truy cập tệp cho ${flagLabel}.`, 2);
   }
   let realPath = '';
   try {
     realPath = fs.realpathSync(abs);
-  } catch {
-    abortNoReport('FAIL', `Không thể đọc đường dẫn thực cho ${flagLabel}.`, 2);
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'REALPATH_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể đọc đường dẫn thực cho ${flagLabel}.`, 2);
   }
-  if (!isOutsideDir(realPath, ROOT) || !isOutsideDir(realPath, REAL_ROOT)) {
-    abortNoReport('BLOCKED', `Đường dẫn thực của ${flagLabel} trỏ vào bên trong kho mã portal.`, 2);
+  if (!isPathOutsideRepo(realPath)) {
+    abortNoReport('BLOCKED', `PATH_INSIDE_REPO: Đường dẫn thực của ${flagLabel} trỏ vào bên trong kho mã portal.`, 2);
+  }
+  let stat;
+  try {
+    stat = fs.statSync(realPath);
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'STAT_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể kiểm tra trạng thái tệp cho ${flagLabel}.`, 2);
+  }
+  if (stat.isDirectory()) {
+    abortNoReport('FAIL', `EISDIR: Tham số ${flagLabel} trỏ tới thư mục thay vì tệp.`, 2);
+  }
+  if (!stat.isFile()) {
+    abortNoReport('FAIL', `INVALID_FILE_TYPE: Tham số ${flagLabel} không phải tệp thường.`, 2);
   }
   return realPath;
 }
 
 function resolveNewReportOutsideRepo(targetPath, protectedRealPaths) {
   const abs = path.resolve(targetPath);
-  if (!isOutsideDir(abs, ROOT) || !isOutsideDir(abs, REAL_ROOT)) {
-    abortNoReport('BLOCKED', 'Đường dẫn --json phải nằm ngoài kho mã portal.', 2);
+  if (!isPathOutsideRepo(abs)) {
+    abortNoReport('BLOCKED', 'PATH_INSIDE_REPO: Đường dẫn --json phải nằm ngoài kho mã portal.', 2);
   }
-  if (existsOrSymlink(abs)) {
-    abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
+  const absLstat = inspectLstat(abs);
+  if (absLstat.exists) {
+    abortNoReport('BLOCKED', 'EEXIST: Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
+  }
+  if (absLstat.errorCode) {
+    abortNoReport('FAIL', `${absLstat.errorCode}: Không thể truy cập đường dẫn đích cho --json.`, 2);
   }
 
   let canonicalTarget = '';
   try {
     canonicalTarget = resolveRealAncestorPath(abs);
-  } catch {
-    abortNoReport('FAIL', 'Không thể xác định thư mục đích cho --json.', 2);
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'REALPATH_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể xác định thư mục đích cho --json.`, 2);
   }
 
-  if (!isOutsideDir(canonicalTarget, ROOT) || !isOutsideDir(canonicalTarget, REAL_ROOT)) {
-    abortNoReport('BLOCKED', 'Thư mục đích của --json trỏ vào bên trong kho mã portal.', 2);
+  if (!isPathOutsideRepo(canonicalTarget)) {
+    abortNoReport('BLOCKED', 'PATH_INSIDE_REPO: Thư mục đích của --json trỏ vào bên trong kho mã portal.', 2);
   }
-  if (existsOrSymlink(canonicalTarget)) {
-    abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại theo đường dẫn thực; từ chối ghi đè.', 2);
+  const canonicalLstat = inspectLstat(canonicalTarget);
+  if (canonicalLstat.exists) {
+    abortNoReport('BLOCKED', 'EEXIST: Tệp đích --json đã tồn tại theo đường dẫn thực; từ chối ghi đè.', 2);
+  }
+  if (canonicalLstat.errorCode) {
+    abortNoReport('FAIL', `${canonicalLstat.errorCode}: Không thể truy cập đường dẫn thực của --json.`, 2);
   }
   if (protectedRealPaths.includes(canonicalTarget)) {
-    abortNoReport('BLOCKED', 'Đường dẫn --json trùng với tệp đầu vào hoặc biên nhận; từ chối ghi đè.', 2);
+    abortNoReport('BLOCKED', 'TARGET_COLLISION: Đường dẫn --json trùng với tệp đầu vào hoặc biên nhận; từ chối ghi đè.', 2);
   }
 
   return canonicalTarget;
@@ -129,10 +209,21 @@ function resolveNewReportOutsideRepo(targetPath, protectedRealPaths) {
 
 function writeNewReportAtomic(reportPath, reportObject) {
   const targetDir = path.dirname(reportPath);
-  fs.mkdirSync(targetDir, { recursive: true });
-  const realDir = fs.realpathSync(targetDir);
-  if (!isOutsideDir(realDir, ROOT) || !isOutsideDir(realDir, REAL_ROOT)) {
-    abortNoReport('BLOCKED', 'Thư mục đích của --json nằm trong kho mã portal.', 2);
+  try {
+    fs.mkdirSync(targetDir, { recursive: true });
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'MKDIR_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể tạo thư mục đích cho --json.`, 2);
+  }
+  let realDir = '';
+  try {
+    realDir = fs.realpathSync(targetDir);
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'REALPATH_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể xác định đường dẫn thực cho --json.`, 2);
+  }
+  if (!isPathOutsideRepo(realDir)) {
+    abortNoReport('BLOCKED', 'PATH_INSIDE_REPO: Thư mục đích của --json nằm trong kho mã portal.', 2);
   }
   const safePath = path.join(realDir, path.basename(reportPath));
   try {
@@ -142,9 +233,10 @@ function writeNewReportAtomic(reportPath, reportObject) {
     });
   } catch (err) {
     if (err?.code === 'EEXIST') {
-      abortNoReport('BLOCKED', 'Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
+      abortNoReport('BLOCKED', 'EEXIST: Tệp đích --json đã tồn tại; từ chối ghi đè.', 2);
     }
-    abortNoReport('FAIL', 'Không thể ghi tệp báo cáo mới cho --json.', 2);
+    const code = typeof err?.code === 'string' ? err.code : 'WRITE_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể ghi tệp báo cáo mới cho --json.`, 2);
   }
 }
 
@@ -163,9 +255,17 @@ async function main() {
   const isHexReceipt = /^[a-f0-9]{64}$/i.test(receiptArg.trim());
   let realReceipt = '';
   let rawReceiptText = receiptArg;
-  if (!isHexReceipt && existsOrSymlink(path.resolve(receiptArg))) {
-    realReceipt = resolveExistingOutsideRepo(receiptArg, '--sha256');
-    rawReceiptText = fs.readFileSync(realReceipt, 'utf8');
+  if (!isHexReceipt) {
+    const receiptAbs = path.resolve(receiptArg);
+    const receiptLstat = inspectLstat(receiptAbs);
+    const looksLikePath =
+      receiptArg.includes(path.sep) ||
+      receiptArg.includes('/') ||
+      receiptArg.startsWith('.');
+    if (receiptLstat.exists || receiptLstat.errorCode || (looksLikePath && !isPathOutsideRepo(receiptAbs))) {
+      realReceipt = resolveExistingOutsideRepo(receiptArg, '--sha256');
+      rawReceiptText = readFileSafe(realReceipt, '--sha256', 'utf8');
+    }
   }
 
   const protectedPaths = [realInput, ...(realReceipt ? [realReceipt] : [])];
@@ -177,25 +277,32 @@ async function main() {
   try {
     expectedSha = parseReceiptSha256(rawReceiptText);
   } catch (err) {
-    abortNoReport('FAIL', `Biên nhận SHA-256 không hợp lệ (${err?.code || 'RECEIPT_INVALID'}).`, 1);
+    abortNoReport('FAIL', `Biên nhận SHA-256 không hợp lệ cho --sha256 (${err?.code || 'RECEIPT_INVALID'}).`, 1);
   }
 
-  const rawBytes = fs.readFileSync(realInput);
+  const rawBytes = readFileSafe(realInput, '--input');
   const actualSha = await computeBytesSha256(rawBytes);
   if (actualSha !== expectedSha) {
-    abortNoReport('FAIL', 'SHA256_MISMATCH: Mã băm tệp đầu vào không khớp biên nhận độc lập.', 1);
+    abortNoReport('FAIL', 'SHA256_MISMATCH: Mã băm tệp --input không khớp biên nhận --sha256.', 1);
   }
 
   let payload = null;
   try {
     payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(rawBytes));
   } catch {
-    abortNoReport('FAIL', 'JSON_PARSE_ERROR: Tệp đầu vào không phải JSON UTF-8 hợp lệ.', 1);
+    abortNoReport('FAIL', 'JSON_PARSE_ERROR: Tệp --input không phải JSON UTF-8 hợp lệ.', 1);
   }
 
-  const issueGroups = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'public/data/issue-groups.json'), 'utf8')
-  );
+  let issueGroups = null;
+  try {
+    issueGroups = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'public/data/issue-groups.json'), 'utf8')
+    );
+  } catch (err) {
+    const code = typeof err?.code === 'string' ? err.code : 'CATALOG_READ_FAILED';
+    abortNoReport('FAIL', `${code}: Không thể đọc danh mục công khai của portal.`, 2);
+  }
+
   const contractIssues = collectStoryContractIssues(payload, issueGroups);
 
   if (contractIssues.length > 0) {
@@ -266,4 +373,18 @@ async function main() {
   }
 }
 
-main();
+function isCliEntrypoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isCliEntrypoint()) {
+  main().catch((err) => {
+    const errCode = typeof err?.code === 'string' ? err.code : 'UNEXPECTED_ERROR';
+    abortNoReport('FAIL', `${errCode}: Lỗi không mong đợi khi thực thi bộ kiểm hợp đồng.`, 1);
+  });
+}

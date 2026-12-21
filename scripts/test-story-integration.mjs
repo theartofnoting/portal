@@ -21,6 +21,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { buildReportCategories, getRightDeck } from '../src/utils/reportDeckBuilder.js';
+import { isOutsideDir, isPathOutsideRepo } from './verify-story-contract.mjs';
 import {
   SEMANTIC_RULE_IDS,
   STORY_AUDIENCE,
@@ -1157,20 +1158,225 @@ test('ST-13: scripts/verify-story-contract.mjs protects input/receipt/existing r
   }
 });
 
+test('ST-13B: Path containment rejects ..-prefixed repo subdirs, symlinks, parent-is-file, and directory inputs without leaking private paths or raw Node errors', () => {
+  // 1. Full path-segment containment rule (shared by CLI and ST-14)
+  const fakeRoot = '/sample/portal';
+  const insideCases = [
+    '/sample/portal',
+    '/sample/portal/report.json',
+    '/sample/portal/..draft/report.json',
+    '/sample/portal/..draft',
+    '/sample/portal/.../report.json',
+    '/sample/portal/.hidden/report.json',
+    '/sample/portal/sub/..draft/report.json'
+  ];
+  for (const candidate of insideCases) {
+    assert.equal(
+      isOutsideDir(candidate, fakeRoot),
+      false,
+      `Path inside repo must be rejected: ${candidate}`
+    );
+  }
+  const outsideCases = [
+    '/sample/portal-other/report.json',
+    '/sample/portal/..',
+    '/sample/outside/report.json',
+    '/tmp/report.json'
+  ];
+  for (const candidate of outsideCases) {
+    assert.equal(
+      isOutsideDir(candidate, fakeRoot),
+      true,
+      `Path outside repo must be allowed: ${candidate}`
+    );
+  }
+  assert.equal(isPathOutsideRepo(path.join(ROOT, '..draft', 'report.json')), false);
+
+  // 2. CLI integration checks using synthetic sentinel paths
+  const sentinelRoot = 'SENTINEL_FS_ROOT_4409';
+  const sentinelParentFile = 'SENTINEL_PARENT_FILE_8822';
+  const sentinelInputDir = 'SENTINEL_INPUT_DIR_6611';
+  const sentinelReceiptDir = 'SENTINEL_RECEIPT_DIR_7722';
+  const sentinelLink = 'SENTINEL_SYMLINK_3318';
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `${sentinelRoot}-`));
+
+  function runCliExpectFail(args, { code, flag, forbiddenTokens }) {
+    let caught = null;
+    try {
+      execFileSync('node', ['scripts/verify-story-contract.mjs', ...args], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: 'pipe'
+      });
+    } catch (err) {
+      caught = err;
+    }
+    assert.ok(caught, `Expected CLI to fail for args: ${args.join(' ')}`);
+    const stdout = String(caught.stdout || '');
+    const stderr = String(caught.stderr || '');
+    assert.equal(stdout.trim(), '', `stdout must stay empty on CLI error (got: ${stdout})`);
+    assert.ok(stderr.includes(code), `stderr must include error code ${code} (got: ${stderr})`);
+    assert.ok(stderr.includes(flag), `stderr must include parameter name ${flag} (got: ${stderr})`);
+    assert.ok(
+      stderr.includes('chưa tạo báo cáo'),
+      `stderr must state no report was created (got: ${stderr})`
+    );
+    const rawSystemMarkers = [
+      'Error:',
+      'node:fs',
+      'node:internal',
+      'illegal operation on a directory',
+      'file already exists',
+      'not a directory',
+      'at Object.'
+    ];
+    for (const marker of [...forbiddenTokens, ...rawSystemMarkers]) {
+      assert.equal(stdout.includes(marker), false, `stdout must not leak "${marker}"`);
+      assert.equal(stderr.includes(marker), false, `stderr must not leak "${marker}"`);
+    }
+  }
+
+  try {
+    const validBundle = pickCatalogSamples();
+    const validRaw = JSON.stringify(validBundle, null, 2);
+    const validPath = path.join(tmpDir, 'valid_ownerPreview.json');
+    const validSha = createHash('sha256').update(Buffer.from(validRaw, 'utf8')).digest('hex');
+    const receiptPath = path.join(tmpDir, 'valid_ownerPreview.sha256');
+    fs.writeFileSync(validPath, validRaw, 'utf8');
+    fs.writeFileSync(receiptPath, `${validSha}  valid_ownerPreview.json\n`, 'utf8');
+
+    const forbiddenBase = [
+      sentinelRoot,
+      sentinelParentFile,
+      sentinelInputDir,
+      sentinelReceiptDir,
+      sentinelLink,
+      tmpDir
+    ];
+
+    // 2a. Reject ..draft inside repo for --json, --input, and --sha256
+    const dotDraftReport = path.join(ROOT, '..draft', 'report.json');
+    runCliExpectFail(['--input', validPath, '--sha256', receiptPath, '--json', dotDraftReport], {
+      code: 'PATH_INSIDE_REPO',
+      flag: '--json',
+      forbiddenTokens: [...forbiddenBase, '..draft']
+    });
+    assert.equal(fs.existsSync(path.join(ROOT, '..draft')), false, '..draft must never be created in repo');
+
+    const dotDraftInput = path.join(ROOT, '..draft', 'input.json');
+    runCliExpectFail(['--input', dotDraftInput, '--sha256', receiptPath], {
+      code: 'PATH_INSIDE_REPO',
+      flag: '--input',
+      forbiddenTokens: [...forbiddenBase, '..draft']
+    });
+
+    const dotDraftReceipt = path.join(ROOT, '..draft', 'receipt.sha256');
+    runCliExpectFail(['--input', validPath, '--sha256', dotDraftReceipt], {
+      code: 'PATH_INSIDE_REPO',
+      flag: '--sha256',
+      forbiddenTokens: [...forbiddenBase, '..draft']
+    });
+
+    // 2b. Reject symlinks pointing into repo for --json (..draft), --input, and --sha256
+    const linkToRepo = path.join(tmpDir, `${sentinelLink}_repo`);
+    fs.symlinkSync(ROOT, linkToRepo);
+    runCliExpectFail(
+      ['--input', validPath, '--sha256', receiptPath, '--json', path.join(linkToRepo, '..draft', 'out.json')],
+      {
+        code: 'PATH_INSIDE_REPO',
+        flag: '--json',
+        forbiddenTokens: [...forbiddenBase, '..draft']
+      }
+    );
+    assert.equal(fs.existsSync(path.join(ROOT, '..draft')), false);
+
+    const linkToRepoFile = path.join(tmpDir, `${sentinelLink}_pkg.json`);
+    fs.symlinkSync(path.join(ROOT, 'package.json'), linkToRepoFile);
+    runCliExpectFail(['--input', linkToRepoFile, '--sha256', receiptPath], {
+      code: 'PATH_INSIDE_REPO',
+      flag: '--input',
+      forbiddenTokens: [...forbiddenBase, 'package.json']
+    });
+    runCliExpectFail(['--input', validPath, '--sha256', linkToRepoFile], {
+      code: 'PATH_INSIDE_REPO',
+      flag: '--sha256',
+      forbiddenTokens: [...forbiddenBase, 'package.json']
+    });
+
+    // 2c. Parent directory of --json is an existing regular file (direct and nested)
+    const parentAsFile = path.join(tmpDir, sentinelParentFile);
+    const parentSentinelContent = 'ORIGINAL_PARENT_FILE_BYTES_12345';
+    fs.writeFileSync(parentAsFile, parentSentinelContent, 'utf8');
+
+    runCliExpectFail(
+      ['--input', validPath, '--sha256', receiptPath, '--json', path.join(parentAsFile, 'report.json')],
+      {
+        code: 'ENOTDIR',
+        flag: '--json',
+        forbiddenTokens: forbiddenBase
+      }
+    );
+    runCliExpectFail(
+      ['--input', validPath, '--sha256', receiptPath, '--json', path.join(parentAsFile, 'nested', 'report.json')],
+      {
+        code: 'ENOTDIR',
+        flag: '--json',
+        forbiddenTokens: forbiddenBase
+      }
+    );
+    assert.equal(
+      fs.readFileSync(parentAsFile, 'utf8'),
+      parentSentinelContent,
+      'Parent file must remain byte-for-byte intact'
+    );
+
+    // 2d. --input and --sha256 pointing to directories instead of files
+    const inputAsDir = path.join(tmpDir, sentinelInputDir);
+    fs.mkdirSync(inputAsDir);
+    runCliExpectFail(['--input', inputAsDir, '--sha256', receiptPath], {
+      code: 'EISDIR',
+      flag: '--input',
+      forbiddenTokens: forbiddenBase
+    });
+
+    const receiptAsDir = path.join(tmpDir, sentinelReceiptDir);
+    fs.mkdirSync(receiptAsDir);
+    runCliExpectFail(['--input', validPath, '--sha256', receiptAsDir], {
+      code: 'EISDIR',
+      flag: '--sha256',
+      forbiddenTokens: forbiddenBase
+    });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 if (process.env.PRIVATE_INPUT) {
   test('ST-14: External PRIVATE_INPUT + PRIVATE_SHA256 verification outside repository', async () => {
     const absInput = path.resolve(process.env.PRIVATE_INPUT);
-    const relToRepo = path.relative(ROOT, absInput);
     assert.ok(
-      relToRepo.startsWith('..') && !path.isAbsolute(relToRepo),
+      isPathOutsideRepo(absInput),
       'PRIVATE_INPUT must be stored outside the portal repository'
     );
-    const rawBytes = fs.readFileSync(absInput);
-    const registry = await loadVerifiedStoryBundle(
-      rawBytes,
-      process.env.PRIVATE_SHA256 || '',
-      issueGroups
+    const realInput = fs.realpathSync(absInput);
+    assert.ok(
+      isPathOutsideRepo(realInput),
+      'PRIVATE_INPUT realpath must be stored outside the portal repository'
     );
+    let receiptValue = process.env.PRIVATE_SHA256 || '';
+    if (receiptValue && !/^[a-f0-9]{64}$/i.test(receiptValue.trim())) {
+      const absReceipt = path.resolve(receiptValue);
+      if (fs.existsSync(absReceipt)) {
+        const realReceipt = fs.realpathSync(absReceipt);
+        assert.ok(
+          isPathOutsideRepo(absReceipt) && isPathOutsideRepo(realReceipt),
+          'PRIVATE_SHA256 file must be stored outside the portal repository'
+        );
+        receiptValue = fs.readFileSync(realReceipt, 'utf8');
+      }
+    }
+    const rawBytes = fs.readFileSync(realInput);
+    const registry = await loadVerifiedStoryBundle(rawBytes, receiptValue, issueGroups);
     assert.ok(registry.stories.length >= 1);
     for (const st of registry.stories) {
       const catItem = issueGroups.items.find((it) => it.code === st.issueCode);
