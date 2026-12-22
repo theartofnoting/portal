@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Công cụ kiểm tra hợp đồng dữ liệu Story B+ (bplus.private.1) độc lập ngoài Git dành cho Master / Người vận hành:
- *   node scripts/verify-story-contract.mjs --input <ngoai-repo/ownerPreview.json> --sha256 <64hex-hoac-tep-bien-nhan> [--json <ngoai-repo/bao-cao-moi.json>]
+ *   node scripts/verify-story-contract.mjs --input <ngoai-repo/ownerPreview.json> --sha256 <64hex-hoac-tep-bien-nhan> [--catalog <file> --scope <file>] [--json <ngoai-repo/bao-cao-moi.json>]
  *
  * Quy tắc an toàn:
  *  1. Kiểm tra đường dẫn thực (realpath) của đầu vào, biên nhận và thư mục đích — bắt buộc nằm ngoài kho Git portal.
@@ -26,33 +26,65 @@ const ROOT = path.resolve(__dirname, '..');
 const REAL_ROOT = fs.realpathSync(ROOT);
 
 function parseArgs(argv) {
-  let inputPath = process.env.PRIVATE_INPUT || '';
-  let receiptArg = process.env.PRIVATE_SHA256 || '';
-  let jsonReportPath = '';
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === '--input') {
-      if (!argv[i + 1]) {
-        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --input.', 2);
-      }
-      inputPath = argv[i + 1];
-      i += 1;
-    } else if (arg === '--sha256') {
-      if (!argv[i + 1]) {
-        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --sha256.', 2);
-      }
-      receiptArg = argv[i + 1];
-      i += 1;
-    } else if (arg === '--json') {
-      if (!argv[i + 1]) {
-        abortNoReport('USAGE', 'MISSING_ARG: Thiếu giá trị cho tham số --json.', 2);
-      }
-      jsonReportPath = argv[i + 1];
-      i += 1;
+  const flags = new Set(['--input', '--sha256', '--json', '--catalog', '--scope']);
+  const values = new Map();
+  for (let i = 0; i < argv.length; i += 2) {
+    const flag = argv[i];
+    const value = argv[i + 1];
+    if (!flags.has(flag) || values.has(flag) || !value || value.startsWith('--')) {
+      abortNoReport('USAGE', 'INVALID_ARGUMENT: Tham số không hợp lệ, lặp hoặc thiếu giá trị.', 2);
     }
+    values.set(flag, value);
   }
-  return { inputPath, receiptArg, jsonReportPath };
+  if (values.has('--catalog') !== values.has('--scope')) {
+    abortNoReport('USAGE', 'INCOMPLETE_SCOPE: Cần cả --catalog và --scope.', 2);
+  }
+  return {
+    inputPath: values.get('--input') || process.env.PRIVATE_INPUT,
+    receiptArg: values.get('--sha256') || process.env.PRIVATE_SHA256,
+    jsonReportPath: values.get('--json'),
+    catalogPath: values.get('--catalog'),
+    scopePath: values.get('--scope')
+  };
+}
+
+function readJson(bytes, label) {
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    abortNoReport('FAIL', 'JSON_PARSE_ERROR: JSON không hợp lệ ở ' + label + '.', 1);
+  }
+}
+
+function uniqueCodes(codes) {
+  return Array.isArray(codes) && codes.length > 0 &&
+    codes.every(code => typeof code === 'string' && code.trim() && code.trim() === code) &&
+    new Set(codes).size === codes.length;
+}
+
+function requireScope(expected, actual, errorCode) {
+  if (!uniqueCodes(expected) || !uniqueCodes(actual) ||
+      expected.length !== actual.length || !expected.every(code => actual.includes(code))) {
+    abortNoReport('FAIL', errorCode + ': Tập mã khác phạm vi dự kiến hoặc có mã lặp.', 1);
+  }
+}
+
+function verifyCandidate(scope, digest, catalog, payload) {
+  if (typeof scope?.catalogSha256 !== 'string' || scope.catalogSha256.toLowerCase() !== digest) {
+    abortNoReport('FAIL', 'CATALOG_SHA256_MISMATCH: Sai phiên bản danh mục.', 1);
+  }
+  const groups = Array.isArray(catalog?.groups) ? catalog.groups.map(g => g?.id) : [];
+  const codes = Array.isArray(catalog?.items) ? catalog.items.map(item => item?.code) : [];
+  if (!uniqueCodes(groups) || !uniqueCodes(codes) ||
+      !catalog.items.every(item => groups.includes(item.rightId))) {
+    abortNoReport('FAIL', 'INVALID_CATALOG: Mã hoặc liên kết nhóm không hợp lệ.', 1);
+  }
+  requireScope(scope.pilotCopyCodes, catalog.publishGateSummary?.pilotCopyCodes, 'PILOT_SCOPE_MISMATCH');
+  if (!scope.pilotCopyCodes.every(code => codes.includes(code))) {
+    abortNoReport('FAIL', 'UNKNOWN_PILOT_CODE: Mã dự kiến thiếu trong danh mục.', 1);
+  }
+  const stories = Array.isArray(payload?.stories) ? payload.stories.map(story => story?.issueCode) : [];
+  requireScope(scope.storyCodes, stories, 'STORY_SCOPE_MISMATCH');
 }
 
 export function isOutsideDir(candidatePath, baseDir) {
@@ -241,7 +273,7 @@ function writeNewReportAtomic(reportPath, reportObject) {
 }
 
 async function main() {
-  const { inputPath, receiptArg, jsonReportPath } = parseArgs(process.argv.slice(2));
+  const { inputPath, receiptArg, jsonReportPath, catalogPath, scopePath } = parseArgs(process.argv.slice(2));
   if (!inputPath || !receiptArg) {
     abortNoReport(
       'USAGE',
@@ -269,6 +301,11 @@ async function main() {
   }
 
   const protectedPaths = [realInput, ...(realReceipt ? [realReceipt] : [])];
+  const catalogFile = catalogPath
+    ? resolveExistingOutsideRepo(catalogPath, '--catalog')
+    : path.join(ROOT, 'public/data/issue-groups.json');
+  const scopeFile = scopePath && resolveExistingOutsideRepo(scopePath, '--scope');
+  if (scopeFile) protectedPaths.push(catalogFile, scopeFile);
   const safeReportPath = jsonReportPath
     ? resolveNewReportOutsideRepo(jsonReportPath, protectedPaths)
     : '';
@@ -286,21 +323,14 @@ async function main() {
     abortNoReport('FAIL', 'SHA256_MISMATCH: Mã băm tệp --input không khớp biên nhận --sha256.', 1);
   }
 
-  let payload = null;
-  try {
-    payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(rawBytes));
-  } catch {
-    abortNoReport('FAIL', 'JSON_PARSE_ERROR: Tệp --input không phải JSON UTF-8 hợp lệ.', 1);
-  }
-
-  let issueGroups = null;
-  try {
-    issueGroups = JSON.parse(
-      fs.readFileSync(path.join(ROOT, 'public/data/issue-groups.json'), 'utf8')
-    );
-  } catch (err) {
-    const code = typeof err?.code === 'string' ? err.code : 'CATALOG_READ_FAILED';
-    abortNoReport('FAIL', `${code}: Không thể đọc danh mục công khai của portal.`, 2);
+  const payload = readJson(rawBytes, '--input');
+  const catalogBytes = readFileSafe(catalogFile, '--catalog');
+  const catalogSha256 = await computeBytesSha256(catalogBytes);
+  const issueGroups = readJson(catalogBytes, '--catalog');
+  const catalogMode = scopeFile ? 'candidate' : 'repository';
+  if (scopeFile) {
+    const scope = readJson(readFileSafe(scopeFile, '--scope'), '--scope');
+    verifyCandidate(scope, catalogSha256, issueGroups, payload);
   }
 
   const contractIssues = collectStoryContractIssues(payload, issueGroups);
@@ -309,6 +339,8 @@ async function main() {
     if (safeReportPath) {
       writeNewReportAtomic(safeReportPath, {
         ok: false,
+        catalogMode,
+        catalogSha256,
         sha256: actualSha,
         issueCount: contractIssues.length,
         issues: contractIssues
@@ -334,6 +366,8 @@ async function main() {
 
   const summary = {
     ok: true,
+    catalogMode,
+    catalogSha256,
     schemaVersion: registry.schemaVersion,
     audience: registry.audience,
     asOf: registry.asOf,
@@ -366,7 +400,7 @@ async function main() {
 
   const d = totals.deliveries;
   console.log(
-    `[PASS] Hợp đồng bplus.private.1 hợp lệ: stories=${summary.storyCount} · requests=${totals.totalRequests} · answers_confirmed=${totals.confirmedAnswers} · delivery(scheduled=${d.scheduled}, viewed=${d.viewed}, partial=${d.partial}, complete=${d.complete}, unconfirmed=${d.unconfirmed}, not_applicable=${d.not_applicable}) · discrepancies=${summary.discrepancyCount}.`
+    `[PASS] Hợp đồng bplus.private.1 hợp lệ: catalog=${catalogMode} · stories=${summary.storyCount} · requests=${totals.totalRequests} · answers_confirmed=${totals.confirmedAnswers} · delivery(scheduled=${d.scheduled}, viewed=${d.viewed}, partial=${d.partial}, complete=${d.complete}, unconfirmed=${d.unconfirmed}, not_applicable=${d.not_applicable}) · discrepancies=${summary.discrepancyCount}.`
   );
   if (safeReportPath) {
     console.log('[INFO] Đã ghi báo cáo chi tiết mới vào tệp --json ngoài kho mã.');

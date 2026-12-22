@@ -47,3 +47,7 @@ Những quyết định sau đã được người dùng trực tiếp rà soát
 ## 3. Phản biện độc lập (D-024)
 
 Audit Manager đánh giá cả đề xuất của chủ dự án theo [quy trình hậu kiểm](./QA_PROCESS.md). Nêu bằng chứng trái chiều và điều kiện mở lại. Không thay thế quyết định của chủ dự án hoặc tự bỏ qua kiểm thử.
+
+## 4. Giao việc tích hợp (D-025)
+
+Bắt đầu với [bảng nghiệm thu](QA_PROCESS.md#story-integration). Ghi phiên bản, phạm vi và điều kiện dừng. Khi đổi thiết kế hoặc quy trình, cập nhật DECISIONS, ADR liên quan, LEARN và phép thử trong cùng PR. Phân biệt quyết định đã chốt với đề xuất chờ duyệt. Không giao FE xác minh hồ sơ riêng.

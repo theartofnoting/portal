@@ -45,3 +45,9 @@
 - **Cách khắc phục:**
   1. Ban hành **[DECISIONS.md](./DECISIONS.md)** đánh số `D-001`..`D-008` kèm quy trình log 3 bước bắt buộc tại **Gate 0** (kiểm tra tự động qua `validate-data.mjs`).
   2. Nâng cấp Light Mode mặc định sang **Architectural Platinum (`#E5E5E5`) & Heritage Emerald-Pine (`#244C38`)** (`D-007`): nền chuyển sắc studio dịu, thẻ sứ có gradient, bóng tiến cấp 4–7 lớp nhỏ mịn và `TC-G06` khóa cứng cả mã màu lẫn số lớp shadow + gradient.
+
+### `L-008` — Hai bộ tám mã có thể kiểm hai việc khác nhau (D-025)
+
+- **Dấu hiệu** — Kiểm thử mẫu đạt nhưng gói đích báo `RIGHT_LABEL_MISMATCH` ở ba hồ sơ thuộc R3 và R5. Khi chỉ thay hai nhãn trong phép thử cô lập, ba lỗi biến mất.
+- **Nguyên nhân** — Nhãn được lưu ở hai nơi. Báo cáo đếm mã mà thiếu phép so tập hợp. Công cụ mặc định chọn danh mục trong kho.
+- **Phòng tái diễn** — Chốt danh sách dự kiến trước khi thử. Kiểm cùng Story trên hai danh mục, thử đổi một mã nhưng giữ số lượng, thử đổi một nhãn nhưng giữ mã nhóm. ST-15 phải chặn sai lệch. Ghi riêng phần chưa kiểm và người chịu trách nhiệm theo [D-025](QA_PROCESS.md#story-integration).

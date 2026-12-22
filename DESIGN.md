@@ -103,3 +103,7 @@ Toàn bộ lịch sử phê duyệt, từ chối và nâng cấp quyết định
 ## Đánh giá đề xuất thiết kế (D-024)
 
 Với mọi đề xuất, kể cả của chủ dự án, đối chiếu quy tắc thiết kế đã duyệt và kết quả quan sát trên màn hình. Phân biệt lựa chọn thẩm mỹ với lỗi có thể tái hiện. Ghi bất đồng theo [quy trình hậu kiểm](./QA_PROCESS.md).
+
+## Story B+ và tính nhất quán giữa các màn hình (D-025)
+
+Báo cáo và Kiểm chứng phải mở cùng hồ sơ, nhãn nhóm, số liệu kèm chú thích và nguồn. Khi thiếu chứng cứ về câu hỏi, hiển thị “Điểm cần đối chiếu”. Tách trạng thái phản hồi khỏi việc giao tài liệu. Khi danh mục sai phiên bản, từ chối nạp gói mới, không trộn nội dung giữa hai phiên. Giữ nguyên bố cục, màu và năm tuyến hiện hành. Xem [nghiệm thu](QA_PROCESS.md#story-integration).

@@ -1673,3 +1673,59 @@ if (process.env.PRIVATE_INPUT) {
     });
   });
 }
+
+test('ST-15: candidate catalog and independent pilot/story scopes must match exactly', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'private-st15-'));
+  try {
+    const input = path.join(dir, 'bundle.json');
+    const catalog = path.join(dir, 'catalog.json');
+    const scope = path.join(dir, 'scope.json');
+    const report = path.join(dir, 'result.json');
+    const sample = pickCatalogSamples();
+    const target = structuredClone(issueGroups);
+    const digest = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    fs.writeFileSync(input, JSON.stringify(sample));
+    fs.writeFileSync(catalog, JSON.stringify(target));
+    const expected = {
+      catalogSha256: digest(catalog),
+      pilotCopyCodes: [...target.publishGateSummary.pilotCopyCodes].reverse(),
+      storyCodes: sample.stories.map(s => s.issueCode).reverse()
+    };
+    const args = ['scripts/verify-story-contract.mjs', '--input', input, '--sha256', digest(input)];
+    const run = (...extra) => execFileSync(process.execPath, [...args, ...extra],
+      { cwd: ROOT, encoding: 'utf8', stdio: 'pipe' });
+    const pair = ['--catalog', catalog, '--scope', scope];
+    const blocked = (code, ...flags) => assert.throws(() => run(...flags), err => {
+      const log = String(err.stdout) + String(err.stderr);
+      return err.status !== 0 && log.includes(code) && !log.includes(dir) && !log.includes('PRIVATE_SENTINEL');
+    });
+    fs.writeFileSync(scope, JSON.stringify(expected));
+    assert.match(run(), /catalog=repository/);
+    assert.match(run(...pair, '--json', report), /catalog=candidate/);
+    assert.equal(JSON.parse(fs.readFileSync(report)).catalogSha256, expected.catalogSha256);
+    blocked('INCOMPLETE_SCOPE', '--catalog', catalog);
+    blocked('INCOMPLETE_SCOPE', '--scope', scope);
+    blocked('INVALID_ARGUMENT', '--catlog', catalog);
+    blocked('PATH_INSIDE_REPO', '--catalog', 'public/data/issue-groups.json', '--scope', scope);
+    for (const [field, error] of [['pilotCopyCodes', 'PILOT_SCOPE_MISMATCH'], ['storyCodes', 'STORY_SCOPE_MISMATCH']]) {
+      const other = target.items.find(item => !expected[field].includes(item.code)).code;
+      for (const replacement of [other, expected[field][1]]) {
+        fs.writeFileSync(scope, JSON.stringify({ ...expected, [field]: [replacement, ...expected[field].slice(1)] }));
+        blocked(error, ...pair);
+      }
+    }
+    fs.writeFileSync(scope, JSON.stringify(expected));
+    const group = target.groups.find(g => 'portal.right.' + g.id === sample.stories[0].portalRightId);
+    group.shortVi = 'PRIVATE_SENTINEL';
+    fs.writeFileSync(catalog, JSON.stringify(target));
+    blocked('CATALOG_SHA256_MISMATCH', ...pair);
+    fs.writeFileSync(scope, JSON.stringify({ ...expected, catalogSha256: digest(catalog) }));
+    blocked('RIGHT_LABEL_MISMATCH', ...pair);
+    target.groups.push(group);
+    fs.writeFileSync(catalog, JSON.stringify(target));
+    fs.writeFileSync(scope, JSON.stringify({ ...expected, catalogSha256: digest(catalog) }));
+    blocked('INVALID_CATALOG', ...pair);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
