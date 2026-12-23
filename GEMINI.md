@@ -1,4 +1,4 @@
-<!-- version: v1.3.0 | updated: 2026-12-17 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.3.1 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # GEMINI.md — Router Cổng Thông Tin Công Khai (`theartofnoting/portal`)
 
 - **Miền làm chủ (Domain-Owned Master):** Repo GitHub công khai `theartofnoting/portal` chỉ làm chủ **mã nguồn giao diện, cấu hình hiển thị, kiểm toán tĩnh, kiểm thử E2E và tài liệu kỹ thuật công khai**.
@@ -9,6 +9,14 @@
 Đọc `GEMINI.md` → `AGENTS.md` → [mục 5 của cẩm nang kiến trúc](docs/ARCHITECTURE_PLAYBOOK.md). Làm đủ các bước Gate 0 tại đó trước khi đọc hoặc sửa mã. Bảng ở mục 2 giúp tìm đúng phần cần tra sau khi đã đáp ứng các yêu cầu bắt buộc.
 
 Khi hậu kiểm Website, đối chiếu trạng thái làm việc, HEAD của nhánh từ xa và các commit liên quan. Kiểm tra riêng kết quả CI, lần triển khai và bản đang phục vụ. So sánh với mốc độc lập theo D-022. Ghi rõ phần chưa kiểm chứng.
+
+### Cách trả lời Chủ hồ sơ
+
+- Trả lời trong tối đa 10 dòng, ưu tiên 5 dòng hoặc ít hơn, trừ khi được yêu cầu phân tích sâu.
+- Nêu kết quả và liên kết tới sản phẩm bàn giao trước. Nếu còn lỗi, chỉ rõ vấn đề, cách xử lý và kết quả kiểm tra hoặc phần chưa kiểm.
+- Không lặp lại bối cảnh, kế hoạch hay quyết định đã duyệt. Giữ chi tiết kỹ thuật trong tài liệu hoặc PR đúng phạm vi được phép.
+- Chủ động giải quyết việc đã được giao. Chỉ hỏi khi thiếu thông tin thiết yếu, gặp trở ngại cần Chủ hồ sơ xử lý hoặc cần phê duyệt theo quy định.
+- Giới hạn độ dài chỉ áp dụng cho tin nhắn. Giữ đủ dữ kiện, chứng cứ và kết quả kiểm thử trong sản phẩm bàn giao.
 
 ## 1. Giới hạn Cứng (Hard Constraints — Không Vượt Quyền & Chống Rò Rỉ)
 
