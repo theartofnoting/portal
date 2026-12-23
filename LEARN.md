@@ -51,3 +51,9 @@
 - **Dấu hiệu** — Kiểm thử mẫu đạt nhưng gói đích báo `RIGHT_LABEL_MISMATCH` ở ba hồ sơ thuộc R3 và R5. Khi chỉ thay hai nhãn trong phép thử cô lập, ba lỗi biến mất.
 - **Nguyên nhân** — Nhãn được lưu ở hai nơi. Báo cáo đếm mã mà thiếu phép so tập hợp. Công cụ mặc định chọn danh mục trong kho.
 - **Phòng tái diễn** — Chốt danh sách dự kiến trước khi thử. Kiểm cùng Story trên hai danh mục, thử đổi một mã nhưng giữ số lượng, thử đổi một nhãn nhưng giữ mã nhóm. ST-15 phải chặn sai lệch. Ghi riêng phần chưa kiểm và người chịu trách nhiệm theo [D-025](QA_PROCESS.md#story-integration).
+
+### `L-009` — Document drift khi danh sách `version-lock` phân tán ở nhiều script (`D-026`)
+
+- **Dấu hiệu** — `version-lock.json` chỉ khóa 2/5 tệp chuẩn, `audit-integrity.mjs` và `check-scope-gate.mjs` tự viết cứng bộ lọc riêng, còn Gate 0 trong `validate-data.mjs` chưa kiểm `version-lock.json`. Nhiều tài liệu quản trị vẫn ghi mốc cũ (`D-001..D-011`, `L-001..L-007`, `ADR-001..ADR-012`, `TC-W01..TC-W10/13`, `06 milestones`).
+- **Nguyên nhân** — Thiếu nguồn danh sách khóa duy nhất và thiếu kiểm thử âm cho bản thân cơ chế `version-lock`.
+- **Phòng tái diễn** — Khai báo `VERSION_LOCK_FILES` và `verifyVersionLock()` duy nhất tại [`scripts/policy-rules.mjs`](./scripts/policy-rules.mjs), dùng chung cho Gate 0 (`validate-data.mjs`), Group 7.4 (`audit-integrity.mjs`) và `check-scope-gate.mjs` (`--pr`, bỏ fallback `HEAD~1`, fail-closed khi thiếu base ref hoặc không đọc được base `version-lock.json`). Khóa hồi quy bằng bộ `VL-01..VL-09` trong `scripts/test-policy-regression.mjs`.

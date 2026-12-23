@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { VERSION_LOCK_FILES, verifyVersionBumpAgainstBase } from './policy-rules.mjs';
 
 const args = process.argv.slice(2);
 const isPrMode = args.includes('--pr');
@@ -22,7 +24,7 @@ function getDiffRange(baseRef) {
       // try next ref candidate
     }
   }
-  return 'HEAD~1...HEAD';
+  return null;
 }
 
 function parseLabels(raw) {
@@ -45,11 +47,19 @@ function parseLabels(raw) {
 let changedFiles = [];
 let commitMessages = '';
 let modeLabel = 'local';
+let baseCommitRef = null;
 
 if (isPrMode) {
   modeLabel = 'pr';
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
   const range = getDiffRange(baseRef);
+  if (!range) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Cannot resolve base ref "${baseRef}" (tried origin/${baseRef} and ${baseRef}; HEAD~1 fallback disabled, fail-closed).`
+    );
+    process.exit(1);
+  }
+  baseCommitRef = range.split('...')[0];
   const diffOut = runGit(['diff', '--name-only', range]);
   changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean) : [];
   commitMessages = runGit(['log', '--format=%B', range]);
@@ -94,8 +104,9 @@ if (protectedChanged.length > 0) {
   }
 }
 
+const governedSet = new Set(VERSION_LOCK_FILES);
 const governedChanged = changedFiles.filter(
-  (f) => f === 'GEMINI.md' || (f.startsWith('skills/') && f.endsWith('.md'))
+  (f) => governedSet.has(f) || (f.startsWith('skills/') && f.endsWith('.md'))
 );
 if (governedChanged.length > 0 && !changedFiles.includes('version-lock.json')) {
   console.error(
@@ -103,6 +114,93 @@ if (governedChanged.length > 0 && !changedFiles.includes('version-lock.json')) {
       governedChanged.map((f) => ` - ${f}`).join('\n')
   );
   process.exit(1);
+}
+
+if (isPrMode && governedChanged.length > 0) {
+  if (!baseCommitRef) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Cannot verify governed version bump because base commit ref is missing (fail-closed).`
+    );
+    process.exit(1);
+  }
+  if (!fs.existsSync('version-lock.json')) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Missing HEAD version-lock.json while governed file(s) changed (fail-closed).`
+    );
+    process.exit(1);
+  }
+
+  let baseRaw = '';
+  try {
+    baseRaw = runGit(['show', `${baseCommitRef}:version-lock.json`]);
+  } catch (err) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Cannot read base ${baseCommitRef}:version-lock.json (fail-closed): ${err.message}`
+    );
+    process.exit(1);
+  }
+
+  let baseLockObj = null;
+  try {
+    baseLockObj = JSON.parse(baseRaw);
+  } catch (err) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Invalid JSON in base ${baseCommitRef}:version-lock.json (fail-closed): ${err.message}`
+    );
+    process.exit(1);
+  }
+
+  if (
+    !baseLockObj ||
+    typeof baseLockObj !== 'object' ||
+    Array.isArray(baseLockObj) ||
+    !baseLockObj.files ||
+    typeof baseLockObj.files !== 'object' ||
+    Array.isArray(baseLockObj.files)
+  ) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Invalid structure in base ${baseCommitRef}:version-lock.json (expected object with "files" object, fail-closed).`
+    );
+    process.exit(1);
+  }
+
+  let headLockObj = null;
+  try {
+    headLockObj = JSON.parse(fs.readFileSync('version-lock.json', 'utf8'));
+  } catch (err) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Invalid JSON in HEAD version-lock.json (fail-closed): ${err.message}`
+    );
+    process.exit(1);
+  }
+
+  if (
+    !headLockObj ||
+    typeof headLockObj !== 'object' ||
+    Array.isArray(headLockObj) ||
+    !headLockObj.files ||
+    typeof headLockObj.files !== 'object' ||
+    Array.isArray(headLockObj.files)
+  ) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Invalid structure in HEAD version-lock.json (expected object with "files" object, fail-closed).`
+    );
+    process.exit(1);
+  }
+
+  const bumpRes = verifyVersionBumpAgainstBase({
+    baseLockObj,
+    headLockObj,
+    changedFiles,
+    governedFiles: VERSION_LOCK_FILES
+  });
+  if (!bumpRes.ok) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Governed file(s) changed without bumping version vs ${baseCommitRef}:\n` +
+        bumpRes.errors.map((e) => ` - ${e}`).join('\n')
+    );
+    process.exit(1);
+  }
 }
 
 console.log(

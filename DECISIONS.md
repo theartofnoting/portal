@@ -1,3 +1,4 @@
+<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
 
 > **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
@@ -32,7 +33,19 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-011** | 2026-12-16 | Dọn sạch 100% Hard-code Miền B, Đồng bộ `zaloCardCanvas` về `D-007`, Thống nhất QA Policy Rules & Playbook Hai Miền | `Active` | Xóa sạch fallback viết cứng ở `src/`, đồng bộ `zaloCardCanvas` về bảng màu `D-007`, hợp nhất `scripts/policy-rules.mjs`, kiểm `.woff2` `@fontsource/lora` và xuất bản `docs/ARCHITECTURE_PLAYBOOK.md`. |
 | **D-012** | 2026-12-16 | Hợp nhất 01 Nguồn Dòng thời gian (`stages` duy nhất, 0 `milestones`), Đọc Động `requiredTokens` & Đồng bộ 66 Từ cấm CI | `Active` | Bỏ mảng nhân đôi `timeline.milestones` khỏi `public/data/timeline.json`, gỡ khóa cứng `milestones.length === 6` ở `validate-data.mjs`, đọc `timeline.requiredTokens` động ở `audit-integrity.mjs` và đồng bộ đầy đủ 66 từ cấm/SSR/PII trong `scripts/policy-rules.mjs` (chỉ chạy CI, `0` PII vào `public/`/`dist/`). |
 | **D-013** | 2026-12-16 | Chuẩn hóa Thuật ngữ Pháp lý Song ngữ (`v2.0.0`), Đối chiếu `TH03` (`11` dòng / `14` số HĐ) & Lưới chặn CI Mở rộng | `Active` | Đồng bộ bộ JSON từ Miền A qua PR `ssot-sync/*` theo quy chuẩn `v2.0.0` và kết quả đối chiếu `TH03` (`11` dòng ghi Có / `14` số hóa đơn / `575 tr đ` trên sao kê Vietcombank), dọn sạch thuật ngữ chưa chuẩn còn sót trong `src/` (`chủ hộ`, `AGM`, `statutory`, `CR-101`, IN HOA) và bổ sung lưới chặn thứ hai (`16` cụm tiếng lóng/thuật ngữ/`&nbsp;`) vào `scripts/policy-rules.mjs` (giữ nguyên `100%` giao diện `D-007`). |
+| **D-014** | 2026-12-16 | Đồng bộ Đợt 1 (`33` mã ưu tiên + Thuật ngữ `v2.0.1` + `KL-06` & `TH03 v1.1.0`) | `Active` | Tái biên dịch Đợt 1, cập nhật nhãn UI và bổ sung 8 quy tắc chặn mới vào `scripts/policy-rules.mjs`. |
+| **D-015** | 2026-12-16 | Cuốn chiếu Đợt 2A (`16` mã / `18` ô thuật ngữ `v2.0.1`) | `Active` | Làm sạch `133/133` mã về `0` lỗi thuật ngữ `v2.0.1`. |
+| **D-016** | 2026-12-16 | Cuốn chiếu Đợt 2B (mở rộng `18` mã `verified < 120` ký tự) | `Active` | Toàn bộ `18/18` mã đạt `verified >= 249` ký tự. |
+| **D-017** | 2026-12-16 | Cuốn chiếu Đợt 2C (`8` mã BT ngắn + `9` mã `Don_03_Thue`) | `Active` | `133/133` mã đạt `verified >= 120` ký tự và `21/21` `Don_03_Thue` hoàn chỉnh. |
+| **D-018** | 2026-12-16 | Cuốn chiếu Đợt 2D (`PC03`, `PC07`, Mức 1 Phường, `BT06–07`) | `Active` | Hoàn tất `11/11` `Don_04_PC03`, `5/5` `Don_05_PC07`, Mức 1 Phường và `0/133` `col F < 100`. |
+| **D-019** | 2026-12-16 | Cuốn chiếu Đợt 2E–2F (`113/113` mã `06` bộ đơn) | `Active` | Hoàn tất `183/183` lượt định tuyến của cả `06/06` bộ đơn. |
+| **D-020** | 2026-12-16 | Cuốn chiếu Đợt 2G (`17` mã Nội bộ HNNCC cuối cùng) | `Active` | Đạt `133/133` mã sạch thuật ngữ `v2.0.1` và toàn văn đầy đủ. |
+| **D-021** | 2026-12-17 | Hoàn thiện Giai đoạn 1.1 & Phát hành theo phạm vi `6/127` | `Active` | Áp dụng `publish-gate.mjs` fail-closed, duyệt `6` mã, giữ nguyên `127` mã, `sendApproved = 0`. |
+| **D-022** | 2026-12-17 | Hậu kiểm sau phát hành & đối chiếu `e8b7165` | `Active` | Sửa thứ tự `R1–R5`, nhãn thuần Việt và thêm `--baseline-ref` vào `publish-gate.mjs`. |
+| **D-023** | 2026-12-17 | Hợp nhất quy chuẩn `v3.0.0` & hồi quy `RT-01..RT-14` | `Active` | Nguồn quy tắc duy nhất `policy-rules.mjs`, `checkPhongToaStrict`, `checkEditorialHygieneV3` và bộ test `RT-01..RT-14`. |
+| **D-024** | 2026-12-18 | Hậu kiểm độc lập & phạm vi tái sử dụng | `Active` | Phản biện độc lập, ghi lịch sử theo dự án/phiên bản và điều kiện dùng lại kết quả. |
 | **D-025** | 2026-12-21 | Nghiệm thu Story B+ theo danh mục đích | `Active` | Tách kiểm thử mẫu, tích hợp riêng và phát hành. Xem ADR-013 và QA_PROCESS. |
+| **D-026** | 2026-12-23 | Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (FE-04) | `Active` | Khóa 5 tệp chuẩn theo canonical manifest, hợp nhất kiểm tra + tăng phiên bản fail-closed so với base commit (`VL-01..VL-09`, không fallback `HEAD~1`), tích hợp quy tắc báo cáo 5–10 dòng trực tiếp tại `GEMINI.md` (`AGENTS.md` dẫn chiếu). |
 
 ---
 
@@ -191,3 +204,13 @@ Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại 
 **Lựa chọn kỹ thuật trình duyệt.** [ADR-013](docs/ADR.md#adr-013) yêu cầu kiểm hai tập mã độc lập và ghép Story với đúng danh mục. Giữ kiểm tra nhãn nghiêm ngặt. Giao bên xuất xử lý sai lệch tại nguồn. [Quy trình nghiệm thu](QA_PROCESS.md#story-integration) quy định người nhận việc và bằng chứng cần trả.
 
 **Giới hạn.** Trạng thái Active chỉ áp dụng cho việc ghi và kiểm chứng quyết định. Chưa cấp quyền đồng bộ dữ liệu, thay phạm vi công khai, mở chế độ xem riêng trên website hoặc phát hành. Nếu đổi danh mục, dữ liệu, quyền xem hay mã chuyển đổi, mở lại phần kiểm tra bị ảnh hưởng.
+
+### `D-026` — Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (23/12/2026)
+
+- **Bối cảnh.** Kiểm tra FE-04 tại `8370ac5` phát hiện `version-lock.json` mới khóa 2 tệp (`GEMINI.md`, `skills/web_portal.md`), danh sách khóa bị phân tán giữa `audit-integrity.mjs` và `check-scope-gate.mjs`, Gate 0 trong `validate-data.mjs` chưa kiểm `version-lock.json`, và các tài liệu quản trị còn lệch tham chiếu (`D-001..D-011`, `L-001..L-007`, `ADR-001..ADR-012`, `TC-W01..TC-W10/13`, `milestones`).
+- **Quyết định (`Active`):**
+  1. Mở rộng `version-lock.json` lên đúng **5 tệp chuẩn** theo canonical manifest: `GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md` (`QA_PROCESS.md` cập nhật đồng bộ quy trình nhưng không thay thế `DECISIONS.md`).
+  2. Hợp nhất `VERSION_LOCK_META`, `VERSION_LOCK_FILES`, `VERSION_LOCK_HEADER_RE`, `verifyVersionLock()` và kiểm tra tăng phiên bản so với base commit (`compareSemver()`, `verifyVersionBumpAgainstBase()`) vào [`scripts/policy-rules.mjs`](./scripts/policy-rules.mjs) làm nguồn duy nhất cho Gate 0 (`validate-data.mjs`), Group 7.4 (`audit-integrity.mjs`) và `check-scope-gate.mjs` (`--pr`, bỏ fallback `HEAD~1`, fail-closed khi thiếu base ref hoặc base/HEAD `version-lock.json` thiếu, JSON lỗi, sai cấu trúc).
+  3. Bổ sung bộ kiểm thử âm và dương (`VL-01..VL-09`) trong [`scripts/test-policy-regression.mjs`](./scripts/test-policy-regression.mjs) bao phủ hash, version/date header, thiếu tệp, đường dẫn sai/`..`/tệp lạ, sai metadata/nguồn quy tắc, bắt buộc tăng phiên bản, fail-closed base lock, PR nhiều commit và thiếu base ref.
+  4. Tích hợp quy tắc giao tiếp bắt buộc (báo cáo tối đa 5–10 dòng) trực tiếp vào [`GEMINI.md`](./GEMINI.md) (Mục 1.7), [`AGENTS.md`](./AGENTS.md) dẫn chiếu để tránh trùng lặp. Ghi nhận kiến trúc tại [`ADR-014`](./docs/ADR.md#adr-014) và bài học [`L-009`](./LEARN.md).
+- **Giới hạn.** Không thay đổi `public/data/`, `public/config/`, quyền preview/publish/send hay schema Story B+. Phạm vi công khai giữ nguyên `6/127`, `sendApproved = 0`.

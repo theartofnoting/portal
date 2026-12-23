@@ -26,9 +26,9 @@ npm run test:all         # Quy trình đầy đủ: build:standalone + test:e2e
 - [GEMINI.md](./GEMINI.md) — Router tầng 0 gọn nhẹ (chống *lost-in-the-middle*), khóa dòng 1 & checklist bàn giao.
 - [docs/ARCHITECTURE_PLAYBOOK.md](./docs/ARCHITECTURE_PLAYBOOK.md) — Cẩm nang Hai Miền (tài liệu Onboarding Gate 0): dòng chảy dữ liệu, bản đồ JSON ↔ UI & quy trình biên dịch `ssot-sync`.
 - [skills/web_portal.md](./skills/web_portal.md) — Quy trình kỹ thuật dựng cổng web công khai và hợp đồng dữ liệu JSON (`D-010`–`D-011`).
-- [version-lock.json](./version-lock.json) — Manifest khóa phiên bản + SHA-256 cho tài liệu điều hướng trong repo.
+- [version-lock.json](./version-lock.json) — Manifest khóa phiên bản + SHA-256 cho **5 tệp tài liệu chuẩn** (`GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md`).
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Kiến trúc tổng thể, Stakeholder Matrix, luồng dữ liệu & backlog SSOT.
-- [docs/ADR.md](./docs/ADR.md) — Nhật ký Quyết định Kiến trúc (`ADR-001`..`ADR-012`).
+- [docs/ADR.md](./docs/ADR.md) — Nhật ký Quyết định Kiến trúc (`ADR-001`..`ADR-014`).
 - [docs/SAFEGUARDS.md](./docs/SAFEGUARDS.md) — Ma trận phòng vệ đa tầng, ranh giới chống rò rỉ tài liệu nội bộ lên repo public, Scope Gate & Rollback.
 - **CI/CD & Chống vượt quyền:** Mọi Pull Request chạy [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (gồm PR Scope Gate + [`.github/CODEOWNERS`](./.github/CODEOWNERS)), và mọi push lên `main` chạy [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) — yêu cầu vượt qua toàn bộ QA Gates, Integrity Audit (`--dist --standalone --json`), bản Offline Standalone và Chromium E2E (`20/20`) trước khi xuất bản lên GitHub Pages.
 

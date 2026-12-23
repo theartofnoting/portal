@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Cổng Thông tin Giám sát Cư dân The Vista An Phú
 
-> **Nguyên tắc cốt lõi:** Tối giản đủ dùng (Anti-Over-Engineering), một nguồn sự thật duy nhất (SSOT), an toàn bảo mật ngay từ thiết kế (**Zero-Backend / Zero-PII** ở Giai đoạn 1), đặt trải nghiệm đọc mạch lạc của từng nhóm stakeholder làm trục thiết kế và bắt buộc vượt qua **06 Cổng Kiểm thử & Trực quan ([QA_PROCESS.md](./QA_PROCESS.md))** trước khi xuất bản.
+> **Nguyên tắc cốt lõi:** Tối giản đủ dùng (Anti-Over-Engineering), một nguồn sự thật duy nhất (SSOT), an toàn bảo mật ngay từ thiết kế (**Zero-Backend / Zero-PII** ở Giai đoạn 1), đặt trải nghiệm đọc mạch lạc của từng nhóm stakeholder làm trục thiết kế và bắt buộc vượt qua **07 Cổng Kiểm thử & Trực quan ([QA_PROCESS.md](./QA_PROCESS.md))** trước khi xuất bản.
 
 ---
 
@@ -65,30 +65,30 @@ Thiết kế phân tầng thông tin theo mức độ tiếp nhận (**Lướt n
 
 ```text
 portal/
-├── AGENTS.md                       # Quy tắc luôn bật: Khóa quyết định đã chốt, DECISIONS.md & Gate 0
-├── DECISIONS.md                    # Nhật ký Quyết định Chính thức (D-001..D-009 & quy trình log 3 bước)
+├── AGENTS.md                       # Quy tắc luôn bật: Khóa quyết định đã chốt, DECISIONS.md, giao tiếp & Gate 0
+├── DECISIONS.md                    # Nhật ký Quyết định Chính thức (D-001..D-026 & quy trình log 3 bước)
 ├── DESIGN.md                       # Design SSOT: Architectural Platinum #E5E5E5 & Heritage Emerald, Obsidian/Gold, Đổ bóng 4–7 lớp & 9 Luật UX
-├── LEARN.md                        # Nhật ký bài học L-001..L-007 & cơ chế phòng ngừa tái diễn
+├── LEARN.md                        # Nhật ký bài học L-001..L-009 & cơ chế phòng ngừa tái diễn
 ├── QA_PROCESS.md                   # Quy trình phát hành & kiểm thử tự động 7 cổng (Gate 0 -> Visual Sign-off)
 ├── ARCHITECTURE.md                 # Tài liệu kiến trúc tổng thể, Stakeholder Matrix, ADRs & UI/UX Log
 ├── README.md                       # Hướng dẫn chạy cục bộ, Audit, Scope Gate, E2E & CI
 ├── GEMINI.md                       # Router tầng 0 cho repo web (anti-lost-in-the-middle, khóa dòng 1)
-├── version-lock.json               # Bảng khóa phiên bản + SHA-256 cho GEMINI.md & skills/web_portal.md
+├── version-lock.json               # Bảng khóa phiên bản + SHA-256 cho 5 tệp chuẩn (GEMINI, AGENTS, web_portal, DECISIONS, PLAYBOOK)
 ├── skills/
 │   └── web_portal.md               # Chuẩn kỹ thuật cổng web công khai (đã làm sạch mọi tham chiếu nội bộ)
 ├── .agents/skills/thevista-portal/
 │   └── SKILL.md                    # Skill chuyên biệt vận hành cổng thông tin theo Gate 0 -> Gate 6
 ├── docs/
-│   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-011)
+│   ├── ADR.md                      # Nhật ký Quyết định Kiến trúc đầy đủ (ADR-001..ADR-014)
 │   └── SAFEGUARDS.md               # Ma trận bảo vệ đa tầng, chống rò rỉ, Scope Gate & Rollback
 ├── index.html                      # CSP khép kín production, no-referrer, SEO meta, ./favicon.svg
 ├── vite.config.js                  # base: './', sourcemap: false, plugin dev-csp-relax (chỉ serve)
 ├── scripts/
-│   ├── validate-data.mjs           # Bộ cổng QA tự động (Gate 0-4: Governance+DECISIONS.md+DESIGN.md, Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
+│   ├── validate-data.mjs           # Bộ cổng QA tự động (Gate 0-4: Governance+version-lock 5 tệp, Security/0-CDN, Schema, 130/130+Zero-PII, --dist)
 │   ├── audit-integrity.mjs         # Kiểm toán toàn vẹn 7 nhóm (SSOT sync, graph, leak, version-lock, --dist, --standalone)
 │   ├── check-scope-gate.mjs        # Cổng chống vượt quyền sửa public/data/ & public/config/ trên PR/local
 │   ├── build-standalone.mjs        # Đóng gói tệp HTML đơn chạy offline đủ 133/133 mã (npm run build:standalone)
-│   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W13, TC-G01..TC-G06, Desktop/Mobile/file://)
+│   └── test-e2e-effectiveness.py   # Kiểm thử E2E Chromium + Playwright (TC-W01..TC-W14, TC-G01..TC-G06, Desktop/Mobile/file://)
 ├── .github/
 │   ├── CODEOWNERS                  # Bắt buộc chủ sở hữu duyệt thay đổi tại SSOT, governance, scripts & CI
 │   └── workflows/
@@ -101,7 +101,7 @@ portal/
 │   │   └── community-fund.json     # Cờ bật/tắt quỹ cộng đồng (mặc định enabled: false)
 │   └── data/
 │       ├── overview-metrics.json   # 04 lớp tiền phơi nhiễm, quy đổi bình quân 1/750, 08 FAQ
-│       ├── timeline.json           # legend (3), stages (8 bước S-curve), goal, và 06 milestones
+│       ├── timeline.json           # legend (3), stages (8 bước S-curve), goal, requiredTokens (0 milestones)
 │       ├── issue-groups.json       # 05 Nhóm quyền lợi + đủ 130 mã gốc + 3 mã con (ẩn danh)
 │       ├── accountability.json     # Số liệu động Don_01..Don_06 + tracker problem/ask/deadline/status + 20 mã Nội bộ
 │       ├── resident-actions.json   # 05 Actionable Items + cấu hình công cụ Việc 5

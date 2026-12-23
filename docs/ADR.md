@@ -21,6 +21,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-011** | Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate | Accepted | 16/12/2026 | `audit-integrity.mjs` (Group 7), `check-scope-gate.mjs`, `CODEOWNERS`, `ci.yml` |
 | **ADR-012** | Cẩm nang hai miền và kiểm tra tập trung | Accepted | 16/12/2026 | Group 7 |
 | **ADR-013** | Ghép Story với danh mục đích | Proposed | 21/12/2026 | ST-05, ST-15 |
+| **ADR-014** | Khóa 5 tệp chuẩn, nguồn quy tắc `version-lock` duy nhất & đồng bộ Gate 0 | Accepted | 23/12/2026 | `validate-data.mjs` (Gate 0), `audit-integrity.mjs` (Group 7.4), `check-scope-gate.mjs`, `VL-01..VL-09` |
 
 ---
 
@@ -152,7 +153,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Decision:**
   - **Miền làm chủ 1 chiều (Domain-Owned Master):** GitHub `theartofnoting/portal` chỉ làm chủ mã nguồn web công khai, cổng kiểm toán tĩnh, kiểm thử E2E và tài liệu kỹ thuật công khai; dữ liệu nguồn và hồ sơ tác chiến nội bộ giữ hoàn toàn trong kho lưu trữ riêng tư.
   - **`GEMINI.md` chống *lost-in-the-middle* & `skills/web_portal.md` sạch:** Đặt `GEMINI.md` gọn (`<= 120` dòng, `<= 8 KB`), khóa giới hạn cứng ở đầu tệp (*Primacy Zone*), bảng định tuyến mỏng ở giữa và checklist bàn giao ở cuối (*Recency Zone*); tách `skills/web_portal.md` sạch 100% tham chiếu nội bộ.
-  - **Khóa phiên bản & dòng 1 chuẩn (`version-lock.json`):** Bắt buộc dòng 1 của `GEMINI.md` và `skills/*.md` mang comment chuẩn `version` + `updated` + `domain` + `master`, khớp 1-1 với mã SHA-256 trong `version-lock.json`.
+  - **Khóa phiên bản & dòng 1 chuẩn (`version-lock.json`):** Bắt buộc dòng 1 của tài liệu khóa mang comment chuẩn `version` + `updated` + `domain` + `master`, khớp 1-1 với mã SHA-256 trong `version-lock.json` (từ `D-026` / [ADR-014](#adr-014), mở rộng lên đủ 5 tệp chuẩn).
   - **Cổng chống rò rỉ Public Repo (Group 7 trong `scripts/audit-integrity.mjs`):** Quét toàn bộ repo chặn tệp chiến lược nội bộ, tệp `.docx`/`.xlsx`/`.ipynb`/`.sqlite`/`.csv`, tên tệp trùng/archive/bản sao và mọi URL/ID/dấu hiệu kho riêng tư.
   - **Cổng chống vượt quyền trên PR (`scripts/check-scope-gate.mjs` + `.github/CODEOWNERS` + `ci.yml`):** Chặn PR chỉnh sửa `public/data/` hoặc `public/config/` trừ khi được xác nhận tường minh (`ssot-sync` label, `[x] SSOT_SYNC_APPROVED`, hoặc commit trailer `SSOT-Sync-Approved: true`), và yêu cầu cập nhật `version-lock.json` đồng bộ khi sửa `GEMINI.md`/`skills/*.md`.
 - **Consequences:** Không bao giờ lộ tài liệu nội bộ lên GitHub công khai, không thể quên cập nhật `version-lock.json` hay sửa nhầm dữ liệu SSOT trên PR UI, và vẫn giữ `GEMINI.md` gọn nhẹ, tối ưu ngữ cảnh.
@@ -183,3 +184,15 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 4. FE dừng khi lệch nhãn. Tự đổi tên, thêm bí danh hoặc bỏ qua lỗi sẽ che mất sai phiên bản. Trả lỗi theo trường, sửa ở bên xuất rồi kiểm lại. Không đưa hồ sơ thật, biên nhận hoặc báo cáo riêng vào Git và CI.
 
 **Hệ quả.** Có thể đổi tên nhóm mà giữ nguyên mã. Gói cũ phải được kiểm lại nếu danh mục đổi. Cờ kiểm danh mục chỉ áp dụng cho CLI. Trình duyệt và ST-14 vẫn dùng danh mục của bản đang chạy. Xem [cách kiểm cùng phiên bản](../QA_PROCESS.md#story-integration).
+
+<a id="adr-014"></a>
+## ADR-014 — Mở rộng `version-lock.json` lên 5 tệp chuẩn & đồng bộ Gate 0 (`D-026`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Context:** `ADR-011` ban đầu chỉ khóa `GEMINI.md` và `skills/web_portal.md` trong `version-lock.json`, trong khi `AGENTS.md`, `DECISIONS.md` và `docs/ARCHITECTURE_PLAYBOOK.md` không được kiểm SHA-256 hay header phiên bản. Bộ lọc khóa bị nhân bản giữa `audit-integrity.mjs` và `check-scope-gate.mjs`, còn Gate 0 trong `validate-data.mjs` chưa gọi kiểm tra `version-lock`.
+- **Decision:**
+  - Chốt nguồn quy tắc duy nhất (`VERSION_LOCK_META`, `VERSION_LOCK_FILES`, `VERSION_LOCK_HEADER_RE`, `verifyVersionLock()`, `compareSemver()`, `verifyVersionBumpAgainstBase()`) tại [`scripts/policy-rules.mjs`](../scripts/policy-rules.mjs) cho đúng **5 tệp chuẩn**: `GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md`.
+  - Đồng bộ Gate 0 (`scripts/validate-data.mjs`), Group 7.4 (`scripts/audit-integrity.mjs`) và `scripts/check-scope-gate.mjs` (`--pr` bỏ fallback `HEAD~1`, bắt buộc tăng phiên bản so với base commit; fail-closed khi thiếu base ref hoặc base/HEAD `version-lock.json` thiếu, JSON lỗi, sai cấu trúc) cùng đọc từ `scripts/policy-rules.mjs`.
+  - Kiểm chặt metadata, tập khóa chính xác, path safety (chặn `..`, absolute path, symlink, tệp lạ), header semver/date hợp lệ và SHA-256 parity.
+- **Automated Verification:** `npm run validate`, `npm run audit:integrity`, `npm run check:scope`, và bộ kiểm thử `VL-01..VL-09` trong `scripts/test-policy-regression.mjs`.
