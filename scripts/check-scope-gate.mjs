@@ -24,7 +24,7 @@ function getDiffRange(baseRef) {
       // try next ref candidate
     }
   }
-  return 'HEAD~1...HEAD';
+  return null;
 }
 
 function parseLabels(raw) {
@@ -53,6 +53,12 @@ if (isPrMode) {
   modeLabel = 'pr';
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
   const range = getDiffRange(baseRef);
+  if (!range) {
+    console.error(
+      `SCOPE GATE FAILED (${modeLabel}): Cannot resolve base ref "${baseRef}" (tried origin/${baseRef} and ${baseRef}; HEAD~1 fallback disabled, fail-closed).`
+    );
+    process.exit(1);
+  }
   baseCommitRef = range.split('...')[0];
   const diffOut = runGit(['diff', '--name-only', range]);
   changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean) : [];

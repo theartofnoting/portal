@@ -21,7 +21,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-011** | Miền làm chủ 1 chiều, Chống rò rỉ Public Repo, Anti-Lost-in-the-Middle, Version-Lock & PR Scope Gate | Accepted | 16/12/2026 | `audit-integrity.mjs` (Group 7), `check-scope-gate.mjs`, `CODEOWNERS`, `ci.yml` |
 | **ADR-012** | Cẩm nang hai miền và kiểm tra tập trung | Accepted | 16/12/2026 | Group 7 |
 | **ADR-013** | Ghép Story với danh mục đích | Proposed | 21/12/2026 | ST-05, ST-15 |
-| **ADR-014** | Khóa 5 tệp chuẩn, nguồn quy tắc `version-lock` duy nhất & đồng bộ Gate 0 | Accepted | 23/12/2026 | `validate-data.mjs` (Gate 0), `audit-integrity.mjs` (Group 7.4), `check-scope-gate.mjs`, `VL-01..VL-08` |
+| **ADR-014** | Khóa 5 tệp chuẩn, nguồn quy tắc `version-lock` duy nhất & đồng bộ Gate 0 | Accepted | 23/12/2026 | `validate-data.mjs` (Gate 0), `audit-integrity.mjs` (Group 7.4), `check-scope-gate.mjs`, `VL-01..VL-09` |
 
 ---
 
@@ -193,6 +193,6 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Context:** `ADR-011` ban đầu chỉ khóa `GEMINI.md` và `skills/web_portal.md` trong `version-lock.json`, trong khi `AGENTS.md`, `DECISIONS.md` và `docs/ARCHITECTURE_PLAYBOOK.md` không được kiểm SHA-256 hay header phiên bản. Bộ lọc khóa bị nhân bản giữa `audit-integrity.mjs` và `check-scope-gate.mjs`, còn Gate 0 trong `validate-data.mjs` chưa gọi kiểm tra `version-lock`.
 - **Decision:**
   - Chốt nguồn quy tắc duy nhất (`VERSION_LOCK_META`, `VERSION_LOCK_FILES`, `VERSION_LOCK_HEADER_RE`, `verifyVersionLock()`, `compareSemver()`, `verifyVersionBumpAgainstBase()`) tại [`scripts/policy-rules.mjs`](../scripts/policy-rules.mjs) cho đúng **5 tệp chuẩn**: `GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md`.
-  - Đồng bộ Gate 0 (`scripts/validate-data.mjs`), Group 7.4 (`scripts/audit-integrity.mjs`) và `scripts/check-scope-gate.mjs` (`--pr` bắt buộc tăng phiên bản so với base commit khi nội dung thay đổi; fail-closed khi base/HEAD `version-lock.json` thiếu, JSON lỗi hoặc sai cấu trúc) cùng đọc từ `scripts/policy-rules.mjs`.
+  - Đồng bộ Gate 0 (`scripts/validate-data.mjs`), Group 7.4 (`scripts/audit-integrity.mjs`) và `scripts/check-scope-gate.mjs` (`--pr` bỏ fallback `HEAD~1`, bắt buộc tăng phiên bản so với base commit; fail-closed khi thiếu base ref hoặc base/HEAD `version-lock.json` thiếu, JSON lỗi, sai cấu trúc) cùng đọc từ `scripts/policy-rules.mjs`.
   - Kiểm chặt metadata, tập khóa chính xác, path safety (chặn `..`, absolute path, symlink, tệp lạ), header semver/date hợp lệ và SHA-256 parity.
-- **Automated Verification:** `npm run validate`, `npm run audit:integrity`, `npm run check:scope`, và bộ kiểm thử `VL-01..VL-08` trong `scripts/test-policy-regression.mjs`.
+- **Automated Verification:** `npm run validate`, `npm run audit:integrity`, `npm run check:scope`, và bộ kiểm thử `VL-01..VL-09` trong `scripts/test-policy-regression.mjs`.

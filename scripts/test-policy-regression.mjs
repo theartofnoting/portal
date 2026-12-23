@@ -450,4 +450,70 @@ test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json 
   assert.match(resBadStruct.stderr, /Invalid structure in base.*version-lock\.json.*fail-closed/i);
 });
 
+test('VL-09: check-scope-gate.mjs --pr checks full multi-commit range and fails closed when base ref is missing', (t) => {
+  const scopeGateScript = path.join(ROOT, 'scripts/check-scope-gate.mjs');
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-vl09-'));
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  const git = (args) =>
+    execFileSync('git', args, {
+      cwd: repo,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 'Test',
+        GIT_AUTHOR_EMAIL: 'test@example.com',
+        GIT_COMMITTER_NAME: 'Test',
+        GIT_COMMITTER_EMAIL: 'test@example.com'
+      }
+    });
+
+  git(['init', '-b', 'main']);
+  const initialGemini =
+    '<!-- version: v1.0.0 | updated: 2026-12-20 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI\n';
+  fs.writeFileSync(path.join(repo, 'GEMINI.md'), initialGemini, 'utf8');
+  const baseLock = {
+    ...VERSION_LOCK_META,
+    updated: '2026-12-20',
+    files: {
+      'GEMINI.md': {
+        version: 'v1.0.0',
+        updated: '2026-12-20',
+        sha256: crypto.createHash('sha256').update(initialGemini, 'utf8').digest('hex')
+      }
+    }
+  };
+  fs.writeFileSync(path.join(repo, 'version-lock.json'), JSON.stringify(baseLock, null, 2) + '\n', 'utf8');
+  git(['add', '.']);
+  git(['commit', '-m', 'base commit']);
+
+  // Multi-commit PR: commit 1 modifies GEMINI.md without updating version-lock.json;
+  // commit 2 only modifies README.md (so HEAD~1...HEAD would miss GEMINI.md).
+  git(['checkout', '-b', 'feature/multi']);
+  fs.appendFileSync(path.join(repo, 'GEMINI.md'), '\nUnbumped edit in commit 1\n', 'utf8');
+  git(['add', 'GEMINI.md']);
+  git(['commit', '-m', 'commit 1: edit governed file without lock']);
+
+  fs.writeFileSync(path.join(repo, 'README.md'), '# README\n', 'utf8');
+  git(['add', 'README.md']);
+  git(['commit', '-m', 'commit 2: unrelated readme edit']);
+
+  // Case 1: valid base ref 'main' -> catches GEMINI.md from commit 1 across full range
+  const resMulti = spawnSync(process.execPath, [scopeGateScript, '--pr'], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, GITHUB_BASE_REF: 'main' }
+  });
+  assert.notEqual(resMulti.status, 0, 'Expected multi-commit PR to fail when earlier commit changed GEMINI.md without lock');
+  assert.match(resMulti.stderr, /GEMINI\.md/);
+
+  // Case 2: missing base ref -> MUST fail immediately instead of falling back to HEAD~1
+  const resMissingRef = spawnSync(process.execPath, [scopeGateScript, '--pr'], {
+    cwd: repo,
+    encoding: 'utf8',
+    env: { ...process.env, GITHUB_BASE_REF: 'nonexistent-base-ref' }
+  });
+  assert.notEqual(resMissingRef.status, 0, 'Expected fail-closed when base ref cannot be resolved');
+  assert.match(resMissingRef.stderr, /Cannot resolve base ref.*HEAD~1 fallback disabled/i);
+});
+
 import './test-story-integration.mjs';
