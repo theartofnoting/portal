@@ -60,6 +60,6 @@
 
 ### `L-010` — Kiểm định ngày phải chuẩn hóa định dạng và tách biệt ngày hẹn với ngày đã giao (`D-027`)
 
-- **Dấu hiệu** — `storyAdapter.js` chỉ kiểm `root.asOf` (`YYYY-MM-DD`) nên bỏ lọt `31/02/2026`, `asOf` viết dạng `DD/MM/YYYY`, phản hồi sau `asOf` và phản hồi trước ngày hỏi.
-- **Nguyên nhân** — Thiếu parser ngày đầy đủ dùng chung (`YYYY-MM-DD`, `DD/MM/YYYY`) cho `sources[].docDate` và `records[].dateLabel`, và chưa tách điều kiện ngày tương lai của `delivery === 'scheduled'`.
-- **Phòng tái diễn** — Dùng `parseFullCalendarDate()` (không dùng regex đoán văn bản tự do), miễn kiểm sau `asOf` cho `delivery === 'scheduled'`, khóa hồi quy bằng `ST-16`. Với lỗi ngữ nghĩa số tiền/VAT/mâu thuẫn câu chữ (lỗi 5–7), bàn giao trường dữ liệu cấu trúc cho Miền A thay vì suy diễn ở FE.
+- **Dấu hiệu** — Ngoài lỗi `31/02/2026` và `asOf` dạng `DD/MM/YYYY`, kiểm thử độc lập phát hiện thêm: ngày sai dấu phân cách (`31-02-2026`, `20.12.2026`, `31/2/2026`, `2026/12/20`), ngày hỏi/phản hồi `"Chưa rõ"` làm bỏ qua kiểm tra trình tự, và bản ghi dùng chung cho lịch hẹn `scheduled` cùng sự kiện/câu hỏi tương lai bị miễn kiểm `asOf`.
+- **Nguyên nhân** — Bộ lọc định dạng số thiếu ký tự phân cách (`.`/`-`), nhánh so sánh bỏ qua `unparseable`, và cờ miễn `scheduled` chưa loại trừ các tham chiếu không phải lịch hẹn (`nonScheduledRecordSet`).
+- **Phòng tái diễn** — Chỉ chấp nhận `YYYY-MM-DD` và `DD/MM/YYYY` chuẩn trong `parseFullCalendarDate()`, phát sinh `MISSING_QUESTION_DATE`/`MISSING_ANSWER_DATE`/`MISSING_DELIVERY_DATE` khi thiếu ngày cụ thể, chỉ miễn `EVENT_AFTER_AS_OF` cho bản ghi **dùng riêng** cho `delivery === 'scheduled'`, khóa hồi quy bằng `ST-16..ST-18`. Lỗi ngữ nghĩa 5–7 bàn giao trường cấu trúc cho Miền A.

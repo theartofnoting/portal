@@ -1787,8 +1787,9 @@ test('ST-16: FE-01 semantic date & sequence validation (errors 1-4 positive & ne
   assert.ok(r2.some((e) => e.code === 'ANSWER_AFTER_AS_OF'));
   assert.ok(r2.some((e) => e.code === 'DELIVERY_AFTER_AS_OF'));
 
-  // Error 2 (positive): scheduled future appointment AFTER asOf MUST be allowed
+  // Error 2 (positive): scheduled future appointment AFTER asOf MUST be allowed (when exclusive to scheduled delivery)
   const err2ScheduledOk = makeStoryBundle();
+  err2ScheduledOk.stories[0].events = [1];
   err2ScheduledOk.stories[0].records[2].dateLabel = '25/12/2026';
   err2ScheduledOk.stories[0].requests[0].delivery = 'scheduled';
   assert.deepEqual(collectStoryContractIssues(err2ScheduledOk, issueGroups), []);
@@ -1873,9 +1874,89 @@ test('ST-17: rejects non-canonical dates (31/2/2026, 2026/12/20), unparseable re
   assert.ok(rFuture.some((e) => e.code === 'SOURCE_AFTER_AS_OF'));
   assert.ok(rFuture.some((e) => e.code === 'EVENT_AFTER_AS_OF'));
 
-  // Positive control: scheduled future appointment AFTER asOf still passes
+  // Positive control: scheduled future appointment AFTER asOf still passes (when exclusive to scheduled delivery)
   const scheduledOk = makeStoryBundle();
+  scheduledOk.stories[0].events = [1];
   scheduledOk.stories[0].records[2].dateLabel = '25/12/2026';
   scheduledOk.stories[0].requests[0].delivery = 'scheduled';
   assert.deepEqual(collectStoryContractIssues(scheduledOk, issueGroups), []);
+});
+
+test('ST-18: rejects dash/dot dates (31-02-2026, 20.12.2026), unknown question date (Chưa rõ), and records shared with scheduled appointments after asOf', () => {
+  const makeStoryBundle = () => {
+    const bundle = pickCatalogSamples();
+    bundle.asOf = '2026-12-15';
+    const story = bundle.stories[0];
+    story.sources = [story.sources[0]];
+    story.sources[0].docDate = '10/12/2026';
+    story.records = [
+      { dateLabel: '10/12/2026', pageLabel: 'Tr. 1', quote: true, sourceIndex: 0, text: 'Câu hỏi gửi ngày 10/12/2026.' },
+      { dateLabel: '12/12/2026', pageLabel: 'Tr. 2', quote: false, sourceIndex: 0, text: 'Phản hồi nhận ngày 12/12/2026.' },
+      { dateLabel: '25/12/2026', pageLabel: 'Tr. 3', quote: false, sourceIndex: 0, text: 'Lịch hẹn giao hồ sơ ngày 25/12/2026.' }
+    ];
+    story.explained = [0];
+    story.events = [1];
+    story.follow = [];
+    story.context = [];
+    story.figures[0].recordIndex = 1;
+    story.requests = [
+      {
+        question: 'Đề nghị cung cấp bản sao chứng từ.',
+        result: 'Đã hẹn giao hồ sơ ngày 25/12/2026.',
+        answer: 'answered',
+        delivery: 'scheduled',
+        recordIndex: 0,
+        answerRecordIndex: 1,
+        deliveryRecordIndex: 2
+      }
+    ];
+    return bundle;
+  };
+
+  // Positive control: exclusive future scheduled appointment record passes cleanly
+  assert.deepEqual(collectStoryContractIssues(makeStoryBundle(), issueGroups), []);
+
+  // Case 1: non-canonical separators (31-02-2026, 20.12.2026, 2026.12.20) MUST fail
+  const badSep = makeStoryBundle();
+  badSep.stories[0].sources[0].docDate = '31-02-2026';
+  badSep.stories[0].records[1].dateLabel = '20.12.2026';
+  const rSep = collectStoryContractIssues(badSep, issueGroups);
+  assert.ok(rSep.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('sources[0].docDate')));
+  assert.ok(rSep.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('records[1].dateLabel')));
+
+  const badIsoDot = makeStoryBundle();
+  badIsoDot.stories[0].sources[0].docDate = '2026.12.20';
+  const rIsoDot = collectStoryContractIssues(badIsoDot, issueGroups);
+  assert.ok(rIsoDot.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('sources[0].docDate')));
+
+  // Case 2: question date "Chưa rõ" MUST fail with MISSING_QUESTION_DATE (cannot skip sequence check)
+  const unknownQuestion = makeStoryBundle();
+  unknownQuestion.stories[0].records[0].dateLabel = 'Chưa rõ';
+  const rUnknownQ = collectStoryContractIssues(unknownQuestion, issueGroups);
+  assert.ok(rUnknownQ.some((e) => e.code === 'MISSING_QUESTION_DATE' && e.location.includes('requests[0].recordIndex')));
+
+  // Case 3a: record shared between scheduled delivery AND occurred events[] MUST trigger EVENT_AFTER_AS_OF
+  const sharedEvent = makeStoryBundle();
+  sharedEvent.stories[0].events = [1, 2];
+  const rSharedEvt = collectStoryContractIssues(sharedEvent, issueGroups);
+  assert.ok(rSharedEvt.some((e) => e.code === 'EVENT_AFTER_AS_OF' && e.location.includes('records[2].dateLabel')));
+
+  // Case 3b: record shared between scheduled delivery AND a question recordIndex in another request MUST trigger EVENT_AFTER_AS_OF
+  const sharedQuestion = makeStoryBundle();
+  sharedQuestion.stories[0].records[2].quote = true;
+  sharedQuestion.stories[0].requests.push({
+    question: 'Câu hỏi phát sinh trên cùng bản ghi tương lai.',
+    result: 'Chưa xác nhận phản hồi.',
+    answer: 'unconfirmed',
+    delivery: 'unconfirmed',
+    recordIndex: 2
+  });
+  const rSharedQ = collectStoryContractIssues(sharedQuestion, issueGroups);
+  assert.ok(rSharedQ.some((e) => e.code === 'EVENT_AFTER_AS_OF' && e.location.includes('records[2].dateLabel')));
+
+  // Case 3c: record shared between scheduled delivery AND answerRecordIndex MUST trigger EVENT_AFTER_AS_OF
+  const sharedAnswer = makeStoryBundle();
+  sharedAnswer.stories[0].requests[0].answerRecordIndex = 2;
+  const rSharedA = collectStoryContractIssues(sharedAnswer, issueGroups);
+  assert.ok(rSharedA.some((e) => e.code === 'EVENT_AFTER_AS_OF' && e.location.includes('records[2].dateLabel')));
 });

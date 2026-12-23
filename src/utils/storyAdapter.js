@@ -267,8 +267,11 @@ export function parseFullCalendarDate(rawValue) {
     }
     return Object.freeze({ status: 'valid', iso, format: 'dmy' });
   }
-  // Reject non-canonical numeric date formats such as 31/2/2026, 2026/12/20, 2026-2-5.
-  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed) || /^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}$/.test(trimmed)) {
+  // Reject non-canonical numeric date formats such as 31/2/2026, 31-02-2026, 20.12.2026, 2026/12/20, 2026-2-5.
+  if (
+    /^\d{1,2}[./-]\d{1,2}[./-]\d{4}$/.test(trimmed) ||
+    /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(trimmed)
+  ) {
     return Object.freeze({ status: 'invalid', value: trimmed, format: 'invalid_format' });
   }
   return Object.freeze({ status: 'unparseable', value: trimmed });
@@ -495,18 +498,36 @@ export function collectStoryContractIssues(payload, issueGroups) {
     }
 
     const scheduledDeliveryRecordSet = new Set();
+    const nonScheduledRecordSet = new Set();
+    const markNonScheduled = (idx) => {
+      if (Number.isInteger(idx)) nonScheduledRecordSet.add(idx);
+    };
+    for (const listKey of ['events', 'explained', 'follow']) {
+      if (Array.isArray(story[listKey])) {
+        for (const idx of story[listKey]) markNonScheduled(idx);
+      }
+    }
+    if (Array.isArray(story.figures)) {
+      for (const fig of story.figures) {
+        if (fig && typeof fig === 'object') markNonScheduled(fig.recordIndex);
+      }
+    }
     if (Array.isArray(story.requests)) {
       for (const req of story.requests) {
-        if (
-          req &&
-          typeof req === 'object' &&
-          req.delivery === 'scheduled' &&
-          Number.isInteger(req.deliveryRecordIndex)
-        ) {
-          scheduledDeliveryRecordSet.add(req.deliveryRecordIndex);
+        if (!req || typeof req !== 'object') continue;
+        markNonScheduled(req.recordIndex);
+        markNonScheduled(req.answerRecordIndex);
+        if (Number.isInteger(req.deliveryRecordIndex)) {
+          if (req.delivery === 'scheduled') {
+            scheduledDeliveryRecordSet.add(req.deliveryRecordIndex);
+          } else {
+            nonScheduledRecordSet.add(req.deliveryRecordIndex);
+          }
         }
       }
     }
+    const isScheduledOnlyRecord = (rIdx) =>
+      scheduledDeliveryRecordSet.has(rIdx) && !nonScheduledRecordSet.has(rIdx);
 
     const records = Array.isArray(story.records) ? story.records : null;
     const recordDates = [];
@@ -546,7 +567,7 @@ export function collectStoryContractIssues(payload, issueGroups) {
                 parsedRecDate.status === 'valid' &&
                 validAsOf &&
                 parsedRecDate.iso > validAsOf &&
-                !scheduledDeliveryRecordSet.has(rIdx)
+                !isScheduledOnlyRecord(rIdx)
               ) {
                 recordIssue(
                   codeTag,
@@ -652,6 +673,21 @@ export function collectStoryContractIssues(payload, issueGroups) {
 
           // R4 (sll.rule.responseAndDelivery): independent answerRecordIndex & deliveryRecordIndex
           const hasAnswerIdx = req.answerRecordIndex !== undefined && req.answerRecordIndex !== null;
+          const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
+          if (
+            records &&
+            isValidIndex(req.recordIndex, records) &&
+            recordDates[req.recordIndex]?.status === 'unparseable' &&
+            (hasAnswerIdx || hasDeliveryIdx || (answerValid && ANSWER_EVIDENCE_REQUIRED.has(req.answer)) || (deliveryValid && DELIVERY_EVIDENCE_REQUIRED.has(req.delivery)))
+          ) {
+            recordIssue(
+              codeTag,
+              'MISSING_QUESTION_DATE',
+              'Ngày hỏi chưa rõ hoặc thiếu định dạng hợp lệ (YYYY-MM-DD hoặc DD/MM/YYYY) nên không thể kiểm chứng trình tự phản hồi/giao hồ sơ — báo BLOCKED và trả AM xác minh',
+              `${reqLoc}.recordIndex`,
+              'sll.rule.requestTrace'
+            );
+          }
           if (answerValid && req.answer === 'unconfirmed' && hasAnswerIdx) {
             hasInvalidRecordRef = true;
             recordIssue(
@@ -720,7 +756,6 @@ export function collectStoryContractIssues(payload, issueGroups) {
             }
           }
 
-          const hasDeliveryIdx = req.deliveryRecordIndex !== undefined && req.deliveryRecordIndex !== null;
           if (deliveryValid && req.delivery === 'not_applicable' && hasDeliveryIdx) {
             hasInvalidRecordRef = true;
             recordIssue(
