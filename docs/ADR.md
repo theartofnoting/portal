@@ -22,7 +22,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-012** | Cẩm nang hai miền và kiểm tra tập trung | Accepted | 16/12/2026 | Group 7 |
 | **ADR-013** | Ghép Story với danh mục đích | Proposed | 21/12/2026 | ST-05, ST-15 |
 | **ADR-014** | Khóa 5 tệp chuẩn, nguồn quy tắc `version-lock` duy nhất & đồng bộ Gate 0 | Accepted | 23/12/2026 | `validate-data.mjs` (Gate 0), `audit-integrity.mjs` (Group 7.4), `check-scope-gate.mjs`, `VL-01..VL-09` |
-| **ADR-015** | Kiểm định ngày lịch & trình tự thời gian trên `storyAdapter.js` (FE-01) | Accepted | 23/12/2026 | `ST-16..ST-18` (`test-story-integration.mjs`) |
+| **ADR-015** | Kiểm định ngày lịch & trình tự thời gian trên `storyAdapter.js` (FE-01) | Accepted | 23/12/2026 | `ST-16..ST-19` (`test-story-integration.mjs`) |
 
 ---
 
@@ -205,8 +205,8 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Date:** 2026-12-23
 - **Context:** Schema `bplus.private.1` lưu `sources[].docDate` và `records[].dateLabel` dưới dạng chuỗi tự do; bộ kiểm cũ chỉ kiểm `root.asOf` (`YYYY-MM-DD`), bỏ lọt ngày lịch sai `31/02/2026`, phản hồi sau `asOf`, phản hồi trước ngày hỏi và trùng `asOf` ở dạng `DD/MM/YYYY`.
 - **Decision:**
-  - Dùng `parseFullCalendarDate()` chỉ nhận định dạng chuẩn `YYYY-MM-DD` và `DD/MM/YYYY`, từ chối mọi định dạng số sai chuẩn (`31/2/2026`, `31-02-2026`, `20.12.2026`, `2026/12/20`, `2026.12.20`).
-  - Bắt buộc ngày cụ thể hợp lệ cho câu hỏi/phản hồi/giao thực tế (`MISSING_QUESTION_DATE`, `MISSING_ANSWER_DATE`, `MISSING_DELIVERY_DATE`) để không bỏ sót kiểm tra trình tự.
+  - Chuyển `parseFullCalendarDate()` sang **allowlist**: chỉ chấp nhận `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`, `DD/MM/YYYY`); tách riêng nhãn văn bản hợp đồng `ALLOWED_NON_DATE_LABELS`; mọi chuỗi chứa chữ số ngoài 2 chuẩn đều trả `invalid` (`INVALID_CALENDAR_DATE`).
+  - Bắt buộc ngày cụ thể hợp lệ cho câu hỏi/phản hồi/giao thực tế (`MISSING_QUESTION_DATE`, `MISSING_ANSWER_DATE`, `MISSING_DELIVERY_DATE`) kể cả khi dùng nhãn trong `ALLOWED_NON_DATE_LABELS`.
   - Chỉ miễn `EVENT_AFTER_AS_OF` và `DELIVERY_AFTER_AS_OF` khi bản ghi được dùng **riêng** cho `delivery === 'scheduled'` (không dùng chung với `events[]`, `explained[]`, `follow[]`, `figures[]`, câu hỏi, phản hồi hay giao thực tế); kiểm luôn `SOURCE_AFTER_AS_OF`.
   - Lỗi 5–7 (giá trị số, bản chất VAT/kỳ, mâu thuẫn ngữ nghĩa nội dung `result`) được bàn giao sang M03.2 / Miền A qua trường dữ liệu cấu trúc, không giả lập bằng regex tại FE.
-- **Automated Verification:** `ST-16..ST-18` trong `scripts/test-story-integration.mjs`.
+- **Automated Verification:** `ST-16..ST-19` trong `scripts/test-story-integration.mjs`.

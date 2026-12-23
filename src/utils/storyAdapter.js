@@ -245,6 +245,20 @@ function assertValidIsoDate(isoDate, location) {
   }
 }
 
+export const ALLOWED_DATE_FORMATS = Object.freeze(['YYYY-MM-DD', 'DD/MM/YYYY']);
+
+export const ALLOWED_NON_DATE_LABELS = Object.freeze([
+  'Chưa rõ',
+  'Chưa xác định',
+  'Không ghi ngày',
+  'Không rõ ngày',
+  'Đang cập nhật',
+  'Không áp dụng'
+]);
+const ALLOWED_NON_DATE_LABEL_SET = new Set(ALLOWED_NON_DATE_LABELS);
+
+const isMissingConcreteDateStatus = (status) => status === 'non_date_label' || status === 'unparseable';
+
 export function parseFullCalendarDate(rawValue) {
   const trimmed = String(rawValue || '').trim();
   const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -267,11 +281,12 @@ export function parseFullCalendarDate(rawValue) {
     }
     return Object.freeze({ status: 'valid', iso, format: 'dmy' });
   }
-  // Reject non-canonical numeric date formats such as 31/2/2026, 31-02-2026, 20.12.2026, 2026/12/20, 2026-2-5.
-  if (
-    /^\d{1,2}[./-]\d{1,2}[./-]\d{4}$/.test(trimmed) ||
-    /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(trimmed)
-  ) {
+  // Separately allowlisted non-date text labels permitted by the data contract.
+  if (ALLOWED_NON_DATE_LABEL_SET.has(trimmed)) {
+    return Object.freeze({ status: 'non_date_label', value: trimmed });
+  }
+  // Strict allowlist: any value containing digits outside the two canonical formats MUST fail.
+  if (/\d/.test(trimmed)) {
     return Object.freeze({ status: 'invalid', value: trimmed, format: 'invalid_format' });
   }
   return Object.freeze({ status: 'unparseable', value: trimmed });
@@ -677,7 +692,7 @@ export function collectStoryContractIssues(payload, issueGroups) {
           if (
             records &&
             isValidIndex(req.recordIndex, records) &&
-            recordDates[req.recordIndex]?.status === 'unparseable' &&
+            isMissingConcreteDateStatus(recordDates[req.recordIndex]?.status) &&
             (hasAnswerIdx || hasDeliveryIdx || (answerValid && ANSWER_EVIDENCE_REQUIRED.has(req.answer)) || (deliveryValid && DELIVERY_EVIDENCE_REQUIRED.has(req.delivery)))
           ) {
             recordIssue(
@@ -726,7 +741,7 @@ export function collectStoryContractIssues(payload, issueGroups) {
             } else {
               const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
               const aDate = recordDates[req.answerRecordIndex];
-              if (aDate?.status === 'unparseable') {
+              if (isMissingConcreteDateStatus(aDate?.status)) {
                 recordIssue(
                   codeTag,
                   'MISSING_ANSWER_DATE',
@@ -803,7 +818,7 @@ export function collectStoryContractIssues(payload, issueGroups) {
             } else {
               const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
               const dDate = recordDates[req.deliveryRecordIndex];
-              if (req.delivery !== 'scheduled' && dDate?.status === 'unparseable') {
+              if (req.delivery !== 'scheduled' && isMissingConcreteDateStatus(dDate?.status)) {
                 recordIssue(
                   codeTag,
                   'MISSING_DELIVERY_DATE',

@@ -23,6 +23,8 @@ import { fileURLToPath } from 'node:url';
 import { buildReportCategories, getRightDeck } from '../src/utils/reportDeckBuilder.js';
 import { isOutsideDir, isPathOutsideRepo } from './verify-story-contract.mjs';
 import {
+  ALLOWED_DATE_FORMATS,
+  ALLOWED_NON_DATE_LABELS,
   SEMANTIC_RULE_IDS,
   STORY_AUDIENCE,
   STORY_SCHEMA_VERSION,
@@ -38,6 +40,7 @@ import {
   getListItemView,
   loadVerifiedStoryBundle,
   matchesPortalItemQuery,
+  parseFullCalendarDate,
   parseReceiptSha256,
   resolveStoryRequests,
   splitFigureValue,
@@ -1959,4 +1962,131 @@ test('ST-18: rejects dash/dot dates (31-02-2026, 20.12.2026), unknown question d
   sharedAnswer.stories[0].requests[0].answerRecordIndex = 2;
   const rSharedA = collectStoryContractIssues(sharedAnswer, issueGroups);
   assert.ok(rSharedA.some((e) => e.code === 'EVENT_AFTER_AS_OF' && e.location.includes('records[2].dateLabel')));
+});
+
+test('ST-19: allowlist date validation across generated separators, paddings, numeric variants, invalid calendar dates, and contract non-date labels', () => {
+  assert.deepEqual(ALLOWED_DATE_FORMATS, ['YYYY-MM-DD', 'DD/MM/YYYY']);
+
+  // 1. Positive controls: exact canonical YYYY-MM-DD and DD/MM/YYYY with real calendar dates
+  const validPairs = [
+    ['2024-02-29', '29/02/2024'],
+    ['2026-02-28', '28/02/2026'],
+    ['2026-04-30', '30/04/2026'],
+    ['2026-12-01', '01/12/2026'],
+    ['2026-12-31', '31/12/2026']
+  ];
+  for (const [iso, dmy] of validPairs) {
+    assert.deepEqual(parseFullCalendarDate(iso), { status: 'valid', iso, format: 'iso' });
+    assert.deepEqual(parseFullCalendarDate(dmy), { status: 'valid', iso, format: 'dmy' });
+  }
+
+  // 2. Contract non-date text labels are tracked separately from date formats
+  for (const label of ALLOWED_NON_DATE_LABELS) {
+    assert.deepEqual(parseFullCalendarDate(label), { status: 'non_date_label', value: label });
+  }
+
+  // 3. Combinatorial negative sweep: separators x orderings x digit padding
+  const separators = ['-', '/', '.', ' ', '_', ',', ' / ', ''];
+  for (const sep of separators) {
+    const dmy = `20${sep}12${sep}2026`;
+    const ymd = `2026${sep}12${sep}20`;
+    const rDmy = parseFullCalendarDate(dmy);
+    const rYmd = parseFullCalendarDate(ymd);
+    if (sep === '/') {
+      assert.equal(rDmy.status, 'valid', `Expected valid DD/MM/YYYY for ${dmy}`);
+      assert.equal(rYmd.status, 'invalid', `Expected invalid for ${ymd}`);
+    } else if (sep === '-') {
+      assert.equal(rDmy.status, 'invalid', `Expected invalid for ${dmy}`);
+      assert.equal(rYmd.status, 'valid', `Expected valid YYYY-MM-DD for ${ymd}`);
+    } else {
+      assert.equal(rDmy.status, 'invalid', `Expected invalid for non-canonical separator "${sep}": ${dmy}`);
+      assert.equal(rYmd.status, 'invalid', `Expected invalid for non-canonical separator "${sep}": ${ymd}`);
+    }
+  }
+
+  // 4. Generated unpadded, 2-digit year, partial, compact, timestamp, and prose-with-digits variants -> ALL MUST BE invalid
+  const nonCanonicalNumericVariants = [
+    '1/2/2026',
+    '01/2/2026',
+    '1/02/2026',
+    '31/2/2026',
+    '2026-2-5',
+    '2026-02-5',
+    '2026-2-05',
+    '20/12/26',
+    '26-12-20',
+    '12/2026',
+    '12-2026',
+    '20/12',
+    '2026',
+    '20261220',
+    '2026-12-20T00:00:00Z',
+    '20/12/2026 10:30',
+    '20/12/2026.',
+    'ngày 20/12/2026',
+    'Q4/2026',
+    'Tháng 12/2026',
+    '31-02-2026',
+    '20.12.2026',
+    '2026.12.20',
+    '2026/12/20'
+  ];
+  for (const variant of nonCanonicalNumericVariants) {
+    assert.equal(
+      parseFullCalendarDate(variant).status,
+      'invalid',
+      `Expected allowlist rejection for non-canonical numeric date "${variant}"`
+    );
+  }
+
+  // 5. Generated invalid calendar dates in BOTH canonical formats -> ALL MUST BE invalid
+  const invalidCalendarDates = [
+    [2026, 2, 29], // non-leap year Feb 29
+    [2024, 2, 30],
+    [2026, 2, 31],
+    [2026, 4, 31],
+    [2026, 6, 31],
+    [2026, 9, 31],
+    [2026, 11, 31],
+    [2026, 0, 10],
+    [2026, 13, 10],
+    [2026, 1, 0],
+    [2026, 1, 32]
+  ];
+  const pad2 = (n) => String(n).padStart(2, '0');
+  for (const [y, m, d] of invalidCalendarDates) {
+    const iso = `${y}-${pad2(m)}-${pad2(d)}`;
+    const dmy = `${pad2(d)}/${pad2(m)}/${y}`;
+    assert.equal(parseFullCalendarDate(iso).status, 'invalid', `Expected invalid calendar ISO date ${iso}`);
+    assert.equal(parseFullCalendarDate(dmy).status, 'invalid', `Expected invalid calendar DMY date ${dmy}`);
+  }
+
+  // 6. Contract non-date label still triggers MISSING_QUESTION_DATE / MISSING_ANSWER_DATE in full validator
+  const bundle = pickCatalogSamples();
+  bundle.asOf = '2026-12-15';
+  const story = bundle.stories[0];
+  story.sources = [story.sources[0]];
+  story.sources[0].docDate = '10/12/2026';
+  story.records = [
+    { dateLabel: 'Không ghi ngày', pageLabel: 'Tr. 1', quote: true, sourceIndex: 0, text: 'Câu hỏi.' },
+    { dateLabel: 'Đang cập nhật', pageLabel: 'Tr. 2', quote: false, sourceIndex: 0, text: 'Phản hồi.' }
+  ];
+  story.explained = [0];
+  story.events = [1];
+  story.follow = [];
+  story.context = [];
+  story.figures[0].recordIndex = 1;
+  story.requests = [
+    {
+      question: 'Đề nghị cung cấp bản sao chứng từ.',
+      result: 'Đã phản hồi.',
+      answer: 'answered',
+      delivery: 'not_applicable',
+      recordIndex: 0,
+      answerRecordIndex: 1
+    }
+  ];
+  const issues = collectStoryContractIssues(bundle, issueGroups);
+  assert.ok(issues.some((e) => e.code === 'MISSING_QUESTION_DATE'));
+  assert.ok(issues.some((e) => e.code === 'MISSING_ANSWER_DATE'));
 });
