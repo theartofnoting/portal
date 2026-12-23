@@ -23,7 +23,9 @@ import {
   checkCrossFieldRepetition,
   checkEditorialHygieneV3,
   checkPhongToaStrict,
+  compareSemver,
   findVietnameseAmpersands,
+  verifyVersionBumpAgainstBase,
   verifyVersionLock
 } from './policy-rules.mjs';
 import { computePublicContentHash, evaluateDatasetPublishGate } from './publish-gate.mjs';
@@ -313,6 +315,67 @@ test('VL-06: rejects wrong rule-source metadata and symlinked governed file', (t
   const rSym = verifyVersionLock({ rootDir: dir, lockObj });
   assert.equal(rSym.ok, false);
   assert.ok(rSym.fileErrors.some((e) => e.includes('skills/web_portal.md') && e.includes('symlink')));
+});
+
+test('VL-07: requires strict semver version bump vs base commit when governed file content changes', () => {
+  assert.equal(compareSemver('v1.10.0', 'v1.2.0'), 1);
+  assert.equal(compareSemver('v1.3.0', 'v1.3.0'), 0);
+  assert.equal(compareSemver('v1.3.0', 'v1.4.0'), -1);
+  assert.equal(compareSemver('1.3.0', 'v1.3.0'), null);
+
+  const hashA = 'a'.repeat(64);
+  const hashB = 'b'.repeat(64);
+  const baseLockObj = {
+    ...VERSION_LOCK_META,
+    updated: '2026-12-17',
+    files: {
+      'GEMINI.md': { version: 'v1.3.0', updated: '2026-12-17', sha256: hashA },
+      'skills/web_portal.md': { version: 'v1.2.0', updated: '2026-12-16', sha256: hashA }
+    }
+  };
+
+  // Positive: bumped versions + unchanged file + newly added canonical file (no base entry)
+  const goodHead = {
+    ...VERSION_LOCK_META,
+    updated: '2026-12-23',
+    files: {
+      'GEMINI.md': { version: 'v1.4.0', updated: '2026-12-23', sha256: hashB },
+      'skills/web_portal.md': { version: 'v1.2.0', updated: '2026-12-16', sha256: hashA },
+      'AGENTS.md': { version: 'v1.0.0', updated: '2026-12-23', sha256: hashB },
+      'DECISIONS.md': { version: 'v1.0.0', updated: '2026-12-23', sha256: hashB },
+      'docs/ARCHITECTURE_PLAYBOOK.md': { version: 'v1.0.0', updated: '2026-12-23', sha256: hashB }
+    }
+  };
+  assert.equal(
+    verifyVersionBumpAgainstBase({
+      baseLockObj,
+      headLockObj: goodHead,
+      changedFiles: ['GEMINI.md', 'AGENTS.md', 'DECISIONS.md', 'docs/ARCHITECTURE_PLAYBOOK.md', 'version-lock.json']
+    }).ok,
+    true
+  );
+
+  // Negative: content hash changed, version kept identical
+  const sameVerHead = structuredClone(goodHead);
+  sameVerHead.files['GEMINI.md'].version = 'v1.3.0';
+  const rSame = verifyVersionBumpAgainstBase({
+    baseLockObj,
+    headLockObj: sameVerHead,
+    changedFiles: ['GEMINI.md', 'version-lock.json']
+  });
+  assert.equal(rSame.ok, false);
+  assert.ok(rSame.errors.some((e) => e.includes('GEMINI.md') && e.includes('without bumping version')));
+
+  // Negative: content hash changed, version downgraded
+  const downVerHead = structuredClone(goodHead);
+  downVerHead.files['skills/web_portal.md'] = { version: 'v1.1.9', updated: '2026-12-23', sha256: hashB };
+  const rDown = verifyVersionBumpAgainstBase({
+    baseLockObj,
+    headLockObj: downVerHead,
+    changedFiles: ['skills/web_portal.md', 'version-lock.json']
+  });
+  assert.equal(rDown.ok, false);
+  assert.ok(rDown.errors.some((e) => e.includes('skills/web_portal.md') && e.includes('v1.2.0 -> v1.1.9')));
 });
 
 import './test-story-integration.mjs';

@@ -565,3 +565,61 @@ export function verifyVersionLock({
   };
 }
 
+export function compareSemver(a, b) {
+  const ma = String(a || '').match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  const mb = String(b || '').match(/^v(\d+)\.(\d+)\.(\d+)$/);
+  if (!ma || !mb) return null;
+  for (let i = 1; i <= 3; i++) {
+    const na = Number(ma[i]);
+    const nb = Number(mb[i]);
+    if (na !== nb) return na > nb ? 1 : -1;
+  }
+  return 0;
+}
+
+export function verifyVersionBumpAgainstBase({
+  baseLockObj,
+  headLockObj,
+  changedFiles = [],
+  governedFiles = VERSION_LOCK_FILES
+} = {}) {
+  const errors = [];
+  const baseFiles =
+    baseLockObj && typeof baseLockObj === 'object' && baseLockObj.files && typeof baseLockObj.files === 'object'
+      ? baseLockObj.files
+      : {};
+  const headFiles =
+    headLockObj && typeof headLockObj === 'object' && headLockObj.files && typeof headLockObj.files === 'object'
+      ? headLockObj.files
+      : {};
+  const changedSet = new Set(changedFiles);
+
+  for (const rel of governedFiles) {
+    const baseEntry = baseFiles[rel];
+    const headEntry = headFiles[rel];
+    // Newly added canonical file (not present in base version-lock.json) does not require a bump.
+    if (!baseEntry || !headEntry) continue;
+
+    const hashChanged = baseEntry.sha256 !== headEntry.sha256;
+    const listedChanged = changedSet.has(rel);
+    if (!hashChanged && !listedChanged) continue;
+
+    if (hashChanged) {
+      const cmp = compareSemver(headEntry.version, baseEntry.version);
+      if (cmp === null) {
+        errors.push(`${rel}: invalid semver for bump check (${baseEntry.version} -> ${headEntry.version})`);
+      } else if (cmp <= 0) {
+        errors.push(
+          `${rel}: content changed relative to base commit without bumping version (${baseEntry.version} -> ${headEntry.version})`
+        );
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors
+  };
+}
+
+

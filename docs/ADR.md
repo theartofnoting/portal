@@ -192,7 +192,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 - **Date:** 2026-12-23
 - **Context:** `ADR-011` ban đầu chỉ khóa `GEMINI.md` và `skills/web_portal.md` trong `version-lock.json`, trong khi `AGENTS.md`, `DECISIONS.md` và `docs/ARCHITECTURE_PLAYBOOK.md` không được kiểm SHA-256 hay header phiên bản. Bộ lọc khóa bị nhân bản giữa `audit-integrity.mjs` và `check-scope-gate.mjs`, còn Gate 0 trong `validate-data.mjs` chưa gọi kiểm tra `version-lock`.
 - **Decision:**
-  - Chốt nguồn quy tắc duy nhất (`VERSION_LOCK_META`, `VERSION_LOCK_FILES`, `VERSION_LOCK_HEADER_RE`, `verifyVersionLock()`) tại [`scripts/policy-rules.mjs`](../scripts/policy-rules.mjs) cho đúng **5 tệp chuẩn**: `GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md`.
-  - Đồng bộ Gate 0 (`scripts/validate-data.mjs`), Group 7.4 (`scripts/audit-integrity.mjs`) và `scripts/check-scope-gate.mjs` cùng đọc từ `scripts/policy-rules.mjs`.
+  - Chốt nguồn quy tắc duy nhất (`VERSION_LOCK_META`, `VERSION_LOCK_FILES`, `VERSION_LOCK_HEADER_RE`, `verifyVersionLock()`, `compareSemver()`, `verifyVersionBumpAgainstBase()`) tại [`scripts/policy-rules.mjs`](../scripts/policy-rules.mjs) cho đúng **5 tệp chuẩn**: `GEMINI.md`, `AGENTS.md`, `skills/web_portal.md`, `DECISIONS.md`, `docs/ARCHITECTURE_PLAYBOOK.md`.
+  - Đồng bộ Gate 0 (`scripts/validate-data.mjs`), Group 7.4 (`scripts/audit-integrity.mjs`) và `scripts/check-scope-gate.mjs` (`--pr` bắt buộc tăng phiên bản so với base commit khi nội dung thay đổi) cùng đọc từ `scripts/policy-rules.mjs`.
   - Kiểm chặt metadata, tập khóa chính xác, path safety (chặn `..`, absolute path, symlink, tệp lạ), header semver/date hợp lệ và SHA-256 parity.
-- **Automated Verification:** `npm run validate`, `npm run audit:integrity`, `npm run check:scope`, và bộ kiểm thử `VL-01..VL-06` trong `scripts/test-policy-regression.mjs`.
+- **Automated Verification:** `npm run validate`, `npm run audit:integrity`, `npm run check:scope`, và bộ kiểm thử `VL-01..VL-07` trong `scripts/test-policy-regression.mjs`.

@@ -7,17 +7,17 @@
     "AGENTS.md": {
       "version": "v1.0.0",
       "updated": "2026-12-23",
-      "sha256": "5df074b401c7e983bc593363b205558595cf75fe94714165e507d76b1ee21279"
+      "sha256": "11c29c2d482c70c2cf0bf01fcb584c56c30aa51b91e16ed6ff953a9a7d007014"
     },
     "DECISIONS.md": {
       "version": "v1.0.0",
       "updated": "2026-12-23",
-      "sha256": "042d41ec3d3c3bbc60dd06acf0f00b77e8200ae3c2c968fbd7d7618305901637"
+      "sha256": "2485e97a6cb40ab5d11dd212b4ce8a037794fb2c107bd50180327bfa28604083"
     },
     "GEMINI.md": {
       "version": "v1.4.0",
       "updated": "2026-12-23",
-      "sha256": "a3b47be2ef7e5e7f6f3d075c1e386921603edb289334ca7d78d60e06d88fe7ec"
+      "sha256": "89a01bd40132ea63bfc27eec599a038e9888d03eb0e648c3a1350fc6c84fbe52"
     },
     "docs/ARCHITECTURE_PLAYBOOK.md": {
       "version": "v1.0.0",

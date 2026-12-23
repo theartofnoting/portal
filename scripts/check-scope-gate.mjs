@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { VERSION_LOCK_FILES } from './policy-rules.mjs';
+import fs from 'node:fs';
+import { VERSION_LOCK_FILES, verifyVersionBumpAgainstBase } from './policy-rules.mjs';
 
 const args = process.argv.slice(2);
 const isPrMode = args.includes('--pr');
@@ -46,11 +47,13 @@ function parseLabels(raw) {
 let changedFiles = [];
 let commitMessages = '';
 let modeLabel = 'local';
+let baseCommitRef = null;
 
 if (isPrMode) {
   modeLabel = 'pr';
   const baseRef = process.env.GITHUB_BASE_REF || 'main';
   const range = getDiffRange(baseRef);
+  baseCommitRef = range.split('...')[0];
   const diffOut = runGit(['diff', '--name-only', range]);
   changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean) : [];
   commitMessages = runGit(['log', '--format=%B', range]);
@@ -105,6 +108,32 @@ if (governedChanged.length > 0 && !changedFiles.includes('version-lock.json')) {
       governedChanged.map((f) => ` - ${f}`).join('\n')
   );
   process.exit(1);
+}
+
+if (isPrMode && baseCommitRef && governedChanged.length > 0 && fs.existsSync('version-lock.json')) {
+  let baseLockObj = null;
+  try {
+    const baseRaw = runGit(['show', `${baseCommitRef}:version-lock.json`]);
+    baseLockObj = JSON.parse(baseRaw);
+  } catch {
+    baseLockObj = null;
+  }
+  if (baseLockObj) {
+    const headLockObj = JSON.parse(fs.readFileSync('version-lock.json', 'utf8'));
+    const bumpRes = verifyVersionBumpAgainstBase({
+      baseLockObj,
+      headLockObj,
+      changedFiles,
+      governedFiles: VERSION_LOCK_FILES
+    });
+    if (!bumpRes.ok) {
+      console.error(
+        `SCOPE GATE FAILED (${modeLabel}): Governed file(s) changed without bumping version vs ${baseCommitRef}:\n` +
+          bumpRes.errors.map((e) => ` - ${e}`).join('\n')
+      );
+      process.exit(1);
+    }
+  }
 }
 
 console.log(

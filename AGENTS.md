@@ -55,9 +55,4 @@ Bắt đầu với [bảng nghiệm thu](QA_PROCESS.md#story-integration). Ghi p
 
 ## 5. Quy tắc giao tiếp bắt buộc
 
-- Báo cáo tối đa **5–10 dòng**, trừ khi được yêu cầu phân tích sâu.
-- Ưu tiên deliverable, vấn đề, giải pháp và kết quả nghiệm thu.
-- Không lặp lại context, kế hoạch hoặc quyết định đã duyệt.
-- Tự xử lý vấn đề trong phạm vi được giao.
-- Chỉ hỏi khi có blocker thực sự hoặc quyết định vượt thẩm quyền.
-- Nội dung kỹ thuật chi tiết ghi vào tài liệu quản trị và PR.
+Tuân thủ trực tiếp [Mục 1.7 của GEMINI.md](./GEMINI.md#1-giới-hạn-cứng-hard-constraints--không-vượt-quyền--chống-rò-rỉ) (không lặp lại tại đây để tránh trùng lặp và lệch chuẩn).
