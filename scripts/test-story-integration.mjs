@@ -1817,3 +1817,65 @@ test('ST-16: FE-01 semantic date & sequence validation (errors 1-4 positive & ne
   assert.ok(r4.some((e) => e.code === 'SOURCE_USES_AS_OF_DATE'));
   assert.ok(r4.some((e) => e.code === 'EVENT_USES_AS_OF_DATE'));
 });
+
+test('ST-17: rejects non-canonical dates (31/2/2026, 2026/12/20), unparseable response date (Chưa rõ), and source/event after asOf', () => {
+  const makeStoryBundle = () => {
+    const bundle = pickCatalogSamples();
+    bundle.asOf = '2026-12-15';
+    const story = bundle.stories[0];
+    story.sources = [story.sources[0]];
+    story.sources[0].docDate = '10/12/2026';
+    story.records = [
+      { dateLabel: '10/12/2026', pageLabel: 'Tr. 1', quote: true, sourceIndex: 0, text: 'Câu hỏi gửi ngày 10/12/2026.' },
+      { dateLabel: '12/12/2026', pageLabel: 'Tr. 2', quote: false, sourceIndex: 0, text: 'Phản hồi nhận ngày 12/12/2026.' },
+      { dateLabel: '14/12/2026', pageLabel: 'Tr. 3', quote: false, sourceIndex: 0, text: 'Biên nhận hồ sơ ngày 14/12/2026.' }
+    ];
+    story.explained = [0];
+    story.events = [1, 2];
+    story.follow = [];
+    story.context = [];
+    story.figures[0].recordIndex = 1;
+    story.requests = [
+      {
+        question: 'Đề nghị cung cấp bản sao chứng từ.',
+        result: 'Đã nhận phản hồi và bản sao.',
+        answer: 'answered',
+        delivery: 'complete',
+        recordIndex: 0,
+        answerRecordIndex: 1,
+        deliveryRecordIndex: 2
+      }
+    ];
+    return bundle;
+  };
+
+  // Case 1: non-canonical numeric date formats 31/2/2026 and 2026/12/20 MUST be rejected
+  const badFmt = makeStoryBundle();
+  badFmt.stories[0].sources[0].docDate = '31/2/2026';
+  badFmt.stories[0].records[1].dateLabel = '2026/12/20';
+  const rFmt = collectStoryContractIssues(badFmt, issueGroups);
+  assert.ok(rFmt.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('sources[0].docDate')));
+  assert.ok(rFmt.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('records[1].dateLabel')));
+
+  // Case 2: confirmed response/delivery with date "Chưa rõ" MUST be rejected
+  const unknownDate = makeStoryBundle();
+  unknownDate.stories[0].records[1].dateLabel = 'Chưa rõ';
+  unknownDate.stories[0].records[2].dateLabel = 'Chưa rõ';
+  const rUnknown = collectStoryContractIssues(unknownDate, issueGroups);
+  assert.ok(rUnknown.some((e) => e.code === 'MISSING_ANSWER_DATE'));
+  assert.ok(rUnknown.some((e) => e.code === 'MISSING_DELIVERY_DATE'));
+
+  // Case 3: source docDate and occurred event record dateLabel after asOf MUST be rejected
+  const futureSrcEvt = makeStoryBundle();
+  futureSrcEvt.stories[0].sources[0].docDate = '20/12/2026';
+  futureSrcEvt.stories[0].records[0].dateLabel = '18/12/2026';
+  const rFuture = collectStoryContractIssues(futureSrcEvt, issueGroups);
+  assert.ok(rFuture.some((e) => e.code === 'SOURCE_AFTER_AS_OF'));
+  assert.ok(rFuture.some((e) => e.code === 'EVENT_AFTER_AS_OF'));
+
+  // Positive control: scheduled future appointment AFTER asOf still passes
+  const scheduledOk = makeStoryBundle();
+  scheduledOk.stories[0].records[2].dateLabel = '25/12/2026';
+  scheduledOk.stories[0].requests[0].delivery = 'scheduled';
+  assert.deepEqual(collectStoryContractIssues(scheduledOk, issueGroups), []);
+});

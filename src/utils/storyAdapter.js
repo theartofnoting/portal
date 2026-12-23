@@ -267,6 +267,10 @@ export function parseFullCalendarDate(rawValue) {
     }
     return Object.freeze({ status: 'valid', iso, format: 'dmy' });
   }
+  // Reject non-canonical numeric date formats such as 31/2/2026, 2026/12/20, 2026-2-5.
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(trimmed) || /^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}$/.test(trimmed)) {
+    return Object.freeze({ status: 'invalid', value: trimmed, format: 'invalid_format' });
+  }
   return Object.freeze({ status: 'unparseable', value: trimmed });
 }
 
@@ -468,6 +472,14 @@ export function collectStoryContractIssues(payload, issueGroups) {
                   `${srcLoc}.docDate`,
                   'sll.rule.crossOutput'
                 );
+              } else if (parsedDocDate.status === 'valid' && validAsOf && parsedDocDate.iso > validAsOf) {
+                recordIssue(
+                  codeTag,
+                  'SOURCE_AFTER_AS_OF',
+                  'Ngày tài liệu nguồn sau ngày chốt rà soát asOf — chặn kết quả và trả AM kiểm tra ngày chứng từ',
+                  `${srcLoc}.docDate`,
+                  'sll.rule.evidenceStage'
+                );
               }
             }
           }
@@ -479,6 +491,20 @@ export function collectStoryContractIssues(payload, issueGroups) {
             }
           }
         });
+      }
+    }
+
+    const scheduledDeliveryRecordSet = new Set();
+    if (Array.isArray(story.requests)) {
+      for (const req of story.requests) {
+        if (
+          req &&
+          typeof req === 'object' &&
+          req.delivery === 'scheduled' &&
+          Number.isInteger(req.deliveryRecordIndex)
+        ) {
+          scheduledDeliveryRecordSet.add(req.deliveryRecordIndex);
+        }
       }
     }
 
@@ -515,6 +541,19 @@ export function collectStoryContractIssues(payload, issueGroups) {
                   'Ngày bản ghi trùng ngày chốt rà soát asOf (cần xác nhận căn cứ độc lập — báo BLOCKED khi thiếu trường xác nhận ngày sự kiện)',
                   `${recLoc}.dateLabel`,
                   'sll.rule.crossOutput'
+                );
+              } else if (
+                parsedRecDate.status === 'valid' &&
+                validAsOf &&
+                parsedRecDate.iso > validAsOf &&
+                !scheduledDeliveryRecordSet.has(rIdx)
+              ) {
+                recordIssue(
+                  codeTag,
+                  'EVENT_AFTER_AS_OF',
+                  'Ngày sự kiện đã xảy ra sau ngày chốt rà soát asOf — chặn kết quả và trả AM kiểm tra (chỉ cho phép ngày sau asOf với lịch hẹn scheduled)',
+                  `${recLoc}.dateLabel`,
+                  'sll.rule.evidenceStage'
                 );
               }
             }
@@ -651,6 +690,15 @@ export function collectStoryContractIssues(payload, issueGroups) {
             } else {
               const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
               const aDate = recordDates[req.answerRecordIndex];
+              if (aDate?.status === 'unparseable') {
+                recordIssue(
+                  codeTag,
+                  'MISSING_ANSWER_DATE',
+                  'Phản hồi đã nhận nhưng thiếu ngày cụ thể hợp lệ (YYYY-MM-DD hoặc DD/MM/YYYY) — báo BLOCKED và trả AM xác minh ngày phản hồi',
+                  `${reqLoc}.answerRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
               if (aDate?.status === 'valid' && validAsOf && aDate.iso > validAsOf) {
                 recordIssue(
                   codeTag,
@@ -720,6 +768,15 @@ export function collectStoryContractIssues(payload, issueGroups) {
             } else {
               const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
               const dDate = recordDates[req.deliveryRecordIndex];
+              if (req.delivery !== 'scheduled' && dDate?.status === 'unparseable') {
+                recordIssue(
+                  codeTag,
+                  'MISSING_DELIVERY_DATE',
+                  'Hồ sơ đã xem/đã nhận nhưng thiếu ngày cụ thể hợp lệ (YYYY-MM-DD hoặc DD/MM/YYYY) — báo BLOCKED và trả AM xác minh ngày giao hồ sơ',
+                  `${reqLoc}.deliveryRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
               // Scheduled appointments (delivery === 'scheduled') are allowed to be after asOf.
               if (req.delivery !== 'scheduled' && dDate?.status === 'valid' && validAsOf && dDate.iso > validAsOf) {
                 recordIssue(
