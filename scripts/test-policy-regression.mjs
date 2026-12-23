@@ -10,6 +10,7 @@
  *   - RT-14: 4 editorial quality checks (long sentence >=55w warn / >=80w hard fail, >=12w repetition, boilerplate action, internal jargon) + clean control
  */
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -376,6 +377,77 @@ test('VL-07: requires strict semver version bump vs base commit when governed fi
   });
   assert.equal(rDown.ok, false);
   assert.ok(rDown.errors.some((e) => e.includes('skills/web_portal.md') && e.includes('v1.2.0 -> v1.1.9')));
+});
+
+test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json is missing, invalid JSON, or invalid structure', (t) => {
+  const scopeGateScript = path.join(ROOT, 'scripts/check-scope-gate.mjs');
+
+  function makeRepoWithBase(baseLockRaw) {
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-vl08-'));
+    t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+    const git = (args) =>
+      execFileSync('git', args, {
+        cwd: repo,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: 'Test',
+          GIT_AUTHOR_EMAIL: 'test@example.com',
+          GIT_COMMITTER_NAME: 'Test',
+          GIT_COMMITTER_EMAIL: 'test@example.com'
+        }
+      });
+
+    git(['init', '-b', 'main']);
+    const initialGemini =
+      '<!-- version: v1.0.0 | updated: 2026-12-20 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI\n';
+    fs.writeFileSync(path.join(repo, 'GEMINI.md'), initialGemini, 'utf8');
+    if (baseLockRaw !== null) {
+      fs.writeFileSync(path.join(repo, 'version-lock.json'), baseLockRaw, 'utf8');
+    }
+    git(['add', '.']);
+    git(['commit', '-m', 'base commit']);
+
+    git(['checkout', '-b', 'feature/test']);
+    const updatedGemini =
+      '<!-- version: v1.1.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI updated\n';
+    fs.writeFileSync(path.join(repo, 'GEMINI.md'), updatedGemini, 'utf8');
+    const headLock = {
+      ...VERSION_LOCK_META,
+      updated: '2026-12-23',
+      files: {
+        'GEMINI.md': {
+          version: 'v1.1.0',
+          updated: '2026-12-23',
+          sha256: crypto.createHash('sha256').update(updatedGemini, 'utf8').digest('hex')
+        }
+      }
+    };
+    fs.writeFileSync(path.join(repo, 'version-lock.json'), JSON.stringify(headLock, null, 2) + '\n', 'utf8');
+    git(['add', '.']);
+    git(['commit', '-m', 'update governed file']);
+
+    return spawnSync(process.execPath, [scopeGateScript, '--pr'], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...process.env, GITHUB_BASE_REF: 'main' }
+    });
+  }
+
+  // Case 1: missing base version-lock.json -> FAIL (fail-closed)
+  const resMissing = makeRepoWithBase(null);
+  assert.notEqual(resMissing.status, 0, 'Expected fail-closed when base version-lock.json is missing');
+  assert.match(resMissing.stderr, /Cannot read base.*version-lock\.json.*fail-closed/i);
+
+  // Case 2: invalid JSON in base version-lock.json -> FAIL (fail-closed)
+  const resBadJson = makeRepoWithBase('{not valid json');
+  assert.notEqual(resBadJson.status, 0, 'Expected fail-closed when base version-lock.json is invalid JSON');
+  assert.match(resBadJson.stderr, /Invalid JSON in base.*version-lock\.json.*fail-closed/i);
+
+  // Case 3: invalid structure (missing files object) in base version-lock.json -> FAIL (fail-closed)
+  const resBadStruct = makeRepoWithBase(JSON.stringify({ schemaVersion: '1.0', domain: 'web-portal-public' }));
+  assert.notEqual(resBadStruct.status, 0, 'Expected fail-closed when base version-lock.json lacks files object');
+  assert.match(resBadStruct.stderr, /Invalid structure in base.*version-lock\.json.*fail-closed/i);
 });
 
 import './test-story-integration.mjs';
