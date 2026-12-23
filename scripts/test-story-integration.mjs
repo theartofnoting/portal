@@ -1729,3 +1729,91 @@ test('ST-15: candidate catalog and independent pilot/story scopes must match exa
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('ST-16: FE-01 semantic date & sequence validation (errors 1-4 positive & negative controls)', () => {
+  const makeStoryBundle = () => {
+    const bundle = pickCatalogSamples();
+    bundle.asOf = '2026-12-15';
+    const story = bundle.stories[0];
+    story.sources = [story.sources[0]];
+    story.sources[0].docDate = '10/12/2026';
+    story.records = [
+      { dateLabel: '10/12/2026', pageLabel: 'Tr. 1', quote: true, sourceIndex: 0, text: 'Câu hỏi gửi ngày 10/12/2026.' },
+      { dateLabel: '12/12/2026', pageLabel: 'Tr. 2', quote: false, sourceIndex: 0, text: 'Phản hồi nhận ngày 12/12/2026.' },
+      { dateLabel: '14/12/2026', pageLabel: 'Tr. 3', quote: false, sourceIndex: 0, text: 'Biên nhận hồ sơ ngày 14/12/2026.' }
+    ];
+    story.explained = [0];
+    story.events = [1, 2];
+    story.follow = [];
+    story.context = [];
+    story.figures[0].recordIndex = 1;
+    story.requests = [
+      {
+        question: 'Đề nghị cung cấp bản sao chứng từ.',
+        result: 'Đã nhận phản hồi và bản sao.',
+        answer: 'answered',
+        delivery: 'complete',
+        recordIndex: 0,
+        answerRecordIndex: 1,
+        deliveryRecordIndex: 2
+      }
+    ];
+    return bundle;
+  };
+
+  // Positive control: all dates valid, chronological, distinct from asOf
+  const validBundle = makeStoryBundle();
+  assert.deepEqual(collectStoryContractIssues(validBundle, issueGroups), []);
+
+  // Error 1 (negative): invalid calendar date 31/02/2026 in source and record
+  const err1 = makeStoryBundle();
+  err1.stories[0].sources[0].docDate = '31/02/2026';
+  err1.stories[0].records[1].dateLabel = '31/02/2026';
+  const r1 = collectStoryContractIssues(err1, issueGroups);
+  assert.ok(r1.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('sources[0].docDate')));
+  assert.ok(r1.some((e) => e.code === 'INVALID_CALENDAR_DATE' && e.location.includes('records[1].dateLabel')));
+
+  // Error 1 (positive): valid leap day 29/02/2024 and 28/02/2026 pass
+  const err1Ok = makeStoryBundle();
+  err1Ok.stories[0].sources[0].docDate = '29/02/2024';
+  err1Ok.stories[0].records[0].dateLabel = '28/02/2026';
+  assert.deepEqual(collectStoryContractIssues(err1Ok, issueGroups), []);
+
+  // Error 2 (negative): response and actual delivery after asOf
+  const err2 = makeStoryBundle();
+  err2.stories[0].records[1].dateLabel = '20/12/2026';
+  err2.stories[0].records[2].dateLabel = '21/12/2026';
+  const r2 = collectStoryContractIssues(err2, issueGroups);
+  assert.ok(r2.some((e) => e.code === 'ANSWER_AFTER_AS_OF'));
+  assert.ok(r2.some((e) => e.code === 'DELIVERY_AFTER_AS_OF'));
+
+  // Error 2 (positive): scheduled future appointment AFTER asOf MUST be allowed
+  const err2ScheduledOk = makeStoryBundle();
+  err2ScheduledOk.stories[0].records[2].dateLabel = '25/12/2026';
+  err2ScheduledOk.stories[0].requests[0].delivery = 'scheduled';
+  assert.deepEqual(collectStoryContractIssues(err2ScheduledOk, issueGroups), []);
+
+  // Error 3 (negative): response/delivery BEFORE question date
+  const err3 = makeStoryBundle();
+  err3.stories[0].records[0].dateLabel = '12/12/2026';
+  err3.stories[0].records[1].dateLabel = '09/12/2026';
+  err3.stories[0].records[2].dateLabel = '08/12/2026';
+  const r3 = collectStoryContractIssues(err3, issueGroups);
+  assert.ok(r3.some((e) => e.code === 'ANSWER_BEFORE_QUESTION'));
+  assert.ok(r3.some((e) => e.code === 'DELIVERY_BEFORE_QUESTION'));
+
+  // Error 3 (positive): same-day response and delivery pass
+  const err3SameDayOk = makeStoryBundle();
+  err3SameDayOk.stories[0].records[0].dateLabel = '12/12/2026';
+  err3SameDayOk.stories[0].records[1].dateLabel = '12/12/2026';
+  err3SameDayOk.stories[0].records[2].dateLabel = '12/12/2026';
+  assert.deepEqual(collectStoryContractIssues(err3SameDayOk, issueGroups), []);
+
+  // Error 4 (negative): DD/MM/YYYY matching asOf (2026-12-15 -> 15/12/2026) blocked as unverified reuse
+  const err4 = makeStoryBundle();
+  err4.stories[0].sources[0].docDate = '15/12/2026';
+  err4.stories[0].records[1].dateLabel = '15/12/2026';
+  const r4 = collectStoryContractIssues(err4, issueGroups);
+  assert.ok(r4.some((e) => e.code === 'SOURCE_USES_AS_OF_DATE'));
+  assert.ok(r4.some((e) => e.code === 'EVENT_USES_AS_OF_DATE'));
+});

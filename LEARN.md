@@ -57,3 +57,9 @@
 - **Dấu hiệu** — `version-lock.json` chỉ khóa 2/5 tệp chuẩn, `audit-integrity.mjs` và `check-scope-gate.mjs` tự viết cứng bộ lọc riêng, còn Gate 0 trong `validate-data.mjs` chưa kiểm `version-lock.json`. Nhiều tài liệu quản trị vẫn ghi mốc cũ (`D-001..D-011`, `L-001..L-007`, `ADR-001..ADR-012`, `TC-W01..TC-W10/13`, `06 milestones`).
 - **Nguyên nhân** — Thiếu nguồn danh sách khóa duy nhất và thiếu kiểm thử âm cho bản thân cơ chế `version-lock`.
 - **Phòng tái diễn** — Khai báo `VERSION_LOCK_FILES` và `verifyVersionLock()` duy nhất tại [`scripts/policy-rules.mjs`](./scripts/policy-rules.mjs), dùng chung cho Gate 0 (`validate-data.mjs`), Group 7.4 (`audit-integrity.mjs`) và `check-scope-gate.mjs` (`--pr`, bỏ fallback `HEAD~1`, fail-closed khi thiếu base ref hoặc không đọc được base `version-lock.json`). Khóa hồi quy bằng bộ `VL-01..VL-09` trong `scripts/test-policy-regression.mjs`.
+
+### `L-010` — Kiểm định ngày phải chuẩn hóa định dạng và tách biệt ngày hẹn với ngày đã giao (`D-027`)
+
+- **Dấu hiệu** — `storyAdapter.js` chỉ kiểm `root.asOf` (`YYYY-MM-DD`) nên bỏ lọt `31/02/2026`, `asOf` viết dạng `DD/MM/YYYY`, phản hồi sau `asOf` và phản hồi trước ngày hỏi.
+- **Nguyên nhân** — Thiếu parser ngày đầy đủ dùng chung (`YYYY-MM-DD`, `DD/MM/YYYY`) cho `sources[].docDate` và `records[].dateLabel`, và chưa tách điều kiện ngày tương lai của `delivery === 'scheduled'`.
+- **Phòng tái diễn** — Dùng `parseFullCalendarDate()` (không dùng regex đoán văn bản tự do), miễn kiểm sau `asOf` cho `delivery === 'scheduled'`, khóa hồi quy bằng `ST-16`. Với lỗi ngữ nghĩa số tiền/VAT/mâu thuẫn câu chữ (lỗi 5–7), bàn giao trường dữ liệu cấu trúc cho Miền A thay vì suy diễn ở FE.

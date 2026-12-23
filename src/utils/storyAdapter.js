@@ -245,6 +245,31 @@ function assertValidIsoDate(isoDate, location) {
   }
 }
 
+export function parseFullCalendarDate(rawValue) {
+  const trimmed = String(rawValue || '').trim();
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const [, yStr, mStr, dStr] = isoMatch;
+    const iso = `${yStr}-${mStr}-${dStr}`;
+    const parsed = new Date(`${iso}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) {
+      return Object.freeze({ status: 'invalid', value: trimmed, format: 'iso' });
+    }
+    return Object.freeze({ status: 'valid', iso, format: 'iso' });
+  }
+  const dmyMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (dmyMatch) {
+    const [, dStr, mStr, yStr] = dmyMatch;
+    const iso = `${yStr}-${mStr}-${dStr}`;
+    const parsed = new Date(`${iso}T00:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) {
+      return Object.freeze({ status: 'invalid', value: trimmed, format: 'dmy' });
+    }
+    return Object.freeze({ status: 'valid', iso, format: 'dmy' });
+  }
+  return Object.freeze({ status: 'unparseable', value: trimmed });
+}
+
 export function collectStoryContractIssues(payload, issueGroups) {
   const catalogIndex = issueGroups?.rightsByPortalId ? issueGroups : buildCatalogIndex(issueGroups);
   const issues = [];
@@ -426,11 +451,20 @@ export function collectStoryContractIssues(payload, issueGroups) {
           if (Object.hasOwn(src, 'docType')) runCheck(codeTag, () => assertCleanCopy(src.docType, `${srcLoc}.docType`));
           if (Object.hasOwn(src, 'docDate')) {
             if (runCheck(codeTag, () => assertCleanCopy(src.docDate, `${srcLoc}.docDate`))) {
-              if (validAsOf && src.docDate.trim() === validAsOf) {
+              const parsedDocDate = parseFullCalendarDate(src.docDate);
+              if (parsedDocDate.status === 'invalid') {
+                recordIssue(
+                  codeTag,
+                  'INVALID_CALENDAR_DATE',
+                  `Ngày lịch không tồn tại: ${parsedDocDate.value}`,
+                  `${srcLoc}.docDate`,
+                  'sll.rule.evidenceStage'
+                );
+              } else if (parsedDocDate.status === 'valid' && validAsOf && parsedDocDate.iso === validAsOf) {
                 recordIssue(
                   codeTag,
                   'SOURCE_USES_AS_OF_DATE',
-                  'Không dùng ngày chốt rà soát asOf nguyên dạng thay cho ngày tài liệu nguồn',
+                  'Ngày tài liệu nguồn trùng ngày chốt rà soát asOf (cần xác nhận căn cứ độc lập — báo BLOCKED khi thiếu trường xác nhận ngày sự kiện)',
                   `${srcLoc}.docDate`,
                   'sll.rule.crossOutput'
                 );
@@ -449,6 +483,7 @@ export function collectStoryContractIssues(payload, issueGroups) {
     }
 
     const records = Array.isArray(story.records) ? story.records : null;
+    const recordDates = [];
     if (Object.hasOwn(story, 'records')) {
       if (!records || records.length < 1) {
         recordIssue(codeTag, 'ARRAY_EXPECTED', 'Danh sách phải có tối thiểu 1 phần tử', `${baseLoc}.records`);
@@ -463,11 +498,21 @@ export function collectStoryContractIssues(payload, issueGroups) {
           if (Object.hasOwn(rec, 'pageLabel')) runCheck(codeTag, () => assertCleanCopy(rec.pageLabel, `${recLoc}.pageLabel`));
           if (Object.hasOwn(rec, 'dateLabel')) {
             if (runCheck(codeTag, () => assertCleanCopy(rec.dateLabel, `${recLoc}.dateLabel`))) {
-              if (validAsOf && rec.dateLabel.trim() === validAsOf) {
+              const parsedRecDate = parseFullCalendarDate(rec.dateLabel);
+              recordDates[rIdx] = parsedRecDate;
+              if (parsedRecDate.status === 'invalid') {
+                recordIssue(
+                  codeTag,
+                  'INVALID_CALENDAR_DATE',
+                  `Ngày lịch không tồn tại: ${parsedRecDate.value}`,
+                  `${recLoc}.dateLabel`,
+                  'sll.rule.evidenceStage'
+                );
+              } else if (parsedRecDate.status === 'valid' && validAsOf && parsedRecDate.iso === validAsOf) {
                 recordIssue(
                   codeTag,
                   'EVENT_USES_AS_OF_DATE',
-                  'Không dùng ngày chốt rà soát asOf thay cho ngày sự kiện trên bản ghi',
+                  'Ngày bản ghi trùng ngày chốt rà soát asOf (cần xác nhận căn cứ độc lập — báo BLOCKED khi thiếu trường xác nhận ngày sự kiện)',
                   `${recLoc}.dateLabel`,
                   'sll.rule.crossOutput'
                 );
@@ -603,6 +648,27 @@ export function collectStoryContractIssues(payload, issueGroups) {
                 `${reqLoc}.answerRecordIndex`,
                 'sll.rule.responseAndDelivery'
               );
+            } else {
+              const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
+              const aDate = recordDates[req.answerRecordIndex];
+              if (aDate?.status === 'valid' && validAsOf && aDate.iso > validAsOf) {
+                recordIssue(
+                  codeTag,
+                  'ANSWER_AFTER_AS_OF',
+                  'Ngày phản hồi sau ngày chốt rà soát asOf — chặn kết quả và trả AM kiểm tra ngày chứng cứ',
+                  `${reqLoc}.answerRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
+              if (aDate?.status === 'valid' && qDate?.status === 'valid' && aDate.iso < qDate.iso) {
+                recordIssue(
+                  codeTag,
+                  'ANSWER_BEFORE_QUESTION',
+                  'Ngày phản hồi trước ngày hỏi — chặn kết quả và trả AM kiểm tra trình tự chứng cứ',
+                  `${reqLoc}.answerRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
             }
           }
 
@@ -651,6 +717,28 @@ export function collectStoryContractIssues(payload, issueGroups) {
                 `${reqLoc}.deliveryRecordIndex`,
                 'sll.rule.responseAndDelivery'
               );
+            } else {
+              const qDate = isValidIndex(req.recordIndex, records) ? recordDates[req.recordIndex] : null;
+              const dDate = recordDates[req.deliveryRecordIndex];
+              // Scheduled appointments (delivery === 'scheduled') are allowed to be after asOf.
+              if (req.delivery !== 'scheduled' && dDate?.status === 'valid' && validAsOf && dDate.iso > validAsOf) {
+                recordIssue(
+                  codeTag,
+                  'DELIVERY_AFTER_AS_OF',
+                  'Ngày đã giao/xem hồ sơ sau ngày chốt rà soát asOf — chặn kết quả và trả AM kiểm tra (chỉ cho phép ngày sau asOf khi trạng thái là đã hẹn)',
+                  `${reqLoc}.deliveryRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
+              if (dDate?.status === 'valid' && qDate?.status === 'valid' && dDate.iso < qDate.iso) {
+                recordIssue(
+                  codeTag,
+                  'DELIVERY_BEFORE_QUESTION',
+                  'Ngày giao/hẹn hồ sơ trước ngày hỏi — chặn kết quả và trả AM kiểm tra trình tự chứng cứ',
+                  `${reqLoc}.deliveryRecordIndex`,
+                  'sll.rule.responseAndDelivery'
+                );
+              }
             }
           }
         });
