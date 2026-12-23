@@ -10,9 +10,9 @@
       "sha256": "11c29c2d482c70c2cf0bf01fcb584c56c30aa51b91e16ed6ff953a9a7d007014"
     },
     "DECISIONS.md": {
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "updated": "2026-12-23",
-      "sha256": "f90df938386450cb6243c0662519216afa678663e76310f5b1bfd08dc25f6c22"
+      "sha256": "2f6a2fcb35ed952eb120e4ad60bb70111bbe1737142d80f6565835cad1a51103"
     },
     "GEMINI.md": {
       "version": "v1.4.0",
