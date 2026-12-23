@@ -9,8 +9,10 @@ import {
   GATE_FORBIDDEN_INTERNAL_LABELS,
   MANDATORY_GOVERNANCE_FILES,
   PHONG_TOA_DEMAND_ONLY_RE,
+  VERSION_LOCK_FILES,
   checkPhongToaStrict,
-  normalizeForPolicyScan
+  normalizeForPolicyScan,
+  verifyVersionLock
 } from './policy-rules.mjs';
 import { evaluateDatasetPublishGate, evaluateStrictV3Surface } from './publish-gate.mjs';
 
@@ -94,10 +96,34 @@ for (const f of srcFiles) {
 }
 
 // -----------------------------------------------------------------------------
-// GATE 0: Locked Baseline & Agent Governance Presence
+// GATE 0: Locked Baseline, Agent Governance Presence & Version-Lock (5 files)
 // -----------------------------------------------------------------------------
 for (const govFile of MANDATORY_GOVERNANCE_FILES) {
   check(fs.existsSync(path.join(ROOT, govFile)), `Gate 0 FAIL: Missing mandatory governance file ${govFile}`);
+}
+const versionLockPath = path.join(ROOT, 'version-lock.json');
+if (fs.existsSync(versionLockPath)) {
+  try {
+    const versionLockObj = JSON.parse(fs.readFileSync(versionLockPath, 'utf8'));
+    const skillsDir = path.join(ROOT, 'skills');
+    const discoveredSkills = fs.existsSync(skillsDir)
+      ? fs
+          .readdirSync(skillsDir, { withFileTypes: true })
+          .filter((e) => e.isFile() && e.name.endsWith('.md'))
+          .map((e) => `skills/${e.name}`)
+      : [];
+    const lockRes = verifyVersionLock({
+      rootDir: ROOT,
+      lockObj: versionLockObj,
+      governedFiles: VERSION_LOCK_FILES,
+      discoveredExtraFiles: discoveredSkills
+    });
+    for (const errMsg of lockRes.errors) {
+      errors.push(`Gate 0 FAIL (version-lock): ${errMsg}`);
+    }
+  } catch (err) {
+    errors.push(`Gate 0 FAIL (version-lock): Invalid JSON in version-lock.json: ${err.message}`);
+  }
 }
 const appJsx = fs.readFileSync(path.join(ROOT, 'src/App.jsx'), 'utf8');
 check(

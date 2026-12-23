@@ -10,16 +10,21 @@
  *   - RT-14: 4 editorial quality checks (long sentence >=55w warn / >=80w hard fail, >=12w repetition, boilerplate action, internal jargon) + clean control
  */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   PHONG_TOA_DEMAND_ONLY_RE,
+  VERSION_LOCK_FILES,
+  VERSION_LOCK_META,
   checkCrossFieldRepetition,
   checkEditorialHygieneV3,
   checkPhongToaStrict,
-  findVietnameseAmpersands
+  findVietnameseAmpersands,
+  verifyVersionLock
 } from './policy-rules.mjs';
 import { computePublicContentHash, evaluateDatasetPublishGate } from './publish-gate.mjs';
 
@@ -190,6 +195,124 @@ test('RT-14: enforces all 4 editorial hygiene checks (long sentence 55/80w, repe
   assert.ok(rCross.length === 1 && rCross[0].includes('[L4_CROSS_REPEAT]'));
   assert.equal(rClean.ok, true);
   assert.equal(rClean.warnings.length, 0);
+});
+
+function createSyntheticLockFixture(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-vl-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const files = {};
+  for (const rel of VERSION_LOCK_FILES) {
+    const abs = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    const body = `<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# ${rel}\n`;
+    fs.writeFileSync(abs, body, 'utf8');
+    const sha256 = crypto.createHash('sha256').update(body, 'utf8').digest('hex');
+    files[rel] = { version: 'v1.0.0', updated: '2026-12-23', sha256 };
+  }
+  const lockObj = { ...VERSION_LOCK_META, updated: '2026-12-23', files };
+  return { dir, lockObj };
+}
+
+test('VL-01: real repository version-lock.json locks all 5 canonical files cleanly', () => {
+  const lockObj = JSON.parse(fs.readFileSync(path.join(ROOT, 'version-lock.json'), 'utf8'));
+  assert.deepEqual(
+    Object.keys(lockObj.files).sort(),
+    ['AGENTS.md', 'DECISIONS.md', 'GEMINI.md', 'docs/ARCHITECTURE_PLAYBOOK.md', 'skills/web_portal.md']
+  );
+  const res = verifyVersionLock({ rootDir: ROOT, lockObj });
+  assert.equal(res.ok, true, `Expected valid 5-file lock, got: ${res.errors.join('; ')}`);
+  assert.equal(Object.keys(res.checksums).length, 5);
+});
+
+test('VL-02: rejects tampered file hash and malformed sha256 digest', (t) => {
+  const { dir, lockObj } = createSyntheticLockFixture(t);
+  fs.appendFileSync(path.join(dir, 'AGENTS.md'), 'tampered line\n', 'utf8');
+  const rMismatch = verifyVersionLock({ rootDir: dir, lockObj });
+  assert.equal(rMismatch.ok, false);
+  assert.ok(rMismatch.fileErrors.some((e) => e.includes('AGENTS.md') && e.includes('sha256 mismatch')));
+
+  const badFmt = structuredClone(lockObj);
+  badFmt.files['DECISIONS.md'].sha256 = 'not-a-sha256';
+  const rFmt = verifyVersionLock({ rootDir: dir, lockObj: badFmt });
+  assert.equal(rFmt.ok, false);
+  assert.ok(rFmt.fileErrors.some((e) => e.includes('DECISIONS.md') && e.includes('invalid lock sha256')));
+});
+
+test('VL-03: rejects header version mismatch and invalid calendar dates', (t) => {
+  const { dir, lockObj } = createSyntheticLockFixture(t);
+  const driftLock = structuredClone(lockObj);
+  driftLock.files['GEMINI.md'].version = 'v9.9.9';
+  const rVer = verifyVersionLock({ rootDir: dir, lockObj: driftLock });
+  assert.equal(rVer.ok, false);
+  assert.ok(rVer.fileErrors.some((e) => e.includes('GEMINI.md') && e.includes('!=')));
+
+  const badDateContent = '<!-- version: v1.0.0 | updated: 2026-02-31 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# bad\n';
+  fs.writeFileSync(path.join(dir, 'AGENTS.md'), badDateContent, 'utf8');
+  const badDateLock = structuredClone(lockObj);
+  badDateLock.files['AGENTS.md'] = {
+    version: 'v1.0.0',
+    updated: '2026-02-31',
+    sha256: crypto.createHash('sha256').update(badDateContent, 'utf8').digest('hex')
+  };
+  const rDate = verifyVersionLock({ rootDir: dir, lockObj: badDateLock });
+  assert.equal(rDate.ok, false);
+  assert.ok(rDate.fileErrors.some((e) => e.includes('AGENTS.md') && e.includes('invalid')));
+});
+
+test('VL-04: rejects missing governed file on disk and incomplete 2-file lock', (t) => {
+  const { dir, lockObj } = createSyntheticLockFixture(t);
+  fs.rmSync(path.join(dir, 'docs/ARCHITECTURE_PLAYBOOK.md'));
+  const rMissingDisk = verifyVersionLock({ rootDir: dir, lockObj });
+  assert.equal(rMissingDisk.ok, false);
+  assert.ok(rMissingDisk.fileErrors.some((e) => e.includes('ARCHITECTURE_PLAYBOOK.md') && e.includes('missing on disk')));
+
+  const twoFileLock = structuredClone(lockObj);
+  delete twoFileLock.files['AGENTS.md'];
+  delete twoFileLock.files['DECISIONS.md'];
+  delete twoFileLock.files['docs/ARCHITECTURE_PLAYBOOK.md'];
+  const rMissingEntries = verifyVersionLock({ rootDir: dir, lockObj: twoFileLock });
+  assert.equal(rMissingEntries.ok, false);
+  assert.equal(rMissingEntries.exactSetMatch, false);
+  assert.ok(rMissingEntries.setErrors.some((e) => e.includes('missing entries')));
+});
+
+test('VL-05: rejects path traversal, absolute paths, backslashes, extra locked entries, and unlocked skills', (t) => {
+  const { dir, lockObj } = createSyntheticLockFixture(t);
+  const badPaths = structuredClone(lockObj);
+  badPaths.files['../outside.md'] = badPaths.files['GEMINI.md'];
+  badPaths.files['/etc/passwd'] = badPaths.files['GEMINI.md'];
+  badPaths.files['skills\\extra.md'] = badPaths.files['GEMINI.md'];
+  const rBad = verifyVersionLock({
+    rootDir: dir,
+    lockObj: badPaths,
+    discoveredExtraFiles: ['skills/rogue.md']
+  });
+  assert.equal(rBad.ok, false);
+  assert.ok(rBad.setErrors.some((e) => e.includes('../outside.md')));
+  assert.ok(rBad.setErrors.some((e) => e.includes('/etc/passwd')));
+  assert.ok(rBad.setErrors.some((e) => e.includes('skills\\extra.md')));
+  assert.ok(rBad.setErrors.some((e) => e.includes('skills/rogue.md')));
+});
+
+test('VL-06: rejects wrong rule-source metadata and symlinked governed file', (t) => {
+  const { dir, lockObj } = createSyntheticLockFixture(t);
+  const wrongMeta = structuredClone(lockObj);
+  wrongMeta.schemaVersion = '2.0';
+  wrongMeta.domain = 'private-domain';
+  wrongMeta.master = 'github:other/repo';
+  wrongMeta.updated = '2026-02-30';
+  const rMeta = verifyVersionLock({ rootDir: dir, lockObj: wrongMeta });
+  assert.equal(rMeta.ok, false);
+  assert.equal(rMeta.metaOk, false);
+  assert.ok(rMeta.metaErrors.length >= 4);
+
+  const realTarget = path.join(dir, 'skills/web_portal.md');
+  const backupTarget = path.join(dir, 'real_web_portal.md');
+  fs.renameSync(realTarget, backupTarget);
+  fs.symlinkSync(backupTarget, realTarget);
+  const rSym = verifyVersionLock({ rootDir: dir, lockObj });
+  assert.equal(rSym.ok, false);
+  assert.ok(rSym.fileErrors.some((e) => e.includes('skills/web_portal.md') && e.includes('symlink')));
 });
 
 import './test-story-integration.mjs';

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import { VERSION_LOCK_FILES } from './policy-rules.mjs';
 
 const args = process.argv.slice(2);
 const isPrMode = args.includes('--pr');
@@ -94,8 +95,9 @@ if (protectedChanged.length > 0) {
   }
 }
 
+const governedSet = new Set(VERSION_LOCK_FILES);
 const governedChanged = changedFiles.filter(
-  (f) => f === 'GEMINI.md' || (f.startsWith('skills/') && f.endsWith('.md'))
+  (f) => governedSet.has(f) || (f.startsWith('skills/') && f.endsWith('.md'))
 );
 if (governedChanged.length > 0 && !changedFiles.includes('version-lock.json')) {
   console.error(

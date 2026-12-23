@@ -11,7 +11,7 @@ description: >-
 ## Bước 1 · Đọc & Ghi Nhật ký Quyết định Trước khi Sửa (Gate 0)
 
 1. Đọc [AGENTS.md](../../../AGENTS.md), [docs/ARCHITECTURE_PLAYBOOK.md](../../../docs/ARCHITECTURE_PLAYBOOK.md), [DECISIONS.md](../../../DECISIONS.md), [DESIGN.md](../../../DESIGN.md) và [LEARN.md](../../../LEARN.md) tại thư mục gốc `portal/`.
-2. Đối chiếu yêu cầu hiện tại với danh sách **Quyết định Đã Khóa** (`D-001`..`D-011`):
+2. Đối chiếu yêu cầu hiện tại với danh sách **Quyết định Đã Khóa** (`D-001`..`D-026`):
    - **Theme mặc định là *Architectural Platinum & Heritage Emerald (`light`)* (`D-007`):** `localStorage` key `vista_theme`, nền `#E5E5E5` với chuyển sắc studio dịu, thẻ sứ nổi `#FFFFFF → #F0F1EF`, mực `#1C211E`, nhấn **Heritage Emerald-Pine** `#244C38` (`#33634B → #244C38 → #193627` trên `.btn-primary`), rêu than `#2B3B32`, đồng thau `#8E743D`, chip dịu `#DFEAE2`.
    - **Dark Mode (`[data-theme="dark"]`):** giữ bảng màu *Obsidian & Gold* (`#0B0C0F` / `#13151A` / `#181B22` + Vàng `#F2C437`) khi người dùng chủ động bật công tắc giao diện.
    - **Logo, Gradients & Đổ bóng Đa tầng 4–7 lớp:** Wordmark chữ serif `Lora 500` thuần túy (*The Vista An Phú*, không icon); nút chính có gradient + viền sáng trên/dưới + `font-weight: 500`; đổ bóng ghép **4–7 lớp nhỏ tiến cấp** (`--shadow-xs/sm/md/btn-primary`) kèm bóng lõm `--shadow-inset` cho input/track.

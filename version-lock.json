@@ -2,17 +2,32 @@
   "schemaVersion": "1.0",
   "domain": "web-portal-public",
   "master": "github:theartofnoting/portal",
-  "updated": "2026-12-17",
+  "updated": "2026-12-23",
   "files": {
+    "AGENTS.md": {
+      "version": "v1.0.0",
+      "updated": "2026-12-23",
+      "sha256": "5df074b401c7e983bc593363b205558595cf75fe94714165e507d76b1ee21279"
+    },
+    "DECISIONS.md": {
+      "version": "v1.0.0",
+      "updated": "2026-12-23",
+      "sha256": "042d41ec3d3c3bbc60dd06acf0f00b77e8200ae3c2c968fbd7d7618305901637"
+    },
     "GEMINI.md": {
-      "version": "v1.3.0",
-      "updated": "2026-12-17",
-      "sha256": "40729f33c9121562d84b5e3ea22d350ec4d7b1a74625b553c4ac992cd4c256e2"
+      "version": "v1.4.0",
+      "updated": "2026-12-23",
+      "sha256": "a3b47be2ef7e5e7f6f3d075c1e386921603edb289334ca7d78d60e06d88fe7ec"
+    },
+    "docs/ARCHITECTURE_PLAYBOOK.md": {
+      "version": "v1.0.0",
+      "updated": "2026-12-23",
+      "sha256": "2b4dac3562ca5e88978fb9b38d3fa71fd83b4f2591f14fbe8b3244c1e2828b29"
     },
     "skills/web_portal.md": {
-      "version": "v1.2.0",
-      "updated": "2026-12-16",
-      "sha256": "3f8b3a654fb9603bb974ceb480c6c4d90597f8184208233a0269e731377db3c6"
+      "version": "v1.3.0",
+      "updated": "2026-12-23",
+      "sha256": "0d6cdad8231c0f2768b45f120a83574595de84a4c77c894617df8c61d2b3ad65"
     }
   }
 }

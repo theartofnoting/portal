@@ -10,8 +10,10 @@ import {
   GATE_FORBIDDEN_INTERNAL_LABELS,
   MANDATORY_GOVERNANCE_FILES,
   PHONG_TOA_DEMAND_ONLY_RE,
+  VERSION_LOCK_FILES,
   checkPhongToaStrict,
-  normalizeForPolicyScan
+  normalizeForPolicyScan,
+  verifyVersionLock
 } from './policy-rules.mjs';
 
 const ROOT = process.cwd();
@@ -1043,64 +1045,43 @@ recordCheck(
   contentLeakHits.length === 0 ? `Scanned ${leakScanFiles.length} repo text files cleanly` : contentLeakHits.join('; ')
 );
 
-// 7.4 Governance version-lock.json & line-1 header parity
+// 7.4 Governance version-lock.json & line-1 header parity (5 canonical files)
 const versionLock = readJsonSafe('version-lock.json', G7, 'Load version-lock.json');
 if (versionLock) {
-  const metaOk =
-    versionLock.schemaVersion === '1.0' &&
-    versionLock.domain === 'web-portal-public' &&
-    versionLock.master === 'github:theartofnoting/portal' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(String(versionLock.updated || ''));
+  const extraSkills = allRepoFiles.filter((rel) => rel.startsWith('skills/') && rel.endsWith('.md'));
+  const lockCheck = verifyVersionLock({
+    rootDir: ROOT,
+    lockObj: versionLock,
+    governedFiles: VERSION_LOCK_FILES,
+    discoveredExtraFiles: extraSkills
+  });
+  Object.assign(checksums, lockCheck.checksums);
+
   recordCheck(
     G7,
     'Verify version-lock.json domain-owned metadata',
-    metaOk,
-    `domain=${versionLock.domain}, master=${versionLock.master}, updated=${versionLock.updated}`
+    lockCheck.metaOk,
+    lockCheck.metaOk
+      ? `domain=${versionLock.domain}, master=${versionLock.master}, updated=${versionLock.updated}`
+      : lockCheck.metaErrors.join('; ')
   );
 
-  const actualGoverned = allRepoFiles
-    .filter((rel) => rel === 'GEMINI.md' || (rel.startsWith('skills/') && rel.endsWith('.md')))
-    .sort();
-  const lockedGoverned = Object.keys(versionLock.files || {}).sort();
-  const exactSetMatch = JSON.stringify(actualGoverned) === JSON.stringify(lockedGoverned);
   recordCheck(
     G7,
-    'Verify version-lock.json covers exact set of GEMINI.md & skills/*.md',
-    exactSetMatch,
-    exactSetMatch
-      ? `${actualGoverned.length} governed files locked (${actualGoverned.join(', ')})`
-      : `actual=[${actualGoverned.join(', ')}] vs locked=[${lockedGoverned.join(', ')}]`
+    `Verify version-lock.json covers exact set of ${VERSION_LOCK_FILES.length} canonical governance files`,
+    lockCheck.exactSetMatch,
+    lockCheck.exactSetMatch
+      ? `${VERSION_LOCK_FILES.length} governed files locked (${VERSION_LOCK_FILES.join(', ')})`
+      : lockCheck.setErrors.join('; ')
   );
 
-  const headerRe =
-    /^<!--\s*version:\s*(v\d+\.\d+\.\d+)\s*\|\s*updated:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*domain:\s*web-portal-public\s*\|\s*master:\s*github:theartofnoting\/portal\s*-->$/;
-  const lockProblems = [];
-  for (const rel of actualGoverned) {
-    const abs = path.join(ROOT, rel);
-    const content = fs.readFileSync(abs, 'utf8');
-    const actualSha = sha256File(abs);
-    checksums[rel] = actualSha;
-    const firstLine = content.split(/\r?\n/, 1)[0] || '';
-    const m = firstLine.match(headerRe);
-    const entry = versionLock.files?.[rel];
-    if (!m) {
-      lockProblems.push(`${rel}: missing/malformed line-1 version header`);
-    } else if (!entry) {
-      lockProblems.push(`${rel}: missing entry in version-lock.json`);
-    } else {
-      if (m[1] !== entry.version || m[2] !== entry.updated) {
-        lockProblems.push(`${rel}: header (${m[1]} @ ${m[2]}) != lock (${entry.version} @ ${entry.updated})`);
-      }
-      if (actualSha !== entry.sha256) {
-        lockProblems.push(`${rel}: sha256 mismatch (actual=${actualSha} vs lock=${entry.sha256})`);
-      }
-    }
-  }
   recordCheck(
     G7,
     'Verify line-1 version headers & SHA-256 parity against version-lock.json',
-    lockProblems.length === 0,
-    lockProblems.length === 0 ? 'All governed headers & SHA-256 digests locked' : lockProblems.join('; ')
+    lockCheck.fileErrors.length === 0,
+    lockCheck.fileErrors.length === 0
+      ? `All ${VERSION_LOCK_FILES.length} governed headers & SHA-256 digests locked`
+      : lockCheck.fileErrors.join('; ')
   );
 }
 

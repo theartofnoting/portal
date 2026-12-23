@@ -1,3 +1,4 @@
+<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # AGENTS.md — Quy tắc Bắt buộc cho Mọi Agent trên `theartofnoting/portal`
 
 > **Tệp quy tắc luôn bật (Always-On Workspace Rule).** Mọi agent khi làm việc trong kho mã `portal` bắt buộc đọc và tuân thủ tài liệu này **cùng với [docs/ARCHITECTURE_PLAYBOOK.md](./docs/ARCHITECTURE_PLAYBOOK.md), [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md)** **trước khi chỉnh sửa bất kỳ tệp nào**.
@@ -6,7 +7,7 @@
 
 ## 1. Gate 0 — Khóa Quyết định Đã Chốt & Nhật ký Quyết định (Hỏi & Ghi Log Bắt buộc)
 
-Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-011` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
+Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-026` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
 
 1. **Giao diện mặc định (Default Theme) là *Architectural Platinum & Heritage Emerald (`light`)* (`D-007`):**
    - `localStorage` key `vista_theme`, mặc định `'light'` (trên cả desktop & mobile khi người dùng truy cập lần đầu).
@@ -41,8 +42,8 @@ Những quyết định sau đã được người dùng trực tiếp rà soát
 
 ## 2. Quy trình Kiểm thử & Học hỏi Bắt buộc
 
-- Đọc [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md) để bảo toàn thẩm mỹ Architectural Platinum / Obsidian và tránh lặp lại lỗi đã xảy ra (`L-001`..`L-007`).
-- Thực thi theo runbook tại [.agents/skills/thevista-portal/SKILL.md](./.agents/skills/thevista-portal/SKILL.md) và vượt qua toàn bộ **07 cổng (Gate 0 → Gate 6)** trong [QA_PROCESS.md](./QA_PROCESS.md) trước khi báo cáo hoàn thành.
+- Đọc [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md) để bảo toàn thẩm mỹ Architectural Platinum / Obsidian và tránh lặp lại lỗi đã xảy ra (`L-001`..`L-009`).
+- Thực thi theo runbook tại [.agents/skills/thevista-portal/SKILL.md](./.agents/skills/thevista-portal/SKILL.md) và vượt qua toàn bộ **07 cổng (Gate 0 → Gate 6)** trong [QA_PROCESS.md](./QA_PROCESS.md) trước khi báo cáo hoàn thành (bao gồm khóa `version-lock.json` cho đủ 5 tệp chuẩn tại Gate 0).
 
 ## 3. Phản biện độc lập (D-024)
 
@@ -51,3 +52,12 @@ Audit Manager đánh giá cả đề xuất của chủ dự án theo [quy trìn
 ## 4. Giao việc tích hợp (D-025)
 
 Bắt đầu với [bảng nghiệm thu](QA_PROCESS.md#story-integration). Ghi phiên bản, phạm vi và điều kiện dừng. Khi đổi thiết kế hoặc quy trình, cập nhật DECISIONS, ADR liên quan, LEARN và phép thử trong cùng PR. Phân biệt quyết định đã chốt với đề xuất chờ duyệt. Không giao FE xác minh hồ sơ riêng.
+
+## 5. Quy tắc giao tiếp bắt buộc
+
+- Báo cáo tối đa **5–10 dòng**, trừ khi được yêu cầu phân tích sâu.
+- Ưu tiên deliverable, vấn đề, giải pháp và kết quả nghiệm thu.
+- Không lặp lại context, kế hoạch hoặc quyết định đã duyệt.
+- Tự xử lý vấn đề trong phạm vi được giao.
+- Chỉ hỏi khi có blocker thực sự hoặc quyết định vượt thẩm quyền.
+- Nội dung kỹ thuật chi tiết ghi vào tài liệu quản trị và PR.

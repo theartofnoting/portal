@@ -1,5 +1,8 @@
 // Synchronized with Domain A SSOT banned-terms policy v2.3.0 (POLICY_RULES_JSON 1.1.0).
 // CI/build-time only; never bundled into public/ or dist/.
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export const BANNED_INTERNAL_RUBRIC_LABELS = [
   'chuỗi nhân quả và 03 tầng tác động',
@@ -384,9 +387,181 @@ export const MANDATORY_GOVERNANCE_FILES = [
   'AGENTS.md',
   'DECISIONS.md',
   'DESIGN.md',
+  'GEMINI.md',
   'LEARN.md',
   'QA_PROCESS.md',
   'ARCHITECTURE.md',
   'docs/ARCHITECTURE_PLAYBOOK.md',
-  '.agents/skills/thevista-portal/SKILL.md'
+  'skills/web_portal.md',
+  '.agents/skills/thevista-portal/SKILL.md',
+  'version-lock.json'
 ];
+
+export const VERSION_LOCK_META = Object.freeze({
+  schemaVersion: '1.0',
+  domain: 'web-portal-public',
+  master: 'github:theartofnoting/portal'
+});
+
+export const VERSION_LOCK_FILES = Object.freeze([
+  'AGENTS.md',
+  'DECISIONS.md',
+  'GEMINI.md',
+  'docs/ARCHITECTURE_PLAYBOOK.md',
+  'skills/web_portal.md'
+]);
+
+export const VERSION_LOCK_HEADER_RE =
+  /^<!--\s*version:\s*(v\d+\.\d+\.\d+)\s*\|\s*updated:\s*(\d{4}-\d{2}-\d{2})\s*\|\s*domain:\s*web-portal-public\s*\|\s*master:\s*github:theartofnoting\/portal\s*-->$/;
+
+const SEMVER_V_RE = /^v\d+\.\d+\.\d+$/;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/;
+
+function isValidIsoDate(val) {
+  if (typeof val !== 'string' || !ISO_DATE_RE.test(val)) return false;
+  const [y, m, d] = val.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function isSafeRepoRelativePath(rel) {
+  if (typeof rel !== 'string' || !rel || rel.includes('\0') || rel.includes('\\')) return false;
+  if (path.isAbsolute(rel) || rel.startsWith('/')) return false;
+  const parts = rel.split('/');
+  return parts.every((seg) => seg.length > 0 && seg !== '.' && seg !== '..');
+}
+
+export function verifyVersionLock({
+  rootDir,
+  lockObj,
+  governedFiles = VERSION_LOCK_FILES,
+  discoveredExtraFiles = []
+} = {}) {
+  const metaErrors = [];
+  const setErrors = [];
+  const fileErrors = [];
+  const checksums = {};
+
+  if (!lockObj || typeof lockObj !== 'object' || Array.isArray(lockObj)) {
+    return {
+      ok: false,
+      metaOk: false,
+      exactSetMatch: false,
+      metaErrors: ['version-lock.json root must be a JSON object'],
+      setErrors: [],
+      fileErrors: [],
+      errors: ['version-lock.json root must be a JSON object'],
+      checksums
+    };
+  }
+
+  if (lockObj.schemaVersion !== VERSION_LOCK_META.schemaVersion) {
+    metaErrors.push(`invalid schemaVersion "${lockObj.schemaVersion}" (expected "${VERSION_LOCK_META.schemaVersion}")`);
+  }
+  if (lockObj.domain !== VERSION_LOCK_META.domain) {
+    metaErrors.push(`invalid domain "${lockObj.domain}" (expected "${VERSION_LOCK_META.domain}")`);
+  }
+  if (lockObj.master !== VERSION_LOCK_META.master) {
+    metaErrors.push(`invalid master "${lockObj.master}" (expected "${VERSION_LOCK_META.master}")`);
+  }
+  if (!isValidIsoDate(lockObj.updated)) {
+    metaErrors.push(`invalid updated date "${lockObj.updated}" (expected valid YYYY-MM-DD)`);
+  }
+
+  const filesObj = lockObj.files;
+  if (!filesObj || typeof filesObj !== 'object' || Array.isArray(filesObj)) {
+    setErrors.push('version-lock.json "files" must be a JSON object');
+  } else {
+    const expectedSet = [...governedFiles].sort();
+    const lockedKeys = Object.keys(filesObj).sort();
+
+    for (const rel of lockedKeys) {
+      if (!isSafeRepoRelativePath(rel)) {
+        setErrors.push(`unsafe or invalid locked path "${rel}"`);
+      }
+    }
+    const unexpectedExtra = [...new Set(discoveredExtraFiles)].filter((rel) => !expectedSet.includes(rel)).sort();
+    for (const rel of unexpectedExtra) {
+      setErrors.push(`unexpected unlocked governed file "${rel}"`);
+    }
+
+    const missingInLock = expectedSet.filter((rel) => !lockedKeys.includes(rel));
+    const extraInLock = lockedKeys.filter((rel) => !expectedSet.includes(rel));
+    if (missingInLock.length > 0) {
+      setErrors.push(`missing entries in version-lock.json: [${missingInLock.join(', ')}]`);
+    }
+    if (extraInLock.length > 0) {
+      setErrors.push(`unexpected entries in version-lock.json: [${extraInLock.join(', ')}]`);
+    }
+
+    const rootResolved = path.resolve(rootDir);
+    for (const rel of expectedSet) {
+      if (!isSafeRepoRelativePath(rel)) {
+        fileErrors.push(`${rel}: unsafe path in governedFiles`);
+        continue;
+      }
+      const entry = filesObj[rel];
+      const abs = path.resolve(rootResolved, rel);
+      if (abs !== rootResolved && !abs.startsWith(rootResolved + path.sep)) {
+        fileErrors.push(`${rel}: resolved path escapes repository root`);
+        continue;
+      }
+      if (!fs.existsSync(abs)) {
+        fileErrors.push(`${rel}: governed file missing on disk`);
+        continue;
+      }
+      const stat = fs.lstatSync(abs);
+      if (stat.isSymbolicLink() || !stat.isFile()) {
+        fileErrors.push(`${rel}: governed path must be a regular file (not symlink/directory)`);
+        continue;
+      }
+
+      const buf = fs.readFileSync(abs);
+      const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
+      checksums[rel] = actualSha;
+
+      const content = buf.toString('utf8');
+      const firstLine = content.split(/\r?\n/, 1)[0] || '';
+      const m = firstLine.match(VERSION_LOCK_HEADER_RE);
+      if (!m) {
+        fileErrors.push(`${rel}: missing or malformed line-1 version header`);
+      } else if (!isValidIsoDate(m[2])) {
+        fileErrors.push(`${rel}: invalid calendar date in line-1 header (${m[2]})`);
+      }
+
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        fileErrors.push(`${rel}: missing or invalid entry object in version-lock.json`);
+        continue;
+      }
+      if (!SEMVER_V_RE.test(String(entry.version || ''))) {
+        fileErrors.push(`${rel}: invalid lock version "${entry.version}"`);
+      }
+      if (!isValidIsoDate(entry.updated)) {
+        fileErrors.push(`${rel}: invalid lock updated date "${entry.updated}"`);
+      }
+      if (!SHA256_HEX_RE.test(String(entry.sha256 || ''))) {
+        fileErrors.push(`${rel}: invalid lock sha256 digest format`);
+      } else if (actualSha !== entry.sha256) {
+        fileErrors.push(`${rel}: sha256 mismatch (actual=${actualSha} vs lock=${entry.sha256})`);
+      }
+
+      if (m && (m[1] !== entry.version || m[2] !== entry.updated)) {
+        fileErrors.push(`${rel}: header (${m[1]} @ ${m[2]}) != lock (${entry.version} @ ${entry.updated})`);
+      }
+    }
+  }
+
+  const errors = [...metaErrors, ...setErrors, ...fileErrors];
+  return {
+    ok: errors.length === 0,
+    metaOk: metaErrors.length === 0,
+    exactSetMatch: setErrors.length === 0,
+    metaErrors,
+    setErrors,
+    fileErrors,
+    errors,
+    checksums
+  };
+}
+

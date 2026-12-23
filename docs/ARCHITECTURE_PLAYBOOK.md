@@ -1,3 +1,4 @@
+<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # ARCHITECTURE_PLAYBOOK.md — Cẩm nang Luồng Dữ liệu Hai Miền & Pipeline Biên dịch (`theartofnoting/portal`)
 
 > **Tài liệu Onboarding Bắt buộc tại Gate 0.** Mọi AI agent hoặc kỹ sư tham gia kho mã công khai `theartofnoting/portal` phải đọc tài liệu này ngay sau [GEMINI.md](../GEMINI.md) và [AGENTS.md](../AGENTS.md) để nắm rõ nguồn gốc dữ liệu từ Kho nguồn riêng tư (Miền A), quy trình biên dịch sang JSON công khai, bản đồ từng thành phần UI và cơ chế kích hoạt CI/Deploy.
@@ -62,7 +63,7 @@ Khi chủ sở hữu cập nhật số liệu trên nguồn gốc ở **Miền A
    - Tạo nhánh chuyên biệt, sao chép các tệp JSON đã kiểm định vào `public/data/` hoặc `public/config/`.
    - **Vì sao có cổng PR thay vì tự đẩy thẳng lên `main`?** Để ngăn chặn lỗi định dạng, lộ thông tin cá nhân hoặc thay đổi nhầm cấu trúc phá vỡ giao diện công khai. Cổng [`scripts/check-scope-gate.mjs`](../scripts/check-scope-gate.mjs) yêu cầu PR có nhãn `ssot-sync`, tích `[x] SSOT_SYNC_APPROVED` trong mô tả PR hoặc trailer `SSOT-Sync-Approved: true` trong commit.
 3. **CI Gate kiểm chứng tự động (`.github/workflows/ci.yml`):**
-   - Chạy tuần tự: `npm ci` → `npm run check:scope` → `npm run validate` → `npm run check:publish-gate && npm run test:publish-gate` → `npm run audit:integrity` → `npm run build` → `npm run validate:dist` → `node scripts/build-standalone.mjs` → `node scripts/audit-integrity.mjs --dist --standalone` → Playwright Chromium E2E (`TC-W01..TC-W14`, `TC-G01..TC-G06` & responsive `320/360/390/430 px` VI/EN).
+   - Chạy tuần tự: `npm ci` → `npm run check:scope` → `npm run validate` → `npm run check:publish-gate && npm run test:publish-gate` → `npm run test:policy-regression` → `npm run audit:integrity` → `npm run build` → `npm run validate:dist` → `node scripts/build-standalone.mjs` → `node scripts/audit-integrity.mjs --dist --standalone` → Playwright Chromium E2E (`TC-W01..TC-W14`, `TC-G01..TC-G06` & responsive `320/360/390/430 px` VI/EN).
 4. **Xuất bản lên Web & Standalone (`.github/workflows/deploy.yml`):**
    - Chỉ kích hoạt trên `main` sau khi chủ sở hữu phê duyệt (`CODEOWNERS`), hợp nhất PR và vượt qua cổng **`node scripts/publish-gate.mjs --release`**. GitHub Actions tự động build lại và triển khai lên **GitHub Pages**, đồng thời lưu bản offline `dist/thevista-portal-standalone.html` trong CI artifacts.
 
@@ -73,7 +74,7 @@ Khi chủ sở hữu cập nhật số liệu trên nguồn gốc ở **Miền A
 Trước khi đọc hoặc sửa bất kỳ dòng mã nào trong `theartofnoting/portal`, agent mới phải đọc theo đúng thứ tự:
 
 1. [GEMINI.md](../GEMINI.md) — Ràng buộc cứng, ranh giới 2 miền & checklist bàn giao.
-2. [AGENTS.md](../AGENTS.md) — Khóa quyết định hiện hành (`D-001`..`D-011`) & quy trình Gate 0.
+2. [AGENTS.md](../AGENTS.md) — Khóa quyết định hiện hành (`D-001`..`D-026`), quy tắc giao tiếp bắt buộc & quy trình Gate 0.
 3. **`docs/ARCHITECTURE_PLAYBOOK.md`** *(tài liệu này)* — Hiểu luồng dữ liệu hai miền, bản đồ JSON & pipeline CI/Deploy.
 4. [DECISIONS.md](../DECISIONS.md) — Nhật ký mọi quyết định đã chốt, thay thế hoặc từ chối.
 5. [DESIGN.md](../DESIGN.md) & [LEARN.md](../LEARN.md) — Bảng màu `D-007` Platinum/Emerald, Obsidian/Gold Dark, đổ bóng 4–7 lớp, 9 Luật UX & các bài học tránh tái phạm.
