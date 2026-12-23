@@ -285,11 +285,8 @@ export function parseFullCalendarDate(rawValue) {
   if (ALLOWED_NON_DATE_LABEL_SET.has(trimmed)) {
     return Object.freeze({ status: 'non_date_label', value: trimmed });
   }
-  // Strict allowlist: any value containing digits outside the two canonical formats MUST fail.
-  if (/\d/.test(trimmed)) {
-    return Object.freeze({ status: 'invalid', value: trimmed, format: 'invalid_format' });
-  }
-  return Object.freeze({ status: 'unparseable', value: trimmed });
+  // Strict allowlist: every remaining value outside the 2 canonical date formats and 6 contract labels MUST fail.
+  return Object.freeze({ status: 'invalid', value: trimmed, format: 'invalid_format' });
 }
 
 export function collectStoryContractIssues(payload, issueGroups) {

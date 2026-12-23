@@ -2039,6 +2039,23 @@ test('ST-19: allowlist date validation across generated separators, paddings, nu
     );
   }
 
+  // 4b. 6 non-digit values outside the 2 canonical date formats and 6 contract labels -> ALL MUST BE invalid
+  const unlistedNonDigitValues = [
+    '',
+    '   ',
+    'chưa rõ',
+    'Chưa rõ ngày',
+    'Không rõ',
+    'Hôm qua'
+  ];
+  for (const val of unlistedNonDigitValues) {
+    assert.equal(
+      parseFullCalendarDate(val).status,
+      'invalid',
+      `Expected strict allowlist rejection for unlisted value "${val}"`
+    );
+  }
+
   // 5. Generated invalid calendar dates in BOTH canonical formats -> ALL MUST BE invalid
   const invalidCalendarDates = [
     [2026, 2, 29], // non-leap year Feb 29
