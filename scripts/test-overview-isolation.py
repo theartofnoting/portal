@@ -11,6 +11,7 @@ import functools
 import hashlib
 import html
 import http.server
+import importlib
 import json
 import re
 import shutil
@@ -23,6 +24,10 @@ import threading
 import unicodedata
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+sys.dont_write_bytecode = True
+# Same browser choice as the other E2E suite: CI has Google Chrome, not Playwright's own build.
+resolve_launch_kwargs = importlib.import_module("test-private-story-e2e").resolve_launch_kwargs
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -180,7 +185,7 @@ check("tracked repository files: no packet text, id or hash", args.synthetic or 
 
 server, url = serve(DIST)
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(**resolve_launch_kwargs())
     for lang in ("vi", "en"):
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         def speak():
