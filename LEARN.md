@@ -63,3 +63,9 @@
 - **Dấu hiệu** — Các vòng kiểm thử độc lập liên tiếp phát hiện biến thể lọt qua bộ lọc danh sách cấm (`31/2/2026`, `2026/12/20`, `31-02-2026`, `20.12.2026`), ngày hỏi/phản hồi `"Chưa rõ"` bỏ qua kiểm tra trình tự, và bản ghi dùng chung cho lịch hẹn `scheduled` cùng sự kiện tương lai bị miễn kiểm `asOf`.
 - **Nguyên nhân** — Vá theo denylist dấu phân cách luôn bỏ sót biến thể mới; thiếu tách riêng nhãn văn bản hợp đồng (`ALLOWED_NON_DATE_LABELS`) khỏi định dạng ngày; và cờ miễn `scheduled` chưa loại trừ các tham chiếu không phải lịch hẹn (`nonScheduledRecordSet`).
 - **Phòng tái diễn** — Dùng **allowlist** (`ALLOWED_DATE_FORMATS`: `YYYY-MM-DD`, `DD/MM/YYYY`) trong `parseFullCalendarDate()`, mọi chuỗi có chữ số ngoài 2 chuẩn đều FAIL; tách riêng `ALLOWED_NON_DATE_LABELS` và vẫn chặn `MISSING_QUESTION_DATE`/`MISSING_ANSWER_DATE`/`MISSING_DELIVERY_DATE` khi cần kiểm trình tự; chỉ miễn `EVENT_AFTER_AS_OF` cho bản ghi dùng riêng cho `scheduled`. Khóa hồi quy bằng kiểm thử tổ hợp tự sinh `ST-19` cùng `ST-16..ST-18`.
+
+### `L-011` — Hai lệnh cuộn mượt chạy chồng nhau làm mất vị trí cần tới (`D-028`)
+
+- **Dấu hiệu** — Mở một vấn đề từ giữa trang thì nội dung hiện lưng chừng. Mở hồ sơ đầy đủ thì dừng ở đầu trang, không tới dòng hồ sơ.
+- **Nguyên nhân** — `html` đặt `scroll-behavior: smooth`, nên `scrollTo(0, 0)` khi chuyển màn hình còn đang chạy lúc lệnh cuộn tới dòng bắt đầu.
+- **Phòng tái diễn** — Chuyển màn hình luôn cuộn với `behavior: 'instant'`. `TC-W15` đo vị trí ngay sau khi mở, sau khi quay lại và khi tới dòng hồ sơ.

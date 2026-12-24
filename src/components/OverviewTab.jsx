@@ -1,20 +1,17 @@
 import React from 'react';
+import { selectFeatured } from '../utils/quickRead.js';
+import IssueCard from './resident/IssueCard.jsx';
+import IssueSearch from './resident/IssueSearch.jsx';
 
 export default function OverviewTab({
   lang,
   overview,
   issueGroups,
   communityFund,
-  allReportDecks,
   heroCfg,
   formatOverviewText,
-  heroQuery,
-  onHeroQueryChange,
-  onHeroSearchSubmit,
-  sampleHeroCodes,
-  totalActions,
-  totalRights,
-  slidesPerDeck,
+  priorityAction,
+  showQuickRead,
   calcEstimate,
   onAreaChange,
   onFeeRateChange,
@@ -24,217 +21,148 @@ export default function OverviewTab({
   activeTier,
   activeTierObj,
   onSelectTier,
-  onOpenLightbox,
+  onOpenIssue,
+  onOpenDeep,
+  onOpenTopic,
   onNavigateTab
 }) {
   const isVi = lang === 'vi';
-  const pad2 = (n) => String(n).padStart(2, '0');
   const commonFundLabel = isVi ? calcEstimate.commonFundLabelVi : calcEstimate.commonFundLabelEn;
+  const million = isVi ? 'triệu đ' : 'M VND';
+  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang) : [];
 
   return (
-    <>
-      {/* CENTERED SERENE HERO + SEARCH + IMMEDIATE PEAK UNIT STRIP */}
-      <section className="hero-band">
-        <div className="container">
-          <div className="hero-center">
-            <h1 className="hero-title" data-testid="hero-heading">
-              <span>{isVi ? heroCfg.titleLine1Vi : heroCfg.titleLine1En}</span>
-              <span>{isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}</span>
-            </h1>
+    <div className="container rx-page rx-home">
+      <header className="rx-head">
+        <h1 data-testid="hero-heading">
+          {isVi ? 'Những việc cư dân đang cần được làm rõ' : 'What residents need clarified'}
+        </h1>
+        <p>{isVi ? 'Đọc tóm tắt trước, mở chứng cứ khi cần.' : 'Read the summary first, then open the evidence.'}</p>
+      </header>
 
-            <p className="hero-lead">
-              {formatOverviewText(isVi ? heroCfg.leadVi : heroCfg.leadEn)}
-            </p>
-
-            <div className="hero-search-row">
-              <form className="hero-search-pill" onSubmit={onHeroSearchSubmit}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--muted)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="hero-search-icon"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-                <input
-                  type="search"
-                  value={heroQuery}
-                  onChange={(e) => onHeroQueryChange(e.target.value)}
-                  aria-label={isVi ? `Tìm kiếm nhanh trong ${issueGroups.rowTotal} mã hồ sơ` : `Search ${issueGroups.rowTotal} audit codes`}
-                  placeholder={
-                    isVi
-                      ? (sampleHeroCodes ? `Tìm mã ${sampleHeroCodes} hoặc nội dung...` : 'Tìm mã hồ sơ hoặc nội dung...')
-                      : (sampleHeroCodes ? `Search ${sampleHeroCodes} or keywords...` : 'Search audit codes or keywords...')
-                  }
-                />
-                <button type="submit" className="btn btn-primary hero-search-cta">
-                  {isVi ? 'Tra cứu hồ sơ' : 'Search Records'}
-                </button>
-              </form>
-
-              <button type="button" className="btn btn-secondary" onClick={() => onNavigateTab('actions')}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-                </svg>
-                <span>{isVi ? `${pad2(totalActions)} Việc làm ngay` : `${pad2(totalActions)} Resident Actions`}</span>
-              </button>
-            </div>
-
-            <div className="hero-meta-strip">
-              {formatOverviewText(isVi ? heroCfg.metaVi : heroCfg.metaEn)}
-            </div>
-          </div>
-
-          {/* Peak Moment Immediately Visible: Household Calculator */}
-          <div className="unit-strip calc-panel" aria-label={isVi ? 'Quy đổi về chính căn hộ của tôi' : 'Estimate for my apartment'}>
-            <div className="unit-strip-left">
-              <div>
-                <div className="kicker">{isVi ? 'Quy đổi về chính căn hộ của tôi' : 'Estimate for my own apartment'}</div>
-                <h2 className="unit-strip-title">
-                  {isVi ? 'Ước tính tỷ trọng quỹ và phí quản lý theo m²' : 'Estimate fund share & service fees by floor area'}
-                </h2>
-              </div>
-
-              <div className="unit-presets-row" role="group" aria-label={isVi ? 'Diện tích phổ biến' : 'Preset floor areas'}>
-                {calcEstimate.presets.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    className={`soft-chip ${Number(calcEstimate.effectiveArea) === preset ? 'active' : ''}`}
-                    onClick={() => onAreaChange(preset)}
-                  >
-                    {preset} m²
-                  </button>
-                ))}
-              </div>
-
-              <div className="calc-controls">
-                <label className="calc-field">
-                  <span>{isVi ? 'Diện tích căn hộ (m²)' : 'Floor area (m²)'}</span>
-                  <input
-                    type="number"
-                    min="20"
-                    max="600"
-                    step="0.5"
-                    className="input-ctrl"
-                    value={calcEstimate.effectiveArea}
-                    onChange={(e) => onAreaChange(e.target.value)}
-                  />
-                </label>
-                <label className="calc-field">
-                  <span>{isVi ? 'Đơn giá phí quản lý vận hành (đ/m²/tháng)' : 'Service fee rate (VND/m²/mo)'}</span>
-                  <select
-                    className="input-ctrl"
-                    value={calcEstimate.effectiveFeeRate}
-                    onChange={(e) => onFeeRateChange(Number(e.target.value))}
-                  >
-                    {calcEstimate.feeRates.map((rate) => (
-                      <option key={rate.value} value={rate.value}>
-                        {isVi ? rate.labelVi : rate.labelEn}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            <div className="unit-outputs calc-results">
-              <div>
-                <div className="unit-stat-label">
-                  {isVi ? `Tỷ trọng quỹ chung (${commonFundLabel})` : `Share of common funds (${commonFundLabel})`}
-                </div>
-                <div className="unit-stat-val tone-accent">~{calcEstimate.shareOfFundM.toFixed(1)} {isVi ? 'triệu đ' : 'M VND'}</div>
-              </div>
-              <div>
-                <div className="unit-stat-label">{isVi ? 'Phí quản lý đóng 01 năm' : 'Annual service fee'}</div>
-                <div className="unit-stat-val">~{calcEstimate.yearlyFeeM.toFixed(1)} {isVi ? 'triệu đ/năm' : 'M/yr'}</div>
-              </div>
-              <div>
-                <div className="unit-stat-label">{isVi ? 'Góp quỹ qua 01 nhiệm kỳ (3 năm)' : 'Over 3-year Board term'}</div>
-                <div className="unit-stat-val tone-amber">~{calcEstimate.threeYearFeeM.toFixed(1)} {isVi ? 'triệu đ' : 'M VND'}</div>
-              </div>
-            </div>
-          </div>
+      {featured.length > 0 && (
+        <div className={`rx-featured ${featured.length === 3 ? 'rx-featured-lead' : ''}`} data-testid="featured-issues">
+          {featured.map((quick, idx) => (
+            <IssueCard key={quick.code} lang={lang} quick={quick} lead={idx === 0 && featured.length === 3} onOpen={onOpenIssue} />
+          ))}
         </div>
-      </section>
+      )}
 
-      {/* 5-COLUMN CORE RIGHTS DIRECTORY */}
-      <section className="band-section" aria-labelledby="dir-heading">
-        <div className="container">
-          <div className="band-head">
-            <div>
-              <h2 id="dir-heading" className="section-title">
-                {isVi ? `Khám phá ${pad2(totalRights)} Quyền lợi Cốt lõi` : `Explore the ${pad2(totalRights)} Core Resident Rights`}
-              </h2>
-              <p className="section-sub">
-                {isVi
-                  ? `Toàn bộ ${issueGroups.rootTotal} nội dung chính + ${issueGroups.childTotal} tiểu mục chi tiết được sắp xếp thành ${pad2(totalRights)} chủ đề. Chạm để lật xem nhanh ${slidesPerDeck} trang hoặc mở Báo cáo đầy đủ.`
-                  : `All ${issueGroups.rootTotal} main issues and ${issueGroups.childTotal} related sub-items organized into ${pad2(totalRights)} themes. Tap any card to flip through its ${slidesPerDeck}-slide briefing or view the full report.`}
-              </p>
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigateTab('reports')}>
-              {isVi ? 'Xem tất cả Báo cáo →' : 'All Issue Reports →'}
+      <IssueSearch
+        lang={lang}
+        items={issueGroups.items}
+        showQuickRead={showQuickRead}
+        onOpenIssue={onOpenIssue}
+        onOpenDeep={onOpenDeep}
+      />
+
+      <div className="rx-pair">
+        {priorityAction && (
+          <section className="rx-panel" aria-labelledby="rx-act">
+            <h2 id="rx-act">{isVi ? 'Bạn có thể làm gì' : 'What you can do'}</h2>
+            <p>{isVi ? priorityAction.titleVi : priorityAction.titleEn}</p>
+            <p className="rx-note">{isVi ? priorityAction.timeVi : priorityAction.timeEn}</p>
+            <button type="button" className="btn btn-primary" onClick={() => onNavigateTab('actions')}>
+              {isVi ? 'Xem cách thực hiện' : 'See how'}
             </button>
-          </div>
+          </section>
+        )}
 
-          <div className="dir-grid">
-            {allReportDecks.map((deck, idx) => {
-              const r = deck.right;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  className="dir-card"
-                  onClick={() => onOpenLightbox(r.id, 0)}
-                >
-                  <div>
-                    <span className="dir-idx">{pad2(idx + 1)}</span>
-                    <h3 className="dir-title">{isVi ? r.shortVi : r.shortEn}</h3>
-                    <div className="dir-stat">{isVi ? r.metricVi : r.metricEn}</div>
-                    <p className="dir-desc">{isVi ? r.titleVi : r.titleEn}</p>
-                  </div>
-                  <div className="dir-foot">
-                    <span>
-                      {r.rootCount} {isVi ? 'nội dung chính' : 'main'}
-                      {r.childCount ? ` + ${r.childCount}` : ''}
-                    </span>
-                    <span>→</span>
-                  </div>
-                </button>
-              );
-            })}
+        <section className="rx-panel calc-panel" aria-labelledby="rx-calc">
+          <h2 id="rx-calc">{isVi ? 'Căn hộ của bạn' : 'Your apartment'}</h2>
+          <div className="rx-chips" role="group" aria-label={isVi ? 'Diện tích phổ biến' : 'Preset floor areas'}>
+            {calcEstimate.presets.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={`soft-chip ${Number(calcEstimate.effectiveArea) === preset ? 'active' : ''}`}
+                aria-pressed={Number(calcEstimate.effectiveArea) === preset}
+                onClick={() => onAreaChange(preset)}
+              >
+                {preset} m²
+              </button>
+            ))}
           </div>
-        </div>
+          <dl className="rx-estimate calc-results">
+            <div>
+              <dt>{isVi ? 'Phí quản lý đóng 01 năm' : 'Annual service fee'}</dt>
+              <dd>~{calcEstimate.yearlyFeeM.toFixed(1)} {million}</dd>
+            </div>
+            <div>
+              <dt>{isVi ? 'Phí quản lý trong 3 năm' : 'Service fee over 3 years'}</dt>
+              <dd>~{calcEstimate.threeYearFeeM.toFixed(1)} {million}</dd>
+            </div>
+            <div>
+              <dt>{isVi ? `Tỷ trọng quỹ chung (${commonFundLabel})` : `Share of common funds (${commonFundLabel})`}</dt>
+              <dd>~{calcEstimate.shareOfFundM.toFixed(1)} {million}</dd>
+            </div>
+          </dl>
+          <details className="rx-more" data-testid="calc-more">
+            <summary>{isVi ? 'Đổi diện tích hoặc đơn giá' : 'Change area or fee rate'}</summary>
+            <div className="calc-controls">
+              <label className="calc-field">
+                <span>{isVi ? 'Diện tích căn hộ (m²)' : 'Floor area (m²)'}</span>
+                <input
+                  type="number"
+                  min="20"
+                  max="600"
+                  step="0.5"
+                  className="input-ctrl"
+                  value={calcEstimate.effectiveArea}
+                  onChange={(e) => onAreaChange(e.target.value)}
+                />
+              </label>
+              <label className="calc-field">
+                <span>{isVi ? 'Đơn giá phí quản lý vận hành (đ/m²/tháng)' : 'Service fee rate (VND/m²/mo)'}</span>
+                <select
+                  className="input-ctrl"
+                  value={calcEstimate.effectiveFeeRate}
+                  onChange={(e) => onFeeRateChange(Number(e.target.value))}
+                >
+                  {calcEstimate.feeRates.map((rate) => (
+                    <option key={rate.value} value={rate.value}>
+                      {isVi ? rate.labelVi : rate.labelEn}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <section aria-labelledby="rx-topics">
+        <h2 id="rx-topics">{isVi ? 'Xem theo chủ đề' : 'Browse by topic'}</h2>
+        <ul className="rx-rows" data-testid="topic-list">
+          {issueGroups.groups.map((g) => (
+            <li key={g.id}>
+              <button type="button" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
+                <span>{isVi ? g.shortVi : g.shortEn}</span>
+                <small>{isVi ? g.metricVi : g.metricEn}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="rx-link" onClick={() => onNavigateTab('verify')}>
+          {isVi ? 'Mở chế độ kiểm chứng chuyên sâu' : 'Open full verification'}
+        </button>
       </section>
 
-      {/* HAIRLINE ARCHITECTURAL 4-LAYER LEDGER + STAKEHOLDERS */}
-      <section className="band-section band-section-surface" aria-labelledby="ledger-heading">
-        <div className="container">
-          <div className="band-head">
-            <div>
-              <h2 id="ledger-heading" className="section-title">
-                {isVi ? 'Bốn nhóm thông tin tài chính độc lập' : 'Four Independent Financial Information Groups'}
-              </h2>
-              <p className="section-sub">
-                {isVi
+      <details className="rx-more rx-ledger" data-testid="home-ledger">
+        <summary>{isVi ? 'Số liệu tổng hợp và nguyên tắc đọc' : 'Aggregate figures and reading principles'}</summary>
+        <div className="rx-ledger-body">
+          <h2>
+            {isVi ? heroCfg.titleLine1Vi : heroCfg.titleLine1En} {isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}
+          </h2>
+          <p>{formatOverviewText(isVi ? heroCfg.leadVi : heroCfg.leadEn)}</p>
+          <p className="rx-note">{formatOverviewText(isVi ? heroCfg.metaVi : heroCfg.metaEn)}</p>
+
+          <h2>{isVi ? 'Bốn nhóm thông tin tài chính độc lập' : 'Four Independent Financial Information Groups'}</h2>
+          <p>
+            {isVi
                   ? 'Các nhóm số liệu dưới đây có bản chất pháp lý khác nhau nên không cộng gộp thành một con số.'
                   : 'These four financial groups represent distinct legal categories and are never summed together.'}
-              </p>
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => onNavigateTab('roadmap')}>
-              {isVi
-                ? `Xem Diễn biến kiến nghị (${tlCompletedOrCurrent}/${tlTotalStages}) →`
-                : `View Petition Timeline (${tlCompletedOrCurrent}/${tlTotalStages}) →`}
-            </button>
-          </div>
+          </p>
 
           <div className="index-list">
             {overview.exposureTiers.map((tier, idx) => (
@@ -299,8 +227,14 @@ export default function OverviewTab({
             <strong>{isVi ? 'Nguyên tắc đọc trung lập:' : 'Neutrality Principle:'}</strong>{' '}
             {isVi ? overview.notice.vi : overview.notice.en}
           </p>
+
+          <button type="button" className="rx-link" onClick={() => onNavigateTab('roadmap')}>
+            {isVi
+              ? `Xem Diễn biến kiến nghị (${tlCompletedOrCurrent}/${tlTotalStages})`
+              : `View Petition Timeline (${tlCompletedOrCurrent}/${tlTotalStages})`}
+          </button>
         </div>
-      </section>
-    </>
+      </details>
+    </div>
   );
 }

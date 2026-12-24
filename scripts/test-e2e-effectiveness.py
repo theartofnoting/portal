@@ -6,6 +6,7 @@ và Standalone Offline HTML (file://).
 Bao gồm:
  - TC-W01..TC-W13: Luồng tương tác đầy đủ trên cả 05 tuyến + Lightbox + 4-part Dossier + [HN09] cross-ref +
    Role pills + Modal Escape lock + Zalo 4:5 PNG + In A4 + SHA-256 + Rich-Text + Anti-Spin/Zero-PII.
+ - TC-W15..TC-W18: Hành trình đọc nhanh (D-028), liên kết sâu chỉ cho mã đã duyệt, tìm không dấu, tiến độ 0% và toast.
  - TC-G01..TC-G06: Zero tràn ngang, điều hướng 390px + bottom bar, hình học Serpentine không đè chữ,
    dual self-hosted fonts (Lora + Be Vietnam Pro), bản offline file:// và Architectural Platinum #E5E5E5
    + Heritage Emerald #244C38 + gradients + 4-7 lớp shadow + Obsidian/Gold Dark Mode.
@@ -23,6 +24,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 PORTAL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,6 +85,135 @@ def wait_for_server(url: str, timeout: float = 20.0) -> None:
             last_err = exc
         time.sleep(0.3)
     raise RuntimeError(f"Preview server failed to become ready at {url}: {last_err}")
+
+
+def load_public_items() -> list:
+    with open(os.path.join(PORTAL_DIR, "public", "data", "issue-groups.json"), encoding="utf-8") as fh:
+        return json.load(fh)["items"]
+
+
+def is_approved(item: dict) -> bool:
+    gate = item.get("editorialGate") or {}
+    return (
+        gate.get("editorialStatus") == "approved"
+        and gate.get("allowPublish") is True
+        and gate.get("publishApproved") is True
+    )
+
+
+COVERED_JS = """(el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !(hit && el.contains(hit));
+}"""
+
+
+def run_quick_read_journey(browser, attach_listeners, items: list, problems: list, dom_texts: list) -> int:
+    """TC-W15: Home -> issue -> evidence in 2 clicks, Back/scroll and layout, on every viewport x theme x language."""
+    approved = [it for it in items if is_approved(it)]
+    by_code = {it["code"]: it for it in approved}
+    runs = 0
+    for width, height in ((1440, 900), (375, 812)):
+        for theme in ("light", "dark"):
+            for lang in ("vi", "en"):
+                tag = f"{width}_{theme}_{lang}"
+                ctx = browser.new_context(viewport={"width": width, "height": height})
+                ctx.add_init_script(f"localStorage.setItem('vista_theme', '{theme}')")
+                page = ctx.new_page()
+                attach_listeners(page)
+
+                def need(ok, what, tag=tag):
+                    if not ok:
+                        problems.append(f"{tag}: {what}")
+
+                def no_overflow(where, page=page, need=need):
+                    need(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), f"overflow at {where}")
+
+                page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+                page.wait_for_selector('[data-testid="hero-heading"]', timeout=8000)
+                if lang == "en":
+                    if width >= 960:
+                        page.locator("header .lang-seg-btn[data-lang='en']").click()
+                    else:
+                        page.locator(".mobile-menu-btn").click()
+                        page.locator("#mobile-nav-drawer button.ctrl-pill").first.click()
+                        page.locator(".mobile-menu-btn").click()
+                    page.wait_for_function("() => document.documentElement.lang === 'en'", timeout=5000)
+                need(page.evaluate("document.documentElement.getAttribute('data-theme')") == theme, "theme")
+                no_overflow("home")
+                page.screenshot(path=os.path.join(ARTIFACT_DIR, f"fe02_{tag}_1home.png"))
+
+                codes = page.locator('[data-testid="featured-issues"] [data-issue-open]').evaluate_all(
+                    "els => els.map(e => e.dataset.issueOpen)"
+                )
+                need(len(codes) == min(3, len(approved)) and set(codes) <= set(by_code), f"featured codes {codes}")
+
+                for code in codes:
+                    item = by_code[code]
+                    opener = page.locator(f'[data-issue-open="{code}"]')
+                    opener.evaluate("e => e.scrollIntoView({ block: 'center', behavior: 'instant' })")
+                    page.wait_for_timeout(80)
+                    y_before = page.evaluate("window.scrollY")
+                    # Click 1 opens the issue, click 2 opens its evidence.
+                    opener.click()
+                    page.wait_for_selector(f'[data-testid="issue-reader"][data-issue-code="{code}"]', timeout=5000)
+                    page.wait_for_timeout(80)
+                    need(page.evaluate("window.scrollY") == 0, f"{code} does not open at top")
+                    need(page.evaluate("window.location.hash") == f"#/bao-cao/{code}", f"{code} hash")
+                    copy = item["publicCopy"]
+                    title = copy["file1"]["title"] if lang == "vi" else copy["shareCard"]["headlineEn"]
+                    summary = copy["shareCard"]["summaryVi" if lang == "vi" else "summaryEn"]
+                    need(page.locator(".rx-sheet h1").inner_text().strip() == title, f"{code} title differs from approved copy")
+                    need(page.locator('[data-point="unclear"] dd').inner_text().strip() == summary, f"{code} summary differs from approved copy")
+                    pending = "Chưa có nội dung được duyệt." if lang == "vi" else "No approved content yet."
+                    need(page.locator('[data-point="impact"] dd').inner_text().strip() == pending, f"{code} impact must show pending state")
+                    if code == codes[0]:
+                        page.screenshot(path=os.path.join(ARTIFACT_DIR, f"fe02_{tag}_2issue.png"))
+                    page.locator('[data-disclosure="evidence"]').click()
+                    evidence = page.locator("#rx-disclosure").inner_text()
+                    need(item["verified" if lang == "vi" else "verifiedEn"] in evidence, f"{code} evidence text")
+                    no_overflow(f"{code} evidence")
+                    if code == codes[0]:
+                        page.screenshot(path=os.path.join(ARTIFACT_DIR, f"fe02_{tag}_3evidence.png"))
+                    dom_texts.append(page.locator("body").inner_text())
+                    page.locator('[data-disclosure="responses"]').click()
+                    need(pending in page.locator("#rx-disclosure").inner_text(), f"{code} responses must show pending state")
+                    page.locator('[data-disclosure="tracking"]').click()
+                    need(
+                        page.locator("#rx-disclosure .rx-petitions li").count() == len(item["activePetitions"]),
+                        f"{code} petitions",
+                    )
+                    dom_texts.append(page.locator("body").inner_text())
+
+                    # Alternate the browser Back button and the in-page one; both return to the same card.
+                    if codes.index(code) % 2 == 0:
+                        page.go_back()
+                    else:
+                        page.locator('[data-testid="issue-back"]').click()
+                    page.wait_for_selector('[data-testid="featured-issues"]', timeout=5000)
+                    page.wait_for_timeout(150)
+                    need(abs(page.evaluate("window.scrollY") - y_before) <= 2, f"{code} scroll not restored")
+                    need(page.evaluate("document.activeElement?.dataset?.issueOpen") == code, f"{code} focus not restored")
+                    runs += 1
+
+                # "Open the full record" lands on that record's row, not just on the tab.
+                page.locator(f'[data-issue-open="{codes[-1]}"]').click()
+                page.locator('[data-disclosure="evidence"]').click()
+                page.locator("#rx-disclosure button").last.click()
+                page.wait_for_selector("#sec-verify tr.issue-row", timeout=5000)
+                page.wait_for_timeout(900)
+                row = page.locator("#sec-verify tr.issue-row", has_text=codes[-1]).first
+                need(row.evaluate("e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }"), "full record row not in view")
+
+                page.goto(f"{BASE_URL}/#/bao-cao", wait_until="networkidle")
+                page.wait_for_selector('[data-testid="issue-index"]', timeout=5000)
+                page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+                need(page.locator("#sec-reports .rx-list [data-issue-open]").count() == len(approved), "index cards")
+                no_overflow("index")
+                page.screenshot(path=os.path.join(ARTIFACT_DIR, f"fe02_{tag}_4index.png"))
+                dom_texts.append(page.locator("body").inner_text())
+                ctx.close()
+    return runs
 
 
 def record_case(results: list, case_id: str, passed: bool, detail: str) -> None:
@@ -268,16 +399,25 @@ def run_tests() -> int:
             page = ctx_desktop.new_page()
             attach_listeners(page)
 
-            # TC-W01: Overview load (Mist-Jade Light default), Pure Wordmark, 5-Card Directory Grid, 4-Row Index & 3-Stakeholder switcher
+            public_items = load_public_items()
+            approved_codes = [it["code"] for it in public_items if is_approved(it)]
+
+            # TC-W01: Overview (D-028): approved issues first, 5 topics, search, and the aggregate figures kept in a disclosure
             page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
-            page.wait_for_selector(".hero-title", timeout=10000)
+            page.wait_for_selector('[data-testid="hero-heading"]', timeout=10000)
             default_theme_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
             brand_badge_cnt = page.locator("header .brand .brand-mark").count()
             hero_heading_vis = page.locator('[data-testid="hero-heading"]').is_visible()
-            hero_text = page.locator('[data-testid="hero-heading"]').inner_text()
-            search_vis = page.locator(".hero-search-pill").is_visible()
-            cta_actions = page.get_by_role("button", name="05 Việc làm ngay", exact=True).is_visible()
-            dir_cnt = page.locator(".dir-grid .dir-card").count()
+            search_vis = page.locator(".rx-search-input").is_visible()
+            cta_actions = page.locator("main .btn-primary").count() == 1
+            featured = page.locator('[data-testid="featured-issues"] [data-issue-open]').evaluate_all(
+                "els => els.map(e => e.dataset.issueOpen)"
+            )
+            topic_cnt = page.locator('[data-testid="topic-list"] li').count()
+            ledger = page.locator('[data-testid="home-ledger"]')
+            ledger_closed = ledger.get_attribute("open") is None
+            ledger.locator("summary").click()
+            hero_text = ledger.inner_text()
             index_cnt = page.locator(".index-list .index-row").count()
 
             tier_titles = []
@@ -290,9 +430,9 @@ def run_tests() -> int:
             # Capture Light-mode baseline styles before toggling theme
             light_styles = page.evaluate("""() => {
                 const bodySt = getComputedStyle(document.body);
-                const ctaEl = document.querySelector('.hero-search-row .btn-primary') || document.querySelector('.btn-primary');
+                const ctaEl = document.querySelector('main .btn-primary');
                 const ctaSt = getComputedStyle(ctaEl);
-                const dirEl = document.querySelector('.dir-card');
+                const dirEl = document.querySelector('.rx-card');
                 const dirShadow = dirEl ? getComputedStyle(dirEl).boxShadow : '';
                 return {
                     bodyBg: bodySt.backgroundColor,
@@ -317,7 +457,10 @@ def run_tests() -> int:
                 and "PHẢI MINH BẠCH" not in hero_text
                 and search_vis
                 and cta_actions
-                and dir_cnt == 5
+                and len(featured) == min(3, len(approved_codes))
+                and set(featured) <= set(approved_codes)
+                and topic_cnt == 5
+                and ledger_closed
                 and index_cnt == 4
                 and len(set(tier_titles)) == 3
             )
@@ -325,7 +468,7 @@ def run_tests() -> int:
                 results,
                 "TC-W01",
                 w01_ok,
-                f"Overview Platinum-Emerald default ({default_theme_attr}), brandBadges={brand_badge_cnt}, search={search_vis}, dir={dir_cnt}, index={index_cnt}, 3 stakeholder views distinct",
+                f"Overview Platinum-Emerald default ({default_theme_attr}), brandBadges={brand_badge_cnt}, search={search_vis}, featured={featured} (approved only), topics={topic_cnt}, index={index_cnt}, 3 stakeholder views distinct",
             )
 
             # TC-W02: Interactive Household Calculator
@@ -333,6 +476,7 @@ def run_tests() -> int:
             before_calc = calc.locator(".calc-results").inner_text()
             calc.get_by_role("button", name="142.2 m²").click()
             after_area = calc.locator(".calc-results").inner_text()
+            calc.locator('[data-testid="calc-more"] summary').click()
             calc.locator("select.input-ctrl").select_option("21500")
             after_rate = calc.locator(".calc-results").inner_text()
             w02_ok = (
@@ -340,6 +484,8 @@ def run_tests() -> int:
                 and after_area != after_rate
                 and "NaN" not in after_rate
                 and "36.7" in after_rate
+                and "Phí quản lý trong 3 năm" in after_rate
+                and "Góp quỹ" not in after_rate
             )
             record_case(
                 results,
@@ -348,29 +494,37 @@ def run_tests() -> int:
                 "Calculator dynamically updated across 142.2 m² preset & 21.500 đ rate with 0 NaN",
             )
 
-            # TC-W03: Reports Hub (#/bao-cao) Card Stacks + Lightbox Carousel
+            # TC-W03: Reports index (#/bao-cao) lists approved quick reads; topic report keeps the 5-page Lightbox
             page.locator('header nav a[href="#/bao-cao"]').click()
             page.wait_for_selector("#sec-reports", timeout=10000)
-            cat_cnt = page.locator("#sec-reports .stack-category-block").count()
-            stack_cnt = page.locator("#sec-reports .topic-stack-item").count()
+            index_cards = page.locator("#sec-reports .rx-list [data-issue-open]").count()
+            topic_chips = page.locator("#sec-reports [data-topic-id]").count()
+            modes = page.locator("#sec-reports .rx-modes button")
+            modes_ok = modes.count() == 2 and modes.first.get_attribute("aria-pressed") == "true"
             page.evaluate("window.scrollTo(0, 0)")
             page.wait_for_timeout(80)
             page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_light_reports.png"), full_page=True)
             all_tab_texts.append(page.locator("body").inner_text())
 
+            page.locator("#sec-reports [data-topic-id='R1']").click()
+            r1_ok = page.locator("#sec-reports .rx-list [data-issue-open]").count() == sum(
+                1 for it in public_items if is_approved(it) and it["rightId"] == "R1"
+            )
+            page.locator('[data-testid="open-topic-report"]').click()
+            page.wait_for_selector("#sec-report-detail", timeout=8000)
+
+            # Open Lightbox on R1
+            page.locator("#sec-report-detail .strip-card-btn").first.click()
+            lightbox = page.locator("[data-testid='card-lightbox']")
+            lightbox.wait_for(state="visible", timeout=5000)
+
             # Capture card-face Porcelain gradient & 7-layer shadow for TC-G06
-            card_styles = page.evaluate("""() => {
-                const el = document.querySelector('#sec-reports .card-face');
+            light_styles.update(page.evaluate("""() => {
+                const el = document.querySelector("[data-testid='card-lightbox'] .card-face");
                 if (!el) return {};
                 const st = getComputedStyle(el);
                 return { cardBg: st.backgroundColor, cardImage: st.backgroundImage, cardShadow: st.boxShadow };
-            }""")
-            light_styles.update(card_styles)
-
-            # Open Lightbox on R1
-            page.locator("#sec-reports [data-right-id='R1'] .topic-stack-pile").click()
-            lightbox = page.locator("[data-testid='card-lightbox']")
-            lightbox.wait_for(state="visible", timeout=5000)
+            }"""))
             story_segs = lightbox.locator(".lightbox-story-bar .story-seg").count()
             story_filled_1 = lightbox.locator(".lightbox-story-bar .story-seg.filled").count()
             counter_1 = lightbox.locator("[data-testid='lightbox-counter']").inner_text().strip()
@@ -384,8 +538,10 @@ def run_tests() -> int:
             lightbox.wait_for(state="hidden", timeout=5000)
 
             w03_ok = (
-                cat_cnt == 2
-                and stack_cnt == 5
+                index_cards == len(approved_codes)
+                and topic_chips == 5
+                and modes_ok
+                and r1_ok
                 and story_segs == 5
                 and story_filled_1 == 1
                 and story_filled_5 == 5
@@ -397,11 +553,10 @@ def run_tests() -> int:
                 results,
                 "TC-W03",
                 w03_ok,
-                f"Reports hub: {cat_cnt} categories, {stack_cnt} card stacks, {story_segs}-seg story bar ({story_filled_1}->{story_filled_5}), Lightbox {counter_1} -> {counter_2} -> {counter_5} & closed on Esc",
+                f"Reports index: {index_cards} approved quick reads, {topic_chips} topics, 2 modes={modes_ok}, {story_segs}-seg story bar ({story_filled_1}->{story_filled_5}), Lightbox {counter_1} -> {counter_2} -> {counter_5} & closed on Esc",
             )
 
             # TC-W04: Full Report Detail (#/bao-cao/R1)
-            page.locator("#sec-reports [data-right-id='R1'] .stack-report-link").click()
             page.wait_for_selector("#sec-report-detail", timeout=8000)
             strip_cnt = page.locator("#sec-report-detail .strip-card-btn").count()
             compare_cnt = page.locator("#sec-report-detail .compare-col").count()
@@ -813,11 +968,11 @@ def run_tests() -> int:
             page.screenshot(path=os.path.join(ARTIFACT_DIR, "desktop_dark_roadmap.png"), full_page=True)
 
             page.locator('header nav a[href="#/tong-quan"]').click()
-            page.wait_for_selector(".hero-title", timeout=8000)
+            page.wait_for_selector('[data-testid="hero-heading"]', timeout=8000)
             page.wait_for_timeout(200)
             dark_styles = page.evaluate("""() => {
                 const bodyBg = getComputedStyle(document.body).backgroundColor;
-                const ctaEl = document.querySelector('.hero-search-row .btn-primary') || document.querySelector('.btn-primary');
+                const ctaEl = document.querySelector('main .btn-primary');
                 const ctaBg = ctaEl ? getComputedStyle(ctaEl).backgroundColor : '';
                 return { bodyBg, ctaBg };
             }""")
@@ -883,7 +1038,7 @@ def run_tests() -> int:
                 await document.fonts.ready;
                 const loaded = Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family);
                 const bodyFont = getComputedStyle(document.body).fontFamily;
-                const headingEl = document.querySelector('.brand, .hero-title, h1');
+                const headingEl = document.querySelector('.brand, h1');
                 const headingFont = headingEl ? getComputedStyle(headingEl).fontFamily : '';
                 return { loaded: Array.from(new Set(loaded)), bodyFont, headingFont };
             }""")
@@ -926,7 +1081,7 @@ def run_tests() -> int:
 
                 for rlang in ("vi", "en"):
                     mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
-                    mpage.wait_for_selector(".hero-title", timeout=8000)
+                    mpage.wait_for_selector('[data-testid="hero-heading"]', timeout=8000)
                     switch_vp_lang(mpage, rlang)
 
                     for route in ["#/tong-quan", "#/bao-cao", "#/bao-cao/R1", "#/lo-trinh", "#/hanh-dong", "#/kiem-chung"]:
@@ -1000,7 +1155,7 @@ def run_tests() -> int:
                 if vw == 390:
                     switch_vp_lang(mpage, "vi")
                     mpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
-                    mpage.wait_for_selector(".hero-title", timeout=8000)
+                    mpage.wait_for_selector('[data-testid="hero-heading"]', timeout=8000)
                     hmob_ok, hmob_msg = check_header_integrity(mpage, "390px")
                     header_checks.append((hmob_ok, hmob_msg))
                     mob_bottom_bar_vis = mpage.locator(".mobile-bottom-bar").is_visible()
@@ -1021,6 +1176,111 @@ def run_tests() -> int:
                     mpage.screenshot(path=os.path.join(ARTIFACT_DIR, "mobile_light_roadmap.png"), full_page=True)
 
                 ctx_vp.close()
+
+            # TC-W15: Quick-read journey on 1440/375 x light/dark x VI/EN
+            journey_problems = []
+            journey_runs = run_quick_read_journey(browser, attach_listeners, public_items, journey_problems, all_tab_texts)
+            w15_ok = not journey_problems and journey_runs == 8 * min(3, len(approved_codes))
+            record_case(
+                results,
+                "TC-W15",
+                w15_ok,
+                f"Quick-read journey: {journey_runs} runs, evidence in 2 clicks, Back/scroll/focus restored, problems={journey_problems}",
+            )
+
+            # TC-W16: Deep links open approved codes only; everything else falls back without echoing the code
+            ctx_link = browser.new_context(viewport={"width": 375, "height": 812})
+            lpage = ctx_link.new_page()
+            attach_listeners(lpage)
+            link_problems = []
+            for code in approved_codes:
+                lpage.goto("about:blank")
+                lpage.goto(f"{BASE_URL}/#/bao-cao/{code}", wait_until="networkidle")
+                if lpage.locator(f'[data-testid="issue-reader"][data-issue-code="{code}"]').count() != 1:
+                    link_problems.append(f"{code} did not open")
+                lpage.locator('[data-testid="issue-back"]').click()
+                lpage.wait_for_selector('[data-testid="issue-index"]', timeout=5000)
+            legacy_codes = [it["code"] for it in public_items if not is_approved(it)]
+            closed_notices = set()
+            for code in legacy_codes + ["ZZ99", "R9", "%3Cb%3E"]:
+                lpage.goto("about:blank")
+                lpage.goto(f"{BASE_URL}/#/bao-cao/{code}", wait_until="load")
+                try:
+                    lpage.wait_for_function("() => window.location.hash === '#/bao-cao'", timeout=5000)
+                    lpage.wait_for_selector('[data-testid="link-closed"]', timeout=5000)
+                    closed_notices.add(lpage.locator('[data-testid="link-closed"]').inner_text())
+                except PlaywrightTimeoutError:
+                    link_problems.append(f"{code} not closed")
+                if code in legacy_codes and (lpage.locator('[data-testid="issue-reader"]').count() or code in lpage.title()):
+                    link_problems.append(f"{code} leaked")
+            w16_ok = not link_problems and len(closed_notices) == 1
+            record_case(
+                results,
+                "TC-W16",
+                w16_ok,
+                f"Deep links: {len(approved_codes)} approved open, {len(legacy_codes)} unapproved + unknown closed with one generic notice, problems={link_problems}",
+            )
+
+            # TC-W17: Search with and without diacritics gives the same records in both modes
+            search_problems = []
+            lpage.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+            home_input = lpage.locator(".rx-search-input")
+            for accented, plain in (("tượng gấu", "tuong gau"), ("thang máy", "thang may"), ("kinh phí bảo trì", "kinh phi bao tri")):
+                found = []
+                for term in (accented, plain):
+                    home_input.fill(term)
+                    lpage.wait_for_timeout(120)
+                    found.append((
+                        lpage.locator('[data-testid="search-count"]').inner_text(),
+                        lpage.locator("[data-result-code]").evaluate_all("els => els.map(e => e.dataset.resultCode)"),
+                    ))
+                if found[0] != found[1] or not found[0][1]:
+                    search_problems.append(f"home:{plain}")
+            home_input.fill("zzzz qqqq")
+            if lpage.locator("[data-result-code]").count() != 0:
+                search_problems.append("home:no-match")
+            lpage.goto(f"{BASE_URL}/#/kiem-chung", wait_until="networkidle")
+            deep_input = lpage.locator("#sec-verify .filter-bar input").first
+            deep_counts = []
+            for term in ("tượng gấu", "tuong gau"):
+                deep_input.fill(term)
+                lpage.wait_for_timeout(120)
+                deep_counts.append(lpage.locator("#sec-verify tr.issue-row").count())
+            if deep_counts[0] != deep_counts[1] or deep_counts[0] == 0:
+                search_problems.append(f"deep:{deep_counts}")
+            record_case(results, "TC-W17", not search_problems, f"Diacritic-free search equals accented search, deep={deep_counts}, problems={search_problems}")
+
+            # TC-W18: Progress starts at 0% and follows real marks; the notice never covers or blocks controls on mobile
+            lpage.goto(f"{BASE_URL}/#/hanh-dong", wait_until="networkidle")
+            lpage.wait_for_selector("#action-A2", timeout=5000)
+            bar_width = "document.querySelector('.progress-card .progress-fill').style.width"
+            pct_start = lpage.evaluate(bar_width)
+            progress_text = lpage.locator(".progress-card").inner_text()
+            lpage.locator("#action-A2 .check-box-hit").click()
+            pct_one = lpage.evaluate(bar_width)
+            lpage.locator("#action-A2 .check-box-hit").click()
+            pct_back = lpage.evaluate(bar_width)
+            lpage.locator("#action-A3 button.action-cta").click()
+            lpage.wait_for_selector(".modal-box", timeout=5000)
+            lpage.locator(".modal-box button", has_text="Sao chép").first.click()
+            lpage.wait_for_selector(".toast", timeout=2000)
+            toast_passive = lpage.evaluate("getComputedStyle(document.querySelector('.toast')).pointerEvents") == "none"
+            lpage.keyboard.press("Escape")
+            lpage.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
+            toast_there = lpage.locator(".toast").count() == 1
+            covered = [
+                btn.inner_text() for btn in lpage.locator("footer button, .mobile-bottom-bar button, .mobile-bottom-bar a").all()
+                if btn.is_visible() and btn.evaluate(COVERED_JS)
+            ]
+            lpage.wait_for_selector(".toast", state="detached", timeout=3500)
+            w18_ok = (pct_start, pct_one, pct_back) == ("0%", "20%", "0%") and "bước 0" not in progress_text and toast_passive and toast_there and not covered
+            record_case(
+                results,
+                "TC-W18",
+                w18_ok,
+                f"Progress {pct_start}->{pct_one}->{pct_back}; toast passive={toast_passive}, measured while visible={toast_there}, covered controls={covered}",
+            )
+            ctx_link.close()
 
             # TC-W10: Rendered DOM Banned-Term, Zero-PII & Anti-Contamination Sweep (100% loaded dynamically from policy-rules.mjs)
             policy_rules = load_policy_rules_from_mjs()
@@ -1170,9 +1430,10 @@ def run_tests() -> int:
                 attach_listeners(spage)
 
                 spage.goto(f"file://{standalone_path}#/tong-quan", wait_until="load")
-                spage.wait_for_selector(".hero-title", timeout=10000)
+                spage.wait_for_selector('[data-testid="home-ledger"]', timeout=10000)
                 has_bundle = spage.evaluate("Boolean(window.__PORTAL_BUNDLE__)")
-                s_hero = spage.locator(".hero-title").inner_text()
+                spage.locator('[data-testid="home-ledger"] summary').click()
+                s_hero = spage.locator('[data-testid="home-ledger"]').inner_text()
                 s_fonts = spage.evaluate("""async () => {
                     await document.fonts.ready;
                     return Array.from(document.fonts)

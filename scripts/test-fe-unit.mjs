@@ -31,6 +31,8 @@ import {
   getRightDeck
 } from '../src/utils/reportDeckBuilder.js';
 import { computeFileSha256 } from '../src/utils/sha256.js';
+import { getQuickRead, listQuickReads, selectFeatured, splitAmount } from '../src/utils/quickRead.js';
+import { foldVi, searchIssues } from '../src/utils/residentSearch.js';
 
 const ROOT = process.cwd();
 const issueGroups = JSON.parse(
@@ -279,4 +281,110 @@ test('FE-U10: computeFileSha256 matches exact SHA-256 digest of known input', as
   // Verify deterministic digest
   const digest2 = await computeFileSha256(mockFile);
   assert.equal(digest, digest2);
+});
+
+// Synthetic records only (D-028): codes, amounts and wording below do not exist in public data.
+function fakeIssue(code, rightId, { approved = true, ...over } = {}) {
+  return {
+    code,
+    rightId,
+    title: `Tiêu đề cũ ${code}`,
+    amount: '1 đồng (cũ)',
+    amountEn: 'VND 10 sample',
+    verified: `Ghi nhận mẫu ${code}`,
+    verifiedEn: `Sample record ${code}`,
+    verification: `Giới hạn mẫu ${code}`,
+    verificationEn: `Sample limit ${code}`,
+    action: 'Đề nghị cũ',
+    actionEn: 'Sample request',
+    publicCopy: {
+      file1: { title: `Câu hỏi mẫu ${code}`, amount: '10 đồng mẫu', summary: 'x', nextStep: 'Đề nghị mẫu' },
+      shareCard: { headlineVi: 'x', headlineEn: `Sample question ${code}`, summaryVi: 'Cần làm rõ mẫu', summaryEn: 'Sample gap' }
+    },
+    editorialGate: approved
+      ? { editorialStatus: 'approved', allowPublish: true, publishApproved: true }
+      : { editorialStatus: 'pending_editorial_migration', allowPublish: false, publishApproved: false },
+    ...over
+  };
+}
+
+test('FE-U11: quick read exists only for fully approved copy, with no legacy fallback', () => {
+  const ok = getQuickRead(fakeIssue('XX01', 'R1'));
+  assert.equal(ok.title, 'Câu hỏi mẫu XX01');
+  assert.equal(ok.amount, '10 đồng mẫu');
+  assert.equal(ok.request, 'Đề nghị mẫu');
+  assert.equal(getQuickRead(fakeIssue('XX01', 'R1'), 'en').title, 'Sample question XX01');
+
+  assert.equal(getQuickRead(null), null);
+  assert.equal(getQuickRead(fakeIssue('XX02', 'R1', { approved: false })), null);
+  for (const revoked of [{ editorialStatus: 'draft' }, { allowPublish: false }, { publishApproved: false }]) {
+    const item = fakeIssue('XX03', 'R1');
+    assert.equal(getQuickRead({ ...item, editorialGate: { ...item.editorialGate, ...revoked } }), null);
+  }
+  const noCopy = fakeIssue('XX04', 'R1', { publicCopy: undefined });
+  assert.equal(getQuickRead(noCopy), null, 'legacy title must not stand in for approved copy');
+
+  const partial = fakeIssue('XX05', 'R1');
+  delete partial.publicCopy.file1.amount;
+  delete partial.publicCopy.file1.nextStep;
+  assert.equal(getQuickRead(partial).amount, null);
+  assert.equal(getQuickRead(partial).request, null);
+  assert.equal(getQuickRead(partial).impact, null);
+  assert.equal(getQuickRead(partial).responses, null);
+});
+
+test('FE-U12: featured selection is data-driven, one per topic first, and never lists unapproved codes', () => {
+  const items = [
+    fakeIssue('XX00', 'R3', { approved: false }),
+    fakeIssue('XX01', 'R1'),
+    fakeIssue('XX02', 'R1'),
+    fakeIssue('XX03', 'R2'),
+    fakeIssue('XX04', 'R1')
+  ];
+  assert.deepEqual(selectFeatured(items).map((q) => q.code), ['XX01', 'XX03', 'XX02']);
+  assert.deepEqual(selectFeatured(items.slice(0, 2)).map((q) => q.code), ['XX01']);
+  assert.deepEqual(selectFeatured([items[0]]), []);
+
+  const approved = issueGroups.items.filter(isItemEditorialApproved).map((it) => it.code);
+  for (const lang of ['vi', 'en']) {
+    assert.deepEqual(listQuickReads(issueGroups.items, lang).map((q) => q.code), approved);
+  }
+});
+
+test('FE-U13: search ignores Vietnamese diacritics and ranks title matches first', () => {
+  assert.equal(foldVi('  Đường  TƯỢNG Gấu '), 'duong tuong gau');
+  const items = [
+    fakeIssue('XX01', 'R1', { title: 'Việc khác', verified: 'Có nhắc cầu thang mẫu' }),
+    fakeIssue('XX02', 'R1', { title: 'Cầu thang mẫu' }),
+    fakeIssue('XX03', 'R1', { title: 'Mẫu sơn cho cầu và thang' })
+  ];
+  assert.deepEqual(searchIssues(items, 'cau thang').map((i) => i.code), ['XX02', 'XX01']);
+  assert.deepEqual(searchIssues(items, 'Cầu Thang').map((i) => i.code), ['XX02', 'XX01']);
+  assert.deepEqual(searchIssues(items, 'thang son').map((i) => i.code), ['XX03']);
+  assert.deepEqual(searchIssues(items, 'khong co gi'), []);
+  assert.deepEqual(searchIssues(items, '  '), []);
+
+  const codes = (query) =>
+    filterVerificationItems({ items: issueGroups.items, query }).map((i) => i.code);
+  assert.ok(codes('tượng gấu').length > 0);
+  assert.deepEqual(codes('tuong gau'), codes('tượng gấu'));
+});
+
+test('FE-U14: issue deep links parse without changing the 5 routes, and amounts split safely', () => {
+  assert.deepEqual(parseRouteFromHash('#/bao-cao/xx01'), { tab: 'reports', rightId: null, issueCode: 'XX01' });
+  assert.deepEqual(parseRouteFromHash('#/bao-cao/R2'), { tab: 'reports', rightId: 'R2' });
+  assert.equal(buildRouteHash('reports', 'XX01'), '#/bao-cao/XX01');
+  assert.match(getRouteDocumentTitle({ tab: 'reports', issueTitle: 'Câu hỏi mẫu', siteName: 'Mẫu' }), /^Câu hỏi mẫu — Mẫu$/);
+
+  assert.deepEqual(splitAmount('1.234.567 đồng (2 lần mẫu)'), { lead: '1.234.567 đồng', rest: '2 lần mẫu' });
+  assert.deepEqual(splitAmount('VND 1,234,567 across 2 samples'), { lead: 'VND 1,234,567', rest: 'across 2 samples' });
+  assert.deepEqual(splitAmount('Chưa có số liệu'), { lead: null, rest: 'Chưa có số liệu' });
+  for (const item of issueGroups.items.filter(isItemEditorialApproved)) {
+    for (const lang of ['vi', 'en']) {
+      const { amount } = getQuickRead(item, lang);
+      const { lead, rest } = splitAmount(amount);
+      const digits = (t) => String(t).replace(/\D/g, '');
+      assert.equal(digits(`${lead || ''}${rest}`), digits(amount), `${item.code}/${lang} loses digits`);
+    }
+  }
 });

@@ -6,6 +6,9 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import FooterBar from './components/FooterBar.jsx';
 import HeaderNav from './components/HeaderNav.jsx';
 import OverviewTab from './components/OverviewTab.jsx';
+import IssueIndex from './components/resident/IssueIndex.jsx';
+import IssueReader from './components/resident/IssueReader.jsx';
+import { getQuickRead } from './utils/quickRead.js';
 import PrintableConsentSheet from './components/PrintableConsentSheet.jsx';
 import PrivatePreviewBar from './components/PrivatePreviewBar.jsx';
 import ReportsHub from './components/ReportsHub.jsx';
@@ -43,12 +46,15 @@ export default function App({ privateSession = false }) {
   });
   const [activeTab, setActiveTab] = useState(initialRoute.tab);
   const [reportRightId, setReportRightId] = useState(initialRoute.rightId);
+  const [issueCode, setIssueCode] = useState(initialRoute.issueCode || null);
+  const [topicId, setTopicId] = useState(null);
+  const [linkClosed, setLinkClosed] = useState(false);
+  const issueOriginRef = useRef(null);
   const [activeTier, setActiveTier] = useState('resident');
   const [lightboxState, setLightboxState] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modalType, setModalType] = useState(null);
   const [toast, setToast] = useState('');
-  const [heroQuery, setHeroQuery] = useState('');
   const toastTimerRef = useRef(null);
 
   // Calculator inputs ("Quy đổi về Chính căn hộ của tôi")
@@ -108,6 +114,12 @@ export default function App({ privateSession = false }) {
     }
   }, [theme]);
 
+  // Private sessions keep their own story flow; quick reads are public approved copy only.
+  const quickIssue = useMemo(() => {
+    if (isPrivateSession || !issueCode) return null;
+    return getQuickRead((issueGroups?.items || []).find((it) => it.code === issueCode), lang);
+  }, [isPrivateSession, issueCode, issueGroups, lang]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
@@ -120,9 +132,34 @@ export default function App({ privateSession = false }) {
       lang,
       siteName: siteConfig?.siteName || '',
       scopeLabel: siteConfig?.scope || overview?.scope || '',
-      groups: issueGroups.groups || []
+      groups: issueGroups.groups || [],
+      issueTitle: quickIssue?.title || ''
     });
-  }, [activeTab, reportRightId, lang, siteConfig, overview, issueGroups]);
+  }, [activeTab, reportRightId, lang, siteConfig, overview, issueGroups, quickIssue]);
+
+  // A deep link opens only approved codes. Anything else falls back to the list without echoing the code.
+  useEffect(() => {
+    if (!issueGroups || !issueCode || quickIssue) return;
+    window.history.replaceState(null, '', TAB_ROUTES.reports);
+    setIssueCode(null);
+    setLinkClosed(!isPrivateSession);
+  }, [issueGroups, issueCode, quickIssue, isPrivateSession]);
+
+  // Opening an issue starts at the top; Back returns to the same card and scroll position.
+  useEffect(() => {
+    if (issueCode) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    const origin = issueOriginRef.current;
+    if (!origin) return;
+    issueOriginRef.current = null;
+    if (origin.hash !== window.location.hash) return;
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: origin.scrollY, behavior: 'instant' });
+      document.querySelector(`[data-issue-open="${origin.code}"]`)?.focus({ preventScroll: true });
+    });
+  }, [issueCode]);
 
   useEffect(() => {
     if (privateExportLocked) {
@@ -151,6 +188,9 @@ export default function App({ privateSession = false }) {
         setPendingVerifyScrollCode(null);
       }
       setActiveTab(parsed.tab);
+      setIssueCode(parsed.issueCode || null);
+      if (parsed.tab !== 'reports') setTopicId(null);
+      if (parsed.issueCode || parsed.tab !== 'reports') setLinkClosed(false);
       setReportRightId((prevRightId) => {
         if (parsed.tab !== 'reports' || parsed.rightId !== prevRightId) {
           setReportsViewState(INITIAL_REPORTS_VIEW);
@@ -267,7 +307,6 @@ export default function App({ privateSession = false }) {
     setActiveStoryNav(null);
     setShowDiscrepancies(false);
     setLightboxState(null);
-    setHeroQuery('');
     setPendingVerifyScrollCode(null);
     pendingReturnFocusRef.current = null;
     setReportsViewState(INITIAL_REPORTS_VIEW);
@@ -414,10 +453,14 @@ export default function App({ privateSession = false }) {
     if (window.location.hash !== hash) {
       window.location.hash = hash;
     }
+    issueOriginRef.current = null;
+    setIssueCode(null);
+    setTopicId(null);
+    setLinkClosed(false);
     setActiveTab(tabKey);
     setReportRightId(nextRightId);
     setMobileMenuOpen(false);
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function applyVerifyNavigation({ petId = 'ALL', rightId = 'ALL', queryText = '' } = {}) {
@@ -437,10 +480,25 @@ export default function App({ privateSession = false }) {
     setPendingVerifyScrollCode(exact ? exact.code : null);
   }
 
-  function handleHeroSearchSubmit(e) {
-    e.preventDefault();
-    applyVerifyNavigation({ petId: 'ALL', rightId: 'ALL', queryText: heroQuery });
+  function openIssue(code) {
+    issueOriginRef.current = { code, hash: window.location.hash, scrollY: window.scrollY };
+    // One history entry, so the browser Back button returns straight to the origin screen.
+    window.location.hash = buildRouteHash('reports', code);
+  }
+
+  function closeIssue() {
+    if (issueOriginRef.current) window.history.back();
+    else navigateTab('reports');
+  }
+
+  function openDeep(queryText) {
+    applyVerifyNavigation({ queryText });
     navigateTab('verify');
+  }
+
+  function openTopic(rid) {
+    navigateTab('reports');
+    setTopicId(rid);
   }
 
   function handleNavigateTarget(target = {}) {
@@ -580,16 +638,10 @@ export default function App({ privateSession = false }) {
   const tlTotalStages = Math.max(1, tlStages.length);
 
   const totalActions = (residentActions.actions || []).length;
-  const endowedActionPct = doneCount === 0 ? 12 : Math.round((doneCount / Math.max(1, totalActions)) * 100);
+  const actionProgressPct = Math.round((doneCount / Math.max(1, totalActions)) * 100);
   const towersCount = Number(siteConfig?.towers) || 0;
   const totalRights = allReportDecks.length;
-  const slidesPerDeck = allReportDecks[0]?.slides?.length || 0;
-  const sampleHeroCodes = (issueGroups.items || [])
-    .filter((x) => x.level === 1)
-    .slice(0, 3)
-    .map((x) => x.code)
-    .filter(Boolean)
-    .join(', ');
+  const priorityAction = (residentActions.actions || []).find((a) => a.modalType === 'consent');
 
   const navItems = [
     { key: 'overview', href: TAB_ROUTES.overview, vi: 'Tổng quan', en: 'Overview' },
@@ -659,16 +711,10 @@ export default function App({ privateSession = false }) {
               overview={overview}
               issueGroups={issueGroups}
               communityFund={communityFund}
-              allReportDecks={allReportDecks}
               heroCfg={heroCfg}
               formatOverviewText={formatOverviewText}
-              heroQuery={heroQuery}
-              onHeroQueryChange={setHeroQuery}
-              onHeroSearchSubmit={handleHeroSearchSubmit}
-              sampleHeroCodes={sampleHeroCodes}
-              totalActions={totalActions}
-              totalRights={totalRights}
-              slidesPerDeck={slidesPerDeck}
+              priorityAction={priorityAction}
+              showQuickRead={!isPrivateSession}
               calcEstimate={calcEstimate}
               onAreaChange={setAreaM2}
               onFeeRateChange={setFeeRate}
@@ -678,7 +724,9 @@ export default function App({ privateSession = false }) {
               activeTier={activeTier}
               activeTierObj={activeTierObj}
               onSelectTier={setActiveTier}
-              onOpenLightbox={(rid, idx) => setLightboxState({ rightId: rid, slideIndex: idx })}
+              onOpenIssue={openIssue}
+              onOpenDeep={openDeep}
+              onOpenTopic={openTopic}
               onNavigateTab={navigateTab}
             />
           )}
@@ -690,6 +738,27 @@ export default function App({ privateSession = false }) {
                 lang={lang}
                 onBack={handleCloseStory}
                 backLabel={isVi ? 'Quay lại Báo cáo phản ánh' : 'Back to Issue Reports'}
+              />
+            ) : quickIssue ? (
+              <IssueReader
+                lang={lang}
+                quick={quickIssue}
+                item={issueGroups.items.find((it) => it.code === quickIssue.code)}
+                accountability={accountability}
+                timeline={timeline}
+                onBack={closeIssue}
+                onOpenDeep={openDeep}
+              />
+            ) : !reportRightId && !isPrivateSession ? (
+              <IssueIndex
+                lang={lang}
+                issueGroups={issueGroups}
+                topicId={topicId}
+                linkClosed={linkClosed}
+                onTopicChange={setTopicId}
+                onOpenIssue={openIssue}
+                onOpenDeep={openDeep}
+                onNavigateTab={navigateTab}
               />
             ) : (
               <ReportsHub
@@ -737,7 +806,7 @@ export default function App({ privateSession = false }) {
               doneActions={doneActions}
               doneCount={doneCount}
               totalActions={totalActions}
-              endowedActionPct={endowedActionPct}
+              actionProgressPct={actionProgressPct}
               knownCodes={knownCodes}
               onToggleActionDone={toggleActionDone}
               onOpenModal={setModalType}
@@ -756,6 +825,7 @@ export default function App({ privateSession = false }) {
             ) : (
               <VerificationHub
                 lang={lang}
+                onNavigateTab={isPrivateSession ? null : navigateTab}
                 siteName={siteName}
                 accountability={accountability}
                 issueData={issueGroups}
@@ -790,8 +860,6 @@ export default function App({ privateSession = false }) {
           asOf={overview.asOf}
           rowTotal={issueGroups.rowTotal}
           activeTab={activeTab}
-          doneCount={doneCount}
-          totalActions={totalActions}
           onNavigateTab={navigateTab}
           onTriggerPrint={triggerPrint}
         />

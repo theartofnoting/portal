@@ -1,4 +1,4 @@
-<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.1.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # AGENTS.md — Quy tắc Bắt buộc cho Mọi Agent trên `theartofnoting/portal`
 
 > **Tệp quy tắc luôn bật (Always-On Workspace Rule).** Mọi agent khi làm việc trong kho mã `portal` bắt buộc đọc và tuân thủ tài liệu này **cùng với [docs/ARCHITECTURE_PLAYBOOK.md](./docs/ARCHITECTURE_PLAYBOOK.md), [DECISIONS.md](./DECISIONS.md), [DESIGN.md](./DESIGN.md) và [LEARN.md](./LEARN.md)** **trước khi chỉnh sửa bất kỳ tệp nào**.
@@ -7,7 +7,7 @@
 
 ## 1. Gate 0 — Khóa Quyết định Đã Chốt & Nhật ký Quyết định (Hỏi & Ghi Log Bắt buộc)
 
-Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-026` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
+Những quyết định sau đã được người dùng trực tiếp rà soát và chốt chính thức (`D-001`..`D-028` tại [DECISIONS.md](./DECISIONS.md)). **TUYỆT ĐỐI KHÔNG** tự ý thay đổi, ghi đè hoặc đánh đổi chúng nếu chưa hỏi và nhận được sự đồng ý rõ ràng của người dùng:
 
 1. **Giao diện mặc định (Default Theme) là *Architectural Platinum & Heritage Emerald (`light`)* (`D-007`):**
    - `localStorage` key `vista_theme`, mặc định `'light'` (trên cả desktop & mobile khi người dùng truy cập lần đầu).
@@ -26,8 +26,8 @@ Những quyết định sau đã được người dùng trực tiếp rà soát
    - Logo trên header chỉ dùng chữ serif thuần túy **`The Vista An Phú`** bằng **`Lora` `500`** (`22px`, `-0.025em`) — **cấm** gắn icon lá hay ô vuông viết tắt `VA`.
    - Nút chính (`.btn-primary`) dùng `font-weight: 500`, nền chuyển sắc (`linear-gradient(165deg, #33634B 0%, #244C38 52%, #193627 100%)`) kết hợp viền sáng mép trên + dưới và bóng đa tầng 6 lớp; **cấm** nút đặc phẳng lì 1 màu gắt hoặc `font-weight: 800`.
    - Mọi độ nổi (`--shadow-xs`, `--shadow-sm`, `--shadow-md`, `--shadow-btn-primary`) phải ghép **4–7 lớp bóng nhỏ tiến cấp** kết hợp bóng lõm `--shadow-inset` cho input/track (tuyệt đối tránh một lớp bóng lớn giả tạo — xem [DESIGN.md](./DESIGN.md#2-nguyên-tắc-đổ-bóng-đa-tầng-progressive-multi-layered-shadows)).
-4. **Tuân thủ 09 Nguyên tắc UI/UX & Bố cục Ngăn nắp 5 Tuyến (`D-005`):**
-   - Giữ cấu trúc 5 hash routes (`#/tong-quan`, `#/bao-cao(/R1..R5)`, `#/lo-trinh`, `#/hanh-dong`, `#/kiem-chung`), thẻ thư mục 5 cột `01`–`05` trên Tổng quan, thanh tìm kiếm 50px + Máy tính hộ tức thì, Chồng thẻ 5 trang + Lightbox thanh tiến độ 5 đoạn, Lộ trình + thanh 75% + Serpentine từng hàng không đè chữ, **duy nhất 1 nút chính `A2`** trên `#/hanh-dong` (Von Restorff) kèm Peak-End 5/5 + ô tích `>= 44×44px` (Fitts) + thanh chạm di động đáy màn hình, và lọc 8 chip gọn nhẹ (không lặp dropdown) ở Kho 133 dòng.
+4. **Tuân thủ 09 Nguyên tắc UI/UX & Bố cục Ngăn nắp 5 Tuyến (`D-005`, `D-028`):**
+   - Giữ cấu trúc 5 hash routes (`#/tong-quan`, `#/bao-cao(/R1..R5)`, `#/lo-trinh`, `#/hanh-dong`, `#/kiem-chung`), Tổng quan mở bằng tối đa 3 vấn đề đã duyệt rồi tới ô tìm không dấu, Máy tính hộ và 5 chủ đề, `#/bao-cao/<MÃ>` chỉ mở mã qua cổng biên tập (mã khác về danh sách, không nhắc lại mã), trường thiếu hiện trạng thái chờ, tiến độ khởi đầu `0%`, Báo cáo `R1..R5` + Lightbox thanh tiến độ 5 đoạn, Lộ trình + thanh 75% + Serpentine từng hàng không đè chữ, **duy nhất 1 nút chính `A2`** trên `#/hanh-dong` (Von Restorff) kèm Peak-End 5/5 + ô tích `>= 44×44px` (Fitts) + thanh chạm di động đáy màn hình, và lọc 8 chip gọn nhẹ (không lặp dropdown) ở Kho 133 dòng.
 5. **Giọng điệu, Typography tự chủ & An toàn Dữ liệu:**
    - Văn phong điềm tĩnh, trung tính, viết hoa đầu câu chuẩn mực — **không** viết khẩu hiệu IN HOA TOÀN BỘ, **không** dùng từ ngữ quy kết sớm hay thuật ngữ thuộc dự án khác.
    - 100% Static SPA, **Zero-PII**, **Zero-CDN**, CSP khép kín, font tự chủ **`@fontsource/lora`** + **`@fontsource/be-vietnam-pro`** (cấm `Georgia`), và **không sửa tay** `public/data/*.json` từ tầng Frontend.

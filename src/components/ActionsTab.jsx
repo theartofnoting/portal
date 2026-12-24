@@ -13,7 +13,7 @@ export default function ActionsTab({
   doneActions,
   doneCount,
   totalActions,
-  endowedActionPct,
+  actionProgressPct,
   knownCodes,
   onToggleActionDone,
   onOpenModal,
@@ -42,7 +42,7 @@ export default function ActionsTab({
           </p>
         </div>
 
-        {/* Goal-Gradient Progress Strip with Endowed Progress */}
+        {/* Progress Strip: reflects marked actions only (D-028) */}
         <div className="progress-card">
           <div className="progress-top">
             <div>
@@ -51,7 +51,7 @@ export default function ActionsTab({
               </span>
               <div className="goal-gradient-sub mt-6">
                 {doneCount === 0
-                  ? (isVi ? 'Bạn đã hoàn thành bước 0 (Xem số liệu căn hộ) · Hãy bắt đầu ngay Bước A2.' : 'Step 0 complete · Start with priority Action A2.')
+                  ? (isVi ? 'Bạn chưa đánh dấu việc nào. Nên bắt đầu từ Bước A2.' : 'Nothing marked yet. Start with Action A2.')
                   : doneCount < totalActions
                     ? (isVi ? `Còn ${totalActions - doneCount} bước nữa để hoàn tất bộ nội dung dành cho chủ sở hữu căn hộ.` : `${totalActions - doneCount} steps remaining to complete your apartment owner checklist.`)
                     : (isVi ? `Bạn đã đánh dấu đầy đủ cả ${pad2(totalActions)} nội dung thực hiện cho chủ sở hữu căn hộ.` : `You have completed all ${pad2(totalActions)} owner actions.`)}
@@ -59,7 +59,7 @@ export default function ActionsTab({
             </div>
           </div>
           <div className="progress-track" aria-hidden="true">
-            <div className="progress-fill" style={{ width: `${endowedActionPct}%` }} />
+            <div className="progress-fill" style={{ width: `${actionProgressPct}%` }} />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-<!-- version: v1.1.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.2.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
 
 > **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
@@ -24,7 +24,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-002** | 2026-12-15 | Đề xuất v1: Xanh lá `#0B6B3A` + Logo vuông `VA`/lá | `Rejected` | Bị bác bỏ: màu xanh sáng gắt, logo quê, nút 1 màu cứng và thiếu sang trọng. |
 | **D-003** | 2026-12-15 | Dark Mode tùy chọn: *Obsidian & Gold* | `Active` | Nền `#0B0C0F` / Surface `#13151A` / Card `#181B22` + Vàng Kim `#F2C437` khi người dùng bật công tắc tối. |
 | **D-004** | 2026-12-15 | Wordmark thuần `Lora 500` & Font tự chủ Zero-CDN | `Active` | Chữ serif thuần `The Vista An Phú` (0 icon), tự nhúng `@fontsource/lora` + `@fontsource/be-vietnam-pro`, cấm `Georgia`. |
-| **D-005** | 2026-12-15 | Kiến trúc 5 Tuyến & Trọn vẹn 09 Luật UI/UX | `Active` | 5 hash routes, thẻ 5 cột Tổng quan, Von Restorff `A2`, Fitts `>= 44px` + bottom bar, Goal-Gradient, Peak-End. |
+| **D-005** | 2026-12-15 | Kiến trúc 5 Tuyến & Trọn vẹn 09 Luật UI/UX | `Active` (bố cục Tổng quan, trang vào Báo cáo và mốc tiến độ: `Superseded in part by D-028`) | 5 hash routes, thẻ 5 cột Tổng quan, Von Restorff `A2`, Fitts `>= 44px` + bottom bar, Goal-Gradient, Peak-End. |
 | **D-006** | 2026-12-15 | Giao diện Light *Mist-Jade Classy* (`#FFFFFF` / `#1B6452`) | `Superseded by D-007` | Sạch sẽ, nhẹ nhàng nhưng nền trắng phẳng chưa đủ chiều sâu và độ sang trọng điêu khắc. |
 | **D-007** | 2026-12-16 | Giao diện Light Mặc định: **Architectural Platinum (`#E5E5E5`) & Heritage Emerald-Pine (`#244C38`) + Gradients + Shadow Đa tầng 5–7 lớp** | `Active` | Lấy cảm hứng trực tiếp từ ảnh mẫu người dùng gửi: nền đá bạch kim `#E5E5E5` chuyển sắc studio, thẻ sứ nổi `#FFFFFF → #F0F1EF`, nút Emerald-Pine gradient `#33634B → #244C38 → #193627`, đồng bộ vàng đồng `#8E743D`, và đổ bóng tiến cấp 5–7 lớp nhỏ mịn. |
 | **D-008** | 2026-12-16 | Quy trình Nhật ký Quyết định Bắt buộc tại Gate 0 | `Active` | Tạo `DECISIONS.md`, ràng buộc trong `AGENTS.md`, `SKILL.md`, `QA_PROCESS.md` và kiểm tra tự động trong `validate-data.mjs`. |
@@ -47,6 +47,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-025** | 2026-12-21 | Nghiệm thu Story B+ theo danh mục đích | `Active` | Tách kiểm thử mẫu, tích hợp riêng và phát hành. Xem ADR-013 và QA_PROCESS. |
 | **D-026** | 2026-12-23 | Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (FE-04) | `Active` | Khóa 5 tệp chuẩn theo canonical manifest, hợp nhất kiểm tra + tăng phiên bản fail-closed so với base commit (`VL-01..VL-09`, không fallback `HEAD~1`), tích hợp quy tắc báo cáo 5–10 dòng trực tiếp tại `GEMINI.md` (`AGENTS.md` dẫn chiếu). |
 | **D-027** | 2026-12-23 | FE-01: Kiểm định ngày lịch & trình tự thời gian Story B+ (lỗi 1–4), bàn giao lỗi 5–7 cho M03.2 | `Active` | Kiểm theo allowlist `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`/`DD/MM/YYYY`, mọi biến thể có chữ số ngoài 2 chuẩn đều FAIL) + tách riêng `ALLOWED_NON_DATE_LABELS`; kiểm `SOURCE_AFTER_AS_OF`, `EVENT_AFTER_AS_OF` (chỉ miễn bản ghi riêng cho `scheduled`), `MISSING_QUESTION_DATE`/`ANSWER_DATE`/`DELIVERY_DATE` (`ST-16..ST-19`); bàn giao lỗi 5–7 cho M03.2. |
+| **D-028** | 2026-12-24 | FE-02: Cư dân đọc nhanh từ bản đã duyệt, tiến độ thật từ `0%`, liên kết sâu chỉ cho mã đã duyệt | `Active` | Tổng quan mở bằng tối đa 3 vấn đề đã duyệt; `#/bao-cao/<MÃ>` chỉ mở mã qua cổng biên tập; tìm không dấu; trường thiếu hiện trạng thái chờ. Thay một phần `D-005`. |
 
 ---
 
@@ -68,7 +69,8 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 ### `D-004` — Wordmark Thuần túy & Typography Tự chủ (`Active`)
 - **Quy cách khóa:** Header chỉ dùng chữ **`The Vista An Phú`** bằng **`Lora` `500`** (`22px`, `-0.025em`) — không gắn icon lá hay ô vuông `VA`. Toàn bộ font là `@fontsource/lora` + `@fontsource/be-vietnam-pro` (`vietnamese` + `latin`), 0 CDN, 0 `Georgia`.
 
-### `D-005` — Kiến trúc 5 Tuyến & 09 Luật UI/UX (`Active`)
+### `D-005` — Kiến trúc 5 Tuyến & 09 Luật UI/UX (`Active`, thay một phần bởi `D-028`)
+- **Phần đã thay (`D-028`):** thẻ 5 cột Tổng quan, vị trí Máy tính hộ ngay dưới Hero, chồng thẻ làm trang vào `#/bao-cao`, thanh tiến độ khởi đầu sẵn. Các phần còn lại giữ nguyên.
 - **Quy cách khóa:** Bảo toàn 5 tuyến (`#/tong-quan`, `#/bao-cao(/R1..R5)`, `#/lo-trinh`, `#/hanh-dong`, `#/kiem-chung`), thẻ 5 cột Tổng quan, thanh tìm kiếm 50px + Máy tính hộ, Chồng thẻ 4:5 + Lightbox 5 đoạn, Lộ trình 75% + Serpentine 0 đè chữ, duy nhất 1 CTA chính `A2` (Von Restorff), ô tích `>= 44×44px` + bottom bar di động (Fitts), lọc 8 chip (Hick), Peak-End `5/5` & SHA-256 cục bộ, Zero-PII và 100% Static SPA.
 
 ### `D-006` — Giao diện Light *Mist-Jade Classy* (`Superseded by D-007`)
@@ -227,3 +229,18 @@ Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại 
      - **Lỗi 6 (dự toán trước VAT → đã thanh toán sau VAT):** cần trường cấu trúc trên `figures[]` như `amountStage` (`estimate`/`invoiced`/`paid`), `taxBasis` (`pre_vat`/`post_vat`/`vat_exempt`), `period`.
      - **Lỗi 7 (đã trả lời nhưng nội dung ghi chưa nhận):** cần trường cờ cấu trúc trên `requests[]` như `responseReceiptStatus` (`received`/`not_received`/`unconfirmed`) hoặc chuẩn hóa song ánh giữa `answer`/`delivery` và mã kết quả thay vì regex trên `result`.
 - **Giới hạn.** Chưa đổi schema `bplus.private.1`, chưa sửa `public/data/`, `public/config/`, giữ nguyên `6/127` và `sendApproved = 0`.
+
+### `D-028` — FE-02: Hành trình đọc nhanh cho cư dân (24/12/2026)
+
+- **Bối cảnh.** Trang Tổng quan mở bằng số liệu tổng hợp và thư mục chủ đề. Người đọc phải biết mã hồ sơ hoặc qua nhiều lớp mới tới một vấn đề cụ thể. Thanh tiến độ báo sẵn `12%` khi người dùng chưa làm việc nào.
+- **Quyết định (`Active`, Master duyệt hướng bố cục ngày 24/12/2026):**
+  1. **Tổng quan** mở bằng tối đa 3 vấn đề đã duyệt, mỗi chủ đề một vấn đề trước, theo thứ tự danh mục. Tiếp theo là ô tìm, việc cần làm, Máy tính hộ và 5 chủ đề. Bốn lớp số liệu cùng ba góc nhìn nằm trong khối mở rộng, giữ nguyên câu chữ.
+  2. **Báo cáo** có trang vào là danh sách vấn đề đã duyệt, lọc theo chủ đề. Báo cáo `R1..R5`, Lightbox 5 trang và ảnh Zalo giữ nguyên.
+  3. **Trang vấn đề** `#/bao-cao/<MÃ>` nêu điều cần làm rõ, đề nghị và ảnh hưởng. Chứng cứ, phản hồi và theo dõi kiến nghị mở khi bấm. Từ Tổng quan tới chứng cứ là 2 lần bấm.
+  4. **Nguồn nội dung** chỉ là trường đã duyệt trong `issue-groups.json`. Mã phải đạt đủ `editorialStatus = approved`, `allowPublish` và `publishApproved`. Trường chưa có nội dung duyệt hiện "Chưa có nội dung được duyệt." Không viết mã, câu chuyện hay ảnh hưởng vào React.
+  5. **Liên kết sâu** tới mã chưa duyệt hoặc không tồn tại trả về danh sách với cùng một thông báo chung, xóa mã khỏi địa chỉ và không cho biết mã có tồn tại hay không. Phiên xem riêng không dùng tuyến đọc nhanh.
+  6. **Tiến độ** bắt đầu ở `0%` và chỉ tăng theo việc người dùng đánh dấu.
+  7. **Tìm kiếm** không phân biệt dấu ở cả hai chế độ đọc. Thông báo nổi không chặn thao tác.
+- **Thay thế.** Thay phần bố cục Tổng quan, trang vào Báo cáo và tiến độ khởi đầu sẵn của `D-005`. Giữ 5 tuyến, `D-007`, `D-003`, `D-004` và các luật còn lại.
+- **Giới hạn.** Không sửa `public/`. Giữ phạm vi `6/127` và `sendApproved = 0`. Trường "Ảnh hưởng đến cư dân" và "Phản hồi" chờ Miền A giao nội dung đã duyệt.
+- **Kiểm chứng.** `FE-U11..FE-U14`, `TC-W01`, `TC-W03`, `TC-W15..TC-W18`. Xem [ADR-016](./docs/ADR.md#adr-016).

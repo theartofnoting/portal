@@ -2,17 +2,17 @@
   "schemaVersion": "1.0",
   "domain": "web-portal-public",
   "master": "github:theartofnoting/portal",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "files": {
     "AGENTS.md": {
-      "version": "v1.0.0",
-      "updated": "2026-12-23",
-      "sha256": "11c29c2d482c70c2cf0bf01fcb584c56c30aa51b91e16ed6ff953a9a7d007014"
+      "version": "v1.1.0",
+      "updated": "2026-12-24",
+      "sha256": "4647a978fa5a44ac121343ca69de023137a2e886d46a07ceb0c8f12fbb0e11fb"
     },
     "DECISIONS.md": {
-      "version": "v1.1.0",
-      "updated": "2026-12-23",
-      "sha256": "2f6a2fcb35ed952eb120e4ad60bb70111bbe1737142d80f6565835cad1a51103"
+      "version": "v1.2.0",
+      "updated": "2026-12-24",
+      "sha256": "9cf7bf78ca6a97210afa638c1e6337773c11a2f075537df6c8385b7ab7e869cc"
     },
     "GEMINI.md": {
       "version": "v1.4.0",
@@ -25,9 +25,9 @@
       "sha256": "2b4dac3562ca5e88978fb9b38d3fa71fd83b4f2591f14fbe8b3244c1e2828b29"
     },
     "skills/web_portal.md": {
-      "version": "v1.3.0",
-      "updated": "2026-12-23",
-      "sha256": "0d6cdad8231c0f2768b45f120a83574595de84a4c77c894617df8c61d2b3ad65"
+      "version": "v1.4.0",
+      "updated": "2026-12-24",
+      "sha256": "c09da05231f0031b7dbde8d5102bbafcb750f8eea7da5de1701d30b2172c6b68"
     }
   }
 }

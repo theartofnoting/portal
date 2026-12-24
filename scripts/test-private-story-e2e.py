@@ -581,11 +581,19 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
         fig0 = st["figures"][0]
 
         if not is_mobile and idx == 0:
-            # Verify Homepage Hero Search entry path on first story
+            # Verify the homepage search entry path on the first story
             page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
-            page.wait_for_selector(".hero-search-pill input", timeout=5000)
-            page.locator(".hero-search-pill input").fill(code)
-            page.locator(".hero-search-pill button[type='submit']").click()
+            page.wait_for_selector(".rx-search-input", timeout=5000)
+            # Quick reads are off in a private session, so every result must lead to the full record.
+            assert page.locator("[data-issue-open]").count() == 0, "quick-read cards shown in a private session"
+            with open(os.path.join(PORTAL_DIR, "public", "data", "issue-groups.json"), encoding="utf-8") as fh:
+                approved = [it["code"] for it in json.load(fh)["items"] if (it.get("editorialGate") or {}).get("publishApproved") is True]
+            for open_code in [*approved[:1], code]:
+                page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
+                page.locator(".rx-search-input").fill(open_code)
+                page.locator(f'[data-result-code="{open_code}"]').click()
+                page.wait_for_selector(f'#sec-verify tr[data-story-row="{open_code}"], #sec-verify tr.issue-row', timeout=5000)
+                assert page.evaluate("window.location.hash") == "#/kiem-chung", f"search result {open_code} did not open the full record"
         else:
             page.goto(f"{BASE_URL}/#/kiem-chung", wait_until="networkidle")
             page.wait_for_selector("#sec-verify .filter-bar input", timeout=5000)

@@ -23,6 +23,7 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
 | **ADR-013** | Ghép Story với danh mục đích | Proposed | 21/12/2026 | ST-05, ST-15 |
 | **ADR-014** | Khóa 5 tệp chuẩn, nguồn quy tắc `version-lock` duy nhất & đồng bộ Gate 0 | Accepted | 23/12/2026 | `validate-data.mjs` (Gate 0), `audit-integrity.mjs` (Group 7.4), `check-scope-gate.mjs`, `VL-01..VL-09` |
 | **ADR-015** | Kiểm định ngày lịch & trình tự thời gian trên `storyAdapter.js` (FE-01) | Accepted | 23/12/2026 | `ST-16..ST-19` (`test-story-integration.mjs`) |
+| **ADR-016** | Đọc nhanh dựng từ bản đã duyệt & cổng liên kết sâu (FE-02) | Accepted | 24/12/2026 | `FE-U11..FE-U14`, `TC-W15..TC-W18` |
 
 ---
 
@@ -211,3 +212,18 @@ Tài liệu này ghi nhận đầy đủ các quyết định kiến trúc cốt
   - Lỗi 5–7 (giá trị số, bản chất VAT/kỳ, mâu thuẫn ngữ nghĩa nội dung `result`) được bàn giao sang M03.2 / Miền A qua trường dữ liệu cấu trúc, không giả lập bằng regex tại FE.
 - **Automated Verification:** `ST-16..ST-19` trong `scripts/test-story-integration.mjs`.
 
+---
+
+<a id="adr-016"></a>
+## ADR-016 — Đọc nhanh dựng từ bản đã duyệt & cổng liên kết sâu (`D-028`)
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+- **Context:** Trang đọc nhanh cần nội dung ngắn cho từng vấn đề, trong khi chỉ một phần danh mục đã qua cổng biên tập. Viết nội dung vào giao diện hoặc lấy trường chưa duyệt để lấp chỗ trống sẽ vượt quyền công bố.
+- **Decision:**
+  - `src/utils/quickRead.js` là nơi duy nhất tạo bản đọc nhanh. Hàm trả `null` nếu thiếu một trong ba điều kiện của cổng biên tập hoặc thiếu bản đã duyệt. Trường không có nguồn duyệt trả `null` và giao diện hiện trạng thái chờ.
+  - `App.jsx` thay địa chỉ không hợp lệ bằng `#/bao-cao` qua `history.replaceState`. Thông báo giống nhau cho mã chưa duyệt và mã không tồn tại.
+  - Mở một vấn đề chỉ tạo một mục lịch sử, nên nút Quay lại của trình duyệt trả đúng thẻ, vị trí cuộn và tiêu điểm.
+  - `src/utils/residentSearch.js` bỏ dấu cả câu tìm lẫn nội dung, dùng chung cho đọc nhanh và tra cứu chuyên sâu.
+- **Consequences:** Danh mục 133 dòng vẫn tra cứu đủ tại `#/kiem-chung`. Khi Miền A duyệt thêm mã, trang đọc nhanh tự nhận mà không sửa mã nguồn.
+- **Automated Verification:** `FE-U11..FE-U14`, `TC-W15..TC-W18`. Kỳ vọng lấy từ cổng biên tập trong JSON, dữ liệu giả của bài đơn vị nằm ngoài gói chạy.
