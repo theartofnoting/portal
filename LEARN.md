@@ -68,4 +68,4 @@
 
 - **Dấu hiệu** — Mở một vấn đề từ giữa trang thì nội dung hiện lưng chừng. Mở hồ sơ đầy đủ thì dừng ở đầu trang, không tới dòng hồ sơ.
 - **Nguyên nhân** — `html` đặt `scroll-behavior: smooth`, nên `scrollTo(0, 0)` khi chuyển màn hình còn đang chạy lúc lệnh cuộn tới dòng bắt đầu.
-- **Phòng tái diễn** — Chuyển màn hình luôn cuộn với `behavior: 'instant'`. `TC-W15` đo vị trí ngay sau khi mở, sau khi quay lại và khi tới dòng hồ sơ.
+- **Phòng tái diễn** — Chuyển màn hình luôn cuộn với `behavior: 'instant'`. `TC-W15` bắt lỗi khi mở vấn đề và khi quay lại. Lỗi cuộn mượt lúc chuyển tuyến tới dòng hồ sơ chưa được bài tự động bắt, cần xem mã khi sửa `navigateTab`.

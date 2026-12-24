@@ -1213,6 +1213,8 @@ def run_tests() -> int:
                     link_problems.append(f"{code} not closed")
                 if code in legacy_codes and (lpage.locator('[data-testid="issue-reader"]').count() or code in lpage.title()):
                     link_problems.append(f"{code} leaked")
+                if len(link_problems) >= 3:
+                    break  # Already failed; do not wait out a timeout for every remaining code.
             w16_ok = not link_problems and len(closed_notices) == 1
             record_case(
                 results,
