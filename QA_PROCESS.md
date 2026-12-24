@@ -92,6 +92,21 @@ Bàn giao theo mẫu sau. Mỗi kết luận chỉ áp dụng cho phạm vi đã
 | P1 · Kiểm tự động hóa | G0 đổi một dữ kiện rồi thu hồi quyền xem trên bản thử. AM so các đầu ra bị ảnh hưởng. | Cập nhật đúng nơi, không còn nội dung bị thu hồi trong tìm kiếm, chi tiết hay bản xuất. Không thêm nhánh theo mã. |
 | P2 · Trình phát hành | Manager kiểm quyền duyệt riêng. FE kiểm hồi quy phạm vi công khai. G0 chỉ trình PR `ssot-sync/*` theo ADR-006 khi đủ điều kiện. | Nếu chọn 8 mã, kiểm đủ 8 mã đã duyệt, 125 mã giữ nội dung, 0 bản nháp công khai và 0 duyệt gửi. So mốc độc lập. Giữ ca âm của bộ 6/127. |
 
+### Phiếu nhận bốn đầu vào
+
+Miền A giao đủ bốn tệp ở nơi riêng, ngoài repo. Thiếu hoặc lệch một tệp thì ghi `BLOCKED`, chưa mở trình duyệt.
+
+| Đầu vào | Điều kiện nhận | Lỗi khi sai |
+|---|---|---|
+| Gói Story (`--input`) | Schema `bplus.private.1`, đã được phép xem riêng. | Lỗi hợp đồng theo trường |
+| Biên nhận độc lập (`--sha256`) | Người khác bên xuất lập và gửi qua kênh riêng. Không tính lại từ gói vừa nhận. | `SHA256_MISMATCH` |
+| Danh mục đích (`--catalog`) | Đúng phiên bản dùng để xuất gói. | `CATALOG_SHA256_MISMATCH` |
+| Phạm vi (`--scope`) | Manager lập từ quyết định thử, gồm mã băm danh mục và hai danh sách mã. | `PILOT_SCOPE_MISMATCH`, `STORY_SCOPE_MISMATCH` |
+
+- Người nhận phải truyền đủ cả bốn tham số. Nếu bỏ cả `--catalog` và `--scope`, công cụ vẫn có thể báo đạt ở chế độ `repository`. Kết quả đó không dùng để nghiệm thu gói thật.
+- Công cụ không biết ai lập biên nhận. Manager xác nhận tính độc lập và quyền xem.
+- Dữ liệu mẫu chỉ kiểm đường chạy. Kết quả đạt với mẫu không phải nghiệm thu nội dung.
+
 ### Kiểm đúng danh mục trước khi mở trình duyệt
 
 Người vận hành giữ mọi tệp thật và báo cáo ngoài repo, CI, log và thư mục phát hành. Đặt các biến dưới đây thành đường dẫn tuyệt đối. Tệp `SCOPE` là JSON riêng do Manager đối chiếu độc lập trước khi chạy. Gồm `catalogSha256` (64 ký tự hex của danh mục đích), `pilotCopyCodes` (mảng mã công khai dự kiến) và `storyCodes` (mảng mã xem riêng dự kiến). Hai mảng có thể khác nhau. Không tạo kỳ vọng bằng cách sao chép dữ liệu cần kiểm.
