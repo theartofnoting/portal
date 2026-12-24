@@ -2107,3 +2107,74 @@ test('ST-19: allowlist date validation across generated separators, paddings, nu
   assert.ok(issues.some((e) => e.code === 'MISSING_QUESTION_DATE'));
   assert.ok(issues.some((e) => e.code === 'MISSING_ANSWER_DATE'));
 });
+
+test('ST-20: D-025 intake passes only with mode D025 and all four files, never the repository fallback', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'private-st20-'));
+  try {
+    const at = (name) => path.join(dir, name);
+    const digest = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    const sample = pickCatalogSamples();
+    fs.writeFileSync(at('payload.json'), JSON.stringify(sample));
+    fs.writeFileSync(at('receipt.txt'), `${digest(at('payload.json'))}\n`);
+    fs.writeFileSync(at('catalog.json'), JSON.stringify(issueGroups));
+    fs.writeFileSync(at('scope.json'), JSON.stringify({
+      catalogSha256: digest(at('catalog.json')),
+      pilotCopyCodes: issueGroups.publishGateSummary.pilotCopyCodes,
+      storyCodes: sample.stories.map((s) => s.issueCode)
+    }));
+    const files = {
+      '--input': at('payload.json'),
+      '--sha256': at('receipt.txt'),
+      '--catalog': at('catalog.json'),
+      '--scope': at('scope.json')
+    };
+    // The old validator reads these variables as a fallback; valid values here must not rescue a missing flag.
+    const env = { ...process.env, PRIVATE_INPUT: files['--input'], PRIVATE_SHA256: files['--sha256'] };
+    const exec = (script, flags) => {
+      try {
+        const stdout = execFileSync(process.execPath, [script, ...Object.entries(flags).flat()],
+          { cwd: ROOT, encoding: 'utf8', stdio: 'pipe', env });
+        return { status: 0, log: stdout };
+      } catch (err) {
+        return { status: err.status, log: String(err.stdout) + String(err.stderr) };
+      }
+    };
+    const intake = (flags) => exec('scripts/verify-d025-intake.mjs', flags);
+    const without = (...names) => Object.fromEntries(
+      Object.entries({ '--mode': 'D025', ...files }).filter(([flag]) => !names.includes(flag))
+    );
+    const blocked = (flags, reason, status = 2) => {
+      const res = intake(flags);
+      assert.equal(res.status, status, res.log);
+      assert.ok(res.log.includes('[D025 BLOCKED]') && res.log.includes(reason), res.log);
+      assert.ok(!res.log.includes('PASS]') && !res.log.includes(dir), 'blocked output must not report PASS or leak paths');
+    };
+
+    await t.test('all four files -> PASS in candidate mode', () => {
+      const res = intake(without());
+      assert.equal(res.status, 0, res.log);
+      assert.match(res.log, /catalog=candidate/);
+      assert.match(res.log, /\[D025 PASS\]/);
+    });
+    for (const flag of Object.keys(files)) {
+      await t.test(`missing ${flag} -> BLOCKED`, () => {
+        blocked(without(flag), `MISSING_INPUT: Thiếu ${flag}.`);
+        blocked({ ...without(), [flag]: at('absent.json') }, `INPUT_FILE_NOT_FOUND: Không có tệp cho ${flag}.`);
+      });
+    }
+    await t.test('missing --catalog and --scope -> BLOCKED, while the old repository mode is unchanged', () => {
+      blocked(without('--catalog', '--scope'), 'MISSING_INPUT: Thiếu --catalog, --scope.');
+      const old = exec('scripts/verify-story-contract.mjs', { '--input': files['--input'], '--sha256': files['--sha256'] });
+      assert.equal(old.status, 0, old.log);
+      assert.match(old.log, /catalog=repository/);
+    });
+    await t.test('missing or wrong mode, and a receipt that does not match -> BLOCKED', () => {
+      blocked(without('--mode'), 'MODE_REQUIRED');
+      blocked({ ...without(), '--mode': 'repository' }, 'MODE_REQUIRED');
+      fs.writeFileSync(at('receipt.txt'), `${'0'.repeat(64)}\n`);
+      blocked(without(), 'VALIDATOR_REJECTED', 1);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

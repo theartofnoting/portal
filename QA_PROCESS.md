@@ -103,7 +103,8 @@ Miền A giao đủ bốn tệp ở nơi riêng, ngoài repo. Thiếu hoặc l�
 | Danh mục đích (`--catalog`) | Đúng phiên bản dùng để xuất gói. | `CATALOG_SHA256_MISMATCH` |
 | Phạm vi (`--scope`) | Manager lập từ quyết định thử, gồm mã băm danh mục và hai danh sách mã. | `PILOT_SCOPE_MISMATCH`, `STORY_SCOPE_MISMATCH` |
 
-- Người nhận phải truyền đủ cả bốn tham số. Nếu bỏ cả `--catalog` và `--scope`, công cụ vẫn có thể báo đạt ở chế độ `repository`. Kết quả đó không dùng để nghiệm thu gói thật.
+- Chỉ nhận gói qua `scripts/verify-d025-intake.mjs --mode D025` với đủ bốn tệp. Thiếu một tệp, hoặc thiếu cả `--catalog` và `--scope`, đều trả `[D025 BLOCKED]`. Điểm vào này không lùi về danh mục trong kho và không đọc `PRIVATE_INPUT`, `PRIVATE_SHA256`. `ST-20` khóa hành vi này.
+- `scripts/verify-story-contract.mjs` vẫn giữ chế độ `repository` để kiểm mẫu. Kết quả của chế độ đó không dùng để nhận hay nghiệm thu gói thật.
 - Công cụ không biết ai lập biên nhận. Manager xác nhận tính độc lập và quyền xem.
 - Dữ liệu mẫu chỉ kiểm đường chạy. Kết quả đạt với mẫu không phải nghiệm thu nội dung.
 
@@ -112,11 +113,11 @@ Miền A giao đủ bốn tệp ở nơi riêng, ngoài repo. Thiếu hoặc l�
 Người vận hành giữ mọi tệp thật và báo cáo ngoài repo, CI, log và thư mục phát hành. Đặt các biến dưới đây thành đường dẫn tuyệt đối. Tệp `SCOPE` là JSON riêng do Manager đối chiếu độc lập trước khi chạy. Gồm `catalogSha256` (64 ký tự hex của danh mục đích), `pilotCopyCodes` (mảng mã công khai dự kiến) và `storyCodes` (mảng mã xem riêng dự kiến). Hai mảng có thể khác nhau. Không tạo kỳ vọng bằng cách sao chép dữ liệu cần kiểm.
 
 ```sh
-node scripts/verify-story-contract.mjs --input "$STORY" --sha256 "$RECEIPT" \
+node scripts/verify-d025-intake.mjs --mode D025 --input "$STORY" --sha256 "$RECEIPT" \
   --catalog "$CATALOG" --scope "$SCOPE" --json "$NEW_REPORT"
 ```
 
-- Chỉ dùng kết quả `candidate` cho cặp đầu vào đã kiểm. Thiếu cả hai cờ thì công cụ kiểm danh mục trong kho ở chế độ `repository`. Thiếu một cờ phải dừng. Thay bất kỳ đầu vào nào thì kiểm lại. Báo cáo mới không được ghi đè.
+- Chỉ dùng kết quả `[D025 PASS]` cho đúng bốn tệp đã kiểm. Thay bất kỳ đầu vào nào thì kiểm lại. Báo cáo mới không được ghi đè.
 - So `catalogSha256` trong báo cáo với mã băm của `public/data/issue-groups.json` trong bản chạy được phép. Nếu khác, dừng trước ST-14 và E2E. Hai bài này dùng danh mục của bản chạy. Không chép dữ liệu riêng vào repo. ST-14 nhận đường dẫn biên nhận qua `PRIVATE_SHA256`, còn bài Python nhận chuỗi 64 ký tự hex.
 - Bộ so sánh giao diện chỉ phát hiện khác ngày chốt, tiêu đề và số liệu đầu tiên. AM kiểm riêng ý nghĩa, kỳ, nguồn và quyền. Số khác biệt không tự quyết định đạt hay trượt.
 
