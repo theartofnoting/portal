@@ -12,7 +12,7 @@ export default function PublicOverview({ lang, quicks, asOf, onOpenIssue, onNavi
   const amount = splitAmount(lead?.amount);
   const steps = lead
     ? [
-        ['known', isVi ? 'Đã ghi nhận' : 'On record', amount.lead, amount.rest],
+        ['known', isVi ? 'Số liệu hiện có' : 'Figures so far', amount.lead, amount.rest],
         ['open', isVi ? 'Cần làm rõ' : 'To be clarified', null, lead.unclear],
         ['waiting', isVi ? 'Bước tiếp theo' : 'Next step', null, lead.request]
       ].filter(([, , strong, text]) => strong || text)

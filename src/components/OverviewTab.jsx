@@ -1,5 +1,6 @@
 import React from 'react';
 import packet from 'virtual:overview-packet';
+import { HOME_PRIORITY } from '../homeOrder.js';
 import { selectFeatured } from '../utils/quickRead.js';
 import IssueCard from './resident/IssueCard.jsx';
 import IssueSearch from './resident/IssueSearch.jsx';
@@ -31,7 +32,7 @@ export default function OverviewTab({
   const isVi = lang === 'vi';
   const say = packet && speak(packet, lang);
   const million = isVi ? 'triệu đ' : 'M VND';
-  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang, packet ? 6 : 3) : [];
+  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang, packet ? 6 : 3, HOME_PRIORITY) : [];
 
   return (
     <div className="container rx-page rx-home">

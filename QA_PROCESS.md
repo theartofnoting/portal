@@ -110,6 +110,7 @@ node scripts/verify-story-contract.mjs --input "$STORY" --sha256 "$RECEIPT" \
 | Nội dung | Nguồn chuẩn | Ai được đổi |
 | :--- | :--- | :--- |
 | Câu công khai về tòa nhà | `public/data/issue-groups.json`, mã đủ `editorialStatus`, `publishApproved`, `allowPublish` | Miền A, qua PR `ssot-sync` |
+| Thứ tự mở đầu | `src/homeOrder.js`, chỉ chứa mã | PR mã nguồn, theo quyết định của Master |
 | Bố cục, nhãn, nút | `src/components/resident/PublicOverview.jsx` | PR mã nguồn, 0 tệp trong `public/` |
 | Tệp và trường JSON được phép | `scripts/public-assets.snapshot.json` | Cùng PR dữ liệu đã duyệt |
 | Gói xem riêng và tệp xác nhận | Ngoài kho mã | Chủ nguồn, AM, người duyệt phát hành |

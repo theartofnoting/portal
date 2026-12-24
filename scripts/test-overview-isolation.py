@@ -35,6 +35,16 @@ NOT_ON_HOME = {
 failed = 0
 
 
+PII = re.compile(r"(?<![\d.,])0\d{9}(?!\d)|(?<![\d.,])\d{12}(?!\d)|[\w.+-]+@[\w-]+\.\w+|\b(?:Ông|Bà|Mr|Mrs|Ms)\.?\s+[A-ZĐ]\w+")
+
+
+def priority(approved):
+    """The first configured code that is approved, else the first approved issue."""
+    order = re.findall(r"'(\w+)'", (ROOT / "src/homeOrder.js").read_text("utf-8").split("freeze(")[1])
+    codes = [i["code"] for i in approved]
+    return next((c for c in order if c in codes), codes[0])
+
+
 def squash(text):
     return re.sub(r"\s+", " ", text.replace("**", "")).strip()
 
@@ -211,11 +221,25 @@ with sync_playwright() as p:
         check(f"public home [{lang}] uses the new layout without a packet", track == ["known", "open", "waiting"])
         codes = page.locator('[data-testid="featured-issues"] [data-issue-open]').evaluate_all("n => n.map(x => [x.dataset.issueOpen, x.textContent])")
         titles = {i["code"]: i["publicCopy"]["file1"]["title"] if lang == "vi" else i["publicCopy"]["shareCard"]["headlineEn"] for i in approved}
+        check(f"public home [{lang}] opens with the priority issue", codes[0][0] == priority(approved), str(codes))
+        check(f"public home [{lang}] has no personal data", not PII.search(home), str(PII.findall(home)))
         check(f"public home [{lang}] leads with three approved issues, in approved words", len(codes) == 3 and all(titles.get(c) == t for c, t in codes), str(codes))
         for name, pattern in NOT_ON_HOME.items():
             check(f"public home [{lang}] has no {name}", not re.search(pattern, home))
         page.unroute_all(behavior="wait")
         page.close()
+
+    # If the priority issue loses its approval, the next approved issue opens the page.
+    revoked = json.loads((DIST / "data/issue-groups.json").read_text("utf-8"))
+    lead = priority(unapproved_copy()[0])
+    next(i for i in revoked["items"] if i["code"] == lead)["editorialGate"]["publishApproved"] = False
+    page = browser.new_page()
+    page.route("**/data/issue-groups.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(revoked, ensure_ascii=False)))
+    page.goto(f"{url}#/tong-quan", wait_until="networkidle")
+    codes = page.locator('[data-testid="featured-issues"] [data-issue-open]').evaluate_all("n => n.map(x => x.dataset.issueOpen)")
+    check("a priority issue without approval gives way to approved ones", len(codes) == 3 and lead not in codes, str(codes))
+    page.unroute_all(behavior="wait")
+    page.close()
 
     for width, height in ((375, 812), (1440, 900)):
         for lang in ("vi", "en"):

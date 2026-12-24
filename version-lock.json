@@ -12,7 +12,7 @@
     "DECISIONS.md": {
       "version": "v1.3.0",
       "updated": "2026-12-24",
-      "sha256": "2c5b9c16926cac0fb93dd48a01e1ba9cc38b31fa6664ea7e844aaceba5e3e217"
+      "sha256": "fe83c5f8039f809829bc3b8bdcec2de6fe0c9ea04ce42f20359a90dde3767154"
     },
     "GEMINI.md": {
       "version": "v1.4.0",
@@ -27,7 +27,7 @@
     "skills/web_portal.md": {
       "version": "v1.4.1",
       "updated": "2026-12-24",
-      "sha256": "875731ad105a47bc1448826549f24fc3f8e64aca1efe0cd9c10be1284e7bfe83"
+      "sha256": "1e774a765715921059ae3be3c0765e7ae3febb0d3ca4bfb44b35acfe3f6926f1"
     }
   }
 }

@@ -31,6 +31,7 @@ import {
   getRightDeck
 } from '../src/utils/reportDeckBuilder.js';
 import { computeFileSha256 } from '../src/utils/sha256.js';
+import { HOME_PRIORITY } from '../src/homeOrder.js';
 import { getQuickRead, listQuickReads, selectFeatured, splitAmount } from '../src/utils/quickRead.js';
 import { foldVi, searchIssues } from '../src/utils/residentSearch.js';
 
@@ -341,6 +342,17 @@ test('FE-U12: featured selection is data-driven, one per topic first, and never 
   assert.deepEqual(selectFeatured(items).map((q) => q.code), ['XX01', 'XX03', 'XX02']);
   assert.deepEqual(selectFeatured(items.slice(0, 2)).map((q) => q.code), ['XX01']);
   assert.deepEqual(selectFeatured([items[0]]), []);
+
+  // Priority changes the order only. A code that is unknown or has lost any approval flag gives way.
+  const order = (list, priority) => selectFeatured(list, 'vi', 3, priority).map((q) => q.code);
+  assert.deepEqual(order(items, ['XX03']), ['XX03', 'XX01', 'XX02']);
+  assert.deepEqual(order(items, ['XX04']), ['XX04', 'XX03', 'XX01']);
+  assert.deepEqual(order(items, ['XX00', 'ZZ99']), order(items, []));
+  for (const revoked of [{ editorialStatus: 'draft' }, { allowPublish: false }, { publishApproved: false }]) {
+    const list = items.map((it) => (it.code === 'XX03' ? { ...it, editorialGate: { ...it.editorialGate, ...revoked } } : it));
+    assert.deepEqual(order(list, ['XX03']), ['XX01', 'XX02', 'XX04']);
+  }
+  assert.ok(HOME_PRIORITY.every((code) => issueGroups.items.some((it) => it.code === code)), 'priority codes must exist');
 
   const approved = issueGroups.items.filter(isItemEditorialApproved).map((it) => it.code);
   for (const lang of ['vi', 'en']) {
