@@ -19,8 +19,8 @@
                                                                        │
                                                                        ▼
                                                [Static SPA (Vite + React 18 + Pure CSS)]
-                                                   ├─ #/tong-quan         : Trục Editorial 01–04 · Máy tính hộ · Chồng thẻ · Sơ đồ lộ trình
-                                                   ├─ #/bao-cao(/R1..R5)  : Báo cáo phản ánh · Chồng thẻ 5 trang + Lightbox · Báo cáo đầy đủ 2 cột
+                                                   ├─ #/tong-quan         : Vấn đề đã duyệt · Ô tìm không dấu · Máy tính hộ · 5 chủ đề · Số liệu tổng hợp
+                                                   ├─ #/bao-cao(/R1..R5)  : Danh sách vấn đề đã duyệt · /<MÃ> đọc nhanh · Báo cáo R1..R5 2 cột + Lightbox
                                                    ├─ #/lo-trinh          : Diễn biến kiến nghị Serpentine 8 mốc + Thẻ theo dõi 06 Đơn
                                                    ├─ #/hanh-dong         : 05 Việc làm ngay + Phiếu A4 tách riêng + 08 FAQ
                                                    └─ #/kiem-chung        : 08 Chip lọc kênh · Bảng 133 dòng Hồ sơ 4 phần · SHA-256

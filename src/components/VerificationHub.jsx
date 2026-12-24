@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeFileSha256 } from '../utils/sha256.js';
+import ModeSwitch from './resident/ModeSwitch.jsx';
 import { RichInline } from '../utils/renderRichText.jsx';
 import { getListItemView } from '../utils/storyAdapter.js';
 import { getPublicItemDisplay, getPublicLevelBadge } from '../utils/publicCopyAdapter.js';
@@ -17,6 +18,7 @@ export default function VerificationHub({
   onOpenStory = null,
   privateExportLocked = false,
   onBlockedExport = null,
+  onNavigateTab = null,
   pendingScrollCode = null,
   onClearPendingScroll = null,
   initialPetFilter = 'ALL',
@@ -260,6 +262,8 @@ export default function VerificationHub({
 
   return (
     <section id="sec-verify" className={standalone ? 'section-block' : 'section-block section-divider'}>
+      {onNavigateTab && <ModeSwitch lang={lang} mode="deep" onNavigateTab={onNavigateTab} />}
+
       {/* Editorial Header */}
       <div className="page-hero-bar">
         <div className="box-kicker tone-muted">

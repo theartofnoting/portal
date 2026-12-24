@@ -8,8 +8,6 @@ export default function FooterBar({
   asOf,
   rowTotal,
   activeTab,
-  doneCount,
-  totalActions,
   onNavigateTab,
   onTriggerPrint
 }) {
@@ -63,14 +61,14 @@ export default function FooterBar({
           className={`mobile-bottom-btn ${activeTab === 'verify' ? 'active' : ''}`}
           onClick={() => onNavigateTab('verify')}
         >
-          {isVi ? `${rowTotal} mã` : `${rowTotal} Codes`}
+          {isVi ? 'Tra cứu' : 'Verify'}
         </button>
         <button
           type="button"
           className="btn btn-primary btn-sm mobile-bottom-cta"
           onClick={() => onNavigateTab('actions')}
         >
-          {isVi ? `Làm ngay (${doneCount}/${totalActions})` : `Actions (${doneCount}/${totalActions})`}
+          {isVi ? 'Việc cần làm' : 'Actions'}
         </button>
       </nav>
     </>

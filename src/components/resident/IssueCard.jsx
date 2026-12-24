@@ -1,0 +1,28 @@
+import React from 'react';
+import { splitAmount } from '../../utils/quickRead.js';
+
+export function IssueAmount({ amount }) {
+  if (!amount) return null;
+  const { lead, rest } = splitAmount(amount);
+  return (
+    <div className="rx-figure">
+      {lead && <strong>{lead}</strong>}
+      {rest && <span className={lead ? undefined : 'rx-figure-text'}>{rest}</span>}
+    </div>
+  );
+}
+
+export default function IssueCard({ lang, quick, lead = false, onOpen }) {
+  return (
+    <article className={`rx-card ${lead ? 'rx-card-lead' : ''}`}>
+      <h2>
+        <button type="button" className="rx-card-open" data-issue-open={quick.code} onClick={() => onOpen(quick.code)}>
+          {quick.title}
+        </button>
+      </h2>
+      <IssueAmount amount={quick.amount} />
+      <p className="rx-card-line">{quick.unclear}</p>
+      <span className="rx-card-more" aria-hidden="true">{lang === 'vi' ? 'Đọc tiếp' : 'Read more'}</span>
+    </article>
+  );
+}

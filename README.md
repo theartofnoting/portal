@@ -2,8 +2,8 @@
 
 Cổng thông tin tĩnh minh bạch cho **750 hộ cư dân The Vista An Phú (2023–2026)** — tách bạch dữ kiện chứng từ, không lưu PII, phục vụ đọc nhanh theo **05 phân khu**:
 
-- `#/tong-quan` — Tổng quan 04 tầng số liệu, góc nhìn 3 đối tượng, máy tính quy đổi theo diện tích căn hộ (m²) & 05 nhóm quyền lợi (`R1..R5`).
-- `#/bao-cao(/R1..R5)` — Chồng thẻ tóm tắt 5 trang, Lightbox xem nhanh, Báo cáo đối chiếu 2 cột & tải ảnh Zalo PNG 4:5 cục bộ.
+- `#/tong-quan` — Các vấn đề đã duyệt, ô tìm không dấu, máy tính quy đổi theo diện tích căn hộ (m²), 05 chủ đề (`R1..R5`) & 04 tầng số liệu trong khối mở rộng.
+- `#/bao-cao(/R1..R5)` — Danh sách vấn đề đã duyệt, trang đọc nhanh `#/bao-cao/<MÃ>`, Lightbox xem nhanh, Báo cáo đối chiếu 2 cột & tải ảnh Zalo PNG 4:5 cục bộ.
 - `#/lo-trinh` — Sơ đồ **Lộ trình kiến nghị 8 bước (S-curve)**, ghim *"Chúng ta đang ở đây"* và bộ theo dõi 06 kênh cơ quan chức năng liên kết thẳng tới bảng kiểm chứng.
 - `#/hanh-dong` — **05 việc cư dân làm ngay** (Zalo 4:5 mẫu trung tính, Phiếu đồng thuận A4, biểu quyết HNNCC, gửi biên nhận đã che PII, và công cụ Ủy quyền Zero-PII / kiểm đếm song song 2 mẫu số) + 08 FAQ.
 - `#/kiem-chung` — Bảng tra cứu **130 mã gốc + 3 mã con (`NH04A–C`)** và kiểm tra **SHA-256 cục bộ** trên trình duyệt.

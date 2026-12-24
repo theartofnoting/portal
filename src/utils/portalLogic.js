@@ -40,9 +40,12 @@ export function parseRouteFromHash(rawHash = '') {
   const lower = raw.toLowerCase();
   if (lower.startsWith('#/bao-cao')) {
     const match = raw.match(/^#\/bao-cao\/(r[1-5])/i);
+    // Any other segment is only a request; App opens it when the code passed the editorial gate (D-028).
+    const issue = match ? null : raw.match(/^#\/bao-cao\/([^/?#]+)\/?$/i);
     return {
       tab: 'reports',
-      rightId: match ? match[1].toUpperCase() : null
+      rightId: match ? match[1].toUpperCase() : null,
+      ...(issue ? { issueCode: issue[1].toUpperCase() } : {})
     };
   }
   if (lower.startsWith('#/lo-trinh')) return { tab: 'roadmap', rightId: null };
@@ -65,13 +68,15 @@ export function getRouteDocumentTitle({
   lang = 'vi',
   siteName = '',
   scopeLabel = '',
-  groups = []
+  groups = [],
+  issueTitle = ''
 } = {}) {
   const isVi = lang === 'vi';
   const baseBrand = siteName || 'The Vista An Phú';
   const scopeSuffix = scopeLabel ? ` (${scopeLabel})` : '';
 
   if (tab === 'reports') {
+    if (issueTitle) return `${issueTitle} — ${baseBrand}`;
     if (rightId && Array.isArray(groups)) {
       const target = groups.find((g) => g.id === rightId);
       if (target) {

@@ -84,15 +84,15 @@ Thay vì dùng một lớp `box-shadow` lớn duy nhất khiến khối UI trôn
 
 | # | Nguyên tắc | Áp dụng thực tế trên Cổng The Vista An Phú |
 | :--- | :--- | :--- |
-| **1** | **Jakob's Law** | Wordmark chữ thuần bên trái, thanh điều hướng 5 mục chuẩn, bộ chuyển ngôn ngữ phân đoạn `Tiếng Việt \| English`, trang Tổng quan đóng vai trò điều hướng không lặp thừa màn hình con. |
+| **1** | **Jakob's Law** | Wordmark chữ thuần bên trái, thanh điều hướng 5 mục chuẩn, bộ chuyển ngôn ngữ phân đoạn `Tiếng Việt \| English`, trang Tổng quan mở bằng vấn đề đã duyệt, không lặp thừa màn hình con (`D-028`). |
 | **2** | **Hick's Law** | Hero tối giản thành **1 thanh tra cứu `50px`** + **1 nút phụ `50px`**. Trang `#/kiem-chung` bỏ dropdown bị trùng với 8 chip và thu gọn bộ lọc phụ vào `Bộ lọc nâng cao`. |
 | **3** | **Fitts's Law** | Mọi ô đánh dấu việc cần làm dùng `.check-box-hit >= 44×44px`; bổ sung thanh chạm ngón cái `.mobile-bottom-bar` cố định đáy màn hình `< 960px`. |
 | **4** | **Von Restorff Effect** | Trên `#/hanh-dong`, **duy nhất nút Việc `A2`** mang `.btn-primary` gradient Emerald-Pine; 4 việc còn lại dùng `.btn-outline`. Header không đặt CTA cạnh tranh. |
 | **5** | **Doherty Threshold** | Phản hồi `< 50ms` ở máy tính hộ, bộ lọc 133 mã và SHA-256 cục bộ; trang chờ dùng Skeleton; Toast dùng `clearTimeout` tránh nhấp nháy. |
 | **6** | **Miller's Law** | Phân 133 dòng thành 5 nhóm (`3 + 2`), 4 tầng số liệu độc lập theo thẻ danh sách `divide-y`, lưới 5 thẻ thư mục súc tích, và giới hạn 15 dòng đầu ở báo cáo chi tiết. |
-| **7** | **Goal-Gradient Effect** | Lộ trình `#/lo-trinh` hiển thị thanh **`75% (6 / 8 chặng)`** chuyển sắc Emerald→Brass; Lightbox có **thanh tiến độ 5 đoạn** kiểu story; `#/hanh-dong` dùng thanh tiến độ khởi đầu sẵn (`12%`). |
+| **7** | **Goal-Gradient Effect** | Lộ trình `#/lo-trinh` hiển thị thanh **`75% (6 / 8 chặng)`** chuyển sắc Emerald→Brass; Lightbox có **thanh tiến độ 5 đoạn** kiểu story; `#/hanh-dong` hiện tiến độ thật, khởi đầu `0%` (`D-028`). |
 | **8** | **Aesthetic-Usability Effect** | Nền Bạch kim kiến trúc `#E5E5E5` kết hợp thẻ sứ có gradient, Emerald-Pine `#244C38` & Đồng thau `#8E743D`, `Lora 500` và bóng đa tầng 5–7 lớp nhỏ mịn. |
-| **9** | **Peak-End Rule** | **Peak sớm:** *Máy tính Quy đổi Căn hộ* đặt ngay dưới Hero `#/tong-quan`. **End tích cực:** Banner ghi nhận đóng góp `5/5` ở `#/hanh-dong` và banner xác nhận tin cậy SHA-256 ở `#/kiem-chung`. |
+| **9** | **Peak-End Rule** | **Peak sớm:** *Máy tính Quy đổi Căn hộ* đặt dưới ba vấn đề và ô tìm trên `#/tong-quan` (`D-028`). **End tích cực:** Banner ghi nhận đóng góp `5/5` ở `#/hanh-dong` và banner xác nhận tin cậy SHA-256 ở `#/kiem-chung`. |
 
 ---
 

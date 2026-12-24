@@ -1,3 +1,5 @@
+import { foldVi } from './residentSearch.js';
+
 export const STORY_SCHEMA_VERSION = 'bplus.private.1';
 export const STORY_AUDIENCE = 'ownerPreview';
 
@@ -1443,29 +1445,19 @@ export function getListItemView(catalogItem, storyRegistry = null, lang = 'vi') 
   };
 }
 
+const PORTAL_SEARCH_FIELDS = [
+  'code', 'title', 'titleEn', 'chapter', 'pl', 'amount', 'amountEn', 'fund', 'agency',
+  'verified', 'verifiedEn', 'legalBasis', 'legalBasisEn'
+];
+
+/** Matches with or without Vietnamese diacritics. A loaded story still replaces the public copy it owns. */
 export function matchesPortalItemQuery(catalogItem, rawQuery, storyRegistry = null) {
-  const q = String(rawQuery || '').trim().toLowerCase();
+  const q = foldVi(rawQuery);
   if (!q) return true;
   if (!catalogItem) return false;
 
   const adapted = getAdaptedStory(storyRegistry, catalogItem.code);
-  if (adapted) {
-    return adapted.searchIndexText.includes(q);
-  }
+  if (adapted) return foldVi(adapted.searchIndexText).includes(q);
 
-  return (
-    catalogItem.code.toLowerCase().includes(q) ||
-    catalogItem.title.toLowerCase().includes(q) ||
-    Boolean(catalogItem.titleEn && catalogItem.titleEn.toLowerCase().includes(q)) ||
-    catalogItem.chapter.toLowerCase().includes(q) ||
-    catalogItem.pl.toLowerCase().includes(q) ||
-    catalogItem.amount.toLowerCase().includes(q) ||
-    Boolean(catalogItem.amountEn && catalogItem.amountEn.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.fund && catalogItem.fund.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.agency && catalogItem.agency.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.verified && catalogItem.verified.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.verifiedEn && catalogItem.verifiedEn.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.legalBasis && catalogItem.legalBasis.toLowerCase().includes(q)) ||
-    Boolean(catalogItem.legalBasisEn && catalogItem.legalBasisEn.toLowerCase().includes(q))
-  );
+  return PORTAL_SEARCH_FIELDS.some((field) => foldVi(catalogItem[field]).includes(q));
 }

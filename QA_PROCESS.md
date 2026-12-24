@@ -33,9 +33,15 @@
 5. **`TC-G05` — Offline Standalone HTML Verification:**
    - Mở trực tiếp `dist/thevista-portal-standalone.html` qua `file://` trong Chrome để xác nhận hiển thị đủ 133/133 mã và `0` lỗi runtime ngoại tuyến.
 6. **`TC-G06` + `TC-W07` — Locked Design Contract & 09 UX Laws Guard:**
-   - Xác minh **Architectural Platinum & Heritage Emerald Light Default** (`data-theme="light"`, `bodyBg === rgb(229, 229, 229)` + gradient nền, `ctaBg === rgb(36, 76, 56)` + gradient nút, mặt thẻ `#F9F9F8` có `linear-gradient` + `>= 5` lớp bóng và thẻ thư mục `>= 4` lớp bóng).
+   - Xác minh **Architectural Platinum & Heritage Emerald Light Default** (`data-theme="light"`, `bodyBg === rgb(229, 229, 229)` + gradient nền, `ctaBg === rgb(36, 76, 56)` + gradient nút, mặt thẻ `#F9F9F8` có `linear-gradient` + `>= 5` lớp bóng và thẻ vấn đề `>= 4` lớp bóng).
    - Xác minh **Obsidian/Gold Dark Mode** (`data-theme="dark"`, `bodyBg === rgb(11, 12, 15)`, `ctaBg === rgb(242, 196, 55)`).
    - Xác minh **Fitts's Law** (`#action-A1 .check-box-hit >= 44×44px`), **Von Restorff** (duy nhất `A2` dùng `.btn-primary` trong danh sách việc), **Hick** (không lặp dropdown kênh đơn tại `#/kiem-chung`), và **Peak-End** (hiện khung chúc mừng khi đạt `5/5`).
+7. **`TC-W15..TC-W18` — Hành trình đọc nhanh (`D-028`):**
+   - `TC-W15`: Tổng quan → vấn đề → chứng cứ trong 2 lần bấm ở `1440` và `375`, sáng và tối, VI và EN. Tiêu đề và tóm tắt khớp bản đã duyệt, trường thiếu hiện trạng thái chờ. Quay lại đúng vị trí cuộn và tiêu điểm.
+   - `TC-W16`: Mọi mã đã duyệt mở được. Mọi mã chưa duyệt và mã lạ về danh sách với cùng một thông báo, không nhắc lại mã.
+   - `TC-W17`: Tìm có dấu và không dấu cho cùng kết quả ở cả hai chế độ.
+   - `TC-W18`: Tiến độ `0%` khi chưa đánh dấu. Thông báo nổi không che nút và không chặn thao tác ở `375px`.
+   - Các bài này kiểm kỹ thuật. Mức hiểu của người đọc cần thử với cư dân thật.
 
 ---
 
