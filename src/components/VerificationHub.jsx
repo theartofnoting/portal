@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { computeFileSha256 } from '../utils/sha256.js';
 import { RichInline } from '../utils/renderRichText.jsx';
-import { getListItemView, matchesPortalItemQuery } from '../utils/storyAdapter.js';
+import { getListItemView } from '../utils/storyAdapter.js';
+import { getPublicItemDisplay, getPublicLevelBadge } from '../utils/publicCopyAdapter.js';
+import { buildVerificationCsv, filterVerificationItems } from '../utils/portalLogic.js';
 
 export default function VerificationHub({
   lang,
@@ -102,6 +104,11 @@ export default function VerificationHub({
     return () => window.clearTimeout(timer);
   }, [pendingScrollCode, onClearPendingScroll]);
 
+  const knownCodes = useMemo(
+    () => (issueData?.items || []).map((item) => item.code).filter(Boolean),
+    [issueData]
+  );
+
   const petitionLabelMap = useMemo(() => {
     const map = {};
     for (const p of accountability.petitions || []) {
@@ -117,19 +124,19 @@ export default function VerificationHub({
     return (accountability.petitions || []).find((p) => p.id === petFilter) || null;
   }, [accountability.petitions, petFilter]);
 
-  const filteredItems = useMemo(() => {
-    return issueData.items.filter((it) => {
-      if (rightFilter !== 'ALL' && it.rightId !== rightFilter) return false;
-      if (levelFilter !== 'ALL' && String(it.level) !== levelFilter) return false;
-      if (petFilter === 'INTERNAL' && it.level !== 3) return false;
-      if (petFilter !== 'ALL' && petFilter !== 'INTERNAL') {
-        const roleVal = it.roles?.[petFilter] || 0;
-        if (!roleVal) return false;
-        if (roleFilter !== 'ALL' && String(roleVal) !== roleFilter) return false;
-      }
-      return matchesPortalItemQuery(it, query, storyRegistry);
-    });
-  }, [issueData.items, query, rightFilter, petFilter, roleFilter, levelFilter, storyRegistry]);
+  const filteredItems = useMemo(
+    () =>
+      filterVerificationItems({
+        items: issueData.items,
+        query,
+        rightFilter,
+        petFilter,
+        roleFilter,
+        levelFilter,
+        storyRegistry
+      }),
+    [issueData.items, query, rightFilter, petFilter, roleFilter, levelFilter, storyRegistry]
+  );
 
   const isFiltered =
     Boolean(query.trim()) ||
@@ -165,6 +172,14 @@ export default function VerificationHub({
     }, 100);
   }
 
+  function handleRowKeyDown(e, code, isExpanded) {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      updateView({ expandedCode: isExpanded ? null : code });
+    }
+  }
+
   const roleBadgeLabel = (roleNum) => {
     if (roleNum === 1) return isVi ? 'Nội dung kiến nghị chính' : 'Primary petition items';
     if (roleNum === 2) return isVi ? 'Chứng cứ và thông tin bổ sung' : 'Supporting evidence & details';
@@ -185,62 +200,17 @@ export default function VerificationHub({
       if (onBlockedExport) onBlockedExport('csv');
       return;
     }
-    const headers = [
-      'Ma',
-      'Nhom_quyen',
-      'Chuong',
-      'Van_de',
-      'Quy',
-      'Co_quan_chinh',
-      'PL_chinh',
-      'Muc_do',
-      'So_tien_lien_quan',
-      'Da_ghi_nhan',
-      'Can_lam_ro',
-      'Yeu_cau_xu_ly',
-      'Can_cu_phap_ly',
-      'Phan_loai_theo_co_quan'
-    ];
-    const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-    const lines = [headers.join(',')].concat(
-      filteredItems.map((it) =>
-        [
-          it.code,
-          it.rightId,
-          it.chapter,
-          (!isVi && it.titleEn) ? it.titleEn : it.title,
-          it.fund,
-          it.agency,
-          it.pl,
-          it.levelLabel,
-          (!isVi && it.amountEn) ? it.amountEn : it.amount,
-          (!isVi && it.verifiedEn) ? it.verifiedEn : it.verified,
-          (!isVi && it.verificationEn) ? it.verificationEn : it.verification,
-          (!isVi && it.actionEn) ? it.actionEn : it.action,
-          (!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis,
-          formatPetitionsCell(it)
-        ]
-          .map(esc)
-          .join(',')
-      )
-    );
-    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const rawPrefix = (siteName || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .replace(/[^a-zA-Z0-9\s]/g, ' ')
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
-      .join('');
-    const csvPrefix = rawPrefix || 'Portal';
+    const { csvContent, filename } = buildVerificationCsv({
+      items: filteredItems,
+      lang,
+      siteName,
+      formatPetitionsCell
+    });
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${csvPrefix}_Verification_${filteredItems.length}_items.csv`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -295,7 +265,7 @@ export default function VerificationHub({
         <div className="box-kicker tone-muted">
           {isVi
             ? `Kho dữ liệu đối chiếu · ${issueData.rootTotal} nội dung chính và ${issueData.childTotal} tiểu mục chi tiết`
-            : `VERIFICATION ARCHIVE · ${issueData.rootTotal} MAIN ITEMS & ${issueData.childTotal} SUB-ITEMS`}
+            : `Verification Archive · ${issueData.rootTotal} Main Items & ${issueData.childTotal} Sub-Items`}
         </div>
         <h1 className="page-hero-title">
           {isVi ? `Kho tra cứu ${rowTotal} mã và Kiểm chứng SHA-256` : `${rowTotal}-Code Verification Archive & Local SHA-256`}
@@ -310,7 +280,7 @@ export default function VerificationHub({
       {/* 1. CLEAN CHANNEL FILTER CHIP BAR */}
       <div className="channel-bar">
         <div className="badge-row">
-          <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+          <div className="box-kicker tone-accent m-0">
             {isVi ? '1 · Lọc nhanh theo Nhóm kiến nghị và Nội bộ Hội nghị' : '1 · Quick Filter by Petition Group & Internal Matters'}
           </div>
           {petFilter !== 'ALL' && (
@@ -375,7 +345,7 @@ export default function VerificationHub({
                 <span className="badge badge-bronze">{isVi ? `Chứng cứ bổ sung: ${activePetitionObj.role2}` : `Supporting: ${activePetitionObj.role2}`}</span>
                 <span className="badge badge-neutral">{isVi ? `Phối hợp xác minh: ${activePetitionObj.role3}` : `Coordinated: ${activePetitionObj.role3}`}</span>
               </div>
-              <span className="disclaimer-note" style={{ fontWeight: 700 }}>
+              <span className="disclaimer-note fw-700">
                 {isVi ? activePetitionObj.deadlineVi : activePetitionObj.deadlineEn}
               </span>
             </div>
@@ -383,12 +353,12 @@ export default function VerificationHub({
               {isVi ? activePetitionObj.viDesc : activePetitionObj.enDesc}
             </div>
             {(isVi ? activePetitionObj.role1NoteVi : activePetitionObj.role1NoteEn) && (
-              <div className="tone-amber" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+              <div className="tone-amber role1-note">
                 * {isVi ? activePetitionObj.role1NoteVi : activePetitionObj.role1NoteEn}
               </div>
             )}
             <div className="role-pills no-print" role="group" aria-label={isVi ? 'Lọc theo nhóm nội dung trong đơn' : 'Filter by petition item classification'}>
-              <span className="disclaimer-note" style={{ fontWeight: 700 }}>
+              <span className="disclaimer-note fw-700">
                 {isVi ? `Phân loại trong ${petitionLabelMap[petFilter] || petFilter}:` : `Classification in ${petitionLabelMap[petFilter] || petFilter}:`}
               </span>
               {[
@@ -427,15 +397,15 @@ export default function VerificationHub({
       </div>
 
       {/* 2. FULL 133-ROW INTERACTIVE EXPLORER WITH 4-PART DOSSIER */}
-      <div className="section-block section-divider" style={{ paddingTop: '32px' }}>
+      <div className="section-block section-divider verify-subblock">
         <div id="explorer-heading" ref={explorerHeadingRef} className="badge-row">
           <div>
-            <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+            <div className="box-kicker tone-accent m-0">
               {isVi
                 ? `2 · Bảng tra cứu ${issueData.rootTotal} nội dung chính + ${issueData.childTotal} tiểu mục chi tiết (đang khớp ${filteredItems.length}/${issueData.rowTotal} dòng)`
                 : `2 · Full ${issueData.rootTotal} Main Items & ${issueData.childTotal} Sub-Items Explorer (${filteredItems.length}/${issueData.rowTotal} matching)`}
             </div>
-            <p className="disclaimer-note" style={{ marginTop: '4px' }}>
+            <p className="disclaimer-note mt-4">
               {isVi
                 ? 'Bấm vào từng dòng để mở đủ Hồ sơ chứng từ 4 phần và nhóm kiến nghị.'
                 : 'Click any row to open its full 4-part evidentiary dossier and petition routing.'}
@@ -462,8 +432,8 @@ export default function VerificationHub({
           <div className="verify-search-wrap">
             <input
               type="text"
-              className="input-ctrl"
-              style={{ minHeight: '46px' }}
+              className="input-ctrl input-ctrl-tall"
+              aria-label={isVi ? 'Tìm kiếm mã hồ sơ, chứng từ, luật hoặc từ khóa' : 'Search issue code, records, law, or keyword'}
               value={query}
               onChange={(e) => updateView({ query: e.target.value })}
               placeholder={
@@ -505,7 +475,11 @@ export default function VerificationHub({
           <div className="adv-filters-panel no-print">
             <label className="calc-field">
               <span>{isVi ? 'Nhóm quyền lợi' : 'Resident Right'}</span>
-              <select className="input-ctrl" value={rightFilter} onChange={(e) => updateView({ rightFilter: e.target.value })}>
+              <select
+                className="input-ctrl"
+                value={rightFilter}
+                onChange={(e) => updateView({ rightFilter: e.target.value })}
+              >
                 <option value="ALL">{isVi ? `Tất cả ${pad2(rightsCount)} Quyền lợi` : `All ${rightsCount} Rights`}</option>
                 {issueData.groups.map((g) => (
                   <option key={g.id} value={g.id}>{isVi ? g.shortVi : g.shortEn}</option>
@@ -514,7 +488,11 @@ export default function VerificationHub({
             </label>
             <label className="calc-field">
               <span>{isVi ? 'Phân loại nội dung' : 'Item Classification'}</span>
-              <select className="input-ctrl" value={levelFilter} onChange={(e) => updateView({ levelFilter: e.target.value })}>
+              <select
+                className="input-ctrl"
+                value={levelFilter}
+                onChange={(e) => updateView({ levelFilter: e.target.value })}
+              >
                 <option value="ALL">{isVi ? 'Tất cả phân loại' : 'All Classifications'}</option>
                 <option value="1">{isVi ? 'Nội dung kiến nghị chính' : 'Primary petition items'}</option>
                 <option value="2">{isVi ? 'Chứng cứ và thông tin bổ sung' : 'Supporting evidence & details'}</option>
@@ -539,6 +517,7 @@ export default function VerificationHub({
               {visibleItems.map((it) => {
                 const isRowExpanded = expandedCode === it.code;
                 const rowView = getListItemView(it, storyRegistry, lang);
+                const levelBadge = getPublicLevelBadge(it, lang);
 
                 if (rowView.hasStory) {
                   return (
@@ -547,13 +526,15 @@ export default function VerificationHub({
                         ref={(el) => { rowRefs.current[rowView.code] = el; }}
                         className={`issue-row ${isRowExpanded ? 'expanded' : ''}`}
                         data-story-row={rowView.code}
+                        tabIndex={0}
+                        onKeyDown={(e) => handleRowKeyDown(e, rowView.code, isRowExpanded)}
                         onClick={() => updateView({ expandedCode: isRowExpanded ? null : rowView.code })}
                       >
                         <td>
                           <code>{rowView.code}</code>
-                          <div className="disclaimer-note" style={{ marginTop: '3px' }}>{rowView.portalRightLabel}</div>
+                          <div className="disclaimer-note mt-3">{rowView.portalRightLabel}</div>
                           {rowView.languageNoticeNeeded && (
-                            <div className="disclaimer-note" lang="en" style={{ marginTop: '3px' }}>
+                            <div className="disclaimer-note mt-3" lang="en">
                               VI only
                             </div>
                           )}
@@ -563,11 +544,11 @@ export default function VerificationHub({
                           <div className="disclaimer-note">{rowView.topicLabel}</div>
                           <div className="story-row-lead">{rowView.lead}</div>
                         </td>
-                        <td style={{ whiteSpace: 'nowrap' }}>
-                          <span className={`badge ${rowView.level === 1 ? 'badge-gold' : rowView.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
-                            M{rowView.level}
+                        <td className="cell-nowrap">
+                          <span className={`badge ${levelBadge.badgeClass}`} title={levelBadge.fullLabel}>
+                            {levelBadge.shortLabel}
                           </span>
-                          <div style={{ fontSize: '0.72rem', marginTop: '4px' }}><code>{rowView.pl}</code></div>
+                          <div className="cell-pl-code"><code>{rowView.pl}</code></div>
                         </td>
                         <td>
                           <div className="story-fig-label">{rowView.primaryFigure.label}</div>
@@ -576,7 +557,7 @@ export default function VerificationHub({
                         </td>
                         <td>
                           <div>{rowView.impact}</div>
-                          <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <div className="verify-row-footer mt-8">
                             <span className="disclaimer-note">Mốc rà · {rowView.reviewDate}</span>
                             <div className="story-row-actions">
                               <button
@@ -644,21 +625,21 @@ export default function VerificationHub({
                                 <div className="dossier-box dossier-teal">
                                   <div className="box-kicker tone-teal">{rowView.explainTitle}</div>
                                   {rowView.explainedEntries.map((entry) => (
-                                    <p key={entry.id} style={{ margin: '4px 0' }}>{entry.text}</p>
+                                    <p key={entry.id} className="story-summary-p">{entry.text}</p>
                                   ))}
                                 </div>
                                 <div className="dossier-box dossier-bronze">
                                   <div className="box-kicker tone-amber">Vì sao cư dân vẫn cần làm rõ?</div>
-                                  <p style={{ margin: '4px 0' }}>{rowView.gap}</p>
+                                  <p className="story-summary-p">{rowView.gap}</p>
                                   {rowView.followEntries.map((entry) => (
-                                    <p key={entry.id} style={{ margin: '6px 0 0' }}>
+                                    <p key={entry.id} className="story-summary-follow">
                                       <strong>{entry.dateLabel}:</strong> {entry.text}
                                     </p>
                                   ))}
                                 </div>
-                                <div className="dossier-box dossier-navy" style={{ gridColumn: '1 / -1' }}>
+                                <div className="dossier-box dossier-navy dossier-span-full">
                                   {rowView.requestEntries && rowView.requestEntries.length > 0 && (
-                                    <div style={{ marginBottom: '12px' }}>
+                                    <div className="story-summary-req-group">
                                       <div className="box-kicker tone-accent">
                                         Cư dân đã hỏi gì và nhận được phản hồi nào?
                                       </div>
@@ -672,13 +653,13 @@ export default function VerificationHub({
                                           <div
                                             key={reqEntry.index}
                                             data-testid={`verify-summary-req-${reqEntry.index}`}
-                                            style={{ margin: '6px 0 8px' }}
+                                            className="story-summary-req-item"
                                           >
                                             <strong>
                                               {reqEntry.question} ({`Câu hỏi · ${reqEntry.questionRecord.dateLabel}`})
                                             </strong>
-                                            <div style={{ marginTop: '2px' }}>{reqEntry.result}</div>
-                                            <div className="disclaimer-note" style={{ marginTop: '3px' }}>
+                                            <div className="mt-2">{reqEntry.result}</div>
+                                            <div className="disclaimer-note mt-3">
                                               {reqEntry.answerLabel}
                                               {showAnswerDate ? ` · Phản hồi ${reqEntry.answerRecord.dateLabel}` : ''}
                                               {reqEntry.deliveryVisible
@@ -692,11 +673,11 @@ export default function VerificationHub({
                                   )}
                                   <div className="box-kicker tone-accent">{rowView.closingSection.heading}</div>
                                   {rowView.closingSection.docs.map((docItem, dIdx) => (
-                                    <p key={dIdx} style={{ margin: '4px 0' }}>
+                                    <p key={dIdx} className="story-summary-p">
                                       <strong>{docItem.docTitle}:</strong> {docItem.question}
                                     </p>
                                   ))}
-                                  <p style={{ margin: '6px 0 0' }}>{rowView.nextAction}</p>
+                                  <p className="story-summary-follow">{rowView.nextAction}</p>
                                 </div>
                               </div>
                             </div>
@@ -707,33 +688,37 @@ export default function VerificationHub({
                   );
                 }
 
+                const pub = getPublicItemDisplay(it, lang);
+
                 return (
                   <React.Fragment key={it.code}>
                     <tr
                       ref={(el) => { rowRefs.current[it.code] = el; }}
                       className={`issue-row ${isRowExpanded ? 'expanded' : ''}`}
+                      tabIndex={0}
+                      onKeyDown={(e) => handleRowKeyDown(e, it.code, isRowExpanded)}
                       onClick={() => updateView({ expandedCode: isRowExpanded ? null : it.code })}
                     >
                       <td>
                         <code>{it.code}</code>
-                        <div className="disclaimer-note" style={{ marginTop: '3px' }}>{it.rightId}</div>
+                        <div className="disclaimer-note mt-3">{it.rightId}</div>
                       </td>
                       <td>
-                        <strong>{(!isVi && it.titleEn) ? it.titleEn : it.title}</strong>
+                        <strong>{pub.title}</strong>
                         <div className="disclaimer-note">{it.chapter}</div>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <span className={`badge ${it.level === 1 ? 'badge-gold' : it.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
-                          M{it.level}
+                      <td className="cell-nowrap">
+                        <span className={`badge ${levelBadge.badgeClass}`} title={levelBadge.fullLabel}>
+                          {levelBadge.shortLabel}
                         </span>
-                        <div style={{ fontSize: '0.72rem', marginTop: '4px' }}><code>{it.pl}</code></div>
+                        <div className="cell-pl-code"><code>{it.pl}</code></div>
                       </td>
                       <td>
-                        <RichInline text={(!isVi && it.amountEn) ? it.amountEn : it.amount} onCodeRef={handleJumpToCodeRef} />
+                        <RichInline text={pub.amount} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} />
                       </td>
                       <td>
-                        <div><RichInline text={(!isVi && it.actionEn) ? it.actionEn : it.action} onCodeRef={handleJumpToCodeRef} /></div>
-                        <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <div><RichInline text={pub.action} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} /></div>
+                        <div className="verify-row-footer mt-6">
                           <span className="disclaimer-note">{it.fund}</span>
                           <button
                             type="button"
@@ -782,28 +767,28 @@ export default function VerificationHub({
                                 <div className="box-kicker tone-teal">
                                   {isVi ? '1 · Đã ghi nhận trên chứng từ' : '1 · Documented in Records'}
                                 </div>
-                                <div><RichInline text={(!isVi && it.verifiedEn) ? it.verifiedEn : it.verified} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={pub.verified} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-bronze">
                                 <div className="box-kicker tone-amber">
                                   {isVi ? '2 · Phạm vi chứng từ và Nội dung cần làm rõ' : '2 · Evidentiary Scope & Clarifications'}
                                 </div>
-                                <div><RichInline text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={pub.verification} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-navy">
                                 <div className="box-kicker tone-accent">
                                   {isVi ? '3 · Kiến nghị xử lý' : '3 · Recommended Action'}
                                 </div>
-                                <div><RichInline text={(!isVi && it.actionEn) ? it.actionEn : it.action} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={pub.action} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
 
                               <div className="dossier-box dossier-slate">
                                 <div className="box-kicker tone-muted">
                                   {isVi ? '4 · Căn cứ pháp lý đối chiếu' : '4 · Statutory Reference'}
                                 </div>
-                                <div><RichInline text={(!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis} onCodeRef={handleJumpToCodeRef} /></div>
+                                <div><RichInline text={pub.legalBasis} knownCodes={knownCodes} onCodeRef={handleJumpToCodeRef} /></div>
                               </div>
                             </div>
                           </div>
@@ -815,7 +800,7 @@ export default function VerificationHub({
               })}
               {filteredItems.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: '24px' }}>
+                  <td colSpan={5} className="empty-table-cell">
                     {isVi ? 'Không tìm thấy mã nào khớp bộ lọc hiện tại.' : 'No codes match your current filter.'}
                   </td>
                 </tr>
@@ -825,7 +810,7 @@ export default function VerificationHub({
         </div>
 
         {!isFiltered && filteredItems.length > 25 && (
-          <div className="btn-row no-print" style={{ justifyContent: 'center' }}>
+          <div className="btn-row btn-row-center no-print">
             <button
               type="button"
               className="btn btn-outline btn-sm"
@@ -842,14 +827,14 @@ export default function VerificationHub({
       </div>
 
       {/* 3. OFFICIAL DOCUMENT MANIFEST + DRAG-AND-DROP SHA-256 VERIFIER */}
-      <div className="section-block section-divider" style={{ paddingTop: '32px' }}>
+      <div className="section-block section-divider verify-subblock">
         <div>
-          <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+          <div className="box-kicker tone-accent m-0">
             {isVi
               ? '3 · Danh mục PDF chuẩn và Công cụ kiểm chứng toàn vẹn tệp bằng SHA-256 (chạy 100% trên trình duyệt)'
               : '3 · Summary PDF Manifest & Browser-Local SHA-256 File Integrity Verifier (Zero Server Upload)'}
           </div>
-          <p className="disclaimer-note" style={{ marginTop: '6px' }}>{isVi ? documentsData.noteVi : documentsData.noteEn}</p>
+          <p className="disclaimer-note mt-6">{isVi ? documentsData.noteVi : documentsData.noteEn}</p>
         </div>
 
         <div className="doc-manifest">
@@ -858,11 +843,11 @@ export default function VerificationHub({
             return (
               <div key={doc.id} className="doc-row">
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div className="doc-row-title">
                     <code>{doc.id}</code>
                     <strong>{isVi ? doc.titleVi : doc.titleEn}</strong>
                   </div>
-                  <div className="disclaimer-note" style={{ marginTop: '4px', wordBreak: 'break-all' }}>
+                  <div className="disclaimer-note mt-4 break-all">
                     SHA-256: <code>{doc.sha256 || (isVi ? 'Chờ chốt mã khi công bố' : 'Pending public release hash')}</code>
                   </div>
                 </div>
@@ -887,27 +872,27 @@ export default function VerificationHub({
             if (file) processFile(file);
           }}
         >
-          <p style={{ margin: '0 0 10px', color: 'var(--muted)' }}>
+          <p className="dropzone-lead">
             {isVi
               ? 'Kéo và thả tệp PDF vào khung này hoặc chọn tệp từ máy để kiểm tra mã SHA-256 cục bộ'
               : 'Drag & drop a PDF file here, or choose a file from your device to compute its local SHA-256 hash'}
           </p>
-          <label style={{ cursor: 'pointer', display: 'inline-block' }}>
+          <label className="dropzone-label">
             <span className="btn btn-outline btn-sm">
               {isVi ? 'Chọn tệp PDF trên máy để tính mã SHA-256' : 'Choose a local PDF to compute SHA-256'}
             </span>
-            <input type="file" accept=".pdf,.md,.json,.csv" onChange={handleFileHash} style={{ display: 'none' }} />
+            <input type="file" accept=".pdf,.md,.json,.csv" onChange={handleFileHash} className="sr-file-input" />
           </label>
 
           {hashError && (
-            <div style={{ marginTop: '10px', fontSize: '0.8rem' }} className="tone-rust">
+            <div className="tone-rust hash-error-note">
               {hashError}
             </div>
           )}
 
           {hashResult && (
             <div className="sha-trust-banner" data-testid="sha-trust-banner">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="sha-banner-head">
                 <strong>{hashResult.name} ({(hashResult.size / 1024).toFixed(1)} KB)</strong>
                 <span className={`badge ${hashResult.matched ? 'badge-teal' : 'badge-gold'}`}>
                   {hashResult.matched
@@ -915,8 +900,8 @@ export default function VerificationHub({
                     : (isVi ? '✓ Đã tính SHA-256 cục bộ trên thiết bị' : '✓ Computed Locally (Zero Upload)')}
                 </span>
               </div>
-              <div style={{ wordBreak: 'break-all', marginTop: '6px' }}>SHA-256: <code>{hashResult.digest}</code></div>
-              <div style={{ marginTop: '6px' }} className={hashResult.matched ? 'tone-teal' : 'tone-amber'}>
+              <div className="break-all mt-6">SHA-256: <code>{hashResult.digest}</code></div>
+              <div className={`mt-6 ${hashResult.matched ? 'tone-teal' : 'tone-amber'}`}>
                 {hashResult.matched
                   ? (isVi ? `Khớp 100% bản phát hành chuẩn: ${hashResult.matched.titleVi}` : `Exact match with official release: ${hashResult.matched.titleEn}`)
                   : (isVi ? 'Chưa có mã SHA-256 khớp trong danh mục công khai (các tệp PDF tóm tắt đang chờ chốt phát hành).' : 'No matching published hash yet (summary PDFs pending final release).')}

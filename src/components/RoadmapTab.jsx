@@ -126,7 +126,7 @@ export function SerpentineTimeline({ lang = 'vi', timeline, totalActions = 0, on
                 </div>
                 <h3 className="serp-goal-title">{isVi ? goal.titleVi : goal.titleEn}</h3>
                 <p className="serp-goal-desc">{isVi ? goal.descVi : goal.descEn}</p>
-                <div className="serp-pills" style={{ marginTop: '12px' }}>
+                <div className="serp-pills mt-12">
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
@@ -181,7 +181,7 @@ export default function RoadmapTab({ lang, timeline, accountability, config, tot
           <div>
             <div className="goal-gradient-kicker">
               {isVi
-                ? `TIẾN ĐỘ LỘ TRÌNH · ĐÃ ĐI QUA ${completedOrCurrent} / ${totalStages} CHẶNG (${roadmapPct}%)`
+                ? `Tiến độ lộ trình · Đã đi qua ${completedOrCurrent} / ${totalStages} chặng (${roadmapPct}%)`
                 : `ROADMAP PROGRESS · ${completedOrCurrent} / ${totalStages} STAGES (${roadmapPct}%)`}
             </div>
             <div className="goal-gradient-sub">

@@ -1,61 +1,23 @@
 import React from 'react';
+import { parseRichBlocks, tokenizeRichInline } from './portalLogic.js';
 
-const INLINE_TOKEN_RE = /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(#[a-zA-Z0-9_-]+\))/g;
-const ISSUE_CODE_RE = /\b((?:QT|HN|CQ|HS|BT|DT|PB|VH|NH|TH|AT|NS)\d{2}[A-C]?)\b/g;
-
-export function RichInline({ text, onCodeRef }) {
+export function RichInline({ text, onCodeRef, knownCodes = null }) {
   if (!text) return null;
-  const parts = String(text).split(INLINE_TOKEN_RE);
-
-  const renderPlainWithCodeLinks = (segment, keyPrefix) => {
-    if (!onCodeRef) {
-      return <React.Fragment key={keyPrefix}>{segment}</React.Fragment>;
-    }
-    const subParts = segment.split(ISSUE_CODE_RE);
-    return (
-      <React.Fragment key={keyPrefix}>
-        {subParts.map((sub, j) => {
-          if (!sub) return null;
-          if (j % 2 === 1) {
-            const targetCode = sub.toUpperCase();
-            return (
-              <button
-                key={`${keyPrefix}-code-${j}`}
-                type="button"
-                className="inline-code-link"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCodeRef(targetCode);
-                }}
-                title={targetCode}
-              >
-                {sub}
-              </button>
-            );
-          }
-          return <React.Fragment key={`${keyPrefix}-txt-${j}`}>{sub}</React.Fragment>;
-        })}
-      </React.Fragment>
-    );
-  };
+  const tokens = tokenizeRichInline(text, {
+    enableCodeLinks: Boolean(onCodeRef),
+    knownCodes
+  });
 
   return (
     <>
-      {parts.map((part, idx) => {
-        if (!part) return null;
-
-        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-          return <strong key={idx}>{part.slice(2, -2)}</strong>;
+      {tokens.map((tok, idx) => {
+        if (tok.type === 'strong') {
+          return <strong key={idx}>{tok.text}</strong>;
         }
-
-        if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-          return <em key={idx}>{part.slice(1, -1)}</em>;
+        if (tok.type === 'em') {
+          return <em key={idx}>{tok.text}</em>;
         }
-
-        const linkMatch = part.match(/^\[([^\]]+)\]\(#([a-zA-Z0-9_-]+)\)$/);
-        if (linkMatch) {
-          const label = linkMatch[1];
-          const targetCode = linkMatch[2].toUpperCase();
+        if (tok.type === 'link') {
           if (onCodeRef) {
             return (
               <button
@@ -64,50 +26,41 @@ export function RichInline({ text, onCodeRef }) {
                 className="inline-code-link"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onCodeRef(targetCode);
+                  onCodeRef(tok.targetCode);
                 }}
-                title={targetCode}
+                title={tok.targetCode}
               >
-                {label}
+                {tok.label}
               </button>
             );
           }
-          return <code key={idx}>{label}</code>;
+          return <code key={idx}>{tok.label}</code>;
         }
-
-        return renderPlainWithCodeLinks(part, idx);
+        if (tok.type === 'codeLink') {
+          return (
+            <button
+              key={idx}
+              type="button"
+              className="inline-code-link"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCodeRef(tok.targetCode);
+              }}
+              title={tok.targetCode}
+            >
+              {tok.label}
+            </button>
+          );
+        }
+        return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
       })}
     </>
   );
 }
 
-export default function RichText({ text, className = 'rich-text', onCodeRef }) {
+export default function RichText({ text, className = 'rich-text', onCodeRef, knownCodes = null }) {
   if (!text) return null;
-  const rawLines = String(text).split('\n');
-  const blocks = [];
-  let listBuffer = [];
-
-  const flushList = () => {
-    if (listBuffer.length > 0) {
-      blocks.push({ type: 'ul', items: listBuffer });
-      listBuffer = [];
-    }
-  };
-
-  for (const rawLine of rawLines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) {
-      flushList();
-      continue;
-    }
-    if (trimmed.startsWith('- ')) {
-      listBuffer.push(trimmed.slice(2).trim());
-    } else {
-      flushList();
-      blocks.push({ type: 'p', text: trimmed });
-    }
-  }
-  flushList();
+  const blocks = parseRichBlocks(text);
 
   return (
     <div className={className}>
@@ -116,13 +69,13 @@ export default function RichText({ text, className = 'rich-text', onCodeRef }) {
           <ul key={idx} className="rich-list">
             {block.items.map((item, j) => (
               <li key={j}>
-                <RichInline text={item} onCodeRef={onCodeRef} />
+                <RichInline text={item} onCodeRef={onCodeRef} knownCodes={knownCodes} />
               </li>
             ))}
           </ul>
         ) : (
           <p key={idx}>
-            <RichInline text={block.text} onCodeRef={onCodeRef} />
+            <RichInline text={block.text} onCodeRef={onCodeRef} knownCodes={knownCodes} />
           </p>
         )
       )}

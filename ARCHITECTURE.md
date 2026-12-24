@@ -171,7 +171,7 @@ portal/
    - **Scope Gate (`scripts/check-scope-gate.mjs` + `.github/CODEOWNERS`):** Chặn PR chỉnh sửa `public/data/` hoặc `public/config/` khi chưa có nhãn `ssot-sync` hoặc xác nhận `[x] SSOT_SYNC_APPROVED`, đồng thời bắt buộc cập nhật `version-lock.json` khi chỉnh sửa `GEMINI.md`/`skills/*.md`.
    - **Gates 0–4 (`validate-data.mjs`):** Đủ 06 tệp quản trị (`DECISIONS.md`, `DESIGN.md`, `AGENTS.md`, `LEARN.md`, `QA_PROCESS.md`, `SKILL.md`), Security/0-CDN, Schema 6 JSON, `130` gốc + `3` con (`NH04A–C`), `0` `PB07–08`, đồng bộ 06 Đơn, `0` từ cấm/PII/rò rỉ nội bộ, và xác thực CSP production trong `dist/index.html`.
    - **Integrity Audit (`scripts/audit-integrity.mjs --dist --standalone --json`):** Kiểm toán **7 nhóm** (SSOT sync, tham chiếu chéo, `CR-101`, hygiene, `.woff2` cục bộ, SHA-256 `public/ ↔ dist/`, gói `window.__PORTAL_BUNDLE__` và chống rò rỉ Group 7).
-   - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W13` + `TC-G01..TC-G06`):** Kiểm tra 5 tuyến hash, Serpentine geometry, máy tính hộ, Action 5, SHA-256, rich-text hygiene, hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ, Modal `Escape` + Zalo PNG, VI/EN, Dark/Light (`#E5E5E5` & `#244C38` + 4–7 layer shadows), Mobile `390px` + bottom bar, dual `Lora` + `Be Vietnam Pro` fonts và bản offline standalone `file://`.
+   - **Chromium Playback (`scripts/test-e2e-effectiveness.py` — `TC-W01..TC-W14` + `TC-G01..TC-G06`):** Kiểm tra 5 tuyến hash, Serpentine geometry, máy tính hộ, Action 5, SHA-256, rich-text hygiene, hồ sơ 4 phần + `[HN09]` + role pills + 20 Nội bộ, Modal `Escape` + Zalo PNG, VI/EN, Dark/Light (`#E5E5E5` & `#244C38` + 4–7 layer shadows), Mobile `390px` + bottom bar, dual `Lora` + `Be Vietnam Pro` fonts và bản offline standalone `file://`.
 
 ---
 

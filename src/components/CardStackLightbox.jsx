@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import TopicCardFace from './TopicCardFace.jsx';
+import { handleFocusTrapTab, restoreFocusSafely } from '../utils/focusTrap.js';
 
 export default function CardStackLightbox({
   deck,
@@ -13,25 +14,43 @@ export default function CardStackLightbox({
   onJumpCode,
   onDownloadZalo
 }) {
+  const shellRef = useRef(null);
   const closeBtnRef = useRef(null);
   const touchStartX = useRef(null);
+  const prevFocusedRef = useRef(null);
 
+  const isOpen = Boolean(deck);
   const totalSlides = deck?.slides?.length || 0;
 
+  // Effect 1: Lock body scroll and manage initial focus / focus restoration ONLY on open/close
   useEffect(() => {
-    if (!deck) return undefined;
+    if (!isOpen) return undefined;
+    prevFocusedRef.current = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      restoreFocusSafely(prevFocusedRef.current);
+      prevFocusedRef.current = null;
+    };
+  }, [isOpen]);
+
+  // Effect 2: Keyboard navigation + focus trap (does NOT steal focus when slideIndex changes)
+  useEffect(() => {
+    if (!isOpen) return undefined;
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'Tab') {
+        handleFocusTrapTab(e, shellRef.current);
+      } else if (e.key === 'ArrowRight' && totalSlides > 1) {
         e.preventDefault();
         onChangeSlide((slideIndex + 1) % totalSlides);
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' && totalSlides > 1) {
         e.preventDefault();
         onChangeSlide((slideIndex - 1 + totalSlides) % totalSlides);
       }
@@ -39,10 +58,9 @@ export default function CardStackLightbox({
 
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [deck, slideIndex, totalSlides, onChangeSlide, onClose]);
+  }, [isOpen, slideIndex, totalSlides, onChangeSlide, onClose]);
 
   if (!deck) return null;
   const isVi = lang === 'vi';
@@ -59,7 +77,7 @@ export default function CardStackLightbox({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="lightbox-shell">
+      <div className="lightbox-shell" ref={shellRef}>
         <div className="lightbox-topbar">
           <div className="lightbox-title-group">
             <span className="lightbox-kicker">

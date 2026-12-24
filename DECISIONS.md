@@ -1,4 +1,4 @@
-<!-- version: v1.0.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.1.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
 
 > **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
@@ -46,6 +46,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-024** | 2026-12-18 | Hậu kiểm độc lập & phạm vi tái sử dụng | `Active` | Phản biện độc lập, ghi lịch sử theo dự án/phiên bản và điều kiện dùng lại kết quả. |
 | **D-025** | 2026-12-21 | Nghiệm thu Story B+ theo danh mục đích | `Active` | Tách kiểm thử mẫu, tích hợp riêng và phát hành. Xem ADR-013 và QA_PROCESS. |
 | **D-026** | 2026-12-23 | Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (FE-04) | `Active` | Khóa 5 tệp chuẩn theo canonical manifest, hợp nhất kiểm tra + tăng phiên bản fail-closed so với base commit (`VL-01..VL-09`, không fallback `HEAD~1`), tích hợp quy tắc báo cáo 5–10 dòng trực tiếp tại `GEMINI.md` (`AGENTS.md` dẫn chiếu). |
+| **D-027** | 2026-12-23 | FE-01: Kiểm định ngày lịch & trình tự thời gian Story B+ (lỗi 1–4), bàn giao lỗi 5–7 cho M03.2 | `Active` | Kiểm theo allowlist `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`/`DD/MM/YYYY`, mọi biến thể có chữ số ngoài 2 chuẩn đều FAIL) + tách riêng `ALLOWED_NON_DATE_LABELS`; kiểm `SOURCE_AFTER_AS_OF`, `EVENT_AFTER_AS_OF` (chỉ miễn bản ghi riêng cho `scheduled`), `MISSING_QUESTION_DATE`/`ANSWER_DATE`/`DELIVERY_DATE` (`ST-16..ST-19`); bàn giao lỗi 5–7 cho M03.2. |
 
 ---
 
@@ -214,3 +215,15 @@ Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại 
   3. Bổ sung bộ kiểm thử âm và dương (`VL-01..VL-09`) trong [`scripts/test-policy-regression.mjs`](./scripts/test-policy-regression.mjs) bao phủ hash, version/date header, thiếu tệp, đường dẫn sai/`..`/tệp lạ, sai metadata/nguồn quy tắc, bắt buộc tăng phiên bản, fail-closed base lock, PR nhiều commit và thiếu base ref.
   4. Tích hợp quy tắc giao tiếp bắt buộc (báo cáo tối đa 5–10 dòng) trực tiếp vào [`GEMINI.md`](./GEMINI.md) (Mục 1.7), [`AGENTS.md`](./AGENTS.md) dẫn chiếu để tránh trùng lặp. Ghi nhận kiến trúc tại [`ADR-014`](./docs/ADR.md#adr-014) và bài học [`L-009`](./LEARN.md).
 - **Giới hạn.** Không thay đổi `public/data/`, `public/config/`, quyền preview/publish/send hay schema Story B+. Phạm vi công khai giữ nguyên `6/127`, `sendApproved = 0`.
+
+### `D-027` — FE-01: Kiểm định ngày lịch & trình tự thời gian Story B+ (23/12/2026)
+
+- **Bối cảnh.** Kiểm toán `src/utils/storyAdapter.js` phát hiện `sources[].docDate` và `records[].dateLabel` chưa kiểm ngày lịch tồn tại, chưa so thứ tự ngày phản hồi/giao hồ sơ với `root.asOf` và ngày hỏi, và mới chỉ so `asOf` theo chuỗi `YYYY-MM-DD`.
+- **Quyết định (`Active`, giữ nguyên schema `bplus.private.1`):**
+  1. Chuyển `parseFullCalendarDate()` sang **kiểm tra theo allowlist**: chỉ chấp nhận 2 định dạng chuẩn `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`, `DD/MM/YYYY`); tách riêng nhãn văn bản hợp đồng `ALLOWED_NON_DATE_LABELS` (`Chưa rõ`, `Chưa xác định`, `Không ghi ngày`, `Không rõ ngày`, `Đang cập nhật`, `Không áp dụng`); mọi chuỗi có chữ số ngoài 2 chuẩn đều FAIL (`INVALID_CALENDAR_DATE`). Kết hợp kiểm `SOURCE_AFTER_AS_OF`, `EVENT_AFTER_AS_OF` (**chỉ miễn cho bản ghi dùng riêng cho `delivery === 'scheduled'`**), `MISSING_QUESTION_DATE`, `MISSING_ANSWER_DATE`, `MISSING_DELIVERY_DATE` (miễn `scheduled`), `ANSWER_AFTER_AS_OF`, `DELIVERY_AFTER_AS_OF` (miễn `scheduled`), `ANSWER_BEFORE_QUESTION`, `DELIVERY_BEFORE_QUESTION`, và chặn trùng `asOf` ở cả `YYYY-MM-DD` lẫn `DD/MM/YYYY`.
+  2. Bổ sung `ST-16..ST-19` trong [`scripts/test-story-integration.mjs`](./scripts/test-story-integration.mjs) bao gồm kiểm thử tổ hợp tự sinh các biến thể dấu phân cách, độ dài chữ số, ngày không đầy đủ, timestamp, ngày lịch không tồn tại và nhãn văn bản hợp đồng.
+  3. **Bàn giao M03.2 / Miền A cho lỗi 5–7 (`REQUIRES_DOMAIN_A_CONTRACT`, chưa sửa schema):**
+     - **Lỗi 5 (15 triệu vs 150 triệu):** cần trường cấu trúc trên `figures[]` như `numericValue`, `unit`, `currency`, `sourceExcerptId` để đối chiếu giá trị với chứng cứ gốc.
+     - **Lỗi 6 (dự toán trước VAT → đã thanh toán sau VAT):** cần trường cấu trúc trên `figures[]` như `amountStage` (`estimate`/`invoiced`/`paid`), `taxBasis` (`pre_vat`/`post_vat`/`vat_exempt`), `period`.
+     - **Lỗi 7 (đã trả lời nhưng nội dung ghi chưa nhận):** cần trường cờ cấu trúc trên `requests[]` như `responseReceiptStatus` (`received`/`not_received`/`unconfirmed`) hoặc chuẩn hóa song ánh giữa `answer`/`delivery` và mã kết quả thay vì regex trên `result`.
+- **Giới hạn.** Chưa đổi schema `bplus.private.1`, chưa sửa `public/data/`, `public/config/`, giữ nguyên `6/127` và `sendApproved = 0`.

@@ -387,7 +387,6 @@ export const MANDATORY_GOVERNANCE_FILES = [
   'AGENTS.md',
   'DECISIONS.md',
   'DESIGN.md',
-  'GEMINI.md',
   'LEARN.md',
   'QA_PROCESS.md',
   'ARCHITECTURE.md',
@@ -621,5 +620,3 @@ export function verifyVersionBumpAgainstBase({
     errors
   };
 }
-
-

@@ -4,6 +4,7 @@ import { RichInline } from '../utils/renderRichText.jsx';
 import RichText from '../utils/renderRichText.jsx';
 import { buildReportCategories, getRightDeck } from '../utils/reportDeckBuilder.js';
 import { getListItemView } from '../utils/storyAdapter.js';
+import { getPublicItemDisplay, getPublicLevelBadge } from '../utils/publicCopyAdapter.js';
 
 export function TopicStackGrid({
   categories,
@@ -127,6 +128,11 @@ export default function ReportsHub({
     if ('showAllReportRows' in patch) setLocalShowAllReportRows(patch.showAllReportRows);
   }
 
+  const knownCodes = useMemo(
+    () => (issueGroups?.items || []).map((item) => item.code).filter(Boolean),
+    [issueGroups]
+  );
+
   const categories = useMemo(
     () => buildReportCategories(issueGroups, overview, storyRegistry),
     [issueGroups, overview, storyRegistry]
@@ -158,6 +164,14 @@ export default function ReportsHub({
     stripRef.current.scrollBy({ left: dir * 280, behavior: 'smooth' });
   }
 
+  function handleRowKeyDown(e, code, isOpen) {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      updateView({ expandedCode: isOpen ? null : code });
+    }
+  }
+
   // HUB INDEX VIEW (All Topic Card Stacks)
   if (!activeDeck) {
     return (
@@ -165,8 +179,8 @@ export default function ReportsHub({
         <div className="page-hero-bar">
           <div className="box-kicker tone-muted">
             {isVi
-              ? `TỔNG HỢP ${issueGroups.rootTotal} NỘI DUNG CHÍNH + ${issueGroups.childTotal} TIỂU MỤC CHI TIẾT · CẬP NHẬT ${asOf}`
-              : `${issueGroups.rootTotal} MAIN ITEMS & ${issueGroups.childTotal} SUB-ITEMS · AS OF ${asOf}`}
+              ? `Tổng hợp ${issueGroups.rootTotal} nội dung chính + ${issueGroups.childTotal} tiểu mục chi tiết · Cập nhật ${asOf}`
+              : `${issueGroups.rootTotal} Main Items & ${issueGroups.childTotal} Sub-Items · As of ${asOf}`}
           </div>
           <h1 id="reports-heading" className="page-hero-title">
             {isVi ? `Báo cáo phản ánh theo ${pad2(totalRights)} chủ đề` : 'Resident Issue Reports'}
@@ -281,10 +295,10 @@ export default function ReportsHub({
       <div className="panel report-strip-panel">
         <div className="badge-row">
           <div>
-            <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+            <div className="box-kicker tone-accent m-0">
               {isVi ? `Xem nhanh · ${activeDeck.slides.length} thẻ tóm tắt` : `Quick View · ${activeDeck.slides.length} Cards`}
             </div>
-            <div className="disclaimer-note" style={{ marginTop: '3px' }}>
+            <div className="disclaimer-note mt-3">
               {isVi ? 'Chạm vào thẻ bất kỳ để phóng to lật từng trang.' : 'Click any card to open fullscreen card view.'}
             </div>
           </div>
@@ -341,7 +355,7 @@ export default function ReportsHub({
       {/* Key Takeaways & Lawful Action */}
       <div className="report-takeaways">
         <div className="box-kicker tone-accent">
-          {isVi ? 'Điều cư dân cần biết và hướng xử lý' : 'KEY TAKEAWAYS & LAWFUL ACTION'}
+          {isVi ? 'Điều cư dân cần biết và hướng xử lý' : 'Key Takeaways & Lawful Action'}
         </div>
         <div className="compare-grid">
           <div className="report-callout-card report-callout-amber">
@@ -355,8 +369,8 @@ export default function ReportsHub({
             <div className="box-kicker tone-teal">
               {isVi ? 'Đề xuất hành động và Cơ quan tiếp nhận' : 'Recommended Action & Petition Channels'}
             </div>
-            <RichText text={isVi ? right.actionNowVi : right.actionNowEn} />
-            <div className="disclaimer-note" style={{ marginTop: '10px' }}>
+            <RichText text={isVi ? right.actionNowVi : right.actionNowEn} knownCodes={knownCodes} />
+            <div className="disclaimer-note mt-10">
               <strong>{isVi ? 'Cơ quan tiếp nhận:' : 'Channels:'}</strong>{' '}
               {isVi ? right.channelsVi : right.channelsEn}
             </div>
@@ -367,7 +381,7 @@ export default function ReportsHub({
       {/* Two-Sided Evidence Comparison */}
       <div className="report-comparison">
         <div className="box-kicker tone-teal">
-          {isVi ? 'ĐỐI CHIẾU HAI CHIỀU (ĐẶT CẠNH NHAU)' : 'SIDE-BY-SIDE RECORD COMPARISON'}
+          {isVi ? 'Đối chiếu hai chiều (đặt cạnh nhau)' : 'Side-by-side record comparison'}
         </div>
         <div className="compare-grid">
           <div className="compare-col compare-col-neutral">
@@ -389,12 +403,12 @@ export default function ReportsHub({
       <div className="report-codes-section">
         <div className="badge-row">
           <div>
-            <div className="box-kicker tone-accent" style={{ margin: 0 }}>
+            <div className="box-kicker tone-accent m-0">
               {isVi
-                ? `DANH SÁCH MÃ HỒ SƠ THUỘC CHỦ ĐỀ NÀY (${filteredItems.length}/${activeDeck.items.length} DÒNG)`
-                : `ISSUE CODES IN THIS REPORT (${filteredItems.length}/${activeDeck.items.length} ROWS)`}
+                ? `Danh sách mã hồ sơ thuộc chủ đề này (${filteredItems.length}/${activeDeck.items.length} dòng)`
+                : `Issue codes in this report (${filteredItems.length}/${activeDeck.items.length} rows)`}
             </div>
-            <p className="disclaimer-note" style={{ marginTop: '4px' }}>
+            <p className="disclaimer-note mt-4">
               {isVi
                 ? 'Bấm vào từng dòng để mở đủ Hồ sơ chứng từ 4 phần. Dữ liệu trích nguyên văn từ sổ theo dõi đã ẩn danh.'
                 : 'Click any row to inspect the 4-part evidentiary dossier. Individual records preserve Vietnamese legal wording.'}
@@ -435,6 +449,7 @@ export default function ReportsHub({
               {visibleReportItems.map((it) => {
                 const isOpen = expandedCode === it.code;
                 const rowView = getListItemView(it, storyRegistry, lang);
+                const levelBadge = getPublicLevelBadge(it, lang);
 
                 if (rowView.hasStory) {
                   return (
@@ -442,12 +457,14 @@ export default function ReportsHub({
                       <tr
                         className={`issue-row ${isOpen ? 'expanded' : ''}`}
                         data-story-row={rowView.code}
+                        tabIndex={0}
+                        onKeyDown={(e) => handleRowKeyDown(e, rowView.code, isOpen)}
                         onClick={() => updateView({ expandedCode: isOpen ? null : rowView.code })}
                       >
                         <td>
                           <code>{rowView.code}</code>
                           {rowView.languageNoticeNeeded && (
-                            <div className="disclaimer-note" lang="en" style={{ marginTop: '3px' }}>
+                            <div className="disclaimer-note mt-3" lang="en">
                               VI only
                             </div>
                           )}
@@ -457,11 +474,11 @@ export default function ReportsHub({
                           <div className="disclaimer-note">{rowView.topicLabel}</div>
                           <div className="story-row-lead">{rowView.lead}</div>
                         </td>
-                        <td style={{ whiteSpace: 'nowrap' }}>
-                          <span className={`badge ${rowView.level === 1 ? 'badge-gold' : rowView.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
-                            M{rowView.level}
+                        <td className="cell-nowrap">
+                          <span className={`badge ${levelBadge.badgeClass}`} title={levelBadge.fullLabel}>
+                            {levelBadge.shortLabel}
                           </span>
-                          <div style={{ marginTop: '4px', fontSize: '0.72rem' }}><code>{rowView.pl}</code></div>
+                          <div className="cell-pl-code"><code>{rowView.pl}</code></div>
                         </td>
                         <td>
                           <div className="story-fig-label">{rowView.primaryFigure.label}</div>
@@ -535,21 +552,21 @@ export default function ReportsHub({
                                 <div className="dossier-box dossier-teal">
                                   <div className="box-kicker tone-teal">{rowView.explainTitle}</div>
                                   {rowView.explainedEntries.map((entry) => (
-                                    <p key={entry.id} style={{ margin: '4px 0' }}>{entry.text}</p>
+                                    <p key={entry.id} className="story-summary-p">{entry.text}</p>
                                   ))}
                                 </div>
                                 <div className="dossier-box dossier-bronze">
                                   <div className="box-kicker tone-amber">Vì sao cư dân vẫn cần làm rõ?</div>
-                                  <p style={{ margin: '4px 0' }}>{rowView.gap}</p>
+                                  <p className="story-summary-p">{rowView.gap}</p>
                                   {rowView.followEntries.map((entry) => (
-                                    <p key={entry.id} style={{ margin: '6px 0 0' }}>
+                                    <p key={entry.id} className="story-summary-follow">
                                       <strong>{entry.dateLabel}:</strong> {entry.text}
                                     </p>
                                   ))}
                                 </div>
-                                <div className="dossier-box dossier-navy" style={{ gridColumn: '1 / -1' }}>
+                                <div className="dossier-box dossier-navy dossier-span-full">
                                   {rowView.requestEntries && rowView.requestEntries.length > 0 && (
-                                    <div style={{ marginBottom: '12px' }}>
+                                    <div className="story-summary-req-group">
                                       <div className="box-kicker tone-accent">
                                         Cư dân đã hỏi gì và nhận được phản hồi nào?
                                       </div>
@@ -563,13 +580,13 @@ export default function ReportsHub({
                                           <div
                                             key={reqEntry.index}
                                             data-testid={`reports-summary-req-${reqEntry.index}`}
-                                            style={{ margin: '6px 0 8px' }}
+                                            className="story-summary-req-item"
                                           >
                                             <strong>
                                               {reqEntry.question} ({`Câu hỏi · ${reqEntry.questionRecord.dateLabel}`})
                                             </strong>
-                                            <div style={{ marginTop: '2px' }}>{reqEntry.result}</div>
-                                            <div className="disclaimer-note" style={{ marginTop: '3px' }}>
+                                            <div className="mt-2">{reqEntry.result}</div>
+                                            <div className="disclaimer-note mt-3">
                                               {reqEntry.answerLabel}
                                               {showAnswerDate ? ` · Phản hồi ${reqEntry.answerRecord.dateLabel}` : ''}
                                               {reqEntry.deliveryVisible
@@ -583,11 +600,11 @@ export default function ReportsHub({
                                   )}
                                   <div className="box-kicker tone-accent">{rowView.closingSection.heading}</div>
                                   {rowView.closingSection.docs.map((docItem, dIdx) => (
-                                    <p key={dIdx} style={{ margin: '4px 0' }}>
+                                    <p key={dIdx} className="story-summary-p">
                                       <strong>{docItem.docTitle}:</strong> {docItem.question}
                                     </p>
                                   ))}
-                                  <p style={{ margin: '6px 0 0' }}>{rowView.nextAction}</p>
+                                  <p className="story-summary-follow">{rowView.nextAction}</p>
                                 </div>
                               </div>
                             </div>
@@ -598,28 +615,33 @@ export default function ReportsHub({
                   );
                 }
 
+                const pub = getPublicItemDisplay(it, lang);
+
                 return (
                   <React.Fragment key={it.code}>
                     <tr
                       className={`issue-row ${isOpen ? 'expanded' : ''}`}
+                      tabIndex={0}
+                      onKeyDown={(e) => handleRowKeyDown(e, it.code, isOpen)}
                       onClick={() => updateView({ expandedCode: isOpen ? null : it.code })}
                     >
                       <td>
                         <code>{it.code}</code>
                       </td>
                       <td>
-                        <strong>{(!isVi && it.titleEn) ? it.titleEn : it.title}</strong>
+                        <strong>{pub.title}</strong>
                         <div className="disclaimer-note">{it.chapter}</div>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        <span className={`badge ${it.level === 1 ? 'badge-gold' : it.level === 2 ? 'badge-bronze' : 'badge-teal'}`}>
-                          M{it.level}
+                      <td className="cell-nowrap">
+                        <span className={`badge ${levelBadge.badgeClass}`} title={levelBadge.fullLabel}>
+                          {levelBadge.shortLabel}
                         </span>
-                        <div style={{ marginTop: '4px', fontSize: '0.72rem' }}><code>{it.pl}</code></div>
+                        <div className="cell-pl-code"><code>{it.pl}</code></div>
                       </td>
                       <td>
                         <RichInline
-                          text={(!isVi && it.amountEn) ? it.amountEn : it.amount}
+                          text={pub.amount}
+                          knownCodes={knownCodes}
                           onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                         />
                       </td>
@@ -649,28 +671,32 @@ export default function ReportsHub({
                               <div className="dossier-box dossier-teal">
                                 <div className="box-kicker tone-teal">{isVi ? '1 · Đã ghi nhận trên chứng từ' : '1 · Documented'}</div>
                                 <RichInline
-                                  text={(!isVi && it.verifiedEn) ? it.verifiedEn : it.verified}
+                                  text={pub.verified}
+                                  knownCodes={knownCodes}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-bronze">
                                 <div className="box-kicker tone-amber">{isVi ? '2 · Phạm vi chứng từ và Nội dung cần làm rõ' : '2 · Clarifications'}</div>
                                 <RichInline
-                                  text={(!isVi && it.verificationEn) ? it.verificationEn : it.verification}
+                                  text={pub.verification}
+                                  knownCodes={knownCodes}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-navy">
                                 <div className="box-kicker tone-accent">{isVi ? '3 · Kiến nghị xử lý' : '3 · Action'}</div>
                                 <RichInline
-                                  text={(!isVi && it.actionEn) ? it.actionEn : it.action}
+                                  text={pub.action}
+                                  knownCodes={knownCodes}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
                               <div className="dossier-box dossier-slate">
                                 <div className="box-kicker tone-muted">{isVi ? '4 · Căn cứ pháp lý' : '4 · Legal Basis'}</div>
                                 <RichInline
-                                  text={(!isVi && it.legalBasisEn) ? it.legalBasisEn : it.legalBasis}
+                                  text={pub.legalBasis}
+                                  knownCodes={knownCodes}
                                   onCodeRef={(code) => onNavigateTarget && onNavigateTarget({ targetTab: 'verify', issueId: code })}
                                 />
                               </div>
@@ -686,7 +712,7 @@ export default function ReportsHub({
           </table>
         </div>
 
-        <div className="btn-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="btn-row btn-row-between">
           {levelFilter === 'ALL' && filteredItems.length > 15 ? (
             <button
               type="button"

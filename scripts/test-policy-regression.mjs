@@ -249,7 +249,8 @@ test('VL-03: rejects header version mismatch and invalid calendar dates', (t) =>
   assert.equal(rVer.ok, false);
   assert.ok(rVer.fileErrors.some((e) => e.includes('GEMINI.md') && e.includes('!=')));
 
-  const badDateContent = '<!-- version: v1.0.0 | updated: 2026-02-31 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# bad\n';
+  const badDateContent =
+    '<!-- version: v1.0.0 | updated: 2026-02-31 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# bad\n';
   fs.writeFileSync(path.join(dir, 'AGENTS.md'), badDateContent, 'utf8');
   const badDateLock = structuredClone(lockObj);
   badDateLock.files['AGENTS.md'] = {
@@ -334,7 +335,6 @@ test('VL-07: requires strict semver version bump vs base commit when governed fi
       'skills/web_portal.md': { version: 'v1.2.0', updated: '2026-12-16', sha256: hashA }
     }
   };
-
   // Positive: bumped versions + unchanged file + newly added canonical file (no base entry)
   const goodHead = {
     ...VERSION_LOCK_META,
@@ -381,7 +381,6 @@ test('VL-07: requires strict semver version bump vs base commit when governed fi
 
 test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json is missing, invalid JSON, or invalid structure', (t) => {
   const scopeGateScript = path.join(ROOT, 'scripts/check-scope-gate.mjs');
-
   function makeRepoWithBase(baseLockRaw) {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'portal-vl08-'));
     t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
@@ -397,7 +396,6 @@ test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json 
           GIT_COMMITTER_EMAIL: 'test@example.com'
         }
       });
-
     git(['init', '-b', 'main']);
     const initialGemini =
       '<!-- version: v1.0.0 | updated: 2026-12-20 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI\n';
@@ -407,7 +405,6 @@ test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json 
     }
     git(['add', '.']);
     git(['commit', '-m', 'base commit']);
-
     git(['checkout', '-b', 'feature/test']);
     const updatedGemini =
       '<!-- version: v1.1.0 | updated: 2026-12-23 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI updated\n';
@@ -426,7 +423,6 @@ test('VL-08: check-scope-gate.mjs --pr fails closed when base version-lock.json 
     fs.writeFileSync(path.join(repo, 'version-lock.json'), JSON.stringify(headLock, null, 2) + '\n', 'utf8');
     git(['add', '.']);
     git(['commit', '-m', 'update governed file']);
-
     return spawnSync(process.execPath, [scopeGateScript, '--pr'], {
       cwd: repo,
       encoding: 'utf8',
@@ -466,7 +462,6 @@ test('VL-09: check-scope-gate.mjs --pr checks full multi-commit range and fails 
         GIT_COMMITTER_EMAIL: 'test@example.com'
       }
     });
-
   git(['init', '-b', 'main']);
   const initialGemini =
     '<!-- version: v1.0.0 | updated: 2026-12-20 | domain: web-portal-public | master: github:theartofnoting/portal -->\n# GEMINI\n';
@@ -492,7 +487,6 @@ test('VL-09: check-scope-gate.mjs --pr checks full multi-commit range and fails 
   fs.appendFileSync(path.join(repo, 'GEMINI.md'), '\nUnbumped edit in commit 1\n', 'utf8');
   git(['add', 'GEMINI.md']);
   git(['commit', '-m', 'commit 1: edit governed file without lock']);
-
   fs.writeFileSync(path.join(repo, 'README.md'), '# README\n', 'utf8');
   git(['add', 'README.md']);
   git(['commit', '-m', 'commit 2: unrelated readme edit']);

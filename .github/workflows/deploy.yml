@@ -29,6 +29,14 @@ jobs:
         run: npm ci
       - name: Run QA Validation Gates (Security, 130/130 Coverage, Anti-Spin, Zero-PII)
         run: npm run validate
+      - name: Run Fail-Closed Publish Gate & Regressions
+        run: npm run check:publish-gate && npm run test:publish-gate
+      - name: Run Policy & Story B+ Contract Regressions (Synthetic Only)
+        run: npm run test:policy-regression
+      - name: Run Frontend Static Lint & Unit Tests
+        run: npm run lint && npm run test:fe-unit
+      - name: Enforce Strict Production Release Publish Gate (Fail-Closed, Fail-Fast)
+        run: node scripts/publish-gate.mjs --release
       - name: Run Source Integrity Audit
         run: npm run audit:integrity
       - name: Build static portal
@@ -61,8 +69,6 @@ jobs:
           path: .ci-artifacts
           include-hidden-files: true
           retention-days: 14
-      - name: Enforce Strict Production Release Publish Gate (Fail-Closed)
-        run: node scripts/publish-gate.mjs --release
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -110,7 +110,7 @@ const governedChanged = changedFiles.filter(
 );
 if (governedChanged.length > 0 && !changedFiles.includes('version-lock.json')) {
   console.error(
-    `SCOPE GATE FAILED (${modeLabel}): Governed instruction file(s) changed without updating version-lock.json:\n` +
+    `SCOPE GATE FAILED (${modeLabel}): Governed file(s) changed without updating version-lock.json:\n` +
       governedChanged.map((f) => ` - ${f}`).join('\n')
   );
   process.exit(1);

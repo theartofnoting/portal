@@ -103,7 +103,6 @@ export function buildReportCategories(issueGroups, overview, storyRegistry = nul
   for (const g of groups) {
     deckMap[g.id] = buildDeckForRight(g, allItems, overview, storyRegistry);
   }
-
   return categories
     .map((cat) => ({
       ...cat,

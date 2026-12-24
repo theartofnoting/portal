@@ -43,6 +43,9 @@ jobs:
       - name: Run Policy & Story B+ Contract Regressions (Synthetic Only)
         run: npm run test:policy-regression
 
+      - name: Run Frontend Static Lint & Unit Tests
+        run: npm run lint && npm run test:fe-unit
+
       - name: Run Source Integrity Audit
         run: npm run audit:integrity
 
