@@ -402,7 +402,7 @@ def run_tests() -> int:
             public_items = load_public_items()
             approved_codes = [it["code"] for it in public_items if is_approved(it)]
 
-            # TC-W01: Overview (D-028): approved issues first, 5 topics, search, and the aggregate figures kept in a disclosure
+            # TC-W01: Overview (D-028): approved issues first, 5 topics, search, and no unapproved aggregate copy (D-029)
             page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
             page.wait_for_selector('[data-testid="hero-heading"]', timeout=10000)
             default_theme_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
@@ -414,18 +414,9 @@ def run_tests() -> int:
                 "els => els.map(e => e.dataset.issueOpen)"
             )
             topic_cnt = page.locator('[data-testid="topic-list"] li').count()
-            ledger = page.locator('[data-testid="home-ledger"]')
-            ledger_closed = ledger.get_attribute("open") is None
-            ledger.locator("summary").click()
-            hero_text = ledger.inner_text()
-            index_cnt = page.locator(".index-list .index-row").count()
-
-            tier_titles = []
-            tier_btns = page.locator(".stakeholder-tab")
-            for idx in range(tier_btns.count()):
-                tier_btns.nth(idx).click()
-                tier_titles.append(page.locator(".stakeholder-title").inner_text().strip())
-            tier_btns.nth(0).click()
+            home_text = page.locator(".rx-home").inner_text()
+            track = page.locator('[data-testid="public-track"] li').evaluate_all("n => n.map(x => x.dataset.state)")
+            aggregate_cnt = page.locator('[data-testid="home-ledger"], .stakeholder-tab, .index-row').count()
 
             # Capture Light-mode baseline styles before toggling theme
             light_styles = page.evaluate("""() => {
@@ -452,23 +443,21 @@ def run_tests() -> int:
                 default_theme_attr == "light"
                 and brand_badge_cnt == 0
                 and hero_heading_vis
-                and "57,58 tỷ" in hero_text
-                and "22/11/2026" in hero_text
-                and "PHẢI MINH BẠCH" not in hero_text
+                and "57,58 tỷ" not in home_text
+                and "22/11/2026" not in home_text
+                and track == ["known", "open", "waiting"]
                 and search_vis
                 and cta_actions
                 and len(featured) == min(3, len(approved_codes))
                 and set(featured) <= set(approved_codes)
                 and topic_cnt == 5
-                and ledger_closed
-                and index_cnt == 4
-                and len(set(tier_titles)) == 3
+                and aggregate_cnt == 0
             )
             record_case(
                 results,
                 "TC-W01",
                 w01_ok,
-                f"Overview Platinum-Emerald default ({default_theme_attr}), brandBadges={brand_badge_cnt}, search={search_vis}, featured={featured} (approved only), topics={topic_cnt}, index={index_cnt}, 3 stakeholder views distinct",
+                f"Overview Platinum-Emerald default ({default_theme_attr}), brandBadges={brand_badge_cnt}, search={search_vis}, featured={featured} (approved only), topics={topic_cnt}, track={track}, unapproved aggregate blocks={aggregate_cnt}",
             )
 
             # TC-W02: Interactive Household Calculator
@@ -483,8 +472,9 @@ def run_tests() -> int:
                 before_calc != after_area
                 and after_area != after_rate
                 and "NaN" not in after_rate
-                and "36.7" in after_rate
-                and "Phí quản lý trong 3 năm" in after_rate
+                and "36,7" in after_rate
+                and "không phải số đã thu" in after_rate
+                and "Tỷ trọng quỹ" not in after_rate
                 and "Góp quỹ" not in after_rate
             )
             record_case(
@@ -1432,10 +1422,9 @@ def run_tests() -> int:
                 attach_listeners(spage)
 
                 spage.goto(f"file://{standalone_path}#/tong-quan", wait_until="load")
-                spage.wait_for_selector('[data-testid="home-ledger"]', timeout=10000)
+                spage.wait_for_selector('[data-testid="public-track"]', timeout=10000)
                 has_bundle = spage.evaluate("Boolean(window.__PORTAL_BUNDLE__)")
-                spage.locator('[data-testid="home-ledger"] summary').click()
-                s_hero = spage.locator('[data-testid="home-ledger"]').inner_text()
+                s_hero = spage.locator('[data-testid="featured-issues"] [data-issue-open]').count()
                 s_fonts = spage.evaluate("""async () => {
                     await document.fonts.ready;
                     return Array.from(document.fonts)
@@ -1457,7 +1446,7 @@ def run_tests() -> int:
                 spage.screenshot(path=os.path.join(ARTIFACT_DIR, "portal_standalone_desktop.png"))
                 ctx_standalone.close()
 
-                w14_ok = has_bundle and ("57,58 tỷ" in s_hero) and s_font_ok and s_init_rows == 25 and s_rows == 133
+                w14_ok = has_bundle and s_hero == 3 and s_font_ok and s_init_rows == 25 and s_rows == 133
                 record_case(
                     results,
                     "TC-W14",

@@ -1,4 +1,4 @@
-<!-- version: v1.2.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.3.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
 
 > **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
@@ -48,6 +48,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-026** | 2026-12-23 | Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (FE-04) | `Active` | Khóa 5 tệp chuẩn theo canonical manifest, hợp nhất kiểm tra + tăng phiên bản fail-closed so với base commit (`VL-01..VL-09`, không fallback `HEAD~1`), tích hợp quy tắc báo cáo 5–10 dòng trực tiếp tại `GEMINI.md` (`AGENTS.md` dẫn chiếu). |
 | **D-027** | 2026-12-23 | FE-01: Kiểm định ngày lịch & trình tự thời gian Story B+ (lỗi 1–4), bàn giao lỗi 5–7 cho M03.2 | `Active` | Kiểm theo allowlist `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`/`DD/MM/YYYY`, mọi biến thể có chữ số ngoài 2 chuẩn đều FAIL) + tách riêng `ALLOWED_NON_DATE_LABELS`; kiểm `SOURCE_AFTER_AS_OF`, `EVENT_AFTER_AS_OF` (chỉ miễn bản ghi riêng cho `scheduled`), `MISSING_QUESTION_DATE`/`ANSWER_DATE`/`DELIVERY_DATE` (`ST-16..ST-19`); bàn giao lỗi 5–7 cho M03.2. |
 | **D-028** | 2026-12-24 | FE-02: Cư dân đọc nhanh từ bản đã duyệt, tiến độ thật từ `0%`, liên kết sâu chỉ cho mã đã duyệt | `Active` | Tổng quan mở bằng tối đa 3 vấn đề đã duyệt; `#/bao-cao/<MÃ>` chỉ mở mã qua cổng biên tập; tìm không dấu; trường thiếu hiện trạng thái chờ. Thay một phần `D-005`. |
+| **D-029** | 2026-12-24 | FE-05: Nội dung trang Tổng quan chưa duyệt nằm ngoài kho mã | `Proposed` | Bản công khai không chứa nội dung, mã định danh hay hash của gói chưa duyệt. Trang chủ dùng bố cục mới, chỉ hiện câu đã qua cổng biên tập, không mời ký. Thay một phần `D-028` khi được duyệt. |
 
 ---
 
@@ -244,3 +245,18 @@ Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại 
 - **Thay thế.** Thay phần bố cục Tổng quan, trang vào Báo cáo và tiến độ khởi đầu sẵn của `D-005`. Giữ 5 tuyến, `D-007`, `D-003`, `D-004` và các luật còn lại.
 - **Giới hạn.** Không sửa `public/`. Giữ phạm vi `6/127` và `sendApproved = 0`. Trường "Ảnh hưởng đến cư dân" và "Phản hồi" chờ Miền A giao nội dung đã duyệt.
 - **Kiểm chứng.** `FE-U11..FE-U14`, `TC-W01`, `TC-W03`, `TC-W15..TC-W18`. Xem [ADR-016](./docs/ADR.md#adr-016).
+
+### `D-029` — FE-05: Tách nội dung chưa duyệt khỏi bản công khai (24/12/2026)
+
+- **Bối cảnh.** Một bản nháp đã đặt nội dung chưa duyệt trong `public/data` rồi ẩn bằng cờ dựng. Tệp tĩnh vẫn chứa nguyên văn. Hash của hồ sơ gốc cũng không chứng minh câu chữ đúng.
+- **Quy tắc (`Proposed`):**
+  1. Gói nội dung và trang xem riêng nằm ngoài kho mã. `vite.config.js` chỉ có gói rỗng. Chỉ `scripts/build-private-overview.mjs` nhận gói thật.
+  2. Mỗi câu, kể cả nhãn và nút, có vị trí, loại, phiên bản, hash câu chữ, quyền kênh và nguồn riêng. Thiếu một câu thì không dựng trang.
+  3. Mọi con số phải khớp dữ kiện có kiểu, và dữ kiện phải có trong đoạn trích nguồn.
+  4. Gói không được mang trạng thái duyệt. Chủ nguồn, AM và người duyệt phát hành xác nhận ở tệp riêng, ba người khác nhau, đúng phiên bản. Kết quả chỉ để báo cáo.
+  5. Trang chủ không mời ký phiếu và không suy ra phần sở hữu quỹ của từng căn hộ.
+  6. Khi không có gói riêng, trang chủ vẫn dùng bố cục mới (`PublicOverview.jsx`). Mọi câu về tòa nhà lấy từ `getQuickRead`, tối đa 3 mã theo `D-028`. Khối số liệu tổng hợp, ba góc nhìn và số liệu chủ đề chưa có trạng thái duyệt nên không hiện ở trang chủ công khai. Điểm này thay câu "Bốn lớp số liệu cùng ba góc nhìn nằm trong khối mở rộng" của `D-028`. Dữ liệu gốc giữ nguyên.
+  7. Lệnh dựng riêng chỉ ghi vào thư mục mới hoặc rỗng và không xóa gì.
+  8. Cổng phát hành không dựa vào dấu hiệu gói riêng. Tệp và trường JSON lạ bị từ chối theo `scripts/public-assets.snapshot.json`, và mọi tệp dựng phải trùng từng byte với bản dựng lại sạch. Đổi ảnh chụp cấu trúc phải được duyệt cùng dữ liệu.
+- **Giới hạn.** Kiểm máy không chứng minh ý nghĩa câu văn. Tệp xác nhận JSON không chứng minh danh tính người ký. Không sửa `public/`. Giữ phạm vi `6/127`, `sendApproved = 0`, 5 tuyến và `D-007`.
+- **Kiểm chứng.** `OP-01` đến `OP-10`, `FE-U03`, `TC-W02`, `TC-W01`, `TC-W14`, `scripts/check-dist-isolation.mjs`, `scripts/test-overview-isolation.py`. Quy ước phát hành và lệnh chạy lại ở [QA_PROCESS.md](./QA_PROCESS.md).

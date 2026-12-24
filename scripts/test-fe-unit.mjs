@@ -86,25 +86,22 @@ test('FE-U02: getRouteDocumentTitle generates localized per-route and per-right 
   assert.match(tVerifyEn, /Verification Archive/);
 });
 
-test('FE-U03: computeApartmentEstimate calculates exact management fee and proportional shares', () => {
+test('FE-U03: computeApartmentEstimate calculates the service fee and never a share of the funds', () => {
   const est = computeApartmentEstimate({
     areaM2: 101.5,
     feeRate: 20000,
-    overview: overviewMetrics,
-    siteConfig
+    overview: overviewMetrics
   });
   assert.equal(est.numericArea, 101.5);
   assert.ok(Math.abs(est.monthlyFeeM - 2.03) < 1e-9);
   assert.ok(Math.abs(est.yearlyFeeM - 24.36) < 1e-9);
-  assert.ok(Math.abs(est.threeYearFeeM - 73.08) < 1e-9);
-  assert.ok(est.shareOfFundM > 0);
+  assert.deepEqual(Object.keys(est).filter((k) => /share|fund|year\w*3|three/i.test(k)), []);
   assert.ok(est.presets.length > 0);
 
   const clampedEst = computeApartmentEstimate({
     areaM2: 5,
     feeRate: 0,
-    overview: overviewMetrics,
-    siteConfig
+    overview: overviewMetrics
   });
   assert.equal(clampedEst.numericArea, 20);
   assert.equal(clampedEst.monthlyFeeM, 0);

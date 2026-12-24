@@ -13,9 +13,18 @@ function devCspRelaxPlugin() {
   };
 }
 
+/** The public app has no overview packet. Only scripts/build-private-overview.mjs supplies one. */
+function emptyOverviewPacketPlugin() {
+  return {
+    name: 'empty-overview-packet',
+    resolveId: (id) => (id === 'virtual:overview-packet' ? '\0empty-overview-packet' : null),
+    load: (id) => (id === '\0empty-overview-packet' ? 'export default null;' : null)
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), devCspRelaxPlugin()],
+  plugins: [react(), devCspRelaxPlugin(), emptyOverviewPacketPlugin()],
   // AI Studio Preview only (isolated from GitHub baseline 9babc72)
   server: {
     host: '0.0.0.0',
