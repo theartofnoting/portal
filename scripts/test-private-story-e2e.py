@@ -9,6 +9,7 @@ Chạy độc lập ngoài cổng phát hành công khai:
       python3 scripts/test-private-story-e2e.py
   - Khi chưa có tệp thật (kiểm thử kỹ thuật bằng dữ liệu tổng hợp trong bộ nhớ tạm ngoài repo):
       python3 scripts/test-private-story-e2e.py
+  - CI và `npm run test:private-e2e` luôn dùng --synthetic-only: có PRIVATE_INPUT/PRIVATE_SHA256 thì dừng (mã 2).
 
 Kiểm tra đầy đủ:
   1. Đổi gói liên tiếp (race condition guard) & từ chối gói sai audience / sai SHA-256.
@@ -32,6 +33,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 PORTAL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -292,6 +294,166 @@ def maybe_save_screenshot(page, filename: str) -> None:
     page.screenshot(path=os.path.join(ARTIFACT_DIR, filename), full_page=True)
 
 
+# App.jsx showToast() clears itself after 2500 ms; allow scheduling slack but fail if it lingers.
+TOAST_MAX_MS = 3500
+
+# Real hit-test: a target counts as clear only if every sampled point is inside the viewport and
+# the topmost element there is the target or its descendant. An ancestor on top (e.g. a ::after overlay) is a failure.
+OCCLUSION_JS = """(el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return 'not rendered';
+    for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.2], [0.85, 0.2], [0.15, 0.8], [0.85, 0.8]]) {
+        const x = r.left + r.width * fx, y = r.top + r.height * fy;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return `outside viewport at y=${Math.round(y)}`;
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !el.contains(hit)) {
+            return `covered by ${hit ? hit.tagName + '.' + hit.className : 'nothing'} at y=${Math.round(y)}`;
+        }
+    }
+    return '';
+}"""
+
+
+def assert_clear(page, selector: str, where: str) -> None:
+    targets = page.locator(selector)
+    assert targets.count() > 0, f"{where}: missing target {selector}"
+    for i in range(targets.count()):
+        problem = targets.nth(i).evaluate(OCCLUSION_JS)
+        assert problem == "", f"{where}: {selector}[{i}] {problem}"
+
+
+def save_viewport(page, name: str) -> None:
+    if ARTIFACT_DIR:
+        os.makedirs(ARTIFACT_DIR, exist_ok=True)
+        page.screenshot(path=os.path.join(ARTIFACT_DIR, f"viewport_{name}.png"))
+
+
+def wait_toast_gone(page, where: str) -> None:
+    try:
+        page.wait_for_selector(".toast", state="detached", timeout=TOAST_MAX_MS)
+    except PlaywrightTimeoutError:
+        raise AssertionError(f"{where}: toast still on screen after {TOAST_MAX_MS} ms") from None
+
+
+def scroll_to(page, y_expr: str) -> None:
+    page.evaluate(f"window.scrollTo({{ top: {y_expr}, behavior: 'instant' }})")
+    page.wait_for_timeout(120)
+
+
+def check_reading_viewports(page, tag: str) -> None:
+    """Stable-state viewport checks (never full-page): text being read and its controls must not be covered."""
+    wait_toast_gone(page, tag)
+
+    scroll_to(page, "0")
+    save_viewport(page, f"{tag}_1top_stable")
+    for selector in ('[data-testid="story-back-btn"]', ".bp h1", ".bp-money .bp-cite"):
+        assert_clear(page, selector, f"{tag} top")
+
+    # The Story tab differs by record type: resident questions with their citations, or points to cross-check.
+    if page.locator('[data-testid="story-requests-section"]').count() > 0:
+        section = '[data-testid="story-request-0"]'
+        targets = (f"{section} h3", f"{section} .bp-cite")
+    else:
+        section = '[data-testid="story-empty-requests-check"]'
+        targets = (f"{section} h2", f"{section} h3")
+    page.locator(section).evaluate("(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })")
+    page.wait_for_timeout(120)
+    save_viewport(page, f"{tag}_2mid_story_stable")
+    for selector in targets:
+        assert_clear(page, selector, f"{tag} mid story")
+
+    # "Next section" jumps to the tab strip, which must land below the sticky header.
+    page.locator(".bp-next button").click()
+    page.wait_for_timeout(120)
+    save_viewport(page, f"{tag}_2mid_tabs_stable")
+    for selector in ("#bp-tab-1", "#bp-content h2", "#bp-content .bp-doc:first-of-type h3"):
+        assert_clear(page, selector, f"{tag} mid")
+    for selector in (".bp-next button", ".bp-return button"):
+        page.locator(selector).evaluate("(el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })")
+        assert_clear(page, selector, f"{tag} mid")
+
+    scroll_to(page, "document.documentElement.scrollHeight")
+    save_viewport(page, f"{tag}_3bottom_stable")
+    for selector in (".footer-copy", "footer button"):
+        assert_clear(page, selector, f"{tag} bottom")
+
+
+def check_toast_lifecycle(page, tag: str) -> None:
+    """Raise a real toast (locked print), capture it while visible, then require it to clear by itself."""
+    wait_toast_gone(page, tag)
+    scroll_to(page, "document.documentElement.scrollHeight")
+    page.locator("footer button", has_text="In A4").click()
+    try:
+        page.wait_for_selector(".toast", timeout=1000)
+    except PlaywrightTimeoutError:
+        raise AssertionError(f"{tag}: locked print raised no notice (print lock missing?)") from None
+    started = time.monotonic()
+    covered = page.evaluate(
+        """() => [...document.querySelectorAll('button, a')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return hit && hit.closest('.toast');
+        }).map((el) => el.innerText.trim())"""
+    )
+    save_viewport(page, f"{tag}_4toast_visible")
+    wait_toast_gone(page, tag)
+    elapsed = time.monotonic() - started
+    assert_clear(page, "footer button", f"{tag} after toast")
+    print(f"[INFO] {tag}: toast cleared after ~{elapsed:.1f}s; controls covered while visible: {covered or 'none'}")
+
+
+def check_occlusion_negative_controls(page, tag: str) -> None:
+    """The detector itself must fail on a fixed overlay and on content scrolled under the sticky header."""
+
+    def must_fail(selector: str, label: str, expected: str) -> None:
+        try:
+            assert_clear(page, selector, label)
+        except AssertionError as err:
+            assert expected in str(err), f"{label}: failed for the wrong reason: {err}"
+            return
+        raise RuntimeError(f"{tag}: negative control not detected: {label}")
+
+    scroll_to(page, "0")
+    assert_clear(page, ".bp h1", f"{tag} control baseline")
+    page.evaluate(
+        """() => {
+            const r = document.querySelector('.bp h1').getBoundingClientRect();
+            const d = document.createElement('div');
+            d.className = 'e2e-overlay';
+            d.style.cssText = `position:fixed;z-index:9999;left:0;right:0;top:${r.top}px;height:${r.height}px`;
+            document.body.appendChild(d);
+        }"""
+    )
+    must_fail(".bp h1", "overlay", "covered by DIV.e2e-overlay")
+    page.evaluate("document.querySelector('.e2e-overlay').remove()")
+    scroll_to(page, "document.querySelector('.bp h1').getBoundingClientRect().top + window.scrollY - 5")
+    must_fail(".bp h1", "scroll under header", "covered by")
+    scroll_to(page, "0")
+    assert_clear(page, ".bp h1", f"{tag} control restored")
+
+
+def viewport_sample(stories: list[dict]) -> dict[str, str]:
+    """First story with resident requests and first story without, keyed by issue code."""
+    sample = {}
+    for kind, wanted in (("req", True), ("noreq", False)):
+        code = next((st["issueCode"] for st in stories if bool(st["requests"]) is wanted), None)
+        if code:
+            sample[code] = kind
+    return sample
+
+
+def run_viewport_checks(page, tag: str, code: str, sample: dict[str, str]) -> None:
+    if code not in sample:
+        return
+    full_tag = f"{tag}_{sample[code]}_{code}"
+    check_reading_viewports(page, full_tag)
+    if code == next(iter(sample)):
+        check_toast_lifecycle(page, full_tag)
+        check_occlusion_negative_controls(page, full_tag)
+    scroll_to(page, "0")
+    page.locator("#bp-tab-0").click()
+
+
 def reset_verifier_filters(page) -> None:
     reset_btn = page.locator("#sec-verify .filter-bar button", has_text="Xóa lọc")
     if reset_btn.count() > 0 and reset_btn.first.is_visible():
@@ -365,6 +527,7 @@ def verify_story_request_traces(page, st: dict) -> None:
 
 def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: bool) -> None:
     reports_snapshots = {}
+    sample = viewport_sample(stories)
 
     # Path 1: ReportsHub -> Story -> Back for EVERY story
     for st in stories:
@@ -392,12 +555,15 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         h1_txt = page.locator(".bp h1").inner_text().strip()
         money_txt = page.locator(".bp .bp-money").inner_text()
-        bar_txt = page.locator(".bp .bp-bar").inner_text()
+        # Navigation chrome is route-specific; compare only the dossier identity/review metadata.
+        bar_txt = page.locator(".bp .bp-bar-meta").inner_text()
+        assert "Quay lại Báo cáo phản ánh" in page.locator('[data-testid="story-back-btn"]').inner_text()
         assert h1_txt == st["title"]
         assert fig0["note"] in money_txt, f"{viewport_tag} money note mismatch on {code}"
 
         verify_story_request_traces(page, st)
         maybe_save_screenshot(page, f"{viewport_tag}_reports_story_{code}.png")
+        run_viewport_checks(page, f"{viewport_tag}_reports", code, sample)
 
         page.locator("#bp-tab-0").focus()
         page.keyboard.press("End")
@@ -440,7 +606,9 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         h1_txt = page.locator(".bp h1").inner_text().strip()
         money_txt = page.locator(".bp .bp-money").inner_text()
-        bar_txt = page.locator(".bp .bp-bar").inner_text()
+        bar_txt = page.locator(".bp .bp-bar-meta").inner_text()
+        assert "Quay lại Kho tra cứu" in page.locator('[data-testid="story-back-btn"]').inner_text()
+        run_viewport_checks(page, f"{viewport_tag}_verify", code, sample)
         page.locator("#bp-tab-0").focus()
         page.keyboard.press("End")
         src_count = page.locator(".bp button.bp-source").count()
@@ -448,8 +616,12 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         # Scroll + source dialog Escape restoration
         page.evaluate("window.scrollTo(0, 160)")
+        first_source = page.locator(".bp button.bp-source").first
+        # Playwright scrolls off-screen targets before clicking; settle that first so only app-caused jumps count.
+        first_source.scroll_into_view_if_needed()
+        page.wait_for_timeout(100)
         before_y = page.evaluate("window.scrollY")
-        page.locator(".bp button.bp-source").first.click()
+        first_source.click()
         page.wait_for_selector(".bp dialog[open]", timeout=5000)
         page.keyboard.press("Escape")
         page.wait_for_timeout(100)
@@ -470,6 +642,11 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
 
 def main() -> int:
+    synthetic_only = "--synthetic-only" in sys.argv[1:] or os.environ.get("GITHUB_ACTIONS") == "true"
+    if synthetic_only and (os.environ.get("PRIVATE_INPUT") or os.environ.get("PRIVATE_SHA256")):
+        print("Synthetic-only run refuses PRIVATE_INPUT/PRIVATE_SHA256 (fail-closed).", file=sys.stderr)
+        return 2
+
     vite_bin = os.path.join(PORTAL_DIR, "node_modules", ".bin", "vite")
     if not os.path.isfile(vite_bin):
         print("Missing node_modules/.bin/vite — run `npm ci` first.", file=sys.stderr)
@@ -498,6 +675,9 @@ def main() -> int:
     bundle_obj = json.loads(bundle_bytes.decode("utf-8"))
     stories = bundle_obj["stories"]
     assert len(stories) >= 1, "Bundle must contain at least 1 story"
+    if not private_input:
+        assert len(viewport_sample(stories)) == 2, "Synthetic bundle must cover stories with and without requests"
+    print(f"[INFO] Data source: {'private input' if private_input else 'synthetic fixtures'}")
 
     tmp_dir = tempfile.mkdtemp(prefix="vista-priv-e2e-")
     valid_json_path = os.path.join(tmp_dir, "bundle.json")
@@ -532,6 +712,9 @@ def main() -> int:
             page = ctx.new_page()
             downloads = []
             page.on("download", lambda dl: downloads.append(dl.suggested_filename))
+            runtime_errors = []
+            page.on("console", lambda msg: runtime_errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda err: runtime_errors.append(str(err)))
 
             page.goto(f"{BASE_URL}/#/bao-cao", wait_until="networkidle")
             page.wait_for_selector('[data-testid="private-preview-bar"]', timeout=10000)
@@ -562,10 +745,24 @@ def main() -> int:
             page.wait_for_selector("#sec-verify", timeout=5000)
 
             # 4. Verify CSV, Zalo 4:5 PNG, Copy, and Print locks during private preview
-            page.evaluate("window.__vistaPrintCount = 0; window.print = () => { window.__vistaPrintCount += 1; };")
+            # Function form: a bare assignment evaluates to the stub itself, which Playwright would then invoke.
+            page.evaluate(
+                """() => {
+                    window.__vistaPrintCount = 0;
+                    window.__vistaCopyCount = 0;
+                    window.print = () => { window.__vistaPrintCount += 1; };
+                    Object.defineProperty(navigator, "clipboard", {
+                        configurable: true,
+                        value: { writeText: async () => { window.__vistaCopyCount += 1; } }
+                    });
+                }"""
+            )
             assert page.evaluate("document.documentElement.getAttribute('data-private-session')") == "true"
 
-            page.locator('[data-testid="verify-export-csv-btn"]').click()
+            csv_btn = page.locator('[data-testid="verify-export-csv-btn"]')
+            assert csv_btn.get_attribute("aria-disabled") == "true"
+            # aria-disabled fails Playwright actionability; force the click to prove the handler itself blocks export.
+            csv_btn.click(force=True)
             page.wait_for_timeout(200)
             assert len(downloads) == 0, f"CSV export must be blocked in private session, got {downloads}"
 
@@ -577,17 +774,26 @@ def main() -> int:
             assert len(downloads) == 0 and page.evaluate("window.__vistaZaloCardRenderMeta") is None
 
             page.goto(f"{BASE_URL}/#/hanh-dong", wait_until="networkidle")
-            page.wait_for_selector("#action-A2 button.action-cta", timeout=5000)
-            page.locator("#action-A2 button.action-cta").click()
-            page.wait_for_selector(".modal-box", timeout=5000)
-            print_btns = page.locator(".modal-box button", has_text="In")
-            if print_btns.count() > 0:
-                print_btns.first.click()
-            copy_btns = page.locator(".modal-box button", has_text="Sao chép")
-            if copy_btns.count() > 0:
-                copy_btns.first.click()
+            with open(os.path.join(PORTAL_DIR, "public", "data", "resident-actions.json"), encoding="utf-8") as af:
+                action_ids = [a["id"] for a in json.load(af)["actions"] if a.get("modalType")]
+            print_clicks = copy_clicks = 0
+            for action_id in action_ids:
+                page.locator(f"#action-{action_id} button.action-cta").click()
+                page.wait_for_selector(".modal-box", timeout=5000)
+                for copy_btn in page.locator(".modal-box button", has_text="Sao chép").all():
+                    copy_btn.click()
+                    copy_clicks += 1
+                print_btn = page.locator(".modal-box button", has_text="In / Lưu PDF")
+                if print_btn.count() > 0:
+                    print_btn.first.click()  # closes the modal, then triggers print after 40 ms
+                    print_clicks += 1
+                    page.wait_for_timeout(150)
+                else:
+                    page.keyboard.press("Escape")
+                page.wait_for_selector(".modal-box", state="detached", timeout=5000)
+            assert print_clicks >= 1 and copy_clicks >= 1, "print/copy locks were not exercised"
             assert page.evaluate("window.__vistaPrintCount") == 0, "window.print must be blocked in private session"
-            page.keyboard.press("Escape")
+            assert page.evaluate("window.__vistaCopyCount") == 0, "clipboard copy must be blocked in private session"
 
             # 5. Mobile (375x812) full 2-screen suite across ALL stories + Dark Mode check ([P1 #1] verified)
             page.set_viewport_size({"width": 375, "height": 812})
@@ -609,6 +815,7 @@ def main() -> int:
             assert page.locator("[data-story-open]").count() == 0
             assert page.locator("#sec-verify .filter-bar input").first.input_value() == ""
 
+            assert not runtime_errors, f"Console/page errors: {runtime_errors[:5]}"
             browser.close()
         print(
             f"[PASS] Private Story B+ E2E verified ({len(stories)} stories x 2 screens x Desktop 1440px & Mobile 375px, "
