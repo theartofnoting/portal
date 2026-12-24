@@ -43,8 +43,8 @@
       "badgeEn": "Tier 1 · Apartment Owners & Residents",
       "titleVi": "Tác động tới căn hộ và nội dung có thể thực hiện",
       "titleEn": "How this affects your unit & what you can do",
-      "bodyVi": "Danh sách ngày 03/12/2026 ghi nhận 57,58 tỷ đồng tiền gửi 02 quỹ cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn, Tháp 4 hiện khuyết đại diện và nhiệm kỳ Ban quản trị đã kết thúc ngày 22/11/2026. Chủ sở hữu căn hộ có thể ký Phiếu đồng thuận và xác nhận trạng thái tham dự họp.",
-      "bodyEn": "Combined listed deposits of VND 57.58 billion across the two funds await an independent audit by a firm selected at the Condominium Meeting, Tower 4 has no Management Board seat, and the Board term ended on 22 Nov 2026. Apartment owners may sign the Consensus Sheet and confirm attendance.",
+      "bodyVi": "Nhiệm kỳ Ban quản trị đã kết thúc ngày 22/11/2026. Cư dân cần bầu Ban quản trị mới và cần đủ hồ sơ hai quỹ để đối chiếu khi bàn giao. Chủ sở hữu căn hộ có thể ký Phiếu đồng thuận và xác nhận trạng thái tham dự họp.",
+      "bodyEn": "The Management Board's term ended on 22 Nov 2026. Residents need to elect a new Board and need complete records of both funds to check at handover. Apartment owners may sign the Consensus Sheet and confirm attendance.",
       "ctaVi": "Xem 05 Nội dung thực hiện →",
       "ctaEn": "Go to 5 Owner Actions →",
       "tab": "actions"
@@ -92,10 +92,10 @@
       "tone": "navy",
       "valueVi": "57,58 tỷ",
       "valueEn": "VND 57.58B",
-      "titleVi": "1. Số dư tiền gửi liệt kê cần bảo toàn và kiểm toán độc lập",
-      "titleEn": "1. Listed fund deposits to safeguard & independently audit",
-      "descVi": "Danh sách ngày 03/12/2026 ghi nhận 50,80 tỷ đồng Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì) và 6,79 tỷ đồng Quỹ vận hành — tổng cộng 57,58 tỷ đồng (57.584.179.064 đ; hai cấu phần được làm tròn độc lập) — cần kiểm toán độc lập do Hội nghị nhà chung cư lựa chọn đối chiếu số dư và hợp đồng tiền gửi gốc, cùng dự toán thu kinh phí quản lý vận hành 24,84 tỷ đồng/năm.",
-      "descEn": "Combined listed deposits of VND 50.80B (Maintenance Fund) + VND 6.79B (Operating Fund) as of 03/12/2026 — totalling VND 57.58B (components rounded independently) — requiring an independent audit selected by the Condominium Meeting against original deposit contracts, plus VND 24.84B/yr budgeted operating fees."
+      "titleVi": "1. Tiền gửi hai quỹ theo danh sách ngày 03/12/2026",
+      "titleEn": "1. Deposits of both funds as listed on 03/12/2026",
+      "descVi": "Danh sách ngày 03/12/2026 ghi nhận 50,80 tỷ đồng Kinh phí bảo trì phần sở hữu chung (Quỹ bảo trì) và 6,79 tỷ đồng Quỹ vận hành — tổng cộng 57,58 tỷ đồng (57.584.179.064 đ; hai cấu phần được làm tròn độc lập) — cần đối chiếu số dư với sao kê và hợp đồng tiền gửi gốc, cùng dự toán thu kinh phí quản lý vận hành 24,84 tỷ đồng/năm.",
+      "descEn": "Combined listed deposits of VND 50.80B (Maintenance Fund) + VND 6.79B (Operating Fund) as of 03/12/2026 — totalling VND 57.58B (components rounded independently) — to be checked against bank statements and original deposit contracts, plus VND 24.84B/yr budgeted operating fees."
     },
     {
       "id": "L2",
@@ -185,5 +185,82 @@
       "qEn": "8. Where can I verify the underlying records myself before signing?",
       "aEn": "Review the side-by-side comparisons under each of the 5 rights, browse all 130 main issues and 3 related sub-items in the Document and Evidence Search below, and check browser-computed SHA-256 hashes of anonymized summary PDFs."
     }
-  ]
+  ],
+  "brief": {
+    "leadVi": "Nhiệm kỳ Ban quản trị đã kết thúc ngày 22/11/2026. Cư dân cần bầu Ban quản trị mới và cần đủ hồ sơ hai quỹ để đối chiếu khi bàn giao.",
+    "leadEn": "The Management Board's term ended on 22 Nov 2026. Residents need to elect a new Board and need complete records of both funds to check at handover.",
+    "actionVi": "Ký phiếu đồng thuận đề nghị phường tổ chức hội nghị bầu Ban quản trị mới.",
+    "actionEn": "Sign the consensus sheet asking the Ward to convene a meeting to elect a new Board.",
+    "funds": {
+      "labelVi": "Tiền gửi hai quỹ theo danh sách ngày 03/12/2026 (làm tròn)",
+      "labelEn": "Deposits of both funds, listed 03/12/2026 (rounded)",
+      "totalVi": "57,58 tỷ đồng",
+      "totalEn": "VND 57.58B",
+      "parts": [
+        {
+          "id": "maintenance",
+          "amount": 50797821918,
+          "labelVi": "Quỹ bảo trì",
+          "labelEn": "Maintenance Fund",
+          "valueVi": "50,80 tỷ",
+          "valueEn": "VND 50.80B"
+        },
+        {
+          "id": "operating",
+          "amount": 6786357146,
+          "labelVi": "Quỹ vận hành",
+          "labelEn": "Operating Fund",
+          "valueVi": "6,79 tỷ",
+          "valueEn": "VND 6.79B"
+        }
+      ]
+    },
+    "columns": [
+      {
+        "id": "known",
+        "titleVi": "Đã xác định",
+        "titleEn": "What is established",
+        "itemsVi": [
+          "Quyết định 369 ngày 22/11/2023 công nhận Ban quản trị nhiệm kỳ 3 năm, nay đã hết hạn.",
+          "Dự toán phí quản lý năm 2026 của 750 căn hộ là 24,84 tỷ đồng.",
+          "Phường An Phú đã trả lời một phần kiến nghị năm 2025, tại Công văn 474 ngày 09/06/2025."
+        ],
+        "itemsEn": [
+          "Decision 369 of 22 Nov 2023 recognized the Board for a 3-year term, which has now expired.",
+          "The 2026 management fee budget for 750 apartments is VND 24.84B.",
+          "An Phu Ward answered part of the 2025 petition in Official Dispatch 474 of 09 Jun 2025."
+        ]
+      },
+      {
+        "id": "unclear",
+        "titleVi": "Cần làm rõ",
+        "titleEn": "What needs clarifying",
+        "itemsVi": [
+          "Số dư từng tài khoản có khớp sao kê và hợp đồng tiền gửi gốc không?",
+          "Khoản chi Quỹ bảo trì nào các khối thương mại, căn hộ dịch vụ phải cùng trả?",
+          "Các khoản thuế và khoản thu qua tài khoản Ban quản trị có đủ chứng từ, hóa đơn không?"
+        ],
+        "itemsEn": [
+          "Does each account balance match the bank statements and original deposit contracts?",
+          "Which Maintenance Fund costs should the commercial and serviced apartment blocks share?",
+          "Are the tax payments and receipts through the Board's account fully documented and invoiced?"
+        ]
+      },
+      {
+        "id": "request",
+        "titleVi": "Cư dân đề nghị",
+        "titleEn": "What residents request",
+        "itemsVi": [
+          "Phường An Khánh tổ chức hội nghị bầu Ban quản trị mới trong 30 ngày kể từ ngày nhận đơn.",
+          "Giữ nguyên trạng và công khai sao kê, hợp đồng, chứng từ của hai quỹ.",
+          "Hội nghị biểu quyết việc kiểm tra các khoản chi có đúng mục đích hay không."
+        ],
+        "itemsEn": [
+          "An Khanh Ward convenes a meeting to elect a new Board within 30 days of receiving the petition.",
+          "Statements, contracts and vouchers of both funds are preserved and disclosed.",
+          "The meeting votes on checking whether spending served its intended purpose."
+        ]
+      }
+    ]
+  }
 }

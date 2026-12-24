@@ -710,6 +710,7 @@ export default function App({ privateSession = false }) {
               lang={lang}
               overview={overview}
               issueGroups={issueGroups}
+              timeline={timeline}
               communityFund={communityFund}
               heroCfg={heroCfg}
               formatOverviewText={formatOverviewText}

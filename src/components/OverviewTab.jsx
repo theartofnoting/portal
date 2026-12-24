@@ -2,11 +2,15 @@ import React from 'react';
 import { selectFeatured } from '../utils/quickRead.js';
 import IssueCard from './resident/IssueCard.jsx';
 import IssueSearch from './resident/IssueSearch.jsx';
+import OverviewBrief from './resident/OverviewBrief.jsx';
+
+const HOME_ISSUES = 6;
 
 export default function OverviewTab({
   lang,
   overview,
   issueGroups,
+  timeline,
   communityFund,
   heroCfg,
   formatOverviewText,
@@ -29,24 +33,47 @@ export default function OverviewTab({
   const isVi = lang === 'vi';
   const commonFundLabel = isVi ? calcEstimate.commonFundLabelVi : calcEstimate.commonFundLabelEn;
   const million = isVi ? 'triệu đ' : 'M VND';
-  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang) : [];
+  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang, HOME_ISSUES) : [];
 
   return (
     <div className="container rx-page rx-home">
-      <header className="rx-head">
-        <h1 data-testid="hero-heading">
-          {isVi ? 'Những việc cư dân đang cần được làm rõ' : 'What residents need clarified'}
-        </h1>
-        <p>{isVi ? 'Đọc tóm tắt trước, mở chứng cứ khi cần.' : 'Read the summary first, then open the evidence.'}</p>
-      </header>
+      <OverviewBrief
+        lang={lang}
+        overview={overview}
+        timeline={timeline}
+        formatOverviewText={formatOverviewText}
+        onNavigateTab={onNavigateTab}
+      />
 
       {featured.length > 0 && (
-        <div className={`rx-featured ${featured.length === 3 ? 'rx-featured-lead' : ''}`} data-testid="featured-issues">
-          {featured.map((quick, idx) => (
-            <IssueCard key={quick.code} lang={lang} quick={quick} lead={idx === 0 && featured.length === 3} onOpen={onOpenIssue} />
-          ))}
-        </div>
+        <section className="rx-issues" aria-labelledby="rx-issues">
+          <div className="rx-head">
+            <h2 id="rx-issues">{isVi ? 'Những việc cư dân cần được làm rõ' : 'What residents need clarified'}</h2>
+            <p>{isVi ? 'Đọc tóm tắt trước, mở chứng cứ khi cần.' : 'Read the summary first, then open the evidence.'}</p>
+          </div>
+          <div className="rx-featured" data-testid="featured-issues">
+            {featured.map((quick) => (
+              <IssueCard key={quick.code} lang={lang} quick={quick} heading="h3" onOpen={onOpenIssue} />
+            ))}
+          </div>
+          <button type="button" className="rx-link" onClick={() => onNavigateTab('reports')}>
+            {isVi ? 'Xem toàn bộ danh sách' : 'See the full list'}
+          </button>
+        </section>
       )}
+
+      <section aria-labelledby="rx-topics">
+        <h2 id="rx-topics">{isVi ? 'Đọc theo chủ đề' : 'Read by topic'}</h2>
+        <ul className="rx-topics" data-testid="topic-list">
+          {issueGroups.groups.map((g) => (
+            <li key={g.id}>
+              <button type="button" className="soft-chip" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
+                {String(isVi ? g.shortVi : g.shortEn).replace(/^\d+\.\s*/, '')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <IssueSearch
         lang={lang}
@@ -60,7 +87,7 @@ export default function OverviewTab({
         {priorityAction && (
           <section className="rx-panel" aria-labelledby="rx-act">
             <h2 id="rx-act">{isVi ? 'Bạn có thể làm gì' : 'What you can do'}</h2>
-            <p>{isVi ? priorityAction.titleVi : priorityAction.titleEn}</p>
+            <p>{(isVi ? overview.brief?.actionVi : overview.brief?.actionEn) || (isVi ? priorityAction.titleVi : priorityAction.titleEn)}</p>
             <p className="rx-note">{isVi ? priorityAction.timeVi : priorityAction.timeEn}</p>
             <button type="button" className="btn btn-primary" onClick={() => onNavigateTab('actions')}>
               {isVi ? 'Xem cách thực hiện' : 'See how'}
@@ -130,23 +157,6 @@ export default function OverviewTab({
           </details>
         </section>
       </div>
-
-      <section aria-labelledby="rx-topics">
-        <h2 id="rx-topics">{isVi ? 'Xem theo chủ đề' : 'Browse by topic'}</h2>
-        <ul className="rx-rows" data-testid="topic-list">
-          {issueGroups.groups.map((g) => (
-            <li key={g.id}>
-              <button type="button" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
-                <span>{isVi ? g.shortVi : g.shortEn}</span>
-                <small>{isVi ? g.metricVi : g.metricEn}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="rx-link" onClick={() => onNavigateTab('verify')}>
-          {isVi ? 'Mở chế độ kiểm chứng chuyên sâu' : 'Open full verification'}
-        </button>
-      </section>
 
       <details className="rx-more rx-ledger" data-testid="home-ledger">
         <summary>{isVi ? 'Số liệu tổng hợp và nguyên tắc đọc' : 'Aggregate figures and reading principles'}</summary>

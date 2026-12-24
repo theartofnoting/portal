@@ -1,4 +1,4 @@
-<!-- version: v1.2.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.3.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # DECISIONS.md — Nhật ký Quyết định Thiết kế & Sản phẩm (`theartofnoting/portal`)
 
 > **Nhật ký Quyết định Chính thức (Architectural & Design Decision Log — ADRs).**
@@ -48,6 +48,7 @@ Mỗi khi người dùng đưa ra yêu cầu chỉnh sửa thiết kế, thay đ
 | **D-026** | 2026-12-23 | Mở rộng `version-lock` lên 5 tệp chuẩn, đồng bộ Gate 0 & quy tắc giao tiếp (FE-04) | `Active` | Khóa 5 tệp chuẩn theo canonical manifest, hợp nhất kiểm tra + tăng phiên bản fail-closed so với base commit (`VL-01..VL-09`, không fallback `HEAD~1`), tích hợp quy tắc báo cáo 5–10 dòng trực tiếp tại `GEMINI.md` (`AGENTS.md` dẫn chiếu). |
 | **D-027** | 2026-12-23 | FE-01: Kiểm định ngày lịch & trình tự thời gian Story B+ (lỗi 1–4), bàn giao lỗi 5–7 cho M03.2 | `Active` | Kiểm theo allowlist `ALLOWED_DATE_FORMATS` (`YYYY-MM-DD`/`DD/MM/YYYY`, mọi biến thể có chữ số ngoài 2 chuẩn đều FAIL) + tách riêng `ALLOWED_NON_DATE_LABELS`; kiểm `SOURCE_AFTER_AS_OF`, `EVENT_AFTER_AS_OF` (chỉ miễn bản ghi riêng cho `scheduled`), `MISSING_QUESTION_DATE`/`ANSWER_DATE`/`DELIVERY_DATE` (`ST-16..ST-19`); bàn giao lỗi 5–7 cho M03.2. |
 | **D-028** | 2026-12-24 | FE-02: Cư dân đọc nhanh từ bản đã duyệt, tiến độ thật từ `0%`, liên kết sâu chỉ cho mã đã duyệt | `Active` | Tổng quan mở bằng tối đa 3 vấn đề đã duyệt; `#/bao-cao/<MÃ>` chỉ mở mã qua cổng biên tập; tìm không dấu; trường thiếu hiện trạng thái chờ. Thay một phần `D-005`. |
+| **D-029** | 2026-12-24 | FE-05: Tổng quan mở bằng phần tổng quan thật, rồi mới tới việc cần làm rõ | `Proposed` (chờ Chủ dự án duyệt bản xem thử) | Tình hình chung, số dư hai quỹ, ba cột đã xác định / cần làm rõ / đề nghị, bước hiện tại, sau đó tối đa 6 việc đã duyệt. Khi duyệt sẽ thay điểm 1 của `D-028`. |
 
 ---
 
@@ -244,3 +245,14 @@ Ghi lịch sử theo dự án, phiên bản và phép kiểm. Chỉ dùng lại 
 - **Thay thế.** Thay phần bố cục Tổng quan, trang vào Báo cáo và tiến độ khởi đầu sẵn của `D-005`. Giữ 5 tuyến, `D-007`, `D-003`, `D-004` và các luật còn lại.
 - **Giới hạn.** Không sửa `public/`. Giữ phạm vi `6/127` và `sendApproved = 0`. Trường "Ảnh hưởng đến cư dân" và "Phản hồi" chờ Miền A giao nội dung đã duyệt.
 - **Kiểm chứng.** `FE-U11..FE-U14`, `TC-W01`, `TC-W03`, `TC-W15..TC-W18`. Xem [ADR-016](./docs/ADR.md#adr-016).
+
+### `D-029` — FE-05: Tổng quan phải có phần tổng quan (24/12/2026)
+
+- **Bối cảnh.** Chủ dự án phản hồi trang mang tên Tổng quan nhưng vào thẳng các việc cần làm rõ, không có tổng quan.
+- **Đề xuất (`Proposed`, thay điểm 1 của `D-028` khi được duyệt):**
+  1. Tiêu đề trang là "Tổng quan". Mở đầu gồm tình hình chung, số dư hai quỹ, ba cột (đã xác định, cần làm rõ, cư dân đề nghị) và bước hiện tại của kiến nghị.
+  2. Danh sách "Những việc cư dân cần được làm rõ" đứng sau, tối đa 6 việc đã duyệt. Trên điện thoại chỉ hiện câu hỏi và số tiền.
+  3. Mọi câu và số liệu đọc từ trường mới `overview-metrics.json › brief`. Thiếu trường này thì phần mở đầu chỉ còn tiêu đề và bước hiện tại.
+  4. Phần mở đầu không nêu Tháp 4 khuyết đại diện (cả nhiệm kỳ đã hết) và không viết hai quỹ cần kiểm toán do Hội nghị lựa chọn. Thay bằng đề nghị biểu quyết việc kiểm tra chi đúng mục đích.
+- **Giới hạn.** Trường `brief` phải vào qua PR `ssot-sync` và được duyệt trước, nếu không `TC-W01` sẽ không đạt. Giữ phạm vi `6/127`, `sendApproved = 0`, 5 tuyến và `D-007`.
+- **Kiểm chứng.** `TC-W01` kiểm thứ tự và đủ phần tổng quan, `TC-W15` kiểm 6 việc.

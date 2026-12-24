@@ -5,14 +5,46 @@
 .rx-page h1, .rx-page h2 { font-family: var(--font-serif); font-weight: 500; margin: 0; color: var(--ink); }
 .rx-page h1 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.22; text-wrap: balance; }
 .rx-page h2 { font-size: 1.25rem; line-height: 1.35; }
+.rx-page h3 { font-family: var(--font-serif); font-weight: 500; margin: 0; color: var(--ink); font-size: 1.25rem; line-height: 1.35; }
 .rx-page p { margin: 0; line-height: 1.6; }
 .rx-head p { margin-top: 8px; color: var(--secondary); }
 .rx-head-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 .rx-note { color: var(--muted); font-size: 0.88rem; }
 .rx-pending { color: var(--muted); font-style: italic; }
 
+/* Overview brief (D-029): situation and balances, three columns, then the current step. */
+.rx-brief { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 48px; padding: 36px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+.rx-brief-text { display: grid; gap: 16px; align-content: start; }
+.rx-brief-lead { font-size: 1.1rem; color: var(--ink); }
+.rx-funds { display: grid; gap: 6px; align-content: start; }
+.rx-funds p { color: var(--secondary); font-size: 0.95rem; }
+.rx-funds strong { font-family: var(--font-serif); font-weight: 500; font-size: clamp(2.2rem, 4.4vw, 3.1rem); line-height: 1.15; color: var(--accent); }
+.rx-funds-bar { display: flex; gap: 3px; height: 14px; margin-top: 10px; }
+.rx-funds-bar i { flex-basis: 0; border-radius: 3px; background: var(--accent); }
+.rx-funds-bar i + i { opacity: 0.45; }
+.rx-funds ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 16px; }
+.rx-funds li { display: grid; gap: 1px; font-size: 0.92rem; color: var(--secondary); }
+.rx-funds li + li { text-align: right; }
+.rx-funds li b { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
+.rx-points3 { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rx-points3 section { padding: 24px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-soft); }
+.rx-points3 [data-column="request"] { background: var(--accent-soft-bg); border-color: var(--accent-border); }
+.rx-points3 ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.rx-points3 li { padding: 12px 0; border-top: 1px solid var(--border); line-height: 1.55; color: var(--ink); }
+.rx-points3 li:last-child { padding-bottom: 0; }
+.rx-now { display: flex; gap: 16px 40px; align-items: center; justify-content: space-between; border-block: 1px solid var(--border); padding: 18px 0; }
+.rx-now ol { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+.rx-now li { display: grid; gap: 3px; align-content: start; line-height: 1.5; }
+.rx-now small { color: var(--secondary); font-size: 0.88rem; }
+.rx-now [aria-current="step"] small { color: var(--accent); font-weight: 600; }
+.rx-now [aria-current="step"] span { font-weight: 600; }
+.rx-now .rx-link { flex: none; }
+.rx-topics { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.rx-topics .soft-chip { min-height: 44px; }
+.rx-issues { display: grid; gap: 18px; }
+.rx-issues h2 { font-size: 1.5rem; }
+
 .rx-featured, .rx-list { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-.rx-featured-lead { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .rx-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .rx-card:hover { background: var(--card-hover-bg); border-color: var(--accent-border); }
 .rx-card-open { all: unset; cursor: pointer; text-wrap: pretty; }
@@ -20,14 +52,10 @@
 .rx-card-open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 3px; }
 .rx-card-line { color: var(--secondary); }
 .rx-card-more { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 0.88rem; }
-.rx-card-lead { grid-row: 1 / span 2; padding: 34px; gap: 22px; }
-.rx-card-lead h2 { font-size: clamp(1.45rem, 2.4vw, 1.95rem); line-height: 1.28; }
-.rx-card-lead .rx-card-line { font-size: 1.08rem; color: var(--ink); }
 
 .rx-figure { display: grid; gap: 3px; color: var(--secondary); font-size: 0.92rem; line-height: 1.5; }
 .rx-figure strong { font-family: var(--font-serif); font-weight: 500; font-size: 1.5rem; line-height: 1.2; color: var(--accent); }
 .rx-figure-text { font-size: 1.02rem; color: var(--ink); }
-.rx-card-lead .rx-figure strong, .rx-sheet .rx-figure strong { font-size: clamp(1.75rem, 3.8vw, 2.6rem); }
 
 .rx-panel { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
 .rx-search { display: grid; gap: 12px; }
@@ -92,9 +120,16 @@
 @media (max-width: 860px) {
   .rx-page { gap: 20px; }
   .rx-home { padding-top: 20px; }
-  .rx-featured-lead, .rx-pair { grid-template-columns: minmax(0, 1fr); }
-  .rx-card-lead { grid-row: auto; padding: 24px; gap: 16px; }
-  .container.main-stack:has(> .rx-page) { padding-top: 16px; }
+  .rx-brief, .rx-points3, .rx-pair, .rx-now ol { grid-template-columns: minmax(0, 1fr); }
+    .container.main-stack:has(> .rx-page) { padding-top: 16px; }
+  .rx-brief { padding: 22px 18px; gap: 22px; }
+  .rx-points3 { gap: 12px; }
+  .rx-points3 section { padding: 18px; }
+  .rx-now { flex-direction: column; align-items: flex-start; }
+  /* On a phone the question and amount are enough to choose; the summary opens with the issue. */
+  .rx-issues .rx-card { gap: 8px; padding: 18px; }
+  .rx-issues .rx-card-line, .rx-issues .rx-card-more { display: none; }
+  .rx-issues .rx-featured { gap: 12px; }
   .rx-reader { gap: 4px; }
   .rx-sheet { padding: 20px 18px; gap: 14px; }
   .rx-points > div { grid-template-columns: minmax(0, 1fr); padding: 10px 0; }

@@ -146,7 +146,7 @@ def run_quick_read_journey(browser, attach_listeners, items: list, problems: lis
                 codes = page.locator('[data-testid="featured-issues"] [data-issue-open]').evaluate_all(
                     "els => els.map(e => e.dataset.issueOpen)"
                 )
-                need(len(codes) == min(3, len(approved)) and set(codes) <= set(by_code), f"featured codes {codes}")
+                need(len(codes) == min(6, len(approved)) and set(codes) <= set(by_code), f"featured codes {codes}")
 
                 for code in codes:
                     item = by_code[code]
@@ -402,7 +402,7 @@ def run_tests() -> int:
             public_items = load_public_items()
             approved_codes = [it["code"] for it in public_items if is_approved(it)]
 
-            # TC-W01: Overview (D-028): approved issues first, 5 topics, search, and the aggregate figures kept in a disclosure
+            # TC-W01: Overview (D-028, D-029): brief first, then approved issues, 5 topics, search, and the aggregate figures kept in a disclosure
             page.goto(f"{BASE_URL}/#/tong-quan", wait_until="networkidle")
             page.wait_for_selector('[data-testid="hero-heading"]', timeout=10000)
             default_theme_attr = page.evaluate("document.documentElement.getAttribute('data-theme')")
@@ -416,6 +416,17 @@ def run_tests() -> int:
             topic_cnt = page.locator('[data-testid="topic-list"] li').count()
             ledger = page.locator('[data-testid="home-ledger"]')
             ledger_closed = ledger.get_attribute("open") is None
+            # D-029: the overview (situation, balances, three columns, current step) precedes the issue list.
+            brief_ok = page.evaluate("""() => {
+                const top = (id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? NaN;
+                const order = ['overview-brief', 'overview-points', 'featured-issues'].map(top);
+                const columns = [...document.querySelectorAll('[data-testid="overview-points"] section')];
+                return document.querySelector('h1').textContent.trim() === 'Tổng quan'
+                    && order[0] < order[1] && order[1] < order[2]
+                    && columns.length === 3 && columns.every((c) => c.querySelectorAll('li').length > 0)
+                    && document.querySelectorAll('[data-testid="overview-funds"] li').length === 2
+                    && document.querySelectorAll('[data-testid="overview-steps"] [aria-current="step"]').length === 1;
+            }""")
             ledger.locator("summary").click()
             hero_text = ledger.inner_text()
             index_cnt = page.locator(".index-list .index-row").count()
@@ -457,7 +468,8 @@ def run_tests() -> int:
                 and "PHẢI MINH BẠCH" not in hero_text
                 and search_vis
                 and cta_actions
-                and len(featured) == min(3, len(approved_codes))
+                and len(featured) == min(6, len(approved_codes))
+                and brief_ok
                 and set(featured) <= set(approved_codes)
                 and topic_cnt == 5
                 and ledger_closed
@@ -1180,7 +1192,7 @@ def run_tests() -> int:
             # TC-W15: Quick-read journey on 1440/375 x light/dark x VI/EN
             journey_problems = []
             journey_runs = run_quick_read_journey(browser, attach_listeners, public_items, journey_problems, all_tab_texts)
-            w15_ok = not journey_problems and journey_runs == 8 * min(3, len(approved_codes))
+            w15_ok = not journey_problems and journey_runs == 8 * min(6, len(approved_codes))
             record_case(
                 results,
                 "TC-W15",
