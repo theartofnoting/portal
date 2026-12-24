@@ -292,6 +292,47 @@ def maybe_save_screenshot(page, filename: str) -> None:
     page.screenshot(path=os.path.join(ARTIFACT_DIR, filename), full_page=True)
 
 
+def check_reading_viewports(page, code: str, tag: str) -> None:
+    """Real viewport (not full-page) checks: sticky header / bottom bar must not cover the content being read."""
+    geometry = """(sel) => {
+        const box = (q) => {
+            const el = document.querySelector(q);
+            if (!el || getComputedStyle(el).display === 'none') return null;
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom };
+        };
+        return { header: box('header'), bar: box('.mobile-bottom-bar'), target: box(sel), vh: innerHeight };
+    }"""
+
+    def shoot(position: str) -> None:
+        page.wait_for_timeout(120)
+        if ARTIFACT_DIR:
+            os.makedirs(ARTIFACT_DIR, exist_ok=True)
+            page.screenshot(path=os.path.join(ARTIFACT_DIR, f"viewport_{tag}_{position}_{code}.png"))
+
+    def assert_clear(selector: str, position: str) -> None:
+        g = page.evaluate(geometry, selector)
+        floor = g["bar"]["top"] if g["bar"] else g["vh"]
+        assert g["header"] and g["target"], f"{tag} {position}: missing header or {selector}"
+        assert g["target"]["top"] >= g["header"]["bottom"] - 1, f"{tag} {position}: header covers {selector}: {g}"
+        assert g["target"]["bottom"] <= floor + 1, f"{tag} {position}: bottom bar covers {selector}: {g}"
+
+    page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+    shoot("top")
+    g_top = page.evaluate(geometry, '[data-testid="private-preview-bar"]')
+    assert g_top["target"]["top"] >= g_top["header"]["bottom"] - 1, f"{tag} top: header covers content: {g_top}"
+
+    # "Next section" jumps to the tab strip; the strip must land below the sticky header.
+    page.locator(".bp-next button").click()
+    shoot("mid")
+    assert_clear("#bp-tab-1", "mid")
+
+    page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
+    shoot("bottom")
+    assert_clear("footer button:last-of-type", "bottom")
+    page.locator("#bp-tab-0").click()
+
+
 def reset_verifier_filters(page) -> None:
     reset_btn = page.locator("#sec-verify .filter-bar button", has_text="Xóa lọc")
     if reset_btn.count() > 0 and reset_btn.first.is_visible():
@@ -392,12 +433,16 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         h1_txt = page.locator(".bp h1").inner_text().strip()
         money_txt = page.locator(".bp .bp-money").inner_text()
-        bar_txt = page.locator(".bp .bp-bar").inner_text()
+        # Navigation chrome is route-specific; compare only the dossier identity/review metadata.
+        bar_txt = page.locator(".bp .bp-bar-meta").inner_text()
+        assert "Quay lại Báo cáo phản ánh" in page.locator('[data-testid="story-back-btn"]').inner_text()
         assert h1_txt == st["title"]
         assert fig0["note"] in money_txt, f"{viewport_tag} money note mismatch on {code}"
 
         verify_story_request_traces(page, st)
         maybe_save_screenshot(page, f"{viewport_tag}_reports_story_{code}.png")
+        if st is stories[0]:
+            check_reading_viewports(page, code, viewport_tag)
 
         page.locator("#bp-tab-0").focus()
         page.keyboard.press("End")
@@ -440,7 +485,8 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         h1_txt = page.locator(".bp h1").inner_text().strip()
         money_txt = page.locator(".bp .bp-money").inner_text()
-        bar_txt = page.locator(".bp .bp-bar").inner_text()
+        bar_txt = page.locator(".bp .bp-bar-meta").inner_text()
+        assert "Quay lại Kho tra cứu" in page.locator('[data-testid="story-back-btn"]').inner_text()
         page.locator("#bp-tab-0").focus()
         page.keyboard.press("End")
         src_count = page.locator(".bp button.bp-source").count()
@@ -448,8 +494,12 @@ def run_two_path_suite(page, stories: list[dict], viewport_tag: str, is_mobile: 
 
         # Scroll + source dialog Escape restoration
         page.evaluate("window.scrollTo(0, 160)")
+        first_source = page.locator(".bp button.bp-source").first
+        # Playwright scrolls off-screen targets before clicking; settle that first so only app-caused jumps count.
+        first_source.scroll_into_view_if_needed()
+        page.wait_for_timeout(100)
         before_y = page.evaluate("window.scrollY")
-        page.locator(".bp button.bp-source").first.click()
+        first_source.click()
         page.wait_for_selector(".bp dialog[open]", timeout=5000)
         page.keyboard.press("Escape")
         page.wait_for_timeout(100)
@@ -532,6 +582,9 @@ def main() -> int:
             page = ctx.new_page()
             downloads = []
             page.on("download", lambda dl: downloads.append(dl.suggested_filename))
+            runtime_errors = []
+            page.on("console", lambda msg: runtime_errors.append(msg.text) if msg.type == "error" else None)
+            page.on("pageerror", lambda err: runtime_errors.append(str(err)))
 
             page.goto(f"{BASE_URL}/#/bao-cao", wait_until="networkidle")
             page.wait_for_selector('[data-testid="private-preview-bar"]', timeout=10000)
@@ -562,10 +615,24 @@ def main() -> int:
             page.wait_for_selector("#sec-verify", timeout=5000)
 
             # 4. Verify CSV, Zalo 4:5 PNG, Copy, and Print locks during private preview
-            page.evaluate("window.__vistaPrintCount = 0; window.print = () => { window.__vistaPrintCount += 1; };")
+            # Function form: a bare assignment evaluates to the stub itself, which Playwright would then invoke.
+            page.evaluate(
+                """() => {
+                    window.__vistaPrintCount = 0;
+                    window.__vistaCopyCount = 0;
+                    window.print = () => { window.__vistaPrintCount += 1; };
+                    Object.defineProperty(navigator, "clipboard", {
+                        configurable: true,
+                        value: { writeText: async () => { window.__vistaCopyCount += 1; } }
+                    });
+                }"""
+            )
             assert page.evaluate("document.documentElement.getAttribute('data-private-session')") == "true"
 
-            page.locator('[data-testid="verify-export-csv-btn"]').click()
+            csv_btn = page.locator('[data-testid="verify-export-csv-btn"]')
+            assert csv_btn.get_attribute("aria-disabled") == "true"
+            # aria-disabled fails Playwright actionability; force the click to prove the handler itself blocks export.
+            csv_btn.click(force=True)
             page.wait_for_timeout(200)
             assert len(downloads) == 0, f"CSV export must be blocked in private session, got {downloads}"
 
@@ -577,17 +644,26 @@ def main() -> int:
             assert len(downloads) == 0 and page.evaluate("window.__vistaZaloCardRenderMeta") is None
 
             page.goto(f"{BASE_URL}/#/hanh-dong", wait_until="networkidle")
-            page.wait_for_selector("#action-A2 button.action-cta", timeout=5000)
-            page.locator("#action-A2 button.action-cta").click()
-            page.wait_for_selector(".modal-box", timeout=5000)
-            print_btns = page.locator(".modal-box button", has_text="In")
-            if print_btns.count() > 0:
-                print_btns.first.click()
-            copy_btns = page.locator(".modal-box button", has_text="Sao chép")
-            if copy_btns.count() > 0:
-                copy_btns.first.click()
+            with open(os.path.join(PORTAL_DIR, "public", "data", "resident-actions.json"), encoding="utf-8") as af:
+                action_ids = [a["id"] for a in json.load(af)["actions"] if a.get("modalType")]
+            print_clicks = copy_clicks = 0
+            for action_id in action_ids:
+                page.locator(f"#action-{action_id} button.action-cta").click()
+                page.wait_for_selector(".modal-box", timeout=5000)
+                for copy_btn in page.locator(".modal-box button", has_text="Sao chép").all():
+                    copy_btn.click()
+                    copy_clicks += 1
+                print_btn = page.locator(".modal-box button", has_text="In / Lưu PDF")
+                if print_btn.count() > 0:
+                    print_btn.first.click()  # closes the modal, then triggers print after 40 ms
+                    print_clicks += 1
+                    page.wait_for_timeout(150)
+                else:
+                    page.keyboard.press("Escape")
+                page.wait_for_selector(".modal-box", state="detached", timeout=5000)
+            assert print_clicks >= 1 and copy_clicks >= 1, "print/copy locks were not exercised"
             assert page.evaluate("window.__vistaPrintCount") == 0, "window.print must be blocked in private session"
-            page.keyboard.press("Escape")
+            assert page.evaluate("window.__vistaCopyCount") == 0, "clipboard copy must be blocked in private session"
 
             # 5. Mobile (375x812) full 2-screen suite across ALL stories + Dark Mode check ([P1 #1] verified)
             page.set_viewport_size({"width": 375, "height": 812})
@@ -609,6 +685,7 @@ def main() -> int:
             assert page.locator("[data-story-open]").count() == 0
             assert page.locator("#sec-verify .filter-bar input").first.input_value() == ""
 
+            assert not runtime_errors, f"Console/page errors: {runtime_errors[:5]}"
             browser.close()
         print(
             f"[PASS] Private Story B+ E2E verified ({len(stories)} stories x 2 screens x Desktop 1440px & Mobile 375px, "
