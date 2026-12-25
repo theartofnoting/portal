@@ -69,3 +69,10 @@
 - **Dấu hiệu** — Mở một vấn đề từ giữa trang thì nội dung hiện lưng chừng. Mở hồ sơ đầy đủ thì dừng ở đầu trang, không tới dòng hồ sơ.
 - **Nguyên nhân** — `html` đặt `scroll-behavior: smooth`, nên `scrollTo(0, 0)` khi chuyển màn hình còn đang chạy lúc lệnh cuộn tới dòng bắt đầu.
 - **Phòng tái diễn** — Chuyển màn hình luôn cuộn với `behavior: 'instant'`. `TC-W15` bắt lỗi khi mở vấn đề và khi quay lại. Lỗi cuộn mượt lúc chuyển tuyến tới dòng hồ sơ chưa được bài tự động bắt, cần xem mã khi sửa `navigateTab`.
+
+### `L-012` — Bài kiểm dừng vì hết giờ không chứng minh đã bắt đúng lỗi (`D-028`)
+
+- **Dấu hiệu** — Khi thử phá mã FE-02, bộ E2E trả mã lỗi ở mọi ca. Một lượt hỏng vì cổng `4173` bị chiếm. Ca bỏ cổng duyệt dừng vì hết giờ trước khi tới `TC-W16`.
+- **Nguyên nhân** — Chỉ đọc mã thoát. Mã thoát khác 0 gộp chung lỗi môi trường, hết giờ và phép so sai.
+- **Phòng tái diễn** — Chạy bản gốc đạt trước. Chỉ tính là bắt được khi đúng ca `TC` dự kiến báo `[FAIL]` với đúng lý do. Hết giờ, lỗi cổng hoặc dừng giữa chừng ghi là chưa kết luận.
+- **Giới hạn còn mở** — Với ca bỏ cổng duyệt, chỉ bài đơn vị bắt được. `TC-W15` báo lỗi thêm ở hai ca tiến độ `12%` và thông báo nổi, chưa rõ nguyên nhân. `TC-W15` không bắt lỗi cuộn mượt trong `navigateTab` (xem `L-011`).
