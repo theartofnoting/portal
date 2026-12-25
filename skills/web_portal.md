@@ -1,4 +1,4 @@
-<!-- version: v1.4.0 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
+<!-- version: v1.4.1 | updated: 2026-12-24 | domain: web-portal-public | master: github:theartofnoting/portal -->
 # SKILL: Quy trình Vận hành Cổng Web Minh bạch (`theartofnoting/portal`)
 
 Tài liệu kỹ thuật công khai quy định chuẩn dựng giao diện, hợp đồng JSON công khai, nguyên tắc **Zero-Hardcode 100% (`D-010`–`D-011`)**, bản đồ hai miền tại [docs/ARCHITECTURE_PLAYBOOK.md](../docs/ARCHITECTURE_PLAYBOOK.md) và chuỗi kiểm thử thống nhất (`scripts/policy-rules.mjs`) cho **Cổng Giám sát Cư dân The Vista An Phú**.
@@ -18,7 +18,7 @@ Tài liệu kỹ thuật công khai quy định chuẩn dựng giao diện, hợ
 - **Ngăn xếp tối giản:** Vite 6 + React 18 + CSS thuần (`src/index.css`), không cài đặt thư viện UI/biểu đồ/Markdown ngoài.
 - **Typography tự chủ (`ADR-007` · `D-004`):** Đóng gói cục bộ `@fontsource/lora` (wordmark thuần `Lora 500`) + `@fontsource/be-vietnam-pro` (`vietnamese` + `latin` `.woff2`) trong `src/main.jsx`, `src/index.css`, `src/utils/zaloCardCanvas.js` và `public/favicon.svg`; cấm `Georgia` hoặc `Times New Roman`.
 - **5 Hash Routes (`base: './'`):**
-  - `#/tong-quan` — Tối đa 3 vấn đề đã duyệt (`selectFeatured`), ô tìm không dấu, việc cần làm, Máy tính quy đổi theo m², 5 chủ đề; 04 lớp số liệu và bộ chuyển 3 tầng Stakeholder nằm trong khối mở rộng (`D-028`).
+  - `#/tong-quan` — Tối đa 3 vấn đề đã duyệt (`selectFeatured`, thứ tự ưu tiên ở `src/homeOrder.js`), việc cần làm, ô tìm không dấu, Máy tính phí quản lý theo m², 5 chủ đề (`D-028`). Chỉ hiện câu đã qua cổng biên tập; 04 lớp số liệu và 3 tầng Stakeholder chưa duyệt nên không hiện ở bản công khai (`D-029`).
   - `#/bao-cao(/R1..R5)` — Danh sách vấn đề đã duyệt lọc theo chủ đề; `#/bao-cao/<MÃ>` chỉ mở mã qua cổng biên tập (`getQuickRead`), mã khác về danh sách và không nhắc lại mã (`D-028`). Báo cáo đầy đủ `R1..R5` + Lightbox story, so sánh 2 cột & tải ảnh Zalo PNG 4:5 theo bảng màu `D-007` (*Architectural Platinum `#E5E5E5` & Heritage Emerald `#244C38`*).
   - `#/lo-trinh` — Thanh tiến độ Goal-Gradient, Sơ đồ Lộ trình 8 mốc Serpentine S-Curve (ghim `S6 · 12/2026`, mốc `S4` gồm `15/05/2025` & `CV 474` `09/06/2025`) và Thẻ theo dõi các kênh đơn liên kết sâu tới `#/kiem-chung`.
   - `#/hanh-dong` — Các việc cư dân làm ngay (lưu tiến độ cục bộ, `A2` Von Restorff), 05 Modal mẫu văn bản/công cụ Việc 5 Zero-PII, Phiếu đồng thuận A4 tách riêng (`PrintableConsentSheet`) và FAQ (`RichText`).

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const distDir = path.join(ROOT, 'dist');
+const distDir = path.resolve(ROOT, process.env.PORTAL_DIST_DIR || 'dist');
 const assetsDir = path.join(distDir, 'assets');
 
 const htmlIn = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
@@ -62,4 +63,5 @@ let standalone = htmlIn
 
 const outPath = path.join(distDir, 'thevista-portal-standalone.html');
 fs.writeFileSync(outPath, standalone, 'utf8');
+if (!process.env.PORTAL_DIST_DIR) execFileSync(process.execPath, ['scripts/check-dist-isolation.mjs'], { cwd: ROOT, stdio: 'inherit' });
 console.log(`Built full 133/133-code standalone portal: ${path.relative(ROOT, outPath)} (${(Buffer.byteLength(standalone) / 1024).toFixed(1)} KB)`);

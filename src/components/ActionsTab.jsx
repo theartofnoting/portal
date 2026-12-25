@@ -5,7 +5,6 @@ export default function ActionsTab({
   lang,
   siteName,
   householdsCount,
-  towersCount,
   totalRights,
   rowTotal,
   residentActions,
@@ -37,8 +36,8 @@ export default function ActionsTab({
           </h1>
           <p className="page-hero-lead">
             {isVi
-              ? 'Ưu tiên thực hiện Bước A2 (Ký Phiếu Đồng thuận — chỉ mất 3 phút). Đánh dấu từng bước để theo dõi tiến độ trên thiết bị của bạn.'
-              : 'Start with priority action A2 (3 minutes). Track your completed steps locally on your device.'}
+              ? 'Đánh dấu từng bước để theo dõi tiến độ trên thiết bị của bạn.'
+              : 'Track your completed steps locally on your device.'}
           </p>
         </div>
 
@@ -51,7 +50,7 @@ export default function ActionsTab({
               </span>
               <div className="goal-gradient-sub mt-6">
                 {doneCount === 0
-                  ? (isVi ? 'Bạn chưa đánh dấu việc nào. Nên bắt đầu từ Bước A2.' : 'Nothing marked yet. Start with Action A2.')
+                  ? (isVi ? 'Bạn chưa đánh dấu việc nào.' : 'Nothing marked yet.')
                   : doneCount < totalActions
                     ? (isVi ? `Còn ${totalActions - doneCount} bước nữa để hoàn tất bộ nội dung dành cho chủ sở hữu căn hộ.` : `${totalActions - doneCount} steps remaining to complete your apartment owner checklist.`)
                     : (isVi ? `Bạn đã đánh dấu đầy đủ cả ${pad2(totalActions)} nội dung thực hiện cho chủ sở hữu căn hộ.` : `You have completed all ${pad2(totalActions)} owner actions.`)}
@@ -77,8 +76,8 @@ export default function ActionsTab({
           </h2>
           <p className="action-desc">
             {isVi
-              ? `Mỗi chữ ký đồng thuận và bảng đối chiếu minh bạch giúp đẩy nhanh tiến độ tổ chức Hội nghị nhà chung cư bất thường bầu đủ ${pad2(towersCount)} tháp. Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.`
-              : `Every consensus signature and verified tally supports the extraordinary ${towersCount}-tower Condominium Meeting. Consider sharing the ${totalRights}-right summary with neighbors in your tower.`}
+              ? 'Bước tiếp theo tốt nhất là chia sẻ bản tóm tắt tới nhóm cư dân cùng tháp.'
+              : `Consider sharing the ${totalRights}-right summary with neighbors in your tower.`}
           </p>
           <div className="btn-row">
             <button
@@ -152,7 +151,7 @@ export default function ActionsTab({
       <div className="section-block section-divider">
         <div>
           <div className="kicker">{isVi ? `Giải đáp nhanh ${pad2(totalFaqs)} băn khoăn phổ biến` : `${totalFaqs} Quick Resident FAQs`}</div>
-          <h2 className="section-title">{isVi ? 'Hiểu đúng quyền hạn trước khi ký đồng thuận' : 'Clear Answers Before You Sign'}</h2>
+          <h2 className="section-title">{isVi ? 'Hiểu đúng quyền hạn của bạn' : 'Clear Answers About Your Rights'}</h2>
         </div>
         <div className="faq-stack">
           {(overview.faqs || []).map((faq) => (

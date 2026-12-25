@@ -108,38 +108,29 @@ export function getRouteDocumentTitle({
     : `${baseBrand} — Resident Oversight Portal${scopeSuffix}`;
 }
 
-export function computeApartmentEstimate({ areaM2 = '', feeRate = null, overview = null, siteConfig = null } = {}) {
+/** Service fee only. Fund balances are common money, so no per-apartment share is derived from them. */
+export function computeApartmentEstimate({ areaM2 = '', feeRate = null, overview = null } = {}) {
   const calcCfg = overview?.calculator || {};
   const presets = Array.isArray(calcCfg.presets) ? calcCfg.presets : [];
   const feeRates = Array.isArray(calcCfg.feeRates) ? calcCfg.feeRates : [];
-  const commonFundTotalM = Number(calcCfg.commonFundTotalM) || 0;
   const defaultArea = Number(calcCfg.defaultAreaM2) || Number(presets[0]) || 0;
   const defaultFeeRate = Number(calcCfg.defaultFeeRate) || Number(feeRates[0]?.value) || 0;
   const effectiveArea = areaM2 === '' || areaM2 === null || areaM2 === undefined ? defaultArea : areaM2;
   const effectiveFeeRate = feeRate === null || feeRate === undefined ? defaultFeeRate : Number(feeRate);
   const numericArea = Math.max(20, Math.min(600, Number(effectiveArea) || defaultArea || 20));
-  const votingSqmBase = Number(siteConfig?.votingBaseSqm) || 0;
   const monthlyFeeM = (numericArea * Math.max(0, effectiveFeeRate)) / 1e6;
   const yearlyFeeM = monthlyFeeM * 12;
-  const threeYearFeeM = yearlyFeeM * 3;
-  const shareOfFundM = votingSqmBase > 0 ? (numericArea / votingSqmBase) * commonFundTotalM : 0;
 
   return {
     presets,
     feeRates,
-    commonFundTotalM,
-    commonFundLabelVi: calcCfg.commonFundLabelVi || '',
-    commonFundLabelEn: calcCfg.commonFundLabelEn || '',
     defaultArea,
     defaultFeeRate,
     effectiveArea,
     effectiveFeeRate,
     numericArea,
-    votingSqmBase,
     monthlyFeeM,
-    yearlyFeeM,
-    threeYearFeeM,
-    shareOfFundM
+    yearlyFeeM
   };
 }
 

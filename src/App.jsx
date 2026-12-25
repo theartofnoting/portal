@@ -592,8 +592,8 @@ export default function App({ privateSession = false }) {
   );
 
   const calcEstimate = useMemo(
-    () => computeApartmentEstimate({ areaM2, feeRate, overview, siteConfig }),
-    [areaM2, feeRate, overview, siteConfig]
+    () => computeApartmentEstimate({ areaM2, feeRate, overview }),
+    [areaM2, feeRate, overview]
   );
 
   const doneCount = useMemo(() => {
@@ -639,9 +639,7 @@ export default function App({ privateSession = false }) {
 
   const totalActions = (residentActions.actions || []).length;
   const actionProgressPct = Math.round((doneCount / Math.max(1, totalActions)) * 100);
-  const towersCount = Number(siteConfig?.towers) || 0;
   const totalRights = allReportDecks.length;
-  const priorityAction = (residentActions.actions || []).find((a) => a.modalType === 'consent');
 
   const navItems = [
     { key: 'overview', href: TAB_ROUTES.overview, vi: 'Tổng quan', en: 'Overview' },
@@ -713,7 +711,6 @@ export default function App({ privateSession = false }) {
               communityFund={communityFund}
               heroCfg={heroCfg}
               formatOverviewText={formatOverviewText}
-              priorityAction={priorityAction}
               showQuickRead={!isPrivateSession}
               calcEstimate={calcEstimate}
               onAreaChange={setAreaM2}
@@ -798,7 +795,6 @@ export default function App({ privateSession = false }) {
               lang={lang}
               siteName={siteName}
               householdsCount={householdsCount}
-              towersCount={towersCount}
               totalRights={totalRights}
               rowTotal={issueGroups.rowTotal}
               residentActions={residentActions}

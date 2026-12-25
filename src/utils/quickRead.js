@@ -36,9 +36,13 @@ export function listQuickReads(items, lang = 'vi') {
   return (items || []).map((item) => getQuickRead(item, lang)).filter(Boolean);
 }
 
-/** Home selection follows catalogue order, one per topic first, so no topic crowds out the others. */
-export function selectFeatured(items, lang = 'vi', limit = 3) {
-  const ready = (items || []).filter((item) => getQuickRead(item, lang));
+/**
+ * Home selection: approved priority codes first, then catalogue order, one per topic first,
+ * so no topic crowds out the others.
+ */
+export function selectFeatured(items, lang = 'vi', limit = 3, priority = []) {
+  const rank = (item) => (priority.includes(item.code) ? priority.indexOf(item.code) : priority.length);
+  const ready = (items || []).filter((item) => getQuickRead(item, lang)).sort((a, b) => rank(a) - rank(b));
   const seen = new Set();
   const firsts = ready.filter((item) => !seen.has(item.rightId) && seen.add(item.rightId));
   const picked = [...firsts, ...ready.filter((item) => !firsts.includes(item))].slice(0, limit);

@@ -1,7 +1,11 @@
 import React from 'react';
+import packet from 'virtual:overview-packet';
+import { HOME_PRIORITY } from '../homeOrder.js';
 import { selectFeatured } from '../utils/quickRead.js';
 import IssueCard from './resident/IssueCard.jsx';
 import IssueSearch from './resident/IssueSearch.jsx';
+import PrivateOverview, { speak } from './resident/PrivateOverview.jsx';
+import PublicOverview from './resident/PublicOverview.jsx';
 
 export default function OverviewTab({
   lang,
@@ -10,7 +14,6 @@ export default function OverviewTab({
   communityFund,
   heroCfg,
   formatOverviewText,
-  priorityAction,
   showQuickRead,
   calcEstimate,
   onAreaChange,
@@ -27,25 +30,56 @@ export default function OverviewTab({
   onNavigateTab
 }) {
   const isVi = lang === 'vi';
-  const commonFundLabel = isVi ? calcEstimate.commonFundLabelVi : calcEstimate.commonFundLabelEn;
+  const say = packet && speak(packet, lang);
   const million = isVi ? 'triệu đ' : 'M VND';
-  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang) : [];
+  const featured = showQuickRead ? selectFeatured(issueGroups.items, lang, packet ? 6 : 3, HOME_PRIORITY) : [];
 
   return (
     <div className="container rx-page rx-home">
-      <header className="rx-head">
-        <h1 data-testid="hero-heading">
-          {isVi ? 'Những việc cư dân đang cần được làm rõ' : 'What residents need clarified'}
-        </h1>
-        <p>{isVi ? 'Đọc tóm tắt trước, mở chứng cứ khi cần.' : 'Read the summary first, then open the evidence.'}</p>
-      </header>
-
-      {featured.length > 0 && (
-        <div className={`rx-featured ${featured.length === 3 ? 'rx-featured-lead' : ''}`} data-testid="featured-issues">
-          {featured.map((quick, idx) => (
-            <IssueCard key={quick.code} lang={lang} quick={quick} lead={idx === 0 && featured.length === 3} onOpen={onOpenIssue} />
-          ))}
-        </div>
+      {packet ? (
+        <>
+          <PrivateOverview
+            packet={packet}
+            say={say}
+            formatOverviewText={formatOverviewText}
+            onOpenDeep={onOpenDeep}
+            onNavigateTab={onNavigateTab}
+          />
+          {featured.length > 0 && (
+            <section className="rx-issues" aria-labelledby="rx-issues">
+              <div className="rx-head">
+                <h2 id="rx-issues">{say('issues.heading')}</h2>
+                <p>{isVi ? 'Đọc tóm tắt trước, mở chứng cứ khi cần.' : 'Read the summary first, then open the evidence.'}</p>
+              </div>
+              <div className="rx-featured" data-testid="featured-issues">
+                {featured.map((quick) => (
+                  <IssueCard key={quick.code} lang={lang} quick={quick} heading="h3" onOpen={onOpenIssue} />
+                ))}
+              </div>
+              <button type="button" className="rx-link" onClick={() => onNavigateTab('reports')}>{say('issues.all')}</button>
+            </section>
+          )}
+          <section aria-labelledby="rx-topics">
+            <h2 id="rx-topics">{say('topics.heading')}</h2>
+            <ul className="rx-topics" data-testid="topic-list">
+              {issueGroups.groups.map((g) => (
+                <li key={g.id}>
+                  <button type="button" className="soft-chip" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
+                    {String(isVi ? g.shortVi : g.shortEn).replace(/^\d+\.\s*/, '')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      ) : (
+        <PublicOverview
+          lang={lang}
+          quicks={featured}
+          asOf={overview.asOf}
+          onOpenIssue={onOpenIssue}
+          onNavigateTab={onNavigateTab}
+        />
       )}
 
       <IssueSearch
@@ -57,17 +91,6 @@ export default function OverviewTab({
       />
 
       <div className="rx-pair">
-        {priorityAction && (
-          <section className="rx-panel" aria-labelledby="rx-act">
-            <h2 id="rx-act">{isVi ? 'Bạn có thể làm gì' : 'What you can do'}</h2>
-            <p>{isVi ? priorityAction.titleVi : priorityAction.titleEn}</p>
-            <p className="rx-note">{isVi ? priorityAction.timeVi : priorityAction.timeEn}</p>
-            <button type="button" className="btn btn-primary" onClick={() => onNavigateTab('actions')}>
-              {isVi ? 'Xem cách thực hiện' : 'See how'}
-            </button>
-          </section>
-        )}
-
         <section className="rx-panel calc-panel" aria-labelledby="rx-calc">
           <h2 id="rx-calc">{isVi ? 'Căn hộ của bạn' : 'Your apartment'}</h2>
           <div className="rx-chips" role="group" aria-label={isVi ? 'Diện tích phổ biến' : 'Preset floor areas'}>
@@ -85,16 +108,8 @@ export default function OverviewTab({
           </div>
           <dl className="rx-estimate calc-results">
             <div>
-              <dt>{isVi ? 'Phí quản lý đóng 01 năm' : 'Annual service fee'}</dt>
-              <dd>~{calcEstimate.yearlyFeeM.toFixed(1)} {million}</dd>
-            </div>
-            <div>
-              <dt>{isVi ? 'Phí quản lý trong 3 năm' : 'Service fee over 3 years'}</dt>
-              <dd>~{calcEstimate.threeYearFeeM.toFixed(1)} {million}</dd>
-            </div>
-            <div>
-              <dt>{isVi ? `Tỷ trọng quỹ chung (${commonFundLabel})` : `Share of common funds (${commonFundLabel})`}</dt>
-              <dd>~{calcEstimate.shareOfFundM.toFixed(1)} {million}</dd>
+              <dt>{isVi ? 'Phí quản lý một năm, tính theo diện tích và đơn giá bạn chọn. Đây không phải số đã thu.' : 'Service fee for one year, from the area and rate you choose. This is not an amount collected.'}</dt>
+              <dd>~{calcEstimate.yearlyFeeM.toLocaleString(isVi ? 'vi-VN' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {million}</dd>
             </div>
           </dl>
           <details className="rx-more" data-testid="calc-more">
@@ -131,28 +146,32 @@ export default function OverviewTab({
         </section>
       </div>
 
-      <section aria-labelledby="rx-topics">
-        <h2 id="rx-topics">{isVi ? 'Xem theo chủ đề' : 'Browse by topic'}</h2>
-        <ul className="rx-rows" data-testid="topic-list">
-          {issueGroups.groups.map((g) => (
-            <li key={g.id}>
-              <button type="button" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
-                <span>{isVi ? g.shortVi : g.shortEn}</span>
-                <small>{isVi ? g.metricVi : g.metricEn}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="rx-link" onClick={() => onNavigateTab('verify')}>
-          {isVi ? 'Mở chế độ kiểm chứng chuyên sâu' : 'Open full verification'}
-        </button>
-      </section>
+      {!packet && (
+        <section aria-labelledby="rx-topics">
+          <h2 id="rx-topics">{isVi ? 'Xem theo chủ đề' : 'Browse by topic'}</h2>
+          <ul className="rx-topics" data-testid="topic-list">
+            {issueGroups.groups.map((g) => (
+              <li key={g.id}>
+                <button type="button" className="soft-chip" data-topic-id={g.id} onClick={() => onOpenTopic(g.id)}>
+                  {String(isVi ? g.shortVi : g.shortEn).replace(/^\d+\.\s*/, '')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="rx-link" onClick={() => onNavigateTab('verify')}>
+            {isVi ? 'Mở chế độ kiểm chứng chuyên sâu' : 'Open full verification'}
+          </button>
+        </section>
+      )}
 
-      <details className="rx-more rx-ledger" data-testid="home-ledger">
+      {!packet && <p className="rx-note">{isVi ? overview.notice.vi : overview.notice.en}</p>}
+
+      {/* Aggregate copy has no editorial approval, so only a private preview shows it (D-029). */}
+      {packet && <details className="rx-more rx-ledger" data-testid="home-ledger">
         <summary>{isVi ? 'Số liệu tổng hợp và nguyên tắc đọc' : 'Aggregate figures and reading principles'}</summary>
         <div className="rx-ledger-body">
           <h2>
-            {isVi ? heroCfg.titleLine1Vi : heroCfg.titleLine1En} {isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}
+            {say('ledger.title')} {isVi ? heroCfg.titleLine2Vi : heroCfg.titleLine2En}
           </h2>
           <p>{formatOverviewText(isVi ? heroCfg.leadVi : heroCfg.leadEn)}</p>
           <p className="rx-note">{formatOverviewText(isVi ? heroCfg.metaVi : heroCfg.metaEn)}</p>
@@ -169,18 +188,14 @@ export default function OverviewTab({
               <div key={tier.id} className="index-row">
                 <span className="index-row-code">{isVi ? `Nhóm 0${idx + 1}` : `Group 0${idx + 1}`}</span>
                 <div>
-                  <h3 className="index-row-title">{isVi ? tier.titleVi : tier.titleEn}</h3>
-                  <p className="index-row-desc">{isVi ? tier.descVi : tier.descEn}</p>
+                  <h3 className="index-row-title">{tier.id === 'L1' ? say('ledger.deposits.title') : isVi ? tier.titleVi : tier.titleEn}</h3>
+                  <p className="index-row-desc">{tier.id === 'L1' ? say('ledger.deposits.text') : isVi ? tier.descVi : tier.descEn}</p>
                 </div>
                 <div className={`exposure-val tone-${tier.tone}`}>
                   {isVi ? tier.valueVi : tier.valueEn}
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="disclaimer-note avg-unit-note">
-            {isVi ? overview.avgPerUnit.viLine : overview.avgPerUnit.enLine}
           </div>
 
           <div className="stakeholder-wrap">
@@ -202,7 +217,7 @@ export default function OverviewTab({
               <div className="stakeholder-body">
                 <div>
                   <div className="stakeholder-title">{isVi ? activeTierObj.titleVi : activeTierObj.titleEn}</div>
-                  <p className="stakeholder-desc">{isVi ? activeTierObj.bodyVi : activeTierObj.bodyEn}</p>
+                  <p className="stakeholder-desc">{activeTierObj.id === 'resident' ? say('ledger.resident.text') : isVi ? activeTierObj.bodyVi : activeTierObj.bodyEn}</p>
                 </div>
                 <button
                   type="button"
@@ -234,7 +249,7 @@ export default function OverviewTab({
               : `View Petition Timeline (${tlCompletedOrCurrent}/${tlTotalStages})`}
           </button>
         </div>
-      </details>
+      </details>}
     </div>
   );
 }

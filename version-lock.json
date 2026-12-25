@@ -10,9 +10,9 @@
       "sha256": "4647a978fa5a44ac121343ca69de023137a2e886d46a07ceb0c8f12fbb0e11fb"
     },
     "DECISIONS.md": {
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "updated": "2026-12-24",
-      "sha256": "9cf7bf78ca6a97210afa638c1e6337773c11a2f075537df6c8385b7ab7e869cc"
+      "sha256": "9b36dde1adf48009e343b8a6a97147c7713047e5c94a13a1dc5f369231663db5"
     },
     "GEMINI.md": {
       "version": "v1.4.0",
@@ -25,9 +25,9 @@
       "sha256": "2b4dac3562ca5e88978fb9b38d3fa71fd83b4f2591f14fbe8b3244c1e2828b29"
     },
     "skills/web_portal.md": {
-      "version": "v1.4.0",
+      "version": "v1.4.1",
       "updated": "2026-12-24",
-      "sha256": "c09da05231f0031b7dbde8d5102bbafcb750f8eea7da5de1701d30b2172c6b68"
+      "sha256": "1e774a765715921059ae3be3c0765e7ae3febb0d3ca4bfb44b35acfe3f6926f1"
     }
   }
 }

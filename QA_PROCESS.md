@@ -105,6 +105,27 @@ node scripts/verify-story-contract.mjs --input "$STORY" --sha256 "$RECEIPT" \
 - So `catalogSha256` trong báo cáo với mã băm của `public/data/issue-groups.json` trong bản chạy được phép. Nếu khác, dừng trước ST-14 và E2E. Hai bài này dùng danh mục của bản chạy. Không chép dữ liệu riêng vào repo. ST-14 nhận đường dẫn biên nhận qua `PRIVATE_SHA256`, còn bài Python nhận chuỗi 64 ký tự hex.
 - Bộ so sánh giao diện chỉ phát hiện khác ngày chốt, tiêu đề và số liệu đầu tiên. AM kiểm riêng ý nghĩa, kỳ, nguồn và quyền. Số khác biệt không tự quyết định đạt hay trượt.
 
+### Quy ước phát hành trang Tổng quan (`D-029`)
+
+| Nội dung | Nguồn chuẩn | Ai được đổi |
+| :--- | :--- | :--- |
+| Câu công khai về tòa nhà | `public/data/issue-groups.json`, mã đủ `editorialStatus`, `publishApproved`, `allowPublish` | Miền A, qua PR `ssot-sync` |
+| Thứ tự mở đầu | `src/homeOrder.js`, chỉ chứa mã | PR mã nguồn, theo quyết định của Master |
+| Bố cục, nhãn, nút | `src/components/resident/PublicOverview.jsx` | PR mã nguồn, 0 tệp trong `public/` |
+| Tệp và trường JSON được phép | `scripts/public-assets.snapshot.json` | Cùng PR dữ liệu đã duyệt |
+| Gói xem riêng và tệp xác nhận | Ngoài kho mã | Chủ nguồn, AM, người duyệt phát hành |
+
+Không gắn `ssot-sync` cho PR chỉ đổi mã. Nếu cổng phạm vi báo tệp trong `public/`, bỏ tệp đó khỏi PR. Câu trong gói riêng muốn lên web phải đi qua Miền A và cổng biên tập, không chép vào mã.
+
+```bash
+npm ci
+GITHUB_BASE_REF=main PR_LABELS='[]' node scripts/check-scope-gate.mjs --pr   # so nhánh với origin/main
+npm run test:all
+# Có gói riêng: dựng vào thư mục mới, rồi quét bản công khai theo nội dung gói
+node scripts/build-private-overview.mjs --packet "$PACKET" --sha256 "$SHA256" --out "$NEW_DIR"
+python3 scripts/test-overview-isolation.py --packet "$PACKET" --private "$NEW_DIR/thevista-portal-standalone.html" --baseline origin/main
+```
+
 ### Bàn giao và phát hành
 
 Ghi mỗi dòng theo mẫu **phiên bản · phạm vi · phép thử · kết quả · phần chưa kiểm · người xử lý · điều kiện kiểm lại**. Tách ba kết luận về kỹ thuật, nội dung và quyền phát hành. Chỉ công bố kết quả tổng hợp được phép.

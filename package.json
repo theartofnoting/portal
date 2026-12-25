@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "validate": "node scripts/validate-data.mjs",
-    "validate:dist": "node scripts/validate-data.mjs --dist",
+    "validate:dist": "node scripts/validate-data.mjs --dist && node scripts/check-dist-isolation.mjs",
     "audit:integrity": "node scripts/audit-integrity.mjs",
     "audit:integrity:full": "node scripts/audit-integrity.mjs --dist --standalone",
     "check:scope": "node scripts/check-scope-gate.mjs",
@@ -15,10 +15,11 @@
     "check": "npm run validate && npm run audit:integrity && npm run build && npm run validate:dist",
     "build:standalone": "npm run check && node scripts/build-standalone.mjs && npm run audit:integrity:full",
     "lint": "node scripts/lint-src.mjs",
-    "test:fe-unit": "node --test scripts/test-fe-unit.mjs",
+    "test:fe-unit": "node --test scripts/test-fe-unit.mjs scripts/test-overview-packet.mjs",
     "test:policy-regression": "node --test scripts/test-policy-regression.mjs",
     "test:e2e": "python3 scripts/test-e2e-effectiveness.py",
-    "test:private-e2e": "python3 scripts/test-private-story-e2e.py --synthetic-only",
+    "test:private-e2e": "python3 scripts/test-private-story-e2e.py --synthetic-only && npm run test:overview-isolation",
+    "test:overview-isolation": "python3 scripts/test-overview-isolation.py --synthetic",
     "test:all": "npm run lint && npm run test:fe-unit && npm run test:policy-regression && npm run check:publish-gate && npm run test:publish-gate && npm run build:standalone && npm run test:e2e && npm run test:private-e2e",
     "check:publish-gate": "node scripts/publish-gate.mjs",
     "test:publish-gate": "node scripts/test-publish-gate.mjs"

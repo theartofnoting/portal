@@ -12,16 +12,17 @@ export function IssueAmount({ amount }) {
   );
 }
 
-export default function IssueCard({ lang, quick, lead = false, onOpen }) {
+export default function IssueCard({ lang, quick, lead = false, heading: Heading = 'h2', request = null, onOpen }) {
   return (
     <article className={`rx-card ${lead ? 'rx-card-lead' : ''}`}>
-      <h2>
+      <Heading>
         <button type="button" className="rx-card-open" data-issue-open={quick.code} onClick={() => onOpen(quick.code)}>
           {quick.title}
         </button>
-      </h2>
+      </Heading>
       <IssueAmount amount={quick.amount} />
       <p className="rx-card-line">{quick.unclear}</p>
+      {request && <p className="rx-card-request"><b>{lang === 'vi' ? 'Bước tiếp theo' : 'Next step'}</b> {request}</p>}
       <span className="rx-card-more" aria-hidden="true">{lang === 'vi' ? 'Đọc tiếp' : 'Read more'}</span>
     </article>
   );
